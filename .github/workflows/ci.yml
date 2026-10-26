@@ -5,7 +5,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        node: [20, 22]
+        node: [20, 22, 24]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -15,7 +15,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run bench -- --quick --out bench-out
+      - run: node --expose-gc --max-old-space-size=64 dist/tools/soak.js --minutes 1 --preset tiny --out bench-out
       - uses: actions/upload-artifact@v4
         with:
           name: bench-${{ matrix.os }}-node${{ matrix.node }}
-          path: bench-out/bench-latest.md
+          path: bench-out/*.md
