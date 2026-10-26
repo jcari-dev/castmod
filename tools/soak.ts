@@ -6,7 +6,7 @@
  *
  * Traffic is deliberately hostile to bounded state: millions of distinct users and tens of
  * thousands of channels (far beyond maxTrackedKeys), a long tail of never-repeated texts
- * (cache churn), plus the labelled corpus. Writes reports/soak.md and reports/soak.json.
+ * (cache churn), plus the labelled corpus. Writes reports/soak.md (or soak-<preset>.md) and .json.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
@@ -154,7 +154,8 @@ if (process.argv[1]?.endsWith("soak.js")) {
     ...samples.map((s) => `| ${s.elapsedS} | ${s.messages.toLocaleString()} | ${s.msgsPerSec.toLocaleString()} | ${s.heapMB} | ${s.rssMB} | ${(s.p50ns / 1000).toFixed(2)} | ${(s.p99ns / 1000).toFixed(2)} | ${(s.maxns / 1000).toFixed(1)} | ${s.trackedUsers.toLocaleString()} |`),
   ];
   mkdirSync(out, { recursive: true });
-  writeFileSync(join(out, "soak.md"), L.join("\n") + "\n");
-  writeFileSync(join(out, "soak.json"), JSON.stringify({ minutes, slopeMBPerHour: slope, verdicts, samples }, null, 2));
-  console.log(`\nheap slope (2nd half): ${slope.toFixed(2)} MB/hour -> reports/soak.md`);
+  const name = preset === "standard" ? "soak" : `soak-${preset}`;
+  writeFileSync(join(out, `${name}.md`), L.join("\n") + "\n");
+  writeFileSync(join(out, `${name}.json`), JSON.stringify({ minutes, preset, execArgv: process.execArgv, slopeMBPerHour: slope, verdicts, samples }, null, 2));
+  console.log(`\nheap slope (2nd half): ${slope.toFixed(2)} MB/hour -> ${out}/${name}.md`);
 }

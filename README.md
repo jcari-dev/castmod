@@ -20,7 +20,16 @@ cast.explain({ text: "p l a c e h o l d e r b a d w o r d" });
 
 ## How cheap is it?
 
-BENCH_TABLE
+One core of an i9-13900K, Node 22 (`npm run bench`; full report in [reports/bench-latest.md](reports/bench-latest.md)):
+
+| scenario | msgs/s per core | p99 |
+|---|---|---|
+| clean chat, cache off (pure scan cost) | ~2.2M | 1.4 µs |
+| every message is a violation, cache off | ~1.5M | 1.5 µs |
+| production-like stream (cache + rate + repeat + raid) | ~6.2M (7.4M with `verdictOf`) | 0.5 µs |
+| 2,000-char adversarial junk (worst case) | ~23k | 127 µs |
+| 50,000 phrase rules, clean chat | ~2M | n/a |
+| HTTP `/v1/batch`, 1,000 msgs per request | ~490k | n/a |
 
 At 10,000 msgs/s (a very large live chat) cast uses a fraction of one percent of one core. Memory is hard-bounded (about 260 bytes per tracked user, about 2 KB per channel). The `tiny` preset runs inside a 64 MB V8 heap: see [reports/soak-tiny.md](reports/soak-tiny.md).
 
