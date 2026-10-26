@@ -6,6 +6,7 @@
  * this prevents: severity "blokc" -> NaN score -> allow; kind "phrsae" -> rule never fires;
  * score "100" -> string concatenation; patterns "foo" -> one rule per character.
  */
+import { CompiledRegex, RegexSyntaxError } from "./regex.js";
 import type { CastConfig, Rule } from "./types.js";
 
 const KINDS = new Set(["phrase", "regex", "domain", "shape"]);
@@ -69,7 +70,16 @@ export function validateRules(rules: unknown): asserts rules is Rule[] {
         break;
       case "regex":
         if (typeof r.pattern !== "string" || r.pattern === "") throw new ConfigError(`rule "${id}": pattern must be a non-empty string`);
-        strings(id, "triggers", r.triggers, false);
+        if (r.triggers !== undefined || r.always !== undefined) throw new ConfigError(`rule "${id}": triggers/always were replaced by gate ("auto" extracts triggers automatically)`);
+        if (r.gate !== undefined && r.gate !== "auto" && r.gate !== "always" && r.gate !== "warm") throw new ConfigError(`rule "${id}": gate must be "auto", "always" or "warm"`);
+        try {
+          const re = new CompiledRegex(r.pattern);
+          if ((r.gate ?? "auto") === "auto" && re.literals === null)
+            throw new ConfigError(`rule "${id}": no literal of 3+ chars is required by every match of /${r.pattern}/, so it can't be gated; set gate: "always" (runs on every message) or "warm"`);
+        } catch (e) {
+          if (e instanceof RegexSyntaxError) throw new ConfigError(`rule "${id}": ${e.message}`);
+          throw e;
+        }
         if (++regexes > LIMITS.maxRegexRules) throw new ConfigError(`more than ${LIMITS.maxRegexRules} regex rules`);
         if (r.severity === "allow" && r.overrides === undefined) throw new ConfigError(`rule "${id}": allow regex rules need overrides`);
         break;

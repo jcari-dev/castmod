@@ -56,9 +56,9 @@ test("explain routes: unicode fold and empty", () => {
 test("regex ladder entries say why they ran or were skipped", () => {
   const c = new Cast({ rules: defaultRules });
   const skipped = c.explain({ text: "hello there" }).ladder.filter((s) => s.name.startsWith("regex:"));
-  assert.ok(skipped.length > 0 && skipped.every((s) => !s.ran && /no trigger/.test(s.why)));
+  assert.ok(skipped.length > 0 && skipped.every((s) => !s.ran && /cannot match/.test(s.why)));
   const ran = c.explain({ text: "dm me for promo" }).ladder.find((s) => s.name.startsWith("regex:"))!;
-  assert.ok(ran.ran && /trigger literal matched/.test(ran.why));
+  assert.ok(ran.ran && /required literal was found/.test(ran.why));
 });
 
 test("determinism: the same message sequence gives identical outputs on fresh engines", () => {

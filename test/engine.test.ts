@@ -66,19 +66,31 @@ test("domains: blocked, trusted, shorteners, unknown, suffix matching", () => {
   assert.deepEqual(c.check({ text: "version 1.2.3 and notes.txt" }).reasons, []);
 });
 
-test("regex rules are gated by triggers", () => {
-  const rules: Rule[] = [{ id: "rx", kind: "regex", severity: "review", pattern: "\\bdm me for \\w+", triggers: ["dm me"] }];
+test("regex rules: auto gate is sound (promo\\w* catches promocode)", () => {
+  const rules: Rule[] = [{ id: "rx", kind: "regex", severity: "review", pattern: "\\bdm me for promo\\w*" }];
   const c = new Cast({ rules, rate: false, repeat: false });
-  assert.equal(c.check({ text: "DM me for promo" }).verdict, "review");
+  assert.equal(c.check({ text: "DM me for promocode" }).verdict, "review");
   assert.equal(c.check({ text: "dm me later" }).verdict, "allow");
+  const e = c.explain({ text: "hello" });
+  assert.match(e.ladder.find((s) => s.name === "regex: rx")!.why, /cannot match/);
 });
 
-test("untriggered regex runs only on the warm path; always runs everywhere", () => {
-  const warm = new Cast({ rules: [{ id: "w", kind: "regex", severity: "review", pattern: "zzz" }], rate: false, repeat: false });
+test("regex gates: warm and always; ungatable patterns rejected under auto", () => {
+  const warm = new Cast({ rules: [{ id: "w", kind: "regex", severity: "review", pattern: "zzz", gate: "warm" }], rate: false, repeat: false });
   assert.equal(warm.check({ text: "zzz" }).verdict, "allow"); // plain ASCII, nothing suspicious
   assert.equal(warm.check({ text: "zzz café" }).verdict, "review"); // non-ASCII => warm
-  const always = new Cast({ rules: [{ id: "a", kind: "regex", severity: "review", pattern: "zzz", always: true }], rate: false, repeat: false });
-  assert.equal(always.check({ text: "zzz" }).verdict, "review");
+  const always = new Cast({ rules: [{ id: "a", kind: "regex", severity: "review", pattern: "\\d{6}", gate: "always" }], rate: false, repeat: false });
+  assert.equal(always.check({ text: "code 123456" }).verdict, "review");
+  assert.throws(() => new Cast({ rules: [{ id: "x", kind: "regex", severity: "review", pattern: "\\d{6}" }] }), /can't be gated/);
+  assert.throws(() => new Cast({ rules: [{ id: "x", kind: "regex", severity: "review", pattern: "(a+)+\\1" }] }), /backreferences/);
+  assert.throws(() => new Cast({ rules: [{ id: "x", kind: "regex", severity: "review", pattern: "FREE stuff" }] }), /can never match/);
+});
+
+test("ReDoS-shaped rule is harmless (linear-time engine)", () => {
+  const c = new Cast({ rules: [{ id: "evil", kind: "regex", severity: "review", pattern: "(a+)+b", gate: "always" }], rate: false, repeat: false });
+  const t0 = performance.now();
+  assert.equal(c.check({ text: "a".repeat(4000) }).verdict, "allow");
+  assert.ok(performance.now() - t0 < 200);
 });
 
 test("shape rules", () => {

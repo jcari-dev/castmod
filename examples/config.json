@@ -9,7 +9,7 @@
     { "id": "abuse.hard", "kind": "phrase", "severity": "block", "forms": ["normalized", "compact"], "patterns": ["placeholderbadword", "fakeslurone"] },
     { "id": "abuse.soft", "kind": "phrase", "severity": "review", "patterns": ["fakeinsult"] },
     { "id": "spam.bait", "kind": "phrase", "severity": "review", "score": 45, "forms": ["normalized", "compact"], "patterns": ["free followers", "cheap viewers"] },
-    { "id": "spam.dm", "kind": "regex", "severity": "review", "score": 25, "pattern": "\\b(dm|message) me for (promo|collab)\\b", "triggers": ["dm me", "message me"] },
+    { "id": "spam.dm", "kind": "regex", "severity": "review", "score": 25, "pattern": "\\b(dm|message) me for (promo|collab)\\b" },
     { "id": "ok.game_term", "kind": "phrase", "severity": "allow", "patterns": ["fakeinsult island"], "overrides": ["abuse.soft"] },
     { "id": "link.trusted", "kind": "domain", "severity": "allow", "domains": ["youtube.com", "twitch.tv"] },
     { "id": "link.blocked", "kind": "domain", "severity": "block", "domains": ["spam-domain.example"] },

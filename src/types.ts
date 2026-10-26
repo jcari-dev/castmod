@@ -90,19 +90,20 @@ export interface PhraseRule extends RuleBase {
 }
 
 /**
- * Regex over the normalized surface (lowercase words separated by single spaces).
+ * Regex over the normalized surface (lowercase words separated by single spaces), run by cast's
+ * own linear-time engine (src/regex.ts): no backtracking, so no ReDoS, same result everywhere.
  * Regex is the expensive tier, so it is gated:
- *  - `triggers`: literal phrases (normalized form, whole word). The regex runs only if one
- *    of them occurs. This is the recommended setup: near-zero cost on clean chat.
- *  - `always`: run on every message.
- *  - neither: run only on the warm path (another rule fired, or the text has links,
- *    non-ASCII, leet symbols or invisible characters).
+ *  - "auto" (default): cast extracts literals of which one must occur in every match and only
+ *    runs the regex when Aho-Corasick finds one. Sound by construction: gating never changes a
+ *    result. Patterns with no usable literal (e.g. "\\w+") are rejected under "auto".
+ *  - "always": run on every message.
+ *  - "warm": run only when something else already looked suspicious (another rule fired, or
+ *    links / non-ASCII / leet symbols / invisible characters). Can change results; opt-in.
  */
 export interface RegexRule extends RuleBase {
   kind: "regex";
   pattern: string;
-  triggers?: string[];
-  always?: boolean;
+  gate?: "auto" | "always" | "warm";
 }
 
 /** Block or flag links by domain (suffix match: "example.com" covers "a.example.com"). */

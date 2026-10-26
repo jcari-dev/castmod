@@ -1,6 +1,7 @@
 import { AhoCorasick } from "./aho.js";
 import { Behavior, FifoMap, SIG_RAID, SIG_RATE, SIG_REPEAT } from "./behavior.js";
 import { scanDomains } from "./domains.js";
+import { CompiledRegex } from "./regex.js";
 import {
   describeFeatures, FEAT_CAPS, FEAT_NON_ASCII, FEAT_CHAR_RUN, FEAT_EMPTY, FEAT_LONG, FEAT_OBFUSCATED, FEAT_PHRASE_HIT,
   FEAT_RAID, FEAT_RATE, FEAT_REGEX_RAN, FEAT_REPEAT, FEAT_TRUNCATED, FEAT_TRUSTED, FEAT_UNKNOWN_LINK,
@@ -62,7 +63,7 @@ class Compiled {
   readonly normMeta: PatternMeta[] = [];
   readonly compactAc: AhoCorasick | null;
   readonly compactMeta: PatternMeta[] = [];
-  readonly regexes: { rule: number; re: RegExp; always: boolean; gated: boolean }[] = [];
+  readonly regexes: { rule: number; re: CompiledRegex; gate: "auto" | "always" | "warm"; literals: string[] }[] = [];
   readonly domains = new Map<string, number>();
   readonly shapes: { rule: number; r: ShapeRule }[] = [];
 
@@ -96,16 +97,25 @@ class Compiled {
           break;
         }
         case "regex": {
-          const gate = this.regexes.length;
-          const triggers = r.triggers ?? [];
-          // No flags: a non-global RegExp keeps no lastIndex state, so test() is a pure function.
-          this.regexes.push({ rule: idx, re: new RegExp(r.pattern), always: r.always ?? false, gated: triggers.length > 0 });
-          for (const t of triggers) {
-            normalizer.run(t);
-            if (normalizer.normLen === 0) throw new Error(`cast: rule "${r.id}" trigger "${t}" is empty after normalization`);
-            normPats.push(normalizer.norm.slice(0, normalizer.normLen));
-            this.normMeta.push({ rule: idx, wholeWord: true, gate });
+          const g = this.regexes.length;
+          const re = new CompiledRegex(r.pattern);
+          const gate = r.gate ?? "auto";
+          // Gate literals go into the normalized automaton as substring patterns. A literal that
+          // is not stable under normalization can never occur on the normalized surface, so its
+          // branch can never match: dropping it keeps the gate sound.
+          const literals: string[] = [];
+          if (gate === "auto") {
+            for (const lit of re.literals!) {
+              // Wrapped in sentinels so edge spaces ("dm me for ") count as stable.
+              normalizer.run(`x${lit}x`);
+              if (normalizer.normString() !== `x${lit}x`) continue;
+              literals.push(lit);
+              normPats.push(Uint16Array.from(lit, (ch) => ch.charCodeAt(0)));
+              this.normMeta.push({ rule: idx, wholeWord: false, gate: g });
+            }
+            if (literals.length === 0) throw new Error(`cast config: rule "${r.id}": /${r.pattern}/ can never match the normalized surface (lowercase words separated by single spaces)`);
           }
+          this.regexes.push({ rule: idx, re, gate, literals });
           break;
         }
         case "domain":
@@ -436,26 +446,27 @@ export class Cast {
     }
     if (unknownLink) features |= FEAT_UNKNOWN_LINK;
 
-    // Regex: the expensive tier. Only when a trigger matched, the rule says always, or (rules
-    // without triggers) the warm path: something already looked suspicious.
+    // Regex: the expensive tier, linear-time engine on the normalized buffer (no string built).
+    // "auto": only when one of its required literals was found (sound); "always"; "warm": only
+    // if something already looked suspicious.
     if (c.regexes.length) {
       const warm = this.fired.length > 0 || nz.flags !== 0;
-      let s: string | null = null;
       for (let g = 0; g < c.regexes.length; g++) {
-        const { rule, re, always, gated } = c.regexes[g];
-        const run = always || (gated ? this.gateStamp[g] === this.epoch : warm);
+        const { rule, re, gate, literals } = c.regexes[g];
+        const run = gate === "always" || (gate === "auto" ? this.gateStamp[g] === this.epoch : warm);
         if (this.trace !== null)
           this.trace.regex.push({
             rule: c.rules[rule].id,
             ran: run,
-            why: always ? "rule has always: true" : gated ? (run ? "a trigger literal matched" : "no trigger literal matched") : run ? "warm path: another signal already fired" : "cold path: nothing suspicious, regex skipped",
+            why: gate === "always" ? 'gate "always": runs on every message'
+              : gate === "auto" ? (run ? "a required literal was found (auto gate)" : `none of its required literals occur (${literals.map((l) => JSON.stringify(l)).join(", ")}), so it cannot match`)
+              : run ? 'gate "warm": another signal already fired' : 'gate "warm": nothing suspicious, skipped',
           });
         if (!run) continue;
         features |= FEAT_REGEX_RAN;
-        if (s === null) s = nz.normString();
-        if (re.test(s)) {
+        if (re.test(nz.norm, nz.normLen)) {
           this.fire(rule);
-          if (this.trace !== null) this.trace.matches.push({ rule: c.rules[rule].id, stage: "regex", text: s, accepted: true, why: `regex /${re.source}/ matched the normalized surface` });
+          if (this.trace !== null) this.trace.matches.push({ rule: c.rules[rule].id, stage: "regex", text: nz.normString(), accepted: true, why: `regex /${re.source}/ matched the normalized surface` });
         }
       }
     }
