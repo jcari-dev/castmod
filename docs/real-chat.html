@@ -123,11 +123,8 @@ The flip side, stated plainly: cast now flags only <b>0.15%</b> of messages mode
 
 <h2>7. Reproduce</h2>
 <pre>npm test
-npm run eval
-cd a local data folder outside the repository
-node analyze.mjs ..\sensai\flagged.jsonl ..\sensai\nonflag.jsonl ..\sensai\result.json
-node analyze-channel.mjs ..\sensai\flagged.jsonl ..\sensai\nonflag.jsonl ..\sensai\result-channel.json</pre>
-<p class="sub">Results: <code>a local data folder outside the repository</code> (now) and <code>result-before.json</code> (first run), each with up to 400 example messages per verdict.</p>
+npm run eval</pre>
+<p>To replay the Sensai files yourself, convert them to JSONL and follow <a href="REPLAY.md">REPLAY.md</a>. The data is not included in this repository.</p>
 </main>
 </body>
 </html>
