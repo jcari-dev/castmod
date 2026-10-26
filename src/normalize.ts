@@ -14,7 +14,7 @@
  * Patterns are compiled through the same normalizer, so both sides always agree.
  */
 
-import { BMP_RLE, EXP_B64, PLANE1_RLE } from "./unicode-tables.js";
+import { BMP_RLE, EXP_B64, PLANE1_RLE, SCRIPT_BMP_RLE, SCRIPT_PLANE1_RLE } from "./unicode-tables.js";
 
 export const SPACE = 32;
 export const C_START = 1;
@@ -93,6 +93,29 @@ const PLANE1 = decodeTable(PLANE1_RLE, 0x10000);
 const EXP = varints(b64(EXP_B64));
 
 /**
+ * Script class per code point (frozen, tools/unicode-def.ts scriptClass): low 5 bits = bucket
+ * (1 latin, 2 cyrillic, 3 greek, ... 9 han, 10 kana, 11 hangul, 14 other; 0 = not a letter),
+ * bit 5 = STYLED (fullwidth / math / circled / negative letters). Used only for the "weird
+ * shape" signals, which can escalate but never block.
+ */
+function decodeRaw(rle: string): Uint8Array {
+  const t = new Uint8Array(65536);
+  const pairs = varints(b64(rle));
+  let i = 0;
+  for (let p = 0; p < pairs.length; p += 2) {
+    t.fill(pairs[p + 1], i, i + pairs[p]);
+    i += pairs[p];
+  }
+  if (i !== 65536) throw new Error("cast: corrupt script table");
+  return t;
+}
+const SCRIPT = decodeRaw(SCRIPT_BMP_RLE);
+const SCRIPT1 = decodeRaw(SCRIPT_PLANE1_RLE);
+export const A_MIXED_SCRIPT = 1; // a word mixes Latin / Cyrillic / Greek letters ("frее" with Cyrillic е)
+export const A_STYLED = 2; // 3+ styled letters (𝐟𝐫𝐞𝐞, ｆｒｅｅ, 🅵🆁🅴🅴)
+export const A_ZALGO = 4; // 3+ combining marks stacked on one character
+
+/**
  * One character of a host name, folded: lowercase a-z / 0-9 / '.' / '-', 0 if the character
  * cannot be part of a host, or -1 if it is invisible / a combining mark (skip it, keep the host). Non-ASCII goes through the same frozen FOLD table (lookalikes,
  * fullwidth) and the ideographic / fullwidth / halfwidth full stops count as dots (UTS #46).
@@ -127,6 +150,14 @@ export class Normalizer {
   upper = 0;
   /** Which path the last run() took: 0 = ASCII byte fast path, 1 = Unicode fold path. */
   route = 0;
+  /** Bitmask of script buckets seen (1 << bucket). */
+  scripts = 0;
+  /** A_* "weird shape" bits. */
+  anomaly = 0;
+  /** Most frequent non-Latin script bucket in the message (0 = none) and its letter count. */
+  foreignScript = 0;
+  foreignLetters = 0;
+  private readonly scriptCounts = new Int32Array(16);
   /**
    * The folded text hit the buffer cap before the input ended (expansion characters like U+FDFA
    * fold to 18 units each). The engine treats this exactly like an overlong input, so expansion
@@ -159,7 +190,13 @@ export class Normalizer {
       if (r.written === src.length && r.read === src.length) {
         this.route = 0;
         this.capped = false;
-        return this.scanAscii(this.bytes, r.written);
+        this.scanAscii(this.bytes, r.written);
+        // Pure ASCII: only Latin is possible and no weird shape can occur.
+        this.scripts = this.letters > 0 ? 2 : 0;
+        this.anomaly = 0;
+        this.foreignScript = 0;
+        this.foreignLetters = 0;
+        return;
       }
     }
     this.route = 1;
@@ -281,6 +318,16 @@ export class Normalizer {
     let prevKey = -1;
     let pendingDot = false; // '.' seen right after a word char; becomes a link hint if a word char follows
     let pendingColon = 0; // progress through "://"
+    // Weird-shape tracking (UTS #39 s5 mixed-script per word, styled letters, zalgo stacks).
+    const SC = SCRIPT;
+    const counts = this.scriptCounts;
+    counts.fill(0);
+    let scripts = 0;
+    let tokMask = 0; // latin / cyrillic / greek bits seen in the current word
+    let mixed = false;
+    let styled = 0;
+    let markRun = 0;
+    let zalgo = false;
 
     let i = 0;
     for (; i < src.length && n < cap && m < cap; i++) {
@@ -291,9 +338,11 @@ export class Normalizer {
       let rem = 1;
       let at = -1;
       let key: number;
+      let sc = 0;
       if (c < 128) {
         u = c;
         key = NORM[c] || c;
+        if ((c | 32) >= 97 && (c | 32) <= 122) sc = 1;
       } else {
         flags |= 1 /* F_NON_ASCII */;
         if (c >= 0xd800 && c <= 0xdfff) {
@@ -303,6 +352,7 @@ export class Normalizer {
             i++;
             if (cp < 0x20000) {
               const v = PLANE1[cp - 0x10000];
+              sc = SCRIPT1[cp - 0x10000];
               if (v >= 4) {
                 u = v - 4;
                 key = u < 128 ? NORM[u] || u : u;
@@ -312,8 +362,10 @@ export class Normalizer {
               } else if (v === 2) {
                 flags |= 8 /* F_INVISIBLE */;
                 continue;
-              } else if (v === 3) continue;
-              else {
+              } else if (v === 3) {
+                if (++markRun >= 3) zalgo = true;
+                continue;
+              } else {
                 at = -v - 1;
                 rem = EXP[at];
                 u = EXP[at + 1];
@@ -325,6 +377,7 @@ export class Normalizer {
             } else {
               u = 32; // planes 2+: CJK extensions and the like have no 16-bit unit; separator
               key = cp;
+              if (cp < 0x40000) sc = 9; // planes 2-3 are Han
             }
           } else {
             u = 32; // lone surrogate: invalid UTF-16, treat as a separator
@@ -332,6 +385,7 @@ export class Normalizer {
           }
         } else {
           const v = F[c];
+          sc = SC[c];
           if (v >= 4) {
             u = v - 4;
             key = u < 128 ? NORM[u] || u : u;
@@ -341,14 +395,25 @@ export class Normalizer {
           } else if (v === 2) {
             flags |= 8 /* F_INVISIBLE */;
             continue; // invisible: not even a separator, so "fr\u200Bee" -> "free"
-          } else if (v === 3) continue; // combining mark
-          else {
+          } else if (v === 3) {
+            if (++markRun >= 3) zalgo = true; // zalgo: marks stacked on one character
+            continue; // combining mark
+          } else {
             at = -v - 1;
             rem = EXP[at];
             u = EXP[at + 1];
             key = c;
           }
         }
+      }
+
+      markRun = 0;
+      if (sc !== 0) {
+        const b = sc & 31;
+        scripts |= 1 << b;
+        counts[b]++;
+        if (sc & 32) styled++;
+        if (b <= 3) tokMask |= 1 << b;
       }
 
       if (key === prevKey) {
@@ -398,6 +463,9 @@ export class Normalizer {
             h = Math.imul(h ^ 32, 0x01000193);
           }
           prevWord = false;
+          // End of a word: two of latin / cyrillic / greek inside one word = mixed script.
+          if ((tokMask & (tokMask - 1)) !== 0) mixed = true;
+          tokMask = 0;
         }
 
         if (cp !== 0) {
@@ -428,6 +496,14 @@ export class Normalizer {
     this.maxRun = maxRun;
     this.letters = letters;
     this.upper = upper;
+    if ((tokMask & (tokMask - 1)) !== 0) mixed = true;
+    this.scripts = scripts;
+    this.anomaly = (mixed ? A_MIXED_SCRIPT : 0) | (styled >= 3 ? A_STYLED : 0) | (zalgo ? A_ZALGO : 0);
+    let fb = 0;
+    let fc = 0;
+    for (let b = 2; b < 15; b++) if (counts[b] > fc) (fb = b), (fc = counts[b]);
+    this.foreignScript = fb;
+    this.foreignLetters = fc;
   }
 
   normString(): string {

@@ -22,10 +22,15 @@ export const FEAT_TRUSTED = 1 << 14; // trusted sender: behaviour and link penal
 export const FEAT_RATE = 1 << 15; // over the rate limit / cooling down
 export const FEAT_REPEAT = 1 << 16; // repeated the same message
 export const FEAT_RAID = 1 << 17; // part of a raid / copypasta wave
+export const FEAT_UNUSUAL_SCRIPT = 1 << 18; // main script is rare in this channel (behaviour; = SIG_UNUSUAL_SCRIPT << 15)
+export const FEAT_MIXED_SCRIPT = 1 << 19; // a word mixes Latin / Cyrillic / Greek letters
+export const FEAT_STYLED = 1 << 20; // 3+ styled letters (fullwidth, math, circled, negative)
+export const FEAT_ZALGO = 1 << 21; // 3+ combining marks stacked on one character
 
 export const FEATURE_NAMES: readonly string[] = [
   "non_ascii", "link_hint", "leet_symbol", "invisible", "caps", "char_run", "long", "empty", "truncated",
   "phrase_hit", "obfuscated", "unknown_link", "regex_ran", "", "trusted", "rate", "repeat", "raid",
+  "unusual_script", "mixed_script", "styled", "zalgo",
 ];
 
 /** Bitmask -> names, for logs and explain output. */

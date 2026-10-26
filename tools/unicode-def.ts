@@ -71,3 +71,41 @@ export function fold(cp: number): Fold {
   }
   return { units: out, invisible: false };
 }
+
+/**
+ * Script bucket per code point, for the "weird shape" signals (UTS #39 section 5 mixed-script
+ * detection, plus a per-channel script profile). Only letters and digits get a script; everything
+ * else is 0 (Common). Bit 5 (STYLED) marks compatibility-only letter forms: fullwidth, math
+ * alphanumerics, circled / squared / negative letters, superscripts... text people rarely type by
+ * accident. Buckets are a FIXED list: cast never grows language lists, it only notices shape.
+ */
+export const SCRIPT_BUCKETS = ["common", "latin", "cyrillic", "greek", "armenian", "arabic", "hebrew", "indic", "seasian", "han", "kana", "hangul", "georgian", "ethiopic", "other"] as const;
+export const STYLED = 0x20;
+const SCRIPT_RE: [number, RegExp][] = [
+  [1, /\p{Script=Latin}/u],
+  [2, /\p{Script=Cyrillic}/u],
+  [3, /\p{Script=Greek}/u],
+  [4, /\p{Script=Armenian}/u],
+  [5, /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}]/u],
+  [6, /\p{Script=Hebrew}/u],
+  [7, /[\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u],
+  [8, /[\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u],
+  [9, /[\p{Script=Han}\p{Script=Bopomofo}]/u],
+  [10, /[\p{Script=Hiragana}\p{Script=Katakana}]/u],
+  [11, /\p{Script=Hangul}/u],
+  [12, /\p{Script=Georgian}/u],
+  [13, /\p{Script=Ethiopic}/u],
+];
+export function scriptClass(cp: number): number {
+  const o = override(cp);
+  if (o) return 1 | STYLED; // regional indicators, negative circled/squared letters
+  const ch = String.fromCodePoint(cp);
+  if (!/[\p{L}\p{N}]/u.test(ch)) return 0;
+  // Compatibility-only mapping to ASCII letters/digits (NFKD changes it, NFD does not) = styled.
+  const nfkd = ch.normalize("NFKD");
+  const styled = cp >= 128 && nfkd !== ch.normalize("NFD") && /^[A-Za-z0-9]+$/.test(nfkd.replace(/[\p{Mn}\p{Me}]/gu, "")) ? STYLED : 0;
+  if (styled) return 1 | STYLED;
+  if (cp < 128) return /[A-Za-z]/.test(ch) ? 1 : 0; // ASCII digits are Common
+  for (const [b, re] of SCRIPT_RE) if (re.test(ch)) return b;
+  return /\p{Script=Common}|\p{Script=Inherited}/u.test(ch) ? 0 : 14;
+}

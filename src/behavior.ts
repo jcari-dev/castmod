@@ -133,6 +133,8 @@ class ChannelState {
   /** Cached forward weight and the time it was computed for (reused within WEIGHT_TICK_MS). */
   w = 1;
   wAt: number;
+  /** Forward-decayed weight of messages containing each script bucket (channel script profile). */
+  readonly scriptW = new Float64Array(16);
   constructor(now: number, k: number) {
     this.created = now;
     this.landmark = now;
@@ -156,6 +158,7 @@ class ChannelState {
     this.count.fill(0);
     this.err.fill(0);
     this.door.fill(-1);
+    this.scriptW.fill(0);
     this.slotOf.clear();
     return this;
   }
@@ -164,6 +167,8 @@ class ChannelState {
 export const SIG_RATE = 1;
 export const SIG_REPEAT = 2;
 export const SIG_RAID = 4;
+/** The message's main script is rare in this channel (e.g. a Cyrillic-heavy line in an English stream). */
+export const SIG_UNUSUAL_SCRIPT = 8;
 
 /** Minimum normalized length for channel-wide raid detection ("W", "gg", "LUL" floods are normal chat). */
 const RAID_MIN_LEN = 12;
@@ -207,11 +212,15 @@ export class Behavior {
   private readonly halfLife: number;
   private readonly ln2PerMs: number;
   private readonly k: number;
+  private readonly channelsOn: boolean;
+  private readonly unusualOn: boolean;
+  private readonly unusualShare: number;
+  private readonly minForeign: number;
   // The last evicted state objects, recycled for the next new user / channel (no allocation churn).
   private spareUser: UserState | undefined;
   private spareChannel: ChannelState | undefined;
 
-  constructor(rate: RateConfig | null, repeat: RepeatConfig | null, maxKeys: number) {
+  constructor(rate: RateConfig | null, repeat: RepeatConfig | null, maxKeys: number, unusual: { share: number; minLetters: number } | null = null) {
     this.users = new ClockMap(maxKeys);
     this.channels = new ClockMap(Math.max(1024, maxKeys >> 4));
     this.rateOn = rate !== null;
@@ -233,13 +242,20 @@ export class Behavior {
     // Enough slots that any line above raidShare must be in the table (Space-Saving guarantee:
     // every item with frequency > total / K is tracked); 4x headroom, clamped to [32, 128].
     this.k = Math.min(128, Math.max(32, Math.ceil(4 / this.raidShare)));
+    this.unusualOn = unusual !== null;
+    this.unusualShare = unusual?.share ?? 0.02;
+    this.minForeign = unusual?.minLetters ?? 3;
+    this.channelsOn = this.repeatOn || this.unusualOn;
   }
 
   /**
    * Records one message and returns a SIG_* bitmask. `hash` must be a small non-negative int.
    * `command`: the raw text starts with "!" (bot command) -> never counted toward a raid.
    */
-  observe(userId: string | undefined, channelId: string | undefined, hash: number, normLen: number, now: number, newUser: boolean | undefined, command: boolean): number {
+  observe(
+    userId: string | undefined, channelId: string | undefined, hash: number, normLen: number, now: number,
+    newUser: boolean | undefined, command: boolean, scripts: number, foreignScript: number, foreignLetters: number,
+  ): number {
     let sig = 0;
     let total = 0;
     if (userId !== undefined) {
@@ -255,17 +271,21 @@ export class Behavior {
       if (this.rateOn && !this.take(u, t)) sig |= SIG_RATE;
       if (this.repeatOn && normLen >= this.minLen && this.repeat(u, hash, t) > this.userMax) sig |= SIG_REPEAT;
     }
-    if (this.repeatOn && channelId !== undefined && this.raid(channelId, hash, command ? 0 : normLen, now)) {
-      const isNew = newUser ?? (userId === undefined || total <= this.newUserMessages);
-      if (isNew) sig |= SIG_RAID;
+    if (this.channelsOn && channelId !== undefined) {
+      const r = this.raid(channelId, hash, command ? 0 : normLen, now, scripts, foreignScript, foreignLetters);
+      if (r & 1) {
+        const isNew = newUser ?? (userId === undefined || total <= this.newUserMessages);
+        if (isNew) sig |= SIG_RAID;
+      }
+      if (r & 2) sig |= SIG_UNUSUAL_SCRIPT;
     }
     return sig;
   }
 
   /** Trusted senders skip behaviour checks but still count toward channel volume, so their
    *  messages dilute the share of a hostile copypasta instead of being invisible. */
-  observeVolume(channelId: string | undefined, now: number): void {
-    if (this.repeatOn && channelId !== undefined) this.raid(channelId, 0, 0, now);
+  observeVolume(channelId: string | undefined, now: number, scripts: number): void {
+    if (this.channelsOn && channelId !== undefined) this.raid(channelId, 0, 0, now, scripts, 0, 0);
   }
 
   /** A platform-announced raid (e.g. Twitch USERNOTICE msg-id=raid): no raid signals in this
@@ -322,7 +342,15 @@ export class Behavior {
     return c;
   }
 
-  private raid(channelId: string, h: number, normLen: number, now: number): boolean {
+  /**
+   * Channel bookkeeping for one message. Returns bits: 1 = raid-like (caller applies the new-account
+   * gate), 2 = the message's main script is unusual for this channel. The script profile is the
+   * same forward-decayed weighting as the raid table: share of recent messages containing each
+   * script bucket. Unusual = main non-Latin script with >= minLetters letters and a share below
+   * unusualShare, after the channel's cold start and outside a friendly-raid grace period. A
+   * bilingual channel learns its second script within a few messages and stops escalating it.
+   */
+  private raid(channelId: string, h: number, normLen: number, now: number, scripts: number, fb: number, fl: number): number {
     const c = this.channel(channelId, now);
     if (now < c.last) now = c.last; // monotonic per channel
     c.last = now;
@@ -344,12 +372,20 @@ export class Behavior {
         c.count[i] *= f;
         c.err[i] *= f;
       }
+      for (let b = 0; b < 16; b++) c.scriptW[b] *= f;
       c.landmark += shift * this.halfLife;
       w = c.w = Math.exp((now - c.landmark) * this.ln2PerMs);
       c.wAt = now;
     }
+    let out = 0;
+    const warm = now - c.created >= this.windowMs && now >= c.graceUntil;
+    if (this.unusualOn && fb !== 0 && fl >= this.minForeign && warm && c.total > 0 && c.scriptW[fb] / c.total < this.unusualShare) out = 2;
     c.total += w;
-    if (normLen < RAID_MIN_LEN) return false;
+    if (scripts !== 0) {
+      if (scripts === 2) c.scriptW[1] += w; // ASCII / Latin only: the common case
+      else for (let b = 1; b < 15; b++) if ((scripts >> b) & 1) c.scriptW[b] += w;
+    }
+    if (!this.repeatOn || normLen < RAID_MIN_LEN) return out;
 
     let slot = c.slotOf.get(h);
     if (slot === undefined) {
@@ -358,7 +394,7 @@ export class Behavior {
       const d = h & (DOOR_SIZE - 1);
       if (c.door[d] !== h) {
         c.door[d] = h;
-        return false;
+        return out;
       }
       if (c.used < c.hash.length) slot = c.used++;
       else {
@@ -373,10 +409,10 @@ export class Behavior {
       c.slotOf.set(h, slot);
     }
     c.count[slot] += w;
-    if (now - c.created < this.windowMs || now < c.graceUntil) return false;
+    if (!warm) return out;
     const lower = c.count[slot] - c.err[slot];
     // Decayed count at `now` = forward weight / w (both thresholds use the lower bound).
-    return lower / w > this.channelMax && lower / c.total > this.raidShare;
+    return lower / w > this.channelMax && lower / c.total > this.raidShare ? out | 1 : out;
   }
 
   /** For tests / metrics. */

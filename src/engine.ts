@@ -1,14 +1,14 @@
 import { AhoCorasick } from "./aho.js";
-import { Behavior, ClockMap, SIG_RAID, SIG_RATE, SIG_REPEAT } from "./behavior.js";
+import { Behavior, ClockMap, SIG_RAID, SIG_RATE, SIG_REPEAT, SIG_UNUSUAL_SCRIPT } from "./behavior.js";
 import { scanDomains } from "./domains.js";
 import { TABLES_SHA256, UNICODE_VERSION } from "./unicode-tables.js";
 import { CompiledRegex } from "./regex.js";
 import {
   describeFeatures, FEAT_CAPS, FEAT_NON_ASCII, FEAT_CHAR_RUN, FEAT_EMPTY, FEAT_LONG, FEAT_OBFUSCATED, FEAT_PHRASE_HIT,
-  FEAT_RAID, FEAT_RATE, FEAT_REGEX_RAN, FEAT_REPEAT, FEAT_TRUNCATED, FEAT_TRUSTED, FEAT_UNKNOWN_LINK,
+  FEAT_MIXED_SCRIPT, FEAT_RAID, FEAT_RATE, FEAT_REGEX_RAN, FEAT_REPEAT, FEAT_STYLED, FEAT_TRUNCATED, FEAT_TRUSTED, FEAT_UNKNOWN_LINK, FEAT_ZALGO,
 } from "./features.js";
-import { C_END, C_START, F_LINK, Normalizer, SPACE } from "./normalize.js";
-import type { CastConfig, ChatMessage, CheckResult, ExplainMatch, ExplainResult, LadderStep, Rule, Severity, ShapeRule, Verdict } from "./types.js";
+import { A_MIXED_SCRIPT, A_STYLED, A_ZALGO, C_END, C_START, F_LINK, Normalizer, SPACE } from "./normalize.js";
+import type { AnomalyAction, CastConfig, ChatMessage, CheckResult, ExplainMatch, ExplainResult, LadderStep, Rule, Severity, ShapeRule, Verdict } from "./types.js";
 import { asciiLower, validateConfig, validateRules } from "./validate.js";
 
 // Allow rules suppress the rules they name instead of subtracting points (explicit overrides).
@@ -50,6 +50,10 @@ interface Content {
   normLen: number;
   /** Content-level feature bits (FEAT_* up to FEAT_REGEX_RAN). */
   features: number;
+  /** Script info for the channel profile (pure function of the text, so cacheable). */
+  scripts: number;
+  foreignScript: number;
+  foreignLetters: number;
 }
 
 /** Explain-mode recorder. null on the normal paths, so tracing costs one null check per match. */
@@ -189,6 +193,7 @@ export class Cast {
   private readonly clock: () => number;
   private readonly overlongEscalate: boolean;
   private readonly maxAutomatonBytes: number;
+  private readonly anomaly: { mixedScript: AnomalyAction; styled: AnomalyAction; zalgo: AnomalyAction; unusualScript: AnomalyAction };
   private readonly semantic: object;
 
   // Per-check scratch. Rules fire at most once per message: stamp[rule] === epoch means fired.
@@ -258,7 +263,10 @@ export class Cast {
     this.cache = cacheSize > 0 ? new ClockMap(cacheSize) : null;
     const rate = config.rate === undefined ? DEFAULT_RATE : config.rate || null;
     const repeat = config.repeat === undefined ? DEFAULT_REPEAT : config.repeat || null;
-    this.behavior = rate || repeat ? new Behavior(rate, repeat, config.maxTrackedKeys ?? 100_000) : null;
+    const a = config.anomaly ?? {};
+    this.anomaly = { mixedScript: a.mixedScript ?? "escalate", styled: a.styled ?? "escalate", zalgo: a.zalgo ?? "escalate", unusualScript: a.unusualScript ?? "escalate" };
+    const unusual = this.anomaly.unusualScript === "off" ? null : { share: a.unusualShare ?? 0.02, minLetters: a.minForeignLetters ?? 3 };
+    this.behavior = rate || repeat || unusual ? new Behavior(rate, repeat, config.maxTrackedKeys ?? 100_000, unusual) : null;
     this.rateScore = rate ? rate.score : 0;
     this.repeatScore = repeat ? repeat.score : 0;
     this.raidScore = repeat ? repeat.raidScore ?? 40 : 0;
@@ -350,20 +358,24 @@ export class Cast {
     let features = content.features;
 
     let score = content.score;
+    let forceEscalate = false;
     const trusted = msg.trusted === true;
     if (reasons !== null && content.reasons.length) for (const r of content.reasons) reasons.push(r);
 
     if (trusted) {
       features |= FEAT_TRUSTED;
-      this.behavior?.observeVolume(boundId(msg.channelId), this.now(msg));
+      this.behavior?.observeVolume(boundId(msg.channelId), this.now(msg), content.scripts);
     } else {
       if (content.unknownLink) {
         score += this.unknownLinkScore;
         if (reasons !== null) reasons.push("link.unknown");
       }
       if (this.behavior !== null) {
-        const sig = this.behavior.observe(boundId(msg.userId), boundId(msg.channelId), content.hash, content.normLen, this.now(msg), msg.newUser, text.charCodeAt(0) === 33 /* ! */);
-        if (sig !== 0) score += this.applySignals(sig, reasons);
+        const sig = this.behavior.observe(boundId(msg.userId), boundId(msg.channelId), content.hash, content.normLen, this.now(msg), msg.newUser, text.charCodeAt(0) === 33 /* ! */, content.scripts, content.foreignScript, content.foreignLetters);
+        if (sig !== 0) {
+          score += this.applySignals(sig, reasons);
+          if (sig & SIG_UNUSUAL_SCRIPT && this.anomaly.unusualScript === "escalate") forceEscalate = true;
+        }
         features |= sig * FEAT_RATE; // SIG_RATE/REPEAT/RAID are bits 0-2; FEAT_RATE/REPEAT/RAID are consecutive
       }
     }
@@ -371,7 +383,8 @@ export class Cast {
     score = this.capBehaviorOnly(content, score);
     this.lastScore = score;
     this.lastFeatures = features;
-    return this.resolve(content, score);
+    const v = this.resolve(content, score);
+    return forceEscalate && v === "allow" ? "escalate" : v;
   }
 
   /**
@@ -399,6 +412,7 @@ export class Cast {
       add += this.raidScore;
       if (reasons !== null) reasons.push("behavior.raid");
     }
+    if (sig & SIG_UNUSUAL_SCRIPT && reasons !== null && this.anomaly.unusualScript !== "off") reasons.push("behavior.unusual_script");
     return add;
   }
 
@@ -566,7 +580,21 @@ export class Cast {
       reasons.push("input.truncated");
       if (floor === FLOOR_NONE) floor = FLOOR_ESCALATE;
     }
-    return { score, floor, unknownLink, reasons, hash: nz.hash(), normLen: nz.normLen, features };
+    // Weird-shape signals: escalate-only (never block), not suppressible by allow rules.
+    const an = nz.anomaly;
+    if (an !== 0) {
+      const sig = (bit: number, feat: number, action: AnomalyAction, id: string) => {
+        if ((an & bit) === 0 || action === "off") return;
+        features |= feat;
+        if (reasons === EMPTY) reasons = [];
+        reasons.push(id);
+        if (action === "escalate" && floor === FLOOR_NONE) floor = FLOOR_ESCALATE;
+      };
+      sig(A_MIXED_SCRIPT, FEAT_MIXED_SCRIPT, this.anomaly.mixedScript, "shape.mixed_script");
+      sig(A_STYLED, FEAT_STYLED, this.anomaly.styled, "shape.styled");
+      sig(A_ZALGO, FEAT_ZALGO, this.anomaly.zalgo, "shape.zalgo");
+    }
+    return { score, floor, unknownLink, reasons, hash: nz.hash(), normLen: nz.normLen, features, scripts: nz.scripts, foreignScript: nz.foreignScript, foreignLetters: nz.foreignLetters };
   }
 
   /**
@@ -596,6 +624,7 @@ export class Cast {
     let features = content.features;
     const trusted = msg.trusted === true;
     const ladder: LadderStep[] = [];
+    let forceEscalateExplain = false;
     const step = (level: number, name: string, ran: boolean, why: string) => ladder.push({ level, name, ran, why });
 
     const cached = this.cache !== null && text.length <= CACHE_MAX_KEY && this.cache.get(text) !== undefined;
@@ -633,8 +662,9 @@ export class Cast {
       if (this.behavior === null) step(14, "behaviour (rate / repeat / raid)", false, "rate and repeat both disabled in config");
       else if (!opts.observe) step(14, "behaviour (rate / repeat / raid)", false, "explain is side-effect free by default; pass { observe: true } to record and evaluate behaviour");
       else {
-        const sig = this.behavior.observe(boundId(msg.userId), boundId(msg.channelId), content.hash, content.normLen, this.now(msg), msg.newUser, text.charCodeAt(0) === 33);
+        const sig = this.behavior.observe(boundId(msg.userId), boundId(msg.channelId), content.hash, content.normLen, this.now(msg), msg.newUser, text.charCodeAt(0) === 33, content.scripts, content.foreignScript, content.foreignLetters);
         score += this.applySignals(sig, reasons);
+        if (sig & SIG_UNUSUAL_SCRIPT && this.anomaly.unusualScript === "escalate") forceEscalateExplain = true;
         features |= sig * FEAT_RATE;
         step(14, "behaviour (rate / repeat / raid)", true, sig === 0 ? "no behaviour signal" : `signals: ${describeFeatures(sig * FEAT_RATE).join(", ")}`);
       }
@@ -643,8 +673,9 @@ export class Cast {
     const capped = this.capBehaviorOnly(content, score);
     const capNote = capped !== score ? ` (behaviour-only total ${score} capped to ${capped}: blocks must trace to a content rule)` : "";
     score = capped;
-    const verdict = this.resolve(content, score);
-    const decision =
+    const resolved = this.resolve(content, score);
+    const verdict = forceEscalateExplain && resolved === "allow" ? "escalate" : resolved;
+    const decision = verdict !== resolved ? "escalate: the message's main script is rare in this channel (unusual_script); the AI tier decides" :
       content.floor === FLOOR_BLOCK ? `block: a block-severity rule fired (${reasons.filter((r) => c.rules.find((x) => x.id === r)?.severity === "block").join(", ")})`
         : score >= this.block ? `block: score ${score} >= block threshold ${this.block}`
         : content.floor === FLOOR_ESCALATE ? `escalate: ${reasons.includes("input.truncated") ? "input longer than maxInputLength (overlong: escalate)" : "an escalate-severity rule fired and no allow rule suppressed it"}${capNote}`

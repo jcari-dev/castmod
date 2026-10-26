@@ -147,6 +147,17 @@ export function validateConfig(cfg: unknown): asserts cfg is CastConfig {
     const v = cfg[f];
     if (v !== undefined && !(Number.isSafeInteger(v) && (v as number) >= (f === "cacheSize" ? 0 : 1))) throw new ConfigError(`${f} must be a ${f === "cacheSize" ? "non-negative" : "positive"} integer`);
   }
+  if (cfg.anomaly !== undefined) {
+    if (!isObj(cfg.anomaly)) throw new ConfigError("anomaly must be an object");
+    for (const k of ["mixedScript", "styled", "zalgo", "unusualScript"] as const) {
+      const v = cfg.anomaly[k];
+      if (v !== undefined && v !== "escalate" && v !== "log" && v !== "off") throw new ConfigError(`anomaly.${k} must be "escalate", "log" or "off"`);
+    }
+    const s = cfg.anomaly.unusualShare;
+    if (s !== undefined && !(typeof s === "number" && s > 0 && s < 1)) throw new ConfigError("anomaly.unusualShare must be between 0 and 1");
+    const m = cfg.anomaly.minForeignLetters;
+    if (m !== undefined && !(Number.isInteger(m) && (m as number) >= 1)) throw new ConfigError("anomaly.minForeignLetters must be a positive integer");
+  }
   if (cfg.overlong !== undefined && cfg.overlong !== "escalate" && cfg.overlong !== "scan-prefix") throw new ConfigError('overlong must be "escalate" or "scan-prefix"');
   if (cfg.clock !== undefined && typeof cfg.clock !== "function") throw new ConfigError("clock must be a function");
 }

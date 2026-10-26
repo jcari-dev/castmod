@@ -169,12 +169,35 @@ export interface RepeatConfig {
   minLen?: number;
 }
 
+/** What a "weird shape" signal does: escalate (default) to the AI tier, log a reason only, or off. */
+export type AnomalyAction = "escalate" | "log" | "off";
+
+/**
+ * "Weird shape" signals: cast doesn't understand the text, it only notices it is shaped unusually
+ * and refuses to wave it through cheaply. They can escalate, never block (docs/SCOPE.md).
+ */
+export interface AnomalyConfig {
+  /** A word mixing Latin / Cyrillic / Greek letters ("frее" with Cyrillic е). UTS #39 s5. */
+  mixedScript?: AnomalyAction;
+  /** 3+ styled letters: fullwidth, math alphanumerics, circled / negative letters. */
+  styled?: AnomalyAction;
+  /** Combining marks stacked 3+ deep on one character. */
+  zalgo?: AnomalyAction;
+  /** The message's main script is rare in this channel (needs channelId). */
+  unusualScript?: AnomalyAction;
+  /** "Rare" = below this share of recent channel messages. Default 0.02. */
+  unusualShare?: number;
+  /** Minimum letters of the foreign script before it counts. Default 3. */
+  minForeignLetters?: number;
+}
+
 export interface CastConfig {
   rules: Rule[];
   thresholds?: { escalate: number; block: number };
   /** Score for a link to a domain no rule mentions. Default 15. */
   unknownLinkScore?: number;
   rate?: RateConfig | false;
+  anomaly?: AnomalyConfig;
   repeat?: RepeatConfig | false;
   /** Content-verdict cache size (keyed by raw text; a text is admitted the 2nd time it is seen). 0 disables. Default 16384. */
   cacheSize?: number;
