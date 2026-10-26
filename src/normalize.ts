@@ -343,6 +343,7 @@ export class Normalizer {
     let tokMask = 0; // latin / cyrillic / greek bits seen in the current word
     let mixed = false;
     let styled = 0;
+    let wide = 0; // styled letters that are fullwidth ASCII (U+FF01-FF5E)
     let markRun = 0;
     let zalgo = false;
 
@@ -429,7 +430,12 @@ export class Normalizer {
         const b = sc & 31;
         scripts |= 1 << b;
         counts[b]++;
-        if (sc & 32) styled++;
+        // A run of one styled character (ｗｗｗｗ = "lol", ８８８ = clapping) spells nothing; count
+        // it once.
+        if (sc & 32 && key !== prevKey) {
+          styled++;
+          if (c >= 0xff01 && c <= 0xff5e) wide++;
+        }
         if (b <= 3) tokMask |= 1 << b;
       }
 
@@ -515,6 +521,9 @@ export class Normalizer {
     this.upper = upper;
     if ((tokMask & (tokMask - 1)) !== 0) mixed = true;
     this.scripts = scripts;
+    // CJK keyboards type fullwidth letters and digits as ordinary text (ｗｗｗ, ８８８, ＣＭ), so next
+    // to han / kana / hangul they are not a disguise and do not count as styled.
+    if ((scripts & ((1 << 9) | (1 << 10) | (1 << 11))) !== 0) styled -= wide;
     this.anomaly = (mixed ? A_MIXED_SCRIPT : 0) | (styled >= 3 ? A_STYLED : 0) | (zalgo ? A_ZALGO : 0);
     let fb = 0;
     let fc = 0;

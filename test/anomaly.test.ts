@@ -62,3 +62,16 @@ test("unusual script needs a warm channel and enough foreign letters", () => {
   for (let t = 0; t < 60_000; t += 300) c.verdictOf({ text: `english chat ${t}`, userId: `u${t % 9}`, channelId: "new", timestamp: T0 + t });
   assert.equal(c.verdictOf({ text: "ok да", userId: "a", channelId: "new", timestamp: T0 + 60_000 }), "allow"); // 2 letters < 3
 });
+
+test("real-chat regressions: CJK fullwidth, ideographic stops, flag emoji and hype are not escalated", () => {
+  // Every line below was escalated by the first real-chat replay (docs/real-chat.html).
+  const c = content();
+  for (const text of ["ｗｗｗｗ", "ＣＭ入ったｗ", "２ｐｃつよ", "８８８８８８８８８８８８８８８８", "今日も。。。", "oh。。。", "congrats on 1mill 🇵🇭🇵🇭😁👍🥳", "NOOOOOOOOOOOOOOOO", "SLEEP STREAM LET'S GOOOOOOOOOOOOOOOOOO"]) {
+    const r = c.check({ text });
+    assert.equal(r.verdict, "allow", `${text}: ${r.reasons}`);
+  }
+  // Without CJK around it, fullwidth is still a disguise; and folding still sees through flags.
+  assert.equal(c.check({ text: "ｆｒｅｅ ｆｏｌｌｏｗｅｒｓ" }).verdict, "escalate");
+  assert.ok(c.check({ text: "ｈｅｌｌｏ ｃｈａｔ" }).reasons.includes("shape.styled"));
+  assert.ok(c.check({ text: "🇫🇷🇪🇪 followers" }).reasons.includes("spam.engagement_bait"));
+});

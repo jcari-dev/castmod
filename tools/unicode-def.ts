@@ -97,8 +97,11 @@ const SCRIPT_RE: [number, RegExp][] = [
   [13, /\p{Script=Ethiopic}/u],
 ];
 export function scriptClass(cp: number): number {
-  const o = override(cp);
-  if (o) return 1 | STYLED; // regional indicators, negative circled/squared letters
+  // Regional indicators are flag emoji (🇵🇭) far more often than a disguise, and 。 is
+  // punctuation: neither is a letter shape (real-chat replay, docs/real-chat.html). They still
+  // fold for matching, so 🇫🇷🇪🇪 still hits "free".
+  if ((cp >= 0x1f1e6 && cp <= 0x1f1ff) || cp === 0x3002 || cp === 0xff61) return 0;
+  if (override(cp)) return 1 | STYLED; // negative circled/squared letters
   const ch = String.fromCodePoint(cp);
   if (!/[\p{L}\p{N}]/u.test(ch)) return 0;
   // Compatibility-only mapping to ASCII letters/digits (NFKD changes it, NFD does not) = styled.

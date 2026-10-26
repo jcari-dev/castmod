@@ -13,7 +13,9 @@ export const defaultRules: Rule[] = [
   { id: "link.trusted", kind: "domain", severity: "allow", domains: ["youtube.com", "youtu.be", "twitch.tv", "clips.twitch.tv", "discord.com", "github.com", "wikipedia.org"] },
   { id: "link.shortener", kind: "domain", severity: "escalate", score: 35, domains: ["bit.ly", "tinyurl.com", "t.co", "is.gd", "cutt.ly"] },
   { id: "link.blocked", kind: "domain", severity: "block", domains: ["spam-domain.example", "free-nitro.example", "steamcommunity-gift.example"] },
-  { id: "shape.char_flood", kind: "shape", severity: "log", score: 20, maxRepeatedRun: 12 },
-  { id: "shape.caps", kind: "shape", severity: "log", score: 15, maxCapsRatio: 0.85 },
+  // Shape scores are sized so hype ("NOOOOOOOOOOOOO", flood + caps = 25) stays under the escalate
+  // threshold (30) on its own; any two shapes with a wall of text, or a shape plus content, escalate.
+  { id: "shape.char_flood", kind: "shape", severity: "log", score: 15, maxRepeatedRun: 12 },
+  { id: "shape.caps", kind: "shape", severity: "log", score: 10, maxCapsRatio: 0.85 },
   { id: "shape.wall_of_text", kind: "shape", severity: "log", score: 20, maxLength: 500 },
 ];
