@@ -1,19 +1,29 @@
 # castmod
 
-Deterministic chat moderation for high-volume live chat: Twitch, YouTube Live, Discord, or anything else that sees a lot of messages.
+**An ultra-cheap, deterministic pre-AI moderation filter** for high-volume live chat: Twitch, YouTube Live, Discord, or anything else that sees a lot of messages.
+- cast decides the obvious cases in microseconds (`allow` / `block`).
+- It hands only the ambiguous ones to an AI (`escalate`).
+
+On a simulated live stream, **98% of messages are decided without the AI, so it needs about 53× fewer AI calls**, while letting zero known-bad messages through and blocking zero clean ones ([reports/accuracy.md](reports/accuracy.md)).
 - TypeScript, **zero runtime dependencies**, Node 20+.
 - Single-digit microseconds per message on one core.
 - The same answer for the same input on every machine.
 - A reason for every decision.
 
-Every path is justified in [docs/DESIGN.md](docs/DESIGN.md).
+What cast does and deliberately doesn't do is in [docs/SCOPE.md](docs/SCOPE.md). Every path is justified in [docs/DESIGN.md](docs/DESIGN.md).
 
 ```ts
-import { Cast, defaultRules } from "castmod";
+import { Cast, Tier0, defaultRules, openAiModerator } from "castmod";
 
 const cast = new Cast({ rules: defaultRules });
 cast.check({ text: "FR33 f.o.l.l.o.w.e.r.s", userId: "u1", channelId: "c1", timestamp: Date.now() });
-// { verdict: "review", score: 45, reasons: ["spam.engagement_bait"], features: 1542 }
+// { verdict: "escalate", score: 45, reasons: ["spam.engagement_bait"], features: 1542 }
+
+// cast first, AI only for escalations (batched, deduped, budgeted per channel):
+const tier0 = new Tier0(cast, { ai: openAiModerator({ apiKey: process.env.OPENAI_API_KEY! }), budgetPerMinute: 60 });
+await tier0.moderate({ text: "never send btc to strangers", channelId: "c1" });
+// { verdict: "allow", decidedBy: "ai", castVerdict: "escalate", ... }
+
 cast.explain({ text: "p l a c e h o l d e r b a d w o r d" });
 // every cost-ladder level (ran / skipped and why), every match, surfaces, decision, fingerprint
 ```
@@ -49,7 +59,7 @@ text ─► L0 exact cache (doorkeeper-admitted, CLOCK) ────────
      ─► L9 links: only if link-shaped; linear host scanner with folded lookalikes
      ─► L11 regex: only if one of its required literals occurred (linear-time engine, no ReDoS)
      ─► behaviour: rate + cooldown, repeat ring, raid heavy-hitters (Space-Saving + forward decay)
-     ─► resolver: severity floors, explicit allow overrides, score thresholds ─► allow | review | block
+     ─► resolver: severity floors, explicit allow overrides, score thresholds ─► allow | escalate | block
 ```
 
 Highlights (details and evidence in [DESIGN.md](docs/DESIGN.md)):
@@ -61,16 +71,16 @@ Highlights (details and evidence in [DESIGN.md](docs/DESIGN.md)):
 - **Word boundaries on both surfaces.** "p l a c e…" matches, but "free subscription" doesn't match "free subs", and a term buried inside a longer word doesn't fire.
 - **cast's own regex engine** (a Thompson NFA). It runs in linear time for every pattern, so `(a+)+b` is harmless. Literals are extracted automatically, so a regex only runs when it could match.
 - **Behaviour that doesn't punish normal chat.** Hype trains, friendly raids (`noteRaid`, or tmi's `raided` event), `!enter` giveaways, thank-you chains and emote combos are 0% flagged in simulation. Bot raids, flooders and repeaters are caught.
-- **Explicit overrides.** An allow rule suppresses only the rules it names, and behaviour signals alone can review but never block.
+- **Explicit overrides.** An allow rule suppresses only the rules it names. Floods and duplicates are throttled (`block`), raids and weird shapes go to the AI (`escalate`), and fuzzy behaviour signals alone never block.
 
 ## Rules
 
 JSON or TypeScript. Invalid configs fail loudly at load, naming the rule and field. See [examples/config.json](examples/config.json) and [src/types.ts](src/types.ts).
 
 ```jsonc
-{ "id": "spam.bait", "kind": "phrase", "severity": "review", "score": 45,
-  "forms": ["normalized", "compact"], "compactSeverity": "review", "patterns": ["free followers"] }
-{ "id": "spam.dm", "kind": "regex", "severity": "review", "pattern": "\\bdm me for (promo|collab)\\b" }  // gate: auto
+{ "id": "spam.bait", "kind": "phrase", "severity": "escalate", "score": 45,
+  "forms": ["normalized", "compact"], "compactSeverity": "escalate", "patterns": ["free followers"] }
+{ "id": "spam.dm", "kind": "regex", "severity": "escalate", "pattern": "\\bdm me for (promo|collab)\\b" }  // gate: auto
 { "id": "ok.game", "kind": "phrase", "severity": "allow", "patterns": ["fakeinsult island"], "overrides": ["abuse.soft"] }
 { "id": "link.blocked", "kind": "domain", "severity": "block", "domains": ["spam-domain.example"] }
 { "id": "shape.caps", "kind": "shape", "severity": "log", "score": 15, "maxCapsRatio": 0.85 }
