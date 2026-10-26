@@ -17,7 +17,7 @@ export class AhoCorasick {
   private readonly outStart: Int32Array;
   private readonly outIds: Int32Array;
 
-  constructor(patterns: ArrayLike<number>[]) {
+  constructor(patterns: ArrayLike<number>[], maxBytes = 64 * 1048576) {
     this.patternCount = patterns.length;
     this.patternLen = new Int32Array(patterns.length);
 
@@ -30,61 +30,73 @@ export class AhoCorasick {
     this.classOf = classOf;
     this.k = k;
 
-    // Trie.
-    const children: Int32Array[] = [new Int32Array(k).fill(-1)];
-    const outs: number[][] = [[]];
+    // Trie with sparse children (first-child / next-sibling lists in flat arrays): a k-wide row per
+    // node would make the build itself the memory peak (and crash on huge rule sets).
+    let label: number[] = [0];
+    const child: number[] = [-1];
+    const sibling: number[] = [-1];
+    const ownOut: number[][] = [[]];
     patterns.forEach((p, id) => {
       this.patternLen[id] = p.length;
       if (p.length === 0) return;
       let s = 0;
       for (let i = 0; i < p.length; i++) {
         const c = classOf[p[i]];
-        let nx = children[s][c];
+        let nx = child[s];
+        while (nx !== -1 && label[nx] !== c) nx = sibling[nx];
         if (nx === -1) {
-          nx = children.length;
-          children.push(new Int32Array(k).fill(-1));
-          outs.push([]);
-          children[s][c] = nx;
+          nx = label.length;
+          label.push(c);
+          child.push(-1);
+          sibling.push(child[s]);
+          ownOut.push([]);
+          child[s] = nx;
         }
         s = nx;
       }
-      outs[s].push(id);
+      ownOut[s].push(id);
     });
+    const states = label.length;
 
-    // BFS: failure links folded straight into a full transition table.
-    const states = children.length;
+    // Budget check BEFORE allocating the dense table (states x classes x 4 bytes).
+    const bytes = states * k * 4;
+    if (bytes > maxBytes || states * k * 2 > 0x7fffffff)
+      throw new Error(`cast config: rule set needs a ${(bytes / 1048576).toFixed(1)} MB automaton (${states} states x ${k} character classes), over the ${(maxBytes / 1048576).toFixed(0)} MB budget (maxAutomatonBytes)`);
+
+    // Number states in BFS order (root = 0): shallow states, where nearly every scan step lands,
+    // end up adjacent in memory (cache locality; BurntSushi/aho-corasick DESIGN.md).
+    const order = new Int32Array(states);
+    const newId = new Int32Array(states);
+    let qt = 1;
+    for (let qh = 0; qh < qt; qh++) {
+      for (let nx = child[order[qh]]; nx !== -1; nx = sibling[nx]) order[qt++] = nx;
+    }
+    for (let i = 0; i < states; i++) newId[order[i]] = i;
+
+    // Failure links folded straight into a full transition table, in BFS order.
     const delta = new Int32Array(states * k);
     const fail = new Int32Array(states);
-    const queue = new Int32Array(states);
-    let qh = 0;
-    let qt = 0;
-    for (let c = 0; c < k; c++) {
-      const nx = children[0][c];
-      if (nx === -1) delta[c] = 0;
-      else {
-        delta[c] = nx;
-        fail[nx] = 0;
-        queue[qt++] = nx;
-      }
-    }
-    while (qh < qt) {
-      const s = queue[qh++];
-      const f = fail[s];
-      if (outs[f].length) outs[s] = outs[s].concat(outs[f]);
-      for (let c = 0; c < k; c++) {
-        const nx = children[s][c];
-        if (nx === -1) delta[s * k + c] = delta[f * k + c];
+    const outs: number[][] = new Array(states);
+    const row = new Int32Array(k);
+    for (let i = 0; i < states; i++) {
+      const old = order[i];
+      const f = fail[i];
+      outs[i] = i === 0 || outs[f].length === 0 ? ownOut[old] : ownOut[old].concat(outs[f]);
+      row.fill(-1);
+      for (let nx = child[old]; nx !== -1; nx = sibling[nx]) row[label[nx]] = newId[nx];
+      const base = i * k;
+      for (let c = 1; c < k; c++) {
+        const nx = row[c];
+        if (nx === -1) delta[base + c] = i === 0 ? 0 : delta[f * k + c];
         else {
-          delta[s * k + c] = nx;
-          fail[nx] = delta[f * k + c];
-          queue[qt++] = nx;
+          delta[base + c] = nx;
+          fail[nx] = i === 0 ? 0 : delta[f * k + c];
         }
       }
+      // Class 0 (characters in no pattern) always resets to root: delta[base] stays 0.
     }
-    // Class 0 (characters in no pattern) always resets to root.
-    for (let s = 0; s < states; s++) delta[s * k] = 0;
+    label = [];
 
-    if (states * k * 2 > 0x7fffffff) throw new Error("cast: rule set too large for one automaton");
     for (let i = 0; i < delta.length; i++) {
       const nx = delta[i];
       delta[i] = ((nx * k) << 1) | (outs[nx].length ? 1 : 0);

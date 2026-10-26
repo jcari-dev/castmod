@@ -67,7 +67,7 @@ class Compiled {
   readonly domains = new Map<string, number>();
   readonly shapes: { rule: number; r: ShapeRule }[] = [];
 
-  constructor(rules: Rule[], normalizer: Normalizer) {
+  constructor(rules: Rule[], normalizer: Normalizer, maxAutomatonBytes: number) {
     const ids = new Set<string>();
     const normPats: Uint16Array[] = [];
     const compactPats: Uint16Array[] = [];
@@ -140,8 +140,8 @@ class Compiled {
       }
       this.rules[i].targets = [...t].sort((a, b) => a - b);
     });
-    this.normAc = normPats.length ? new AhoCorasick(normPats) : null;
-    this.compactAc = compactPats.length ? new AhoCorasick(compactPats) : null;
+    this.normAc = normPats.length ? new AhoCorasick(normPats, maxAutomatonBytes) : null;
+    this.compactAc = compactPats.length ? new AhoCorasick(compactPats, maxAutomatonBytes) : null;
   }
 }
 
@@ -173,6 +173,7 @@ export class Cast {
   private readonly raidScore: number;
   private readonly clock: () => number;
   private readonly overlongReview: boolean;
+  private readonly maxAutomatonBytes: number;
 
   // Per-check scratch. Rules fire at most once per message: stamp[rule] === epoch means fired.
   private stamp = new Uint32Array(0);
@@ -187,6 +188,9 @@ export class Cast {
   // Match callbacks, created once (no per-message closure allocation).
   private readonly onNorm = (id: number, end: number): void => {
     const m = this.c.normMeta[id];
+    // Already matched on this surface: nothing new to learn (bounds callbacks for nested
+    // patterns like x, xx, xxx on "xxxx..." to one accepted hit per rule per surface).
+    if (m.gate === -1 && this.normStamp[m.rule] === this.epoch && this.trace === null) return;
     const start = end - this.c.normAc!.patternLen[id];
     let ok = true;
     if (m.wholeWord) {
@@ -204,6 +208,7 @@ export class Cast {
   };
   private readonly onCompact = (id: number, end: number): void => {
     const m = this.c.compactMeta[id];
+    if (this.compactStamp[m.rule] === this.epoch && this.trace === null) return;
     const start = end - this.c.compactAc!.patternLen[id];
     const cf = this.normalizer.compactFlags;
     const ok = !m.wholeWord || ((cf[start] & C_START) !== 0 && (cf[end - 1] & C_END) !== 0);
@@ -224,6 +229,7 @@ export class Cast {
     validateConfig(config);
     this.maxInput = config.maxInputLength ?? 4096;
     this.overlongReview = (config.overlong ?? "review") === "review";
+    this.maxAutomatonBytes = config.maxAutomatonBytes ?? 64 * 1048576;
     this.normalizer = new Normalizer(this.maxInput);
     const cacheSize = config.cacheSize ?? 16_384;
     this.cache = cacheSize > 0 ? new ClockMap(cacheSize) : null;
@@ -243,7 +249,7 @@ export class Cast {
   /** Compile a new rule set and swap it in. Throws (keeping the old rules) if the new set is invalid. */
   reload(rules: Rule[]): void {
     validateRules(rules);
-    const next = new Compiled(rules, this.normalizer);
+    const next = new Compiled(rules, this.normalizer, this.maxAutomatonBytes);
     this.c = next;
     const n = next.rules.length;
     this.stamp = new Uint32Array(n);

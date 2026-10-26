@@ -137,7 +137,7 @@ export function validateConfig(cfg: unknown): asserts cfg is CastConfig {
     if (r.newUserMessages !== undefined) positive("repeat.newUserMessages", r.newUserMessages, true);
     if (r.minLen !== undefined && !(Number.isInteger(r.minLen) && (r.minLen as number) >= 0)) throw new ConfigError("repeat.minLen must be a non-negative integer");
   } else if (cfg.repeat !== undefined && cfg.repeat !== false) throw new ConfigError("repeat must be an object or false");
-  for (const f of ["cacheSize", "maxInputLength", "maxTrackedKeys"] as const) {
+  for (const f of ["cacheSize", "maxInputLength", "maxTrackedKeys", "maxAutomatonBytes"] as const) {
     const v = cfg[f];
     if (v !== undefined && !(Number.isSafeInteger(v) && (v as number) >= (f === "cacheSize" ? 0 : 1))) throw new ConfigError(`${f} must be a ${f === "cacheSize" ? "non-negative" : "positive"} integer`);
   }

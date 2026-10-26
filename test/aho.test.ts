@@ -52,3 +52,17 @@ test("any() and early stop", () => {
   a.scan(enc("xxxx"), 4, () => ++n === 2);
   assert.equal(n, 2);
 });
+
+test("memory budget: oversized rule sets fail early with a clear error", () => {
+  const r = new Rng(5);
+  const word = () => Array.from({ length: 12 }, () => String.fromCharCode(0x400 + r.int(200))).join("");
+  const pats = Array.from({ length: 20_000 }, word).map(enc);
+  assert.throws(() => new AhoCorasick(pats, 4 * 1048576), /MB automaton .* over the 4 MB budget/);
+});
+
+test("BFS state order keeps results identical (differential vs naive on many patterns)", () => {
+  const r = new Rng(77);
+  const patterns = Array.from({ length: 500 }, () => Array.from({ length: 1 + r.int(6) }, () => "abcdef"[r.int(6)]).join(""));
+  const text = Array.from({ length: 3000 }, () => "abcdefg "[r.int(8)]).join("");
+  assert.deepEqual(ac(patterns, text), naive(patterns, text));
+});

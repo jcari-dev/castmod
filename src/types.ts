@@ -173,6 +173,8 @@ export interface CastConfig {
    * just scans the prefix.
    */
   overlong?: "review" | "scan-prefix";
+  /** Memory budget per phrase automaton; a rule set that needs more is rejected at load. Default 64 MB. */
+  maxAutomatonBytes?: number;
   /** Max tracked users / channels before oldest are evicted. Default 100_000. */
   maxTrackedKeys?: number;
   /**
