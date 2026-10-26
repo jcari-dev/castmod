@@ -16,7 +16,8 @@
     "cast": "dist/src/cli.js"
   },
   "files": [
-    "dist"
+    "dist/src",
+    "README.md"
   ],
   "engines": {
     "node": ">=20"

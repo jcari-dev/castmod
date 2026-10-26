@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { readFileSync, watch } from "node:fs";
 import { createInterface } from "node:readline";
 import { defaultRules } from "./defaults.js";
 import { Cast } from "./engine.js";
@@ -11,25 +11,34 @@ const USAGE = `cast <command> [options]
   check <text...>         moderate one message and print the result
   explain <text...>       explain mode: cost-ladder trace, matches, surfaces, decision
   stdin                   moderate JSONL ({"text":...}) or plain lines from stdin, print JSONL
-  serve [--port 8787]     HTTP API (POST /v1/check, POST /v1/batch)
+  serve                   HTTP API (/v1/check, /v1/batch, /v1/explain, /v1/raid, /healthz, /metrics)
 
   --config <file.json>    CastConfig JSON (rules, thresholds, ...). Default: built-in placeholder rules.
+  --port <n>              serve: port (default 8787)
+  --watch                 serve: reload rules when the config file changes (keeps old rules on error)
 `;
 
-function arg(name: string): string | undefined {
-  const i = process.argv.indexOf(name);
-  return i === -1 ? undefined : process.argv[i + 1];
-}
+const VALUE_FLAGS = new Set(["--config", "--port"]);
+const argv = process.argv.slice(2);
+const flag = (name: string): string | undefined => {
+  const i = argv.indexOf(name);
+  return i === -1 ? undefined : argv[i + 1];
+};
+const positional = argv.filter((a, i) => !a.startsWith("--") && !VALUE_FLAGS.has(argv[i - 1]));
 
 function loadConfig(): CastConfig {
-  const file = arg("--config");
+  const file = flag("--config");
   if (!file) return { rules: defaultRules };
   const raw = JSON.parse(readFileSync(file, "utf8")) as CastConfig | Rule[];
   return Array.isArray(raw) ? { rules: raw } : raw;
 }
 
-const [cmd, ...rest] = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && !all[i - 1]?.startsWith("--"));
-const cast = new Cast(loadConfig());
+const [cmd, ...rest] = positional;
+// stdin replays: messages without a timestamp reuse the last one seen (a logical clock), so the
+// same input file always gives the same output (no wall-clock dependence).
+let lastTs = 0;
+const config = loadConfig();
+const cast = new Cast(cmd === "stdin" ? { ...config, clock: () => lastTs } : config);
 
 switch (cmd) {
   case "check":
@@ -48,13 +57,38 @@ switch (cmd) {
       } catch {
         msg = { text: line };
       }
+      if (typeof msg.timestamp === "number") lastTs = msg.timestamp;
       process.stdout.write(JSON.stringify({ text: msg.text, ...cast.check(msg) }) + "\n");
     });
     break;
   }
   case "serve": {
-    const port = Number(arg("--port") ?? 8787);
-    createHttpServer(cast).listen(port, () => console.log(`cast listening on http://localhost:${port}`));
+    const port = Number(flag("--port") ?? 8787);
+    const server = createHttpServer(cast);
+    server.listen(port, () => console.log(`cast listening on http://localhost:${port} (${cast.fingerprint})`));
+    const file = flag("--config");
+    if (argv.includes("--watch") && file) {
+      let timer: NodeJS.Timeout | undefined;
+      watch(file, () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          try {
+            cast.reload(loadConfig().rules);
+            console.log(`rules reloaded (${cast.fingerprint}); restart to apply non-rule settings`);
+          } catch (e) {
+            console.error(`reload failed, keeping previous rules: ${(e as Error).message}`);
+          }
+        }, 200); // editors write files in several steps; debounce
+      });
+    }
+    // Graceful shutdown: stop accepting, let in-flight requests finish, then exit.
+    const stop = () => {
+      server.close(() => process.exit(0));
+      server.closeIdleConnections();
+      setTimeout(() => process.exit(0), 5_000).unref();
+    };
+    process.on("SIGTERM", stop);
+    process.on("SIGINT", stop);
     break;
   }
   default:
