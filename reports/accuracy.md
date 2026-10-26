@@ -1,6 +1,6 @@
 # Cast accuracy report
 
-seed 1337, 33900 samples. Generated 2026-10-26T16:56:08.441Z.
+seed 1337, 33900 samples. Generated 2026-10-26T17:06:56.955Z.
 
 | metric | value |
 |---|---|
