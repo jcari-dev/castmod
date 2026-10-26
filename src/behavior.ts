@@ -35,12 +35,14 @@ export class ClockMap<K, V> {
     this.ref[slot] = 1;
     return this.vals[slot];
   }
-  set(k: K, v: V): void {
+  /** Inserts or updates; returns the evicted value (if any) so callers can recycle it. */
+  set(k: K, v: V): V | undefined {
     const existing = this.index.get(k);
     if (existing !== undefined) {
       this.vals[existing] = v;
-      return;
+      return undefined;
     }
+    let evicted: V | undefined;
     let slot: number;
     if (this.used < this.cap) slot = this.used++;
     else {
@@ -53,11 +55,13 @@ export class ClockMap<K, V> {
       slot = this.hand;
       this.hand = this.hand + 1 === this.cap ? 0 : this.hand + 1;
       this.index.delete(this.keys[slot]!);
+      evicted = this.vals[slot];
     }
     this.keys[slot] = k;
     this.vals[slot] = v;
     this.ref[slot] = 0;
     this.index.set(k, slot);
+    return evicted;
   }
   clear(): void {
     this.index.clear();
@@ -85,6 +89,17 @@ class UserState {
     this.tokens = tokens;
     this.last = now;
   }
+  /** Reuse an evicted object instead of allocating (churn of one-shot accounts is the common case). */
+  reset(tokens: number, now: number): this {
+    this.tokens = tokens;
+    this.last = now;
+    this.penaltyUntil = 0;
+    this.total = 0;
+    this.h0 = this.h1 = this.h2 = this.h3 = -1;
+    this.n0 = this.n1 = this.n2 = this.n3 = 0;
+    this.t0 = this.t1 = this.t2 = this.t3 = 0;
+    return this;
+  }
 }
 
 /**
@@ -101,7 +116,7 @@ class UserState {
  * attacker could trigger to erase a raid in progress).
  */
 class ChannelState {
-  readonly created: number;
+  created: number;
   landmark: number;
   last: number;
   /** Forward-decayed total weight of all messages. */
@@ -126,6 +141,23 @@ class ChannelState {
     this.hash = new Int32Array(k).fill(-1);
     this.count = new Float64Array(k);
     this.err = new Float64Array(k);
+  }
+  /**
+   * Reuse an evicted channel's tables instead of allocating ~3 KB per new channel: under channel
+   * churn (many small channels, few slots) allocation and GC dominated (soak: 447k msgs/s).
+   */
+  reset(now: number): this {
+    this.created = this.landmark = this.last = this.wAt = now;
+    this.total = 0;
+    this.w = 1;
+    this.used = 0;
+    this.graceUntil = 0;
+    this.hash.fill(-1);
+    this.count.fill(0);
+    this.err.fill(0);
+    this.door.fill(-1);
+    this.slotOf.clear();
+    return this;
   }
 }
 
@@ -175,6 +207,9 @@ export class Behavior {
   private readonly halfLife: number;
   private readonly ln2PerMs: number;
   private readonly k: number;
+  // The last evicted state objects, recycled for the next new user / channel (no allocation churn).
+  private spareUser: UserState | undefined;
+  private spareChannel: ChannelState | undefined;
 
   constructor(rate: RateConfig | null, repeat: RepeatConfig | null, maxKeys: number) {
     this.users = new ClockMap(maxKeys);
@@ -210,8 +245,8 @@ export class Behavior {
     if (userId !== undefined) {
       let u = this.users.get(userId);
       if (u === undefined) {
-        u = new UserState(this.burst, now);
-        this.users.set(userId, u);
+        u = this.spareUser !== undefined ? this.spareUser.reset(this.burst, now) : new UserState(this.burst, now);
+        this.spareUser = this.users.set(userId, u);
       }
       // Monotonic per user: platform events can arrive out of order; never let time run
       // backwards (an earlier timestamp would otherwise refill the bucket a second time).
@@ -281,8 +316,8 @@ export class Behavior {
   private channel(channelId: string, now: number): ChannelState {
     let c = this.channels.get(channelId);
     if (c === undefined) {
-      c = new ChannelState(now, this.k);
-      this.channels.set(channelId, c);
+      c = this.spareChannel !== undefined ? this.spareChannel.reset(now) : new ChannelState(now, this.k);
+      this.spareChannel = this.channels.set(channelId, c);
     }
     return c;
   }
