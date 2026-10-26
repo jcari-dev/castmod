@@ -15,10 +15,13 @@ const USAGE = `cast <command> [options]
 
   --config <file.json>    CastConfig JSON (rules, thresholds, ...). Default: built-in placeholder rules.
   --port <n>              serve: port (default 8787)
+  --host <addr>           serve: bind address (default 127.0.0.1; use 0.0.0.0 to expose deliberately)
+  --token <secret>        serve: require "Authorization: Bearer <secret>" for /v1/raid (or CAST_TOKEN env)
+  --max-connections <n>   serve: connection cap (default 256)
   --watch                 serve: reload rules when the config file changes (keeps old rules on error)
 `;
 
-const VALUE_FLAGS = new Set(["--config", "--port"]);
+const VALUE_FLAGS = new Set(["--config", "--port", "--host", "--token", "--max-connections"]);
 const argv = process.argv.slice(2);
 const flag = (name: string): string | undefined => {
   const i = argv.indexOf(name);
@@ -64,8 +67,9 @@ switch (cmd) {
   }
   case "serve": {
     const port = Number(flag("--port") ?? 8787);
-    const server = createHttpServer(cast);
-    server.listen(port, () => console.log(`cast listening on http://localhost:${port} (${cast.fingerprint})`));
+    const host = flag("--host") ?? "127.0.0.1";
+    const server = createHttpServer(cast, { token: flag("--token") ?? process.env.CAST_TOKEN, maxConnections: Number(flag("--max-connections") ?? 256) });
+    server.listen(port, host, () => console.log(`cast listening on http://${host}:${port} (${cast.fingerprint})`));
     const file = flag("--config");
     if (argv.includes("--watch") && file) {
       let timer: NodeJS.Timeout | undefined;

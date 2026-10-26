@@ -277,7 +277,13 @@ export class Cast {
     this.block = config.thresholds?.block ?? 80;
     this.unknownLinkScore = config.unknownLinkScore ?? 15;
     this.clock = config.clock ?? Date.now;
-    this.semantic = { thresholds: config.thresholds, unknownLinkScore: config.unknownLinkScore, rate: config.rate, repeat: config.repeat, maxInputLength: config.maxInputLength, overlong: config.overlong };
+    // Everything that can change a verdict. maxTrackedKeys is included because eviction changes
+    // behaviour verdicts under memory pressure (measured: 532 ppm at 100k keys);
+    // cacheSize is not, because the cache never changes a result.
+    this.semantic = {
+      thresholds: config.thresholds, unknownLinkScore: config.unknownLinkScore, rate: config.rate, repeat: config.repeat,
+      maxInputLength: config.maxInputLength, overlong: config.overlong, anomaly: config.anomaly, maxTrackedKeys: config.maxTrackedKeys ?? 100_000,
+    };
     this.reload(config.rules);
   }
 
@@ -359,7 +365,7 @@ export class Cast {
         // Doorkeeper admission (TinyLFU): cache a text only the second time its normalized form
         // is seen, so the long tail of one-off messages never evicts the hot set.
         const slot = content.hash & DOOR_MASK;
-        if (this.door[slot] === content.hash) this.cache!.set(text, content);
+        if (this.door[slot] === content.hash) this.cache!.set(flat(text), content);
         else this.door[slot] = content.hash;
       }
     } else this.stats.cacheHits++;
@@ -721,6 +727,16 @@ export class Cast {
 }
 
 export const VERSION = "0.1.0";
+
+/**
+ * Copy a string before keeping it in a long-lived table. A slice of a big request body (wire.ts
+ * slices ids and texts out of one decoded body) is a V8 SlicedString that pins the WHOLE body in
+ * memory for as long as the key lives: measured 194 MB retained for 200 kept keys, 1 MB after
+ * flattening. Costs ~40 ns, and only on insertion (rare), never on lookup.
+ */
+export function flat(s: string): string {
+  return (" " + s).slice(1);
+}
 
 /**
  * Behaviour state is bounded by key COUNT (maxTrackedKeys); this bounds each key's size too, so

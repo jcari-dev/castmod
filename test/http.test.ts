@@ -16,7 +16,7 @@ test("HTTP API: check, batch, explain, raid, healthz, metrics, errors", async ()
   try {
     const one = await post("/v1/check", { text: "pl4ceholderb4dword", user_id: "u" });
     assert.equal(one.body.verdict, "block");
-    assert.equal(typeof one.body.latency_us, "number");
+    assert.equal(one.body.latency_us, undefined); // deterministic responses: no wall-clock fields
 
     const batch = await post("/v1/batch", { messages: [{ text: "hi" }, { text: "bit.ly/x" }, { nope: 1 }] });
     assert.deepEqual((batch.body.results as { verdict?: string; error?: string }[]).map((r) => r.verdict ?? r.error), ["allow", "escalate", "expected {text: string}"]);

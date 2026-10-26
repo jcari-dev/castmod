@@ -1,5 +1,8 @@
 import type { RateConfig, RepeatConfig } from "./types.js";
 
+/** See engine.ts flat(): copy before storing so a key never pins a request body. */
+const flat = (s: string): string => (" " + s).slice(1);
+
 /**
  * Bounded map with CLOCK / second-chance eviction (SIEVE-style insertion: new entries start
  * unreferenced; Zhang et al., NSDI 2024). O(1) per operation, at most 8 probes per eviction.
@@ -262,7 +265,7 @@ export class Behavior {
       let u = this.users.get(userId);
       if (u === undefined) {
         u = this.spareUser !== undefined ? this.spareUser.reset(this.burst, now) : new UserState(this.burst, now);
-        this.spareUser = this.users.set(userId, u);
+        this.spareUser = this.users.set(flat(userId), u);
       }
       // Monotonic per user: platform events can arrive out of order; never let time run
       // backwards (an earlier timestamp would otherwise refill the bucket a second time).
@@ -337,7 +340,7 @@ export class Behavior {
     let c = this.channels.get(channelId);
     if (c === undefined) {
       c = this.spareChannel !== undefined ? this.spareChannel.reset(now) : new ChannelState(now, this.k);
-      this.spareChannel = this.channels.set(channelId, c);
+      this.spareChannel = this.channels.set(flat(channelId), c);
     }
     return c;
   }
