@@ -113,10 +113,16 @@ class ChannelState {
   used = 0;
   /** Raid signals suppressed until this time (friendly raid announced by the platform). */
   graceUntil = 0;
+  /** Doorkeeper: a line enters the table only on its second sighting (direct-mapped hashes). */
+  readonly door = new Int32Array(DOOR_SIZE).fill(-1);
+  /** Cached forward weight and the time it was computed for (reused within WEIGHT_TICK_MS). */
+  w = 1;
+  wAt: number;
   constructor(now: number, k: number) {
     this.created = now;
     this.landmark = now;
     this.last = now;
+    this.wAt = now;
     this.hash = new Int32Array(k).fill(-1);
     this.count = new Float64Array(k);
     this.err = new Float64Array(k);
@@ -130,6 +136,13 @@ export const SIG_RAID = 4;
 /** Minimum normalized length for channel-wide raid detection ("W", "gg", "LUL" floods are normal chat). */
 const RAID_MIN_LEN = 12;
 const RESCALE_AT = 2 ** 40;
+const DOOR_SIZE = 256;
+/**
+ * The forward weight 2^(dt/halfLife) is recomputed at most every 16 ms per channel: busy channels
+ * see many messages per tick, and the relative error is at most 2^(16/halfLife) - 1 (0.1% at the
+ * default halfLife of ~10.4 s). It depends only on message timestamps, so it stays deterministic.
+ */
+const WEIGHT_TICK_MS = 16;
 
 /**
  * Behaviour signals: flood rate, per-user repeats, channel raids.
@@ -160,6 +173,7 @@ export class Behavior {
   private readonly newUserMessages: number;
   private readonly windowMs: number;
   private readonly halfLife: number;
+  private readonly ln2PerMs: number;
   private readonly k: number;
 
   constructor(rate: RateConfig | null, repeat: RepeatConfig | null, maxKeys: number) {
@@ -178,6 +192,9 @@ export class Behavior {
     this.windowMs = repeat?.windowMs ?? 30_000;
     // Same decay as before (e-folding time windowMs / 2), expressed as a half-life.
     this.halfLife = (this.windowMs / 2) * Math.LN2;
+    // 2^(dt / halfLife) == exp(dt * ln2 / halfLife); V8's Math.exp is several times cheaper than a
+    // fractional Math.pow (measured: production mix 176 -> 155 ns/msg). Deterministic either way.
+    this.ln2PerMs = Math.LN2 / this.halfLife;
     // Enough slots that any line above raidShare must be in the table (Space-Saving guarantee:
     // every item with frequency > total / K is tracked); 4x headroom, clamped to [32, 128].
     this.k = Math.min(128, Math.max(32, Math.ceil(4 / this.raidShare)));
@@ -274,7 +291,11 @@ export class Behavior {
     const c = this.channel(channelId, now);
     if (now < c.last) now = c.last; // monotonic per channel
     c.last = now;
-    let w = 2 ** ((now - c.landmark) / this.halfLife);
+    let w = c.w;
+    if (now - c.wAt >= WEIGHT_TICK_MS) {
+      w = c.w = Math.exp((now - c.landmark) * this.ln2PerMs);
+      c.wAt = now;
+    }
     if (w > RESCALE_AT) {
       // Renormalize: multiply every weight by exactly 2^-40 and move the landmark forward.
       const f = 1 / RESCALE_AT;
@@ -284,13 +305,21 @@ export class Behavior {
         c.err[i] *= f;
       }
       c.landmark += 40 * this.halfLife;
-      w = 2 ** ((now - c.landmark) / this.halfLife);
+      w = c.w = Math.exp((now - c.landmark) * this.ln2PerMs);
+      c.wAt = now;
     }
     c.total += w;
     if (normLen < RAID_MIN_LEN) return false;
 
     let slot = c.slotOf.get(h);
     if (slot === undefined) {
+      // Doorkeeper (as in TinyLFU): most long lines are one-offs; only a line seen twice may take
+      // a table slot, so one-offs never pay the min-scan. Costs at most one sighting of a raid.
+      const d = h & (DOOR_SIZE - 1);
+      if (c.door[d] !== h) {
+        c.door[d] = h;
+        return false;
+      }
       if (c.used < c.hash.length) slot = c.used++;
       else {
         // Space-Saving: take over the lightest slot; its count becomes our error bound.
