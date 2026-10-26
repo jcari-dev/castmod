@@ -5,6 +5,7 @@ import { defaultRules } from "./defaults.js";
 import { Cast } from "./engine.js";
 import { createHttpServer } from "./http.js";
 import { superviseShards } from "./shard.js";
+import { createStreamServer } from "./stream.js";
 import type { CastConfig, Rule } from "./types.js";
 
 const USAGE = `cast <command> [options]
@@ -19,12 +20,14 @@ const USAGE = `cast <command> [options]
   --host <addr>           serve: bind address (default 127.0.0.1; use 0.0.0.0 to expose deliberately)
   --token <secret>        serve: require "Authorization: Bearer <secret>" for /v1/raid (or CAST_TOKEN env)
   --max-connections <n>   serve: connection cap (default 256)
+  --stream-port <n>       serve: also accept persistent NDJSON / TSV streams on this TCP port
+  --socket <path>         serve: also accept streams on a local socket / Windows named pipe
   --shards <n>            serve: run n shard processes on ports port..port+n-1, routed by channel
                           (use CastClient or shardFor() to route); crashed shards restart
   --watch                 serve: reload rules when the config file changes (keeps old rules on error)
 `;
 
-const VALUE_FLAGS = new Set(["--config", "--port", "--host", "--token", "--max-connections", "--shards"]);
+const VALUE_FLAGS = new Set(["--config", "--port", "--host", "--token", "--max-connections", "--shards", "--stream-port", "--socket"]);
 const argv = process.argv.slice(2);
 const flag = (name: string): string | undefined => {
   const i = argv.indexOf(name);
@@ -98,6 +101,11 @@ switch (cmd) {
     const host = flag("--host") ?? "127.0.0.1";
     const server = createHttpServer(cast, { token: flag("--token") ?? process.env.CAST_TOKEN, maxConnections: Number(flag("--max-connections") ?? 256) });
     server.listen(port, host, () => console.log(`cast listening on http://${host}:${port} (${cast.fingerprint})`));
+    const streamOpts = { token: flag("--token") ?? process.env.CAST_TOKEN, maxConnections: Number(flag("--max-connections") ?? 256) };
+    const sp = flag("--stream-port");
+    if (sp) createStreamServer(cast, streamOpts).listen(Number(sp), host, () => console.log(`cast stream on tcp://${host}:${sp}`));
+    const sock = flag("--socket");
+    if (sock) createStreamServer(cast, streamOpts).listen(sock, () => console.log(`cast stream on ${sock}`));
     const file = flag("--config");
     if (argv.includes("--watch") && file) {
       let timer: NodeJS.Timeout | undefined;

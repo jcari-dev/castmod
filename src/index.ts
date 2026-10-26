@@ -7,6 +7,8 @@ export { presets } from "./presets.js";
 export { CastClient } from "./client.js";
 export { shardFor, jumpHash, fnv1a64 } from "./shard.js";
 export { encodeTsv, parseTsv } from "./wire.js";
+export { createStreamServer } from "./stream.js";
+export { createHttpServer } from "./http.js";
 export { Tier0, openAiModerator, perspectiveModerator } from "./tier0.js";
 export type { AiDecision, AiModerator, AiRequest, Tier0Options, Tier0Result } from "./tier0.js";
 export { ConfigError } from "./validate.js";

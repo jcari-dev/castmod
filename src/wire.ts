@@ -60,30 +60,31 @@ function tab(b: Uint8Array, i: number, limit: number): number {
 }
 
 /**
- * Parses and validates a whole TSV body BEFORE any message is moderated, so a malformed request
- * never half-applies behaviour state. Every scan is bounded; any violation throws WireError naming
- * the record.
+ * Parses TSV records from buf[pos..n). Returns the messages and where parsing stopped. With
+ * final = true (HTTP bodies) a trailing partial record is an error; with final = false (streams)
+ * it is left for the next chunk. Every scan is bounded; any malformed record throws WireError.
  */
-export function parseTsv(buf: Buffer): TsvBatch {
+export function parseRecords(buf: Buffer, pos: number, base: number | undefined, final: boolean, firstRecord = 0, stopByte = -1): { messages: ChatMessage[]; next: number } {
   const n = buf.length;
   // Decode once: ASCII bodies are one latin1 string (byte offsets = char offsets). Bodies with
   // UTF-8 also use latin1 for the framing; only texts that contain bytes >= 0x80 are re-decoded.
   const ascii = isAscii(buf);
   const s = buf.toString("latin1");
-  const nl = buf.indexOf(10);
-  if (nl === -1) throw new WireError("missing header line (<base_ms> or -)");
-  let base: number | undefined;
-  if (!(nl === 1 && buf[0] === 45 /* - */)) {
-    base = digits(buf, 0, nl);
-    if (base < 0) throw new WireError("header must be a base timestamp in ms or -");
-  }
   const messages: ChatMessage[] = [];
-  let pos = nl + 1;
-  let rec = 0;
+  let rec = firstRecord;
   while (pos < n) {
+    if (buf[pos] === stopByte) break; // stream control line (e.g. "T<base>" rebase)
     const where = () => `record ${rec}`;
+    // A partial record in a stream: fields not complete yet. (Bounded lookahead keeps this O(1).)
+    const incomplete = () => {
+      if (final) throw new WireError(`${where()}: truncated record`);
+      return true;
+    };
     const t1 = tab(buf, pos, Math.min(n, pos + 3));
-    if (t1 === -1) throw new WireError(`${where()}: bad flags field`);
+    if (t1 === -1) {
+      if (n - pos < 3 && incomplete()) break;
+      throw new WireError(`${where()}: bad flags field`);
+    }
     let trusted = false;
     let newUser = false;
     for (let i = pos; i < t1; i++) {
@@ -92,13 +93,25 @@ export function parseTsv(buf: Buffer): TsvBatch {
       else throw new WireError(`${where()}: flags may only contain t and n`);
     }
     const t2 = tab(buf, t1 + 1, Math.min(n, t1 + 2 + MAX_ID));
-    if (t2 === -1) throw new WireError(`${where()}: user id missing or longer than ${MAX_ID} bytes`);
+    if (t2 === -1) {
+      if (n - t1 - 1 <= MAX_ID && incomplete()) break;
+      throw new WireError(`${where()}: user id missing or longer than ${MAX_ID} bytes`);
+    }
     const t3 = tab(buf, t2 + 1, Math.min(n, t2 + 2 + MAX_ID));
-    if (t3 === -1) throw new WireError(`${where()}: channel id missing or longer than ${MAX_ID} bytes`);
+    if (t3 === -1) {
+      if (n - t2 - 1 <= MAX_ID && incomplete()) break;
+      throw new WireError(`${where()}: channel id missing or longer than ${MAX_ID} bytes`);
+    }
     const t4 = tab(buf, t3 + 1, Math.min(n, t3 + 18));
-    if (t4 === -1) throw new WireError(`${where()}: bad dt field`);
+    if (t4 === -1) {
+      if (n - t3 - 1 < 18 && incomplete()) break;
+      throw new WireError(`${where()}: bad dt field`);
+    }
     const t5 = tab(buf, t4 + 1, Math.min(n, t4 + 17));
-    if (t5 === -1) throw new WireError(`${where()}: bad len field`);
+    if (t5 === -1) {
+      if (n - t4 - 1 < 17 && incomplete()) break;
+      throw new WireError(`${where()}: bad len field`);
+    }
     for (let i = t1 + 1; i < t3; i++) if (buf[i] >= 128) throw new WireError(`${where()}: ids must be ASCII`);
     let ts: number | undefined;
     if (t4 > t3 + 1) {
@@ -112,7 +125,11 @@ export function parseTsv(buf: Buffer): TsvBatch {
     if (len < 0) throw new WireError(`${where()}: len must be a non-negative integer`);
     const start = t5 + 1;
     const end = start + len;
-    if (end >= n + 1 || end > n - 1 || buf[end] !== 10) throw new WireError(`${where()}: text is not ${len} bytes followed by \\n`);
+    if (end > n - 1) {
+      if (!final) break; // text not fully arrived yet
+      throw new WireError(`${where()}: text is not ${len} bytes followed by \\n`);
+    }
+    if (buf[end] !== 10) throw new WireError(`${where()}: text is not ${len} bytes followed by \\n`);
     // Text: ASCII bodies slice the latin1 string; otherwise only texts with high bytes are decoded as UTF-8.
     let text: string;
     if (ascii) text = s.slice(start, end);
@@ -131,7 +148,25 @@ export function parseTsv(buf: Buffer): TsvBatch {
     pos = end + 1;
     rec++;
   }
-  return { messages };
+  return { messages, next: pos };
+}
+
+/** Parses the header line ("<base_ms>" or "-") ending at nl. */
+export function parseBase(buf: Buffer, from: number, nl: number): number | undefined {
+  if (nl === from + 1 && buf[from] === 45 /* - */) return undefined;
+  const base = digits(buf, from, nl);
+  if (base < 0) throw new WireError("header must be a base timestamp in ms or -");
+  return base;
+}
+
+/**
+ * Parses and validates a whole TSV body BEFORE any message is moderated, so a malformed request
+ * never half-applies behaviour state.
+ */
+export function parseTsv(buf: Buffer): TsvBatch {
+  const nl = buf.indexOf(10);
+  if (nl === -1) throw new WireError("missing header line (<base_ms> or -)");
+  return { messages: parseRecords(buf, nl + 1, parseBase(buf, 0, nl), true).messages };
 }
 
 const VERDICT_BYTE: Record<Verdict, number> = { allow: 97, escalate: 101, block: 98 };
