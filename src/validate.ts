@@ -66,6 +66,10 @@ export function validateRules(rules: unknown): asserts rules is Rule[] {
           if (!Array.isArray(r.forms) || r.forms.length === 0 || !r.forms.every((f) => FORMS.has(f))) throw new ConfigError(`rule "${id}": forms must be a non-empty array of "normalized" / "compact"`);
         }
         if (r.wholeWord !== undefined && typeof r.wholeWord !== "boolean") throw new ConfigError(`rule "${id}": wholeWord must be boolean`);
+        if (r.compactSeverity !== undefined) {
+          if (r.compactSeverity !== "review" && r.compactSeverity !== "block") throw new ConfigError(`rule "${id}": compactSeverity must be "review" or "block"`);
+          if (!Array.isArray(r.forms) || !r.forms.includes("compact")) throw new ConfigError(`rule "${id}": compactSeverity needs "compact" in forms`);
+        }
         if (r.severity === "allow" && r.overrides === undefined) throw new ConfigError(`rule "${id}": allow phrase rules need overrides (the rule ids they may suppress; "*" for any non-block rule)`);
         break;
       case "regex":

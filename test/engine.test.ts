@@ -194,3 +194,31 @@ test("lookalike domains fold to the real host (Cyrillic, fullwidth, ideographic 
     assert.equal(c.check({ text: `go ${t}` }).verdict, "block", t);
   }
 });
+
+test("compactSeverity: obfuscated-only hits use their own severity; normalized hits win", () => {
+  const rules: Rule[] = [{ id: "hard", kind: "phrase", severity: "block", patterns: ["placeholderbadword"], forms: ["normalized", "compact"], compactSeverity: "review" }];
+  const c = new Cast({ rules, rate: false, repeat: false });
+  assert.deepEqual([c.check({ text: "placeholderbadword" }).verdict, c.check({ text: "placeholderbadword" }).reasons], ["block", ["hard"]]);
+  const o = c.check({ text: "p l a c e h o l d e r b a d w o r d" });
+  assert.deepEqual([o.verdict, o.reasons], ["review", ["hard@compact"]]);
+});
+
+test("fingerprint: stable for equal configs, changes with semantics, ignores sizes and key order", () => {
+  const a = new Cast({ rules: defaultRules, cacheSize: 10 }).fingerprint;
+  const b = new Cast({ cacheSize: 99, maxTrackedKeys: 5, rules: defaultRules }).fingerprint;
+  assert.equal(a, b);
+  assert.match(a, /^cast-\d+\.\d+\.\d+\/unicode-[\d.]+-[0-9a-f]{8}\/[0-9a-f]{16}$/);
+  assert.notEqual(a, new Cast({ rules: defaultRules, thresholds: { review: 31, block: 80 } }).fingerprint);
+  const c = new Cast({ rules: defaultRules });
+  const before = c.fingerprint;
+  c.reload(defaultRules.slice(1));
+  assert.notEqual(c.fingerprint, before);
+});
+
+test("presets are valid and verdict-neutral for normal input", async () => {
+  const { presets } = await import("../src/index.js");
+  for (const p of Object.values(presets)) {
+    const c = new Cast({ ...p, rules: defaultRules });
+    assert.equal(c.check({ text: "free followers" }).verdict, "review");
+  }
+});

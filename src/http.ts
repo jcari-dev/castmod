@@ -52,7 +52,7 @@ export function createHttpServer(cast: Cast): Server {
       res.end(s);
     };
     try {
-      if (req.method === "GET" && req.url === "/healthz") return send(200, { ok: true });
+      if (req.method === "GET" && req.url === "/healthz") return send(200, { ok: true, fingerprint: cast.fingerprint });
       if (req.method !== "POST") return send(405, { error: "method not allowed" });
       const body = JSON.parse(await readBody(req)) as unknown;
       const t0 = process.hrtime.bigint();

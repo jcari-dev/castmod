@@ -1,6 +1,7 @@
 import { AhoCorasick } from "./aho.js";
 import { Behavior, ClockMap, SIG_RAID, SIG_RATE, SIG_REPEAT } from "./behavior.js";
 import { scanDomains } from "./domains.js";
+import { TABLES_SHA256, UNICODE_VERSION } from "./unicode-tables.js";
 import { CompiledRegex } from "./regex.js";
 import {
   describeFeatures, FEAT_CAPS, FEAT_NON_ASCII, FEAT_CHAR_RUN, FEAT_EMPTY, FEAT_LONG, FEAT_OBFUSCATED, FEAT_PHRASE_HIT,
@@ -28,6 +29,8 @@ interface CRule {
   score: number;
   /** Allow rules: indices of the rules this one may suppress. Empty for everything else (and for allow-listed domains, which only cancel the unknown-link penalty). */
   targets: number[];
+  /** For a compactSeverity shadow rule: index of the rule it shadows (it yields if that one fired). -1 otherwise. */
+  shadowOf: number;
 }
 
 interface PatternMeta {
@@ -66,6 +69,7 @@ class Compiled {
   readonly regexes: { rule: number; re: CompiledRegex; gate: "auto" | "always" | "warm"; literals: string[] }[] = [];
   readonly domains = new Map<string, number>();
   readonly shapes: { rule: number; r: ShapeRule }[] = [];
+  private readonly extra: CRule[] = [];
 
   constructor(rules: Rule[], normalizer: Normalizer, maxAutomatonBytes: number) {
     const ids = new Set<string>();
@@ -76,11 +80,18 @@ class Compiled {
       if (ids.has(r.id)) throw new Error(`cast: duplicate rule id "${r.id}"`);
       ids.add(r.id);
       const idx = this.rules.length;
-      this.rules.push({ id: r.id, severity: r.severity, score: r.severity === "allow" ? 0 : r.score ?? DEFAULT_SCORE[r.severity], targets: [] });
+      this.rules.push({ id: r.id, severity: r.severity, score: r.severity === "allow" ? 0 : r.score ?? DEFAULT_SCORE[r.severity], targets: [], shadowOf: -1 });
 
       switch (r.kind) {
         case "phrase": {
           const forms = r.forms ?? ["normalized"];
+          // compactSeverity: compact-only hits go to a shadow rule "<id>@compact" with its own
+          // severity; if the normalized form also matched, the real rule wins and the shadow yields.
+          let compactRule = idx;
+          if (r.compactSeverity !== undefined && r.compactSeverity !== r.severity) {
+            compactRule = this.extra.length + rules.length;
+            this.extra.push({ id: `${r.id}@compact`, severity: r.compactSeverity, score: r.score ?? DEFAULT_SCORE[r.compactSeverity], targets: [], shadowOf: idx });
+          }
           for (const p of r.patterns) {
             normalizer.run(p);
             if (forms.includes("normalized")) {
@@ -91,7 +102,7 @@ class Compiled {
             if (forms.includes("compact")) {
               if (normalizer.compactLen < 3) throw new Error(`cast: rule "${r.id}" pattern "${p}" is too short for the compact form`);
               compactPats.push(normalizer.compact.slice(0, normalizer.compactLen));
-              this.compactMeta.push({ rule: idx, wholeWord: r.wholeWord ?? true, gate: -1 });
+              this.compactMeta.push({ rule: compactRule, wholeWord: r.wholeWord ?? true, gate: -1 });
             }
           }
           break;
@@ -140,6 +151,8 @@ class Compiled {
       }
       this.rules[i].targets = [...t].sort((a, b) => a - b);
     });
+    // Shadow rules live after the declared ones, so rule indices of declared rules stay stable.
+    for (const x of this.extra) this.rules.push(x);
     this.normAc = normPats.length ? new AhoCorasick(normPats, maxAutomatonBytes) : null;
     this.compactAc = compactPats.length ? new AhoCorasick(compactPats, maxAutomatonBytes) : null;
   }
@@ -174,6 +187,7 @@ export class Cast {
   private readonly clock: () => number;
   private readonly overlongReview: boolean;
   private readonly maxAutomatonBytes: number;
+  private readonly semantic: object;
 
   // Per-check scratch. Rules fire at most once per message: stamp[rule] === epoch means fired.
   private stamp = new Uint32Array(0);
@@ -218,6 +232,13 @@ export class Cast {
     this.fire(m.rule);
   };
 
+  /**
+   * Identifies everything that can change a verdict: package version, Unicode table digest and
+   * the semantic config (rules, thresholds, behaviour settings; not cache or tracking sizes).
+   * Same fingerprint + same message sequence = same outputs. Put it in logs and replay headers.
+   */
+  fingerprint = "";
+
   /** Counters for metrics. Not part of any result, so they can't affect determinism. */
   readonly stats = { checks: 0, cacheHits: 0, contentScans: 0 };
 
@@ -243,6 +264,7 @@ export class Cast {
     this.block = config.thresholds?.block ?? 80;
     this.unknownLinkScore = config.unknownLinkScore ?? 15;
     this.clock = config.clock ?? Date.now;
+    this.semantic = { thresholds: config.thresholds, unknownLinkScore: config.unknownLinkScore, rate: config.rate, repeat: config.repeat, maxInputLength: config.maxInputLength, overlong: config.overlong };
     this.reload(config.rules);
   }
 
@@ -259,6 +281,7 @@ export class Cast {
     this.gateStamp = new Uint32Array(next.regexes.length);
     // Cached results belong to the old rules: clear them on reload.
     this.cache?.clear();
+    this.fingerprint = fingerprint({ ...this.semantic, rules });
   }
 
   /** Normal mode: verdict, score, reason ids and feature bits. */
@@ -509,6 +532,7 @@ export class Cast {
       for (const i of this.fired) {
         const r = c.rules[i];
         if (this.suppressStamp[i] === this.epoch) continue;
+        if (r.shadowOf !== -1 && this.stamp[r.shadowOf] === this.epoch) continue;
         if (r.severity === "allow") {
           if (r.targets.length === 0) reasons.push(r.id); // allow-listed domain: say why the link was not "unknown"
           continue;
@@ -623,10 +647,36 @@ export class Cast {
       matches: trace.matches,
       ladder,
       decision,
+      fingerprint: this.fingerprint,
     };
     if (msg.messageId !== undefined) out.messageId = msg.messageId;
     return out;
   }
+}
+
+export const VERSION = "0.1.0";
+
+/** Canonical JSON (sorted keys, undefined dropped) so key order in a config file can't change it. */
+function canonical(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
+  if (v && typeof v === "object") {
+    return `{${Object.keys(v).sort().filter((k) => (v as Record<string, unknown>)[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canonical((v as Record<string, unknown>)[k])}`).join(",")}}`;
+  }
+  return JSON.stringify(v);
+}
+
+function fingerprint(semantic: object): string {
+  // Two independent 32-bit FNV-1a lanes -> 64-bit id (collisions are irrelevant at config scale).
+  const s = canonical(semantic);
+  let a = 0x811c9dc5;
+  let b = 0x01000193;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    a = Math.imul(a ^ c, 0x01000193);
+    b = Math.imul(b ^ c, 0x0100019d) ^ (b >>> 13);
+  }
+  const hex = (x: number) => (x >>> 0).toString(16).padStart(8, "0");
+  return `cast-${VERSION}/unicode-${UNICODE_VERSION}-${TABLES_SHA256.slice(0, 8)}/${hex(a)}${hex(b)}`;
 }
 
 function shapeWhy(r: ShapeRule, nz: Normalizer, len: number): string {

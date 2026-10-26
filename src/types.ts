@@ -61,6 +61,8 @@ export interface ExplainResult extends CheckResult {
   ladder: LadderStep[];
   /** How the verdict was resolved from floors and score thresholds. */
   decision: string;
+  /** Engine fingerprint (version + Unicode tables + semantic config). */
+  fingerprint: string;
 }
 
 interface RuleBase {
@@ -87,6 +89,12 @@ export interface PhraseRule extends RuleBase {
    * Prevents "Scunthorpe" false positives on both surfaces. false = substring match.
    */
   wholeWord?: boolean;
+  /**
+   * Severity when the phrase matched ONLY on the compact surface (obfuscated). Default: same as
+   * severity. Use "review" to send aggressive-normalization hits to a human instead of blocking
+   * Compact text is powerful but risky, so it is used mostly for review scoring.
+   */
+  compactSeverity?: "review" | "block";
 }
 
 /**
