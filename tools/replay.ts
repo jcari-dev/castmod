@@ -7,7 +7,7 @@
  * Input formats (auto-detected per line):
  *   JSONL      {"text"|"message"|"content": "...", "user"|"userId"|"user_id"|"author": "...",
  *               "channel"|"channelId"|"channel_id": "...", "timestamp"|"ts"|"time": ms or ISO,
- *               "label"|"expect": "allow"|"review"|"block"}      (label optional -> accuracy metrics)
+ *               "label"|"expect": "allow"|"escalate"|"block"}      (label optional -> accuracy metrics)
  *   Twitch IRC raw lines   @...;user-id=1;tmi-sent-ts=...;mod=0 :nick!nick@nick.tmi.twitch.tv PRIVMSG #chan :text
  *   Plain text             one message per line
  *
@@ -25,7 +25,7 @@ export interface ReplayMessage extends ChatMessage {
   label?: Verdict;
 }
 
-const VERDICTS = new Set(["allow", "review", "block"]);
+const VERDICTS = new Set(["allow", "escalate", "block"]);
 
 export function parseLine(line: string): ReplayMessage | null {
   if (!line.trim()) return null;
@@ -92,7 +92,7 @@ interface RunStats {
 
 function run(config: CastConfig, msgs: ReplayMessage[], show: number): RunStats {
   const cast = new Cast(config);
-  const st: RunStats = { verdicts: { allow: 0, review: 0, block: 0 }, reasons: new Map(), users: new Map(), examples: new Map(), results: [], msPerRun: 0 };
+  const st: RunStats = { verdicts: { allow: 0, escalate: 0, block: 0 }, reasons: new Map(), users: new Map(), examples: new Map(), results: [], msPerRun: 0 };
   // Synthetic timestamps keep behaviour checks meaningful for logs without times (1 msg / 100 ms).
   let fake = Date.UTC(2026, 0, 1);
   const t0 = performance.now();
@@ -121,7 +121,7 @@ export function replayReport(msgs: ReplayMessage[], config: CastConfig, show = 1
   const n = msgs.length;
   const L: string[] = [`# Cast replay`, ``, `${n.toLocaleString()} messages in ${st.msPerRun.toFixed(0)} ms (${Math.round((n / st.msPerRun) * 1000).toLocaleString()} msgs/s, single thread, including behaviour state).`, ``];
   L.push(`| verdict | count | share |`, `|---|---|---|`);
-  for (const v of ["allow", "review", "block"] as Verdict[]) L.push(`| ${v} | ${st.verdicts[v]} | ${pct(st.verdicts[v], n)} |`);
+  for (const v of ["allow", "escalate", "block"] as Verdict[]) L.push(`| ${v} | ${st.verdicts[v]} | ${pct(st.verdicts[v], n)} |`);
 
   const labelled = msgs.filter((m) => m.label !== undefined).length;
   if (labelled) {

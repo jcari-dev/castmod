@@ -19,7 +19,7 @@ test("HTTP API: check, batch, explain, raid, healthz, metrics, errors", async ()
     assert.equal(typeof one.body.latency_us, "number");
 
     const batch = await post("/v1/batch", { messages: [{ text: "hi" }, { text: "bit.ly/x" }, { nope: 1 }] });
-    assert.deepEqual((batch.body.results as { verdict?: string; error?: string }[]).map((r) => r.verdict ?? r.error), ["allow", "review", "expected {text: string}"]);
+    assert.deepEqual((batch.body.results as { verdict?: string; error?: string }[]).map((r) => r.verdict ?? r.error), ["allow", "escalate", "expected {text: string}"]);
 
     const ex = await post("/v1/explain", { text: "free followers" });
     assert.ok(Array.isArray(ex.body.ladder));

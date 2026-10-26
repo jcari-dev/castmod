@@ -31,7 +31,7 @@ test("fuzz: never throws, always returns a well-formed result", () => {
   for (let i = 0; i < 20_000; i++) {
     const text = randomText(r, i % 100 === 0 ? 5000 : 80);
     const res = c.check({ text, userId: `u${i % 50}`, channelId: "c", timestamp: i });
-    assert.ok(res.verdict === "allow" || res.verdict === "review" || res.verdict === "block");
+    assert.ok(res.verdict === "allow" || res.verdict === "escalate" || res.verdict === "block");
     assert.ok(Number.isFinite(res.score));
   }
 });

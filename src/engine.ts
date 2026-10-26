@@ -12,9 +12,9 @@ import type { CastConfig, ChatMessage, CheckResult, ExplainMatch, ExplainResult,
 import { asciiLower, validateConfig, validateRules } from "./validate.js";
 
 // Allow rules suppress the rules they name instead of subtracting points (explicit overrides).
-const DEFAULT_SCORE: Record<Severity, number> = { log: 0, allow: 0, review: 40, block: 100 };
+const DEFAULT_SCORE: Record<Severity, number> = { log: 0, allow: 0, escalate: 40, block: 100 };
 const FLOOR_NONE = 0;
-const FLOOR_REVIEW = 1;
+const FLOOR_ESCALATE = 1;
 const FLOOR_BLOCK = 2;
 /** Longer texts are almost never repeated verbatim; caching them would only cost memory. */
 const CACHE_MAX_KEY = 256;
@@ -180,14 +180,14 @@ export class Cast {
   private readonly door = new Int32Array(DOOR_MASK + 1).fill(-1);
   /** null when both rate and repeat are disabled. */
   readonly behavior: Behavior | null;
-  private readonly review: number;
+  private readonly escalate: number;
   private readonly block: number;
   private readonly unknownLinkScore: number;
   private readonly rateScore: number;
   private readonly repeatScore: number;
   private readonly raidScore: number;
   private readonly clock: () => number;
-  private readonly overlongReview: boolean;
+  private readonly overlongEscalate: boolean;
   private readonly maxAutomatonBytes: number;
   private readonly semantic: object;
 
@@ -251,7 +251,7 @@ export class Cast {
   constructor(config: CastConfig) {
     validateConfig(config);
     this.maxInput = config.maxInputLength ?? 4096;
-    this.overlongReview = (config.overlong ?? "review") === "review";
+    this.overlongEscalate = (config.overlong ?? "escalate") === "escalate";
     this.maxAutomatonBytes = config.maxAutomatonBytes ?? 64 * 1048576;
     this.normalizer = new Normalizer(this.maxInput);
     const cacheSize = config.cacheSize ?? 16_384;
@@ -262,7 +262,7 @@ export class Cast {
     this.rateScore = rate ? rate.score : 0;
     this.repeatScore = repeat ? repeat.score : 0;
     this.raidScore = repeat ? repeat.raidScore ?? 40 : 0;
-    this.review = config.thresholds?.review ?? 30;
+    this.escalate = config.thresholds?.escalate ?? 30;
     this.block = config.thresholds?.block ?? 80;
     this.unknownLinkScore = config.unknownLinkScore ?? 15;
     this.clock = config.clock ?? Date.now;
@@ -375,7 +375,7 @@ export class Cast {
   }
 
   /**
-   * Behaviour signals alone (rate, repeat, raid, unknown link) can reach review but never block:
+   * Behaviour signals alone (rate, repeat, raid, unknown link) can reach escalate but never block:
    * every automated block must trace to a content rule (human review for the
    * uncertain cases). Without this, raid + repeat = 85 would block a first-time chatter.
    */
@@ -404,11 +404,11 @@ export class Cast {
 
   /**
    * A high-confidence block beats weak allow signals; an explicit allow rule may lift a
-   * review floor (known false positive) but never a block floor.
+   * escalate floor (known false positive) but never a block floor.
    */
   private resolve(content: Content, score: number): Verdict {
     if (content.floor === FLOOR_BLOCK || score >= this.block) return "block";
-    if (content.floor === FLOOR_REVIEW || score >= this.review) return "review";
+    if (content.floor === FLOOR_ESCALATE || score >= this.escalate) return "escalate";
     return "allow";
   }
 
@@ -556,15 +556,15 @@ export class Cast {
         score += r.score;
         reasons.push(r.id);
         if (r.severity === "block") floor = FLOOR_BLOCK;
-        else if (r.severity === "review" && floor === FLOOR_NONE) floor = FLOOR_REVIEW;
+        else if (r.severity === "escalate" && floor === FLOOR_NONE) floor = FLOOR_ESCALATE;
       }
     }
-    // Docs Level 0: an overlong message can be sent to review without a full scan, so padding
-    // can't push a term past the scanned prefix.
-    if (truncated && this.overlongReview) {
+    // An overlong message escalates without a full scan, so padding can't push a term past the
+    // scanned prefix.
+    if (truncated && this.overlongEscalate) {
       if (reasons === EMPTY) reasons = [];
       reasons.push("input.truncated");
-      if (floor === FLOOR_NONE) floor = FLOOR_REVIEW;
+      if (floor === FLOOR_NONE) floor = FLOOR_ESCALATE;
     }
     return { score, floor, unknownLink, reasons, hash: nz.hash(), normLen: nz.normLen, features };
   }
@@ -647,9 +647,9 @@ export class Cast {
     const decision =
       content.floor === FLOOR_BLOCK ? `block: a block-severity rule fired (${reasons.filter((r) => c.rules.find((x) => x.id === r)?.severity === "block").join(", ")})`
         : score >= this.block ? `block: score ${score} >= block threshold ${this.block}`
-        : content.floor === FLOOR_REVIEW ? `review: ${reasons.includes("input.truncated") ? "input longer than maxInputLength (overlong: review)" : "a review-severity rule fired and no allow rule suppressed it"}${capNote}`
-        : score >= this.review ? `review: score ${score} >= review threshold ${this.review}${capNote}`
-        : `allow: score ${score} < review threshold ${this.review} and no floor${reasons.some((r) => r.includes(">")) ? " (suppressed by an allow rule: " + reasons.filter((r) => r.includes(">")).join(", ") + ")" : ""}`;
+        : content.floor === FLOOR_ESCALATE ? `escalate: ${reasons.includes("input.truncated") ? "input longer than maxInputLength (overlong: escalate)" : "an escalate-severity rule fired and no allow rule suppressed it"}${capNote}`
+        : score >= this.escalate ? `escalate: score ${score} >= escalate threshold ${this.escalate}${capNote}`
+        : `allow: score ${score} < escalate threshold ${this.escalate} and no floor${reasons.some((r) => r.includes(">")) ? " (suppressed by an allow rule: " + reasons.filter((r) => r.includes(">")).join(", ") + ")" : ""}`;
     step(15, "verdict resolver", true, decision);
 
     const out: ExplainResult = {

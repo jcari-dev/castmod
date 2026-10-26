@@ -25,13 +25,13 @@ test("word boundaries prevent Scunthorpe false positives on both surfaces", () =
 
 test("severity floors and allow overrides", () => {
   const rules: Rule[] = [
-    { id: "r", kind: "phrase", severity: "review", score: 5, patterns: ["sus phrase"] },
+    { id: "r", kind: "phrase", severity: "escalate", score: 5, patterns: ["sus phrase"] },
     { id: "b", kind: "phrase", severity: "block", score: 1, patterns: ["hard phrase"] },
     { id: "ok", kind: "phrase", severity: "allow", patterns: ["sus phrase is a game"], overrides: ["r", "b"] },
     { id: "l", kind: "phrase", severity: "log", score: 0, patterns: ["noted"] },
   ];
   const c = new Cast({ rules, rate: false, repeat: false });
-  assert.equal(c.check({ text: "a sus phrase" }).verdict, "review"); // floor even though score 5 < 30
+  assert.equal(c.check({ text: "a sus phrase" }).verdict, "escalate"); // floor even though score 5 < 30
   assert.equal(c.check({ text: "hard phrase" }).verdict, "block"); // floor even though score 1
   assert.deepEqual(c.check({ text: "sus phrase is a game" }).reasons, ["ok>r"]); // explicit, scoped override
   assert.equal(c.check({ text: "sus phrase is a game" }).verdict, "allow");
@@ -49,7 +49,7 @@ test("score thresholds combine weak signals", () => {
   ];
   const c = new Cast({ rules, rate: false, repeat: false });
   assert.equal(c.check({ text: "alpha" }).verdict, "allow");
-  assert.equal(c.check({ text: "alpha beta" }).verdict, "review");
+  assert.equal(c.check({ text: "alpha beta" }).verdict, "escalate");
   assert.equal(c.check({ text: "alpha beta gamma" }).verdict, "block");
   assert.equal(c.check({ text: "alpha alpha alpha" }).score, 20); // a rule fires once per message
 });
@@ -59,7 +59,7 @@ test("domains: blocked, trusted, shorteners, unknown, suffix matching", () => {
   assert.equal(c.check({ text: "go to https://gift.free-nitro.example/claim" }).verdict, "block");
   assert.equal(c.check({ text: "SPAM-DOMAIN.EXAMPLE" }).verdict, "block");
   assert.deepEqual(c.check({ text: "https://www.youtube.com/watch?v=1" }).reasons, ["link.trusted"]);
-  assert.equal(c.check({ text: "look bit.ly/abc" }).verdict, "review");
+  assert.equal(c.check({ text: "look bit.ly/abc" }).verdict, "escalate");
   const u = c.check({ text: "visit randomsite.xyz" });
   assert.deepEqual([u.verdict, u.score, u.reasons], ["allow", 15, ["link.unknown"]]);
   assert.equal(c.check({ text: "visit randomsite.xyz", trusted: true }).score, 0);
@@ -67,27 +67,27 @@ test("domains: blocked, trusted, shorteners, unknown, suffix matching", () => {
 });
 
 test("regex rules: auto gate is sound (promo\\w* catches promocode)", () => {
-  const rules: Rule[] = [{ id: "rx", kind: "regex", severity: "review", pattern: "\\bdm me for promo\\w*" }];
+  const rules: Rule[] = [{ id: "rx", kind: "regex", severity: "escalate", pattern: "\\bdm me for promo\\w*" }];
   const c = new Cast({ rules, rate: false, repeat: false });
-  assert.equal(c.check({ text: "DM me for promocode" }).verdict, "review");
+  assert.equal(c.check({ text: "DM me for promocode" }).verdict, "escalate");
   assert.equal(c.check({ text: "dm me later" }).verdict, "allow");
   const e = c.explain({ text: "hello" });
   assert.match(e.ladder.find((s) => s.name === "regex: rx")!.why, /cannot match/);
 });
 
 test("regex gates: warm and always; ungatable patterns rejected under auto", () => {
-  const warm = new Cast({ rules: [{ id: "w", kind: "regex", severity: "review", pattern: "zzz", gate: "warm" }], rate: false, repeat: false });
+  const warm = new Cast({ rules: [{ id: "w", kind: "regex", severity: "escalate", pattern: "zzz", gate: "warm" }], rate: false, repeat: false });
   assert.equal(warm.check({ text: "zzz" }).verdict, "allow"); // plain ASCII, nothing suspicious
-  assert.equal(warm.check({ text: "zzz café" }).verdict, "review"); // non-ASCII => warm
-  const always = new Cast({ rules: [{ id: "a", kind: "regex", severity: "review", pattern: "\\d{6}", gate: "always" }], rate: false, repeat: false });
-  assert.equal(always.check({ text: "code 123456" }).verdict, "review");
-  assert.throws(() => new Cast({ rules: [{ id: "x", kind: "regex", severity: "review", pattern: "\\d{6}" }] }), /can't be gated/);
-  assert.throws(() => new Cast({ rules: [{ id: "x", kind: "regex", severity: "review", pattern: "(a+)+\\1" }] }), /backreferences/);
-  assert.throws(() => new Cast({ rules: [{ id: "x", kind: "regex", severity: "review", pattern: "FREE stuff" }] }), /can never match/);
+  assert.equal(warm.check({ text: "zzz café" }).verdict, "escalate"); // non-ASCII => warm
+  const always = new Cast({ rules: [{ id: "a", kind: "regex", severity: "escalate", pattern: "\\d{6}", gate: "always" }], rate: false, repeat: false });
+  assert.equal(always.check({ text: "code 123456" }).verdict, "escalate");
+  assert.throws(() => new Cast({ rules: [{ id: "x", kind: "regex", severity: "escalate", pattern: "\\d{6}" }] }), /can't be gated/);
+  assert.throws(() => new Cast({ rules: [{ id: "x", kind: "regex", severity: "escalate", pattern: "(a+)+\\1" }] }), /backreferences/);
+  assert.throws(() => new Cast({ rules: [{ id: "x", kind: "regex", severity: "escalate", pattern: "FREE stuff" }] }), /can never match/);
 });
 
 test("ReDoS-shaped rule is harmless (linear-time engine)", () => {
-  const c = new Cast({ rules: [{ id: "evil", kind: "regex", severity: "review", pattern: "(a+)+b", gate: "always" }], rate: false, repeat: false });
+  const c = new Cast({ rules: [{ id: "evil", kind: "regex", severity: "escalate", pattern: "(a+)+b", gate: "always" }], rate: false, repeat: false });
   const t0 = performance.now();
   assert.equal(c.check({ text: "a".repeat(4000) }).verdict, "allow");
   assert.ok(performance.now() - t0 < 200);
@@ -152,39 +152,39 @@ test("config validation fails loudly, naming the rule", () => {
   bad([{ id: "x", kind: "domain", severity: "block", domains: ["bücher.de"] }], /punycode/);
   bad([{ id: "x", kind: "shape", severity: "log" }], /sets no limit/);
   bad([{ id: "c", kind: "phrase", severity: "block", patterns: ["ab"], forms: ["compact"] }], /too short/);
-  assert.throws(() => new Cast({ rules: [], thresholds: { review: 80, block: 30 } }), /0 < review < block/);
+  assert.throws(() => new Cast({ rules: [], thresholds: { escalate: 80, block: 30 } }), /0 < escalate < block/);
   assert.throws(() => new Cast({ rules: [], rate: { burst: 0, perSecond: 1, score: 1 } }), /rate.burst/);
 });
 
 test("allow rules: appending an allow-listed phrase cannot cancel unrelated rules", () => {
   const rules: Rule[] = [
-    { id: "spam.x", kind: "phrase", severity: "review", patterns: ["free followers"] },
+    { id: "spam.x", kind: "phrase", severity: "escalate", patterns: ["free followers"] },
     { id: "allow.gg", kind: "phrase", severity: "allow", patterns: ["good game"], overrides: ["abuse.soft"] },
-    { id: "abuse.soft", kind: "phrase", severity: "review", patterns: ["fakeinsult"] },
+    { id: "abuse.soft", kind: "phrase", severity: "escalate", patterns: ["fakeinsult"] },
   ];
   const c = new Cast({ rules, rate: false, repeat: false });
-  assert.equal(c.check({ text: "free followers good game" }).verdict, "review");
+  assert.equal(c.check({ text: "free followers good game" }).verdict, "escalate");
   assert.equal(c.check({ text: "fakeinsult good game" }).verdict, "allow");
 });
 
-test("overlong input goes to review by default; scan-prefix opt-out", () => {
+test("overlong input is escalated by default; scan-prefix opt-out", () => {
   const padded = "a ".repeat(3000) + "placeholderbadword";
   const r = new Cast({ rules: defaultRules }).check({ text: padded });
-  assert.deepEqual([r.verdict, r.reasons.includes("input.truncated")], ["review", true]);
+  assert.deepEqual([r.verdict, r.reasons.includes("input.truncated")], ["escalate", true]);
   assert.equal(new Cast({ rules: defaultRules, overlong: "scan-prefix" }).check({ text: padded }).verdict, "allow");
 });
 
-test("behaviour signals alone can review but never block", () => {
+test("behaviour signals alone can escalate but never block", () => {
   const c = new Cast({ rules: [], rate: { burst: 1, perSecond: 0.001, score: 60 }, repeat: { userMax: 1, channelMax: 1000, windowMs: 60_000, score: 60 } });
   c.verdictOf({ text: "same line here", userId: "u", timestamp: 1 });
   const r = c.check({ text: "same line here", userId: "u", timestamp: 2 });
-  assert.deepEqual([r.verdict, r.score], ["review", 79]); // 120 capped below block (80)
+  assert.deepEqual([r.verdict, r.score], ["escalate", 79]); // 120 capped below block (80)
 });
 
 test("checkBatch and checkText", () => {
   const c = content();
   const r = c.checkBatch([{ text: "hi" }, { text: "free followers" }]);
-  assert.deepEqual(r.map((x) => x.verdict), ["allow", "review"]);
+  assert.deepEqual(r.map((x) => x.verdict), ["allow", "escalate"]);
   assert.equal(c.checkText("placeholderbadword_user").verdict, "block");
 });
 
@@ -196,11 +196,11 @@ test("lookalike domains fold to the real host (Cyrillic, fullwidth, ideographic 
 });
 
 test("compactSeverity: obfuscated-only hits use their own severity; normalized hits win", () => {
-  const rules: Rule[] = [{ id: "hard", kind: "phrase", severity: "block", patterns: ["placeholderbadword"], forms: ["normalized", "compact"], compactSeverity: "review" }];
+  const rules: Rule[] = [{ id: "hard", kind: "phrase", severity: "block", patterns: ["placeholderbadword"], forms: ["normalized", "compact"], compactSeverity: "escalate" }];
   const c = new Cast({ rules, rate: false, repeat: false });
   assert.deepEqual([c.check({ text: "placeholderbadword" }).verdict, c.check({ text: "placeholderbadword" }).reasons], ["block", ["hard"]]);
   const o = c.check({ text: "p l a c e h o l d e r b a d w o r d" });
-  assert.deepEqual([o.verdict, o.reasons], ["review", ["hard@compact"]]);
+  assert.deepEqual([o.verdict, o.reasons], ["escalate", ["hard@compact"]]);
 });
 
 test("fingerprint: stable for equal configs, changes with semantics, ignores sizes and key order", () => {
@@ -208,7 +208,7 @@ test("fingerprint: stable for equal configs, changes with semantics, ignores siz
   const b = new Cast({ cacheSize: 99, maxTrackedKeys: 5, rules: defaultRules }).fingerprint;
   assert.equal(a, b);
   assert.match(a, /^cast-\d+\.\d+\.\d+\/unicode-[\d.]+-[0-9a-f]{8}\/[0-9a-f]{16}$/);
-  assert.notEqual(a, new Cast({ rules: defaultRules, thresholds: { review: 31, block: 80 } }).fingerprint);
+  assert.notEqual(a, new Cast({ rules: defaultRules, thresholds: { escalate: 31, block: 80 } }).fingerprint);
   const c = new Cast({ rules: defaultRules });
   const before = c.fingerprint;
   c.reload(defaultRules.slice(1));
@@ -219,6 +219,6 @@ test("presets are valid and verdict-neutral for normal input", async () => {
   const { presets } = await import("../src/index.js");
   for (const p of Object.values(presets)) {
     const c = new Cast({ ...p, rules: defaultRules });
-    assert.equal(c.check({ text: "free followers" }).verdict, "review");
+    assert.equal(c.check({ text: "free followers" }).verdict, "escalate");
   }
 });

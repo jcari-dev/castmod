@@ -51,5 +51,5 @@ test("youtube: moderates text messages only, maps authors", () => {
     authorDetails: { channelId: "UC1" },
   });
   const flagged = moderateYouTubeItems(cast, [item("1", "hi"), item("2", "free followers"), item("3", "placeholderbadword", "superChatEvent")]);
-  assert.deepEqual(flagged.map((f) => [f.item.id, f.result.verdict]), [["2", "review"]]);
+  assert.deepEqual(flagged.map((f) => [f.item.id, f.result.verdict]), [["2", "escalate"]]);
 });

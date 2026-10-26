@@ -1,8 +1,13 @@
-/** Final decision for a message. Ordered by severity. */
-export type Verdict = "allow" | "review" | "block";
+/**
+ * Final decision. cast is a tier-0 filter in front of AI moderation (see docs/SCOPE.md):
+ *   allow    confidently clean: no AI call
+ *   block    a deterministic rule fired: no AI call
+ *   escalate risky but ambiguous (context or intent needed): hand it to the AI tier
+ */
+export type Verdict = "allow" | "escalate" | "block";
 
 /** What a rule recommends when it fires. `log` records a signal only; `allow` is an override. */
-export type Severity = "log" | "allow" | "review" | "block";
+export type Severity = "log" | "allow" | "escalate" | "block";
 
 /** Text surface a phrase rule is matched against. */
 export type Form = "normalized" | "compact";
@@ -91,10 +96,10 @@ export interface PhraseRule extends RuleBase {
   wholeWord?: boolean;
   /**
    * Severity when the phrase matched ONLY on the compact surface (obfuscated). Default: same as
-   * severity. Use "review" to send aggressive-normalization hits to a human instead of blocking
+   * severity. Use "escalate" to send aggressive-normalization hits to the AI tier instead of blocking
    * Compact text is powerful but risky, so it is used mostly for review scoring.
    */
-  compactSeverity?: "review" | "block";
+  compactSeverity?: "escalate" | "block";
 }
 
 /**
@@ -166,7 +171,7 @@ export interface RepeatConfig {
 
 export interface CastConfig {
   rules: Rule[];
-  thresholds?: { review: number; block: number };
+  thresholds?: { escalate: number; block: number };
   /** Score for a link to a domain no rule mentions. Default 15. */
   unknownLinkScore?: number;
   rate?: RateConfig | false;
@@ -176,11 +181,11 @@ export interface CastConfig {
   /** Hard cap on input length; longer text only has its prefix scanned. Default 4096 (Discord Nitro limit is 4000). */
   maxInputLength?: number;
   /**
-   * What to do with text longer than maxInputLength. "review" (default) sets a review floor with
+   * What to do with text longer than maxInputLength. "escalate" (default) sets an escalate floor with
    * reason input.truncated, so padding can't push a term past the scanned prefix. "scan-prefix"
    * just scans the prefix.
    */
-  overlong?: "review" | "scan-prefix";
+  overlong?: "escalate" | "scan-prefix";
   /** Memory budget per phrase automaton; a rule set that needs more is rejected at load. Default 64 MB. */
   maxAutomatonBytes?: number;
   /** Max tracked users / channels before oldest are evicted. Default 100_000. */

@@ -24,7 +24,7 @@ test("plain text lines and blanks", () => {
 test("report includes accuracy and diff sections", () => {
   const msgs = [
     { text: "hello", label: "allow" as const },
-    { text: "free followers", label: "review" as const },
+    { text: "free followers", label: "escalate" as const },
     { text: "placeholderbadword", label: "block" as const },
   ];
   const md = replayReport(msgs, { rules: defaultRules }, 5, { rules: [] });

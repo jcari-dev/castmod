@@ -53,7 +53,7 @@ function toMessage(v: unknown): ChatMessage | null {
  * Timeouts are set so a slow or idle client can't hold a socket forever (slowloris).
  */
 export function createHttpServer(cast: Cast): Server {
-  const verdicts: Record<Verdict, number> = { allow: 0, review: 0, block: 0 };
+  const verdicts: Record<Verdict, number> = { allow: 0, escalate: 0, block: 0 };
   let requests = 0;
   let errors = 0;
   const started = Date.now();

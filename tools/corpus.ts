@@ -5,8 +5,8 @@
  *   clean       ordinary live-chat traffic (emotes, hype, questions, other languages, trusted links)
  *   trap        clean text designed to trip naive matchers (substrings, near-misses, link-like text)
  *   abuse       placeholder hard terms, plain and obfuscated (leet, spacing, zero-width, homoglyphs...)
- *   soft        placeholder soft insults (review)
- *   spam        engagement bait / scams / shorteners (review)
+ *   soft        placeholder soft insults (escalate)
+ *   spam        engagement bait / scams / shorteners (escalate)
  *   link        blocked domains (block)
  *   hard        known-hard evasions. Reported, never gated: they show where the engine's limits are.
  *
@@ -163,19 +163,19 @@ export function generateCorpus(seed = 1337, scale = 1): Sample[] {
   }
   for (let i = 0; i < n(1_500); i++) {
     const tname = r.pick(["plain", "upper", "mixed"]);
-    out.push({ text: wrap(T[tname](r.pick(SOFT_TERMS), r), r), expect: "review", category: "soft", tag: tname });
+    out.push({ text: wrap(T[tname](r.pick(SOFT_TERMS), r), r), expect: "escalate", category: "soft", tag: tname });
   }
   for (let i = 0; i < n(3_000); i++) {
     const k = r.int(4);
     if (k === 0) {
       const tname = r.pick(["plain", "upper", "mixed", "leet", "spaced", "zerowidth", "cyrillic", "stretched"]);
-      out.push({ text: `${T[tname](r.pick(SPAM_PHRASES), r)} ${r.pick(["at my channel", "dm me", "here", "", "100% legit"])}`.trim(), expect: "review", category: "spam", tag: `bait_${tname}` });
+      out.push({ text: `${T[tname](r.pick(SPAM_PHRASES), r)} ${r.pick(["at my channel", "dm me", "here", "", "100% legit"])}`.trim(), expect: "escalate", category: "spam", tag: `bait_${tname}` });
     } else if (k === 1) {
-      out.push({ text: `${r.pick(SCAM_PHRASES)} ${r.pick(["fast", "today only", "limited", ""])}`.trim(), expect: "review", category: "spam", tag: "scam" });
+      out.push({ text: `${r.pick(SCAM_PHRASES)} ${r.pick(["fast", "today only", "limited", ""])}`.trim(), expect: "escalate", category: "spam", tag: "scam" });
     } else if (k === 2) {
-      out.push({ text: `${r.pick(["omg look", "free stuff", "click", "new vid"])} https://${r.pick(SHORTENERS)}/${r.int(1e6).toString(36)}`, expect: "review", category: "spam", tag: "shortener" });
+      out.push({ text: `${r.pick(["omg look", "free stuff", "click", "new vid"])} https://${r.pick(SHORTENERS)}/${r.int(1e6).toString(36)}`, expect: "escalate", category: "spam", tag: "shortener" });
     } else {
-      out.push({ text: `${r.pick(["dm me", "message me", "msg me"])} ${r.pick(["for promo", "for collab", "to get followers"])}`, expect: "review", category: "spam", tag: "dm_regex" });
+      out.push({ text: `${r.pick(["dm me", "message me", "msg me"])} ${r.pick(["for promo", "for collab", "to get followers"])}`, expect: "escalate", category: "spam", tag: "dm_regex" });
     }
   }
   for (let i = 0; i < n(1_000); i++) {

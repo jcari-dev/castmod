@@ -42,7 +42,7 @@ export function soak(minutes: number, onSample?: (s: SoakSample) => void, preset
   const r = new Rng(2026);
   const words = corpus.join(" ").split(/\s+/).filter(Boolean);
   const msg: ChatMessage = { text: "", userId: "", channelId: "", timestamp: 0 };
-  const verdicts: Record<string, number> = { allow: 0, review: 0, block: 0 };
+  const verdicts: Record<string, number> = { allow: 0, escalate: 0, block: 0 };
   const samples: SoakSample[] = [];
 
   const SAMPLE_EVERY_MS = Math.max(1000, (minutes * 60_000) / 120);
@@ -139,7 +139,7 @@ if (process.argv[1]?.endsWith("soak.js")) {
     ``,
     `| | value |`,
     `|---|---|`,
-    `| verdicts | allow ${verdicts.allow.toLocaleString()}, review ${verdicts.review.toLocaleString()}, block ${verdicts.block.toLocaleString()} |`,
+    `| verdicts | allow ${verdicts.allow.toLocaleString()}, escalate ${verdicts.escalate.toLocaleString()}, block ${verdicts.block.toLocaleString()} |`,
     `| heap (JS + typed arrays), 2nd half | ${first.heapMB} → ${last.heapMB} MB |`,
     `| heap slope, 2nd half | ${slope.toFixed(2)} MB/hour |`,
     `| RSS at end | ${last.rssMB} MB |`,

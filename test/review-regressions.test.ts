@@ -35,18 +35,18 @@ test("2: raid detection survives a long idle gap (forward-decay renormalization)
 
 test("3: an allow rule naming a rule also suppresses its compact shadow", () => {
   const rules: Rule[] = [
-    { id: "spam", kind: "phrase", severity: "block", patterns: ["free followers"], forms: ["normalized", "compact"], compactSeverity: "review" },
+    { id: "spam", kind: "phrase", severity: "block", patterns: ["free followers"], forms: ["normalized", "compact"], compactSeverity: "escalate" },
     { id: "fp", kind: "phrase", severity: "allow", patterns: ["streamer"], overrides: ["spam"] },
   ];
   const c = new Cast({ rules, rate: false, repeat: false });
   assert.equal(c.check({ text: "streamer free followers" }).verdict, "allow");
   assert.equal(c.check({ text: "streamer fr ee fol lowers" }).verdict, "allow");
-  assert.equal(c.check({ text: "fr ee fol lowers" }).verdict, "review");
+  assert.equal(c.check({ text: "fr ee fol lowers" }).verdict, "escalate");
 });
 
 test("4: compactSeverity is rejected on allow rules", () => {
   assert.throws(
-    () => new Cast({ rules: [{ id: "ok", kind: "phrase", severity: "allow", patterns: ["good stuff"], forms: ["normalized", "compact"], compactSeverity: "review", overrides: ["*"] }] }),
+    () => new Cast({ rules: [{ id: "ok", kind: "phrase", severity: "allow", patterns: ["good stuff"], forms: ["normalized", "compact"], compactSeverity: "escalate", overrides: ["*"] }] }),
     /compactSeverity is not valid on allow rules/,
   );
 });
@@ -58,7 +58,7 @@ test("5: allow-listed domains don't lift the behaviour-only block cap", () => {
     repeat: { userMax: 1, channelMax: 1000, windowMs: 60_000, score: 45 },
   });
   const v = [0, 1, 2].map((i) => c.check({ text: "hello friends twitch.tv/x", userId: "u", timestamp: T0 + i }));
-  assert.equal(v[2].verdict, "review");
+  assert.equal(v[2].verdict, "escalate");
 });
 
 test("6: invisible and combining characters can't split a blocked host", () => {

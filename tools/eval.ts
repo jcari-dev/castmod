@@ -21,7 +21,7 @@ export interface AccuracyReport {
   samples: number;
   categories: Record<string, Bucket & { tags: Record<string, Bucket> }>;
   confusion: Record<Verdict, Record<Verdict, number>>;
-  /** Binary "should be flagged (review|block)" over all gated categories (everything but `hard`). */
+  /** Binary "should be flagged (escalate|block)" over all gated categories (everything but `hard`). */
   precision: number;
   recall: number;
   f1: number;
@@ -33,7 +33,7 @@ export interface AccuracyReport {
   behavior: Record<Actor, Bucket>;
 }
 
-const V: Verdict[] = ["allow", "review", "block"];
+const V: Verdict[] = ["allow", "escalate", "block"];
 const bucket = (): Bucket => ({ n: 0, exact: 0, flagged: 0 });
 
 export function runAccuracy(config: CastConfig, seed = 1337, scale = 1): AccuracyReport {
@@ -127,7 +127,7 @@ export function accuracyMarkdown(r: AccuracyReport): string {
     L.push(`| **${c}** | *all* | ${b.n} | ${pct(b.exact / b.n)} | ${pct(b.flagged / b.n)} |`);
     for (const [t, tb] of Object.entries(b.tags)) L.push(`| | ${t} | ${tb.n} | ${pct(tb.exact / tb.n)} | ${pct(tb.flagged / tb.n)} |`);
   }
-  L.push(``, `## Confusion (rows = expected, cols = got; excludes \`hard\`)`, ``, `| | allow | review | block |`, `|---|---|---|---|`);
+  L.push(``, `## Confusion (rows = expected, cols = got; excludes \`hard\`)`, ``, `| | allow | escalate | block |`, `|---|---|---|---|`);
   for (const e of V) L.push(`| ${e} | ${V.map((g) => r.confusion[e][g]).join(" | ")} |`);
   L.push(``, `## Behaviour simulation (virtual 10-minute stream)`, ``, `| actor | messages | flagged | correct |`, `|---|---|---|---|`);
   for (const [a, b] of Object.entries(r.behavior)) L.push(`| ${a} | ${b.n} | ${pct(b.flagged / b.n)} | ${pct(b.exact / b.n)} |`);

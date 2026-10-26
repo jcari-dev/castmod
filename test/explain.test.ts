@@ -41,7 +41,7 @@ test("explain is side-effect free unless observe is set", () => {
   for (let i = 0; i < 5; i++) c.explain({ text: "x", userId: "u", timestamp: 1 + i });
   assert.equal(c.verdictOf({ text: "x", userId: "u", timestamp: 10 }), "allow"); // bucket untouched by explain
   const e = c.explain({ text: "x", userId: "u", timestamp: 11 }, { observe: true });
-  assert.equal(e.verdict, "review");
+  assert.equal(e.verdict, "escalate");
   assert.ok(e.featureNames.includes("rate"));
 });
 
@@ -82,7 +82,7 @@ test("determinism: injected clock replaces Date.now for messages without timesta
   t = 1_000_000;
   const b = seq(mk());
   assert.deepEqual(a, b);
-  assert.ok(a.includes("review"));
+  assert.ok(a.includes("escalate"));
 });
 
 test("stats count checks, cache hits and scans without affecting results", () => {

@@ -10,7 +10,7 @@ import { CompiledRegex, RegexSyntaxError } from "./regex.js";
 import type { CastConfig, Rule } from "./types.js";
 
 const KINDS = new Set(["phrase", "regex", "domain", "shape"]);
-const SEVERITIES = new Set(["log", "allow", "review", "block"]);
+const SEVERITIES = new Set(["log", "allow", "escalate", "block"]);
 const FORMS = new Set(["normalized", "compact"]);
 export const LIMITS = { maxRules: 10_000, maxPatterns: 200_000, maxPatternLength: 256, maxRegexRules: 256, maxScore: 10_000 };
 
@@ -51,7 +51,7 @@ export function validateRules(rules: unknown): asserts rules is Rule[] {
     if (ids.has(id)) throw new ConfigError(`duplicate rule id "${id}"`);
     ids.add(id);
     if (!KINDS.has(r.kind as string)) throw new ConfigError(`rule "${id}": unknown kind ${JSON.stringify(r.kind)} (expected phrase, regex, domain or shape)`);
-    if (!SEVERITIES.has(r.severity as string)) throw new ConfigError(`rule "${id}": unknown severity ${JSON.stringify(r.severity)} (expected log, allow, review or block)`);
+    if (!SEVERITIES.has(r.severity as string)) throw new ConfigError(`rule "${id}": unknown severity ${JSON.stringify(r.severity)} (expected log, allow, escalate or block)`);
     if (r.score !== undefined && (!Number.isSafeInteger(r.score) || Math.abs(r.score as number) > LIMITS.maxScore))
       throw new ConfigError(`rule "${id}": score must be an integer within ±${LIMITS.maxScore}`);
     if (r.overrides !== undefined) {
@@ -68,7 +68,7 @@ export function validateRules(rules: unknown): asserts rules is Rule[] {
         if (r.wholeWord !== undefined && typeof r.wholeWord !== "boolean") throw new ConfigError(`rule "${id}": wholeWord must be boolean`);
         if (r.compactSeverity !== undefined) {
           if (r.severity === "allow") throw new ConfigError(`rule "${id}": compactSeverity is not valid on allow rules`);
-          if (r.compactSeverity !== "review" && r.compactSeverity !== "block") throw new ConfigError(`rule "${id}": compactSeverity must be "review" or "block"`);
+          if (r.compactSeverity !== "escalate" && r.compactSeverity !== "block") throw new ConfigError(`rule "${id}": compactSeverity must be "escalate" or "block"`);
           if (!Array.isArray(r.forms) || !r.forms.includes("compact")) throw new ConfigError(`rule "${id}": compactSeverity needs "compact" in forms`);
         }
         if (r.severity === "allow" && r.overrides === undefined) throw new ConfigError(`rule "${id}": allow phrase rules need overrides (the rule ids they may suppress; "*" for any non-block rule)`);
@@ -122,8 +122,8 @@ export function validateConfig(cfg: unknown): asserts cfg is CastConfig {
   validateRules(cfg.rules);
   const t = cfg.thresholds;
   if (t !== undefined) {
-    if (!isObj(t) || !Number.isSafeInteger(t.review) || !Number.isSafeInteger(t.block) || !((t.review as number) > 0 && (t.review as number) < (t.block as number)))
-      throw new ConfigError("thresholds must be integers with 0 < review < block");
+    if (!isObj(t) || !Number.isSafeInteger(t.escalate) || !Number.isSafeInteger(t.block) || !((t.escalate as number) > 0 && (t.escalate as number) < (t.block as number)))
+      throw new ConfigError("thresholds must be integers with 0 < escalate < block");
   }
   if (cfg.unknownLinkScore !== undefined && !Number.isSafeInteger(cfg.unknownLinkScore)) throw new ConfigError("unknownLinkScore must be an integer");
   if (isObj(cfg.rate)) {
@@ -147,7 +147,7 @@ export function validateConfig(cfg: unknown): asserts cfg is CastConfig {
     const v = cfg[f];
     if (v !== undefined && !(Number.isSafeInteger(v) && (v as number) >= (f === "cacheSize" ? 0 : 1))) throw new ConfigError(`${f} must be a ${f === "cacheSize" ? "non-negative" : "positive"} integer`);
   }
-  if (cfg.overlong !== undefined && cfg.overlong !== "review" && cfg.overlong !== "scan-prefix") throw new ConfigError('overlong must be "review" or "scan-prefix"');
+  if (cfg.overlong !== undefined && cfg.overlong !== "escalate" && cfg.overlong !== "scan-prefix") throw new ConfigError('overlong must be "escalate" or "scan-prefix"');
   if (cfg.clock !== undefined && typeof cfg.clock !== "function") throw new ConfigError("clock must be a function");
 }
 

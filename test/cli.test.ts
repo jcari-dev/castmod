@@ -15,7 +15,7 @@ test("cli stdin is deterministic: same log in, same verdicts out (logical clock)
   assert.equal(a, b);
   const lines = a.trim().split("\n").map((l) => JSON.parse(l) as { verdict: string });
   assert.equal(lines.length, 14);
-  assert.ok(lines.some((l) => l.verdict === "review"));
+  assert.ok(lines.some((l) => l.verdict === "escalate"));
 });
 
 test("cli check/explain and usage", () => {
