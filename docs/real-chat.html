@@ -31,7 +31,7 @@ ul,ol{padding-left:22px}li{margin:4px 0}
 <body>
 <main>
 <h1>Cast on real chat: replay and fixes</h1>
-<p class="sub">Status report · updated Oct 26, 2026, 6:00 PM (round 2) · 805,156 real YouTube live-chat messages · default rules, content checks only · i9-13900K, Node 22</p>
+<p class="sub">Oct 26, 2026 · 805,156 real YouTube live-chat messages · default rules, content checks only · i9-13900K, Node 22</p>
 
 <div class="card">
 <b>Short answer.</b> On 402,578 real, normal YouTube live-chat messages cast <b>blocks nothing</b>. With a channel profile it now sends only <b>42 messages to the AI (0.01%)</b>, down from 1,494 in the first replay: <b>36× fewer</b> false escalations. Without channel information it sends 140. Two rounds of fixes got here. In round 1: The first replay found two false-alarm causes:
@@ -60,7 +60,7 @@ The flip side, stated plainly: cast now flags only <b>0.15%</b> of messages mode
   <li><code>chats_flagged_2021-02.parquet</code> (5.0 MB, 402,578 removed messages)</li>
   <li><code>chats_nonflag_2021-02.parquet</code> (6.4 MB, 402,578 normal messages)</li>
   </ul></li>
-<li><b>Where they live:</b> <code><data-dir>/</code>, outside the repo, so they are never committed or shipped.</li>
+<li><b>Where they live:</b> in a local folder outside the repository, so they are never committed or shipped.</li>
 <li><b>Labels:</b> "deleted" means a moderator deleted that one message. "Hidden" means its author was banned or hidden, so all of that person's messages are hidden, including harmless ones.</li>
 <li><b>What's missing:</b> there are no user, channel or time fields, so only the content checks ran.</li>
 <li><b>Language:</b> mostly Japanese, plus English, Indonesian and others.</li>
@@ -117,18 +117,17 @@ The flip side, stated plainly: cast now flags only <b>0.15%</b> of messages mode
 
 <h2>6. What to do next</h2>
 <ol>
-<li><b>Labelled data with user IDs</b>, to test the flood and repeat checks on real traffic. Banned users here repeat the same line many times. Needs a dataset with user IDs.</li>
+<li><b>Labelled data with user IDs</b>, to test the flood and repeat checks on real traffic. Banned users here repeat the same line many times. Needs a dataset that includes user IDs.</li>
 <li><b>A real word list</b>. This is the only thing that will raise the catch rate on removed messages, and each operator brings their own list.</li>
 </ol>
 
 <h2>7. Reproduce</h2>
-<pre>cd 
-npm test
+<pre>npm test
 npm run eval
-cd <data-dir>/pq
+cd a local data folder outside the repository
 node analyze.mjs ..\sensai\flagged.jsonl ..\sensai\nonflag.jsonl ..\sensai\result.json
 node analyze-channel.mjs ..\sensai\flagged.jsonl ..\sensai\nonflag.jsonl ..\sensai\result-channel.json</pre>
-<p class="sub">Results: <code><data-dir>/sensai\result.json</code> (now) and <code>result-before.json</code> (first run), each with up to 400 example messages per verdict.</p>
+<p class="sub">Results: <code>a local data folder outside the repository</code> (now) and <code>result-before.json</code> (first run), each with up to 400 example messages per verdict.</p>
 </main>
 </body>
 </html>

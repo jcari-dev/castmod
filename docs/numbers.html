@@ -29,7 +29,7 @@ ul{padding-left:22px}li{margin:4px 0}
 <body>
 <main>
 <h1>Where every cast number comes from</h1>
-<p class="sub">Status report · Oct 26, 2026 · i9-13900K, Node 22.14, Windows 11</p>
+<p class="sub">Measured Oct 26, 2026 on an i9-13900K, Node 22.14, Windows 11</p>
 
 <div class="card">
 <b>Short answer.</b> Every number was measured by scripts in this repo, on this one PC, against <b>test data cast generates itself</b>. Nothing comes from real Twitch, YouTube or Discord chat yet, and no real AI provider was called. The speed numbers are solid measurements. The accuracy numbers show that cast does what its rules say. They do <b>not</b> yet show how it does on real chat. Each row below gives the number, the calculation, the file it comes from, and how much to trust it.
@@ -121,7 +121,7 @@ cost, cast first   = 1.89% × $1,000 = <b>$18.91</b> per 1M messages
 <tr><td>Memory stays flat</td><td class="n">76.6 → 76.6 MB</td><td>A 10-minute run with 361M messages on the standard preset. Over the second half the heap slope was 0.00 MB/hour, and tracked users held at the 100,000 cap.</td><td><span class="t hi">solid</span></td></tr>
 <tr><td>Soak throughput</td><td class="n">~600k/s, p99 3.7 µs</td><td>Lower than the 5.78M bench <b>on purpose</b>, because the traffic is hostile: 25% never-repeated texts, a never-ending stream of new accounts, and 50,000 channels. That defeats the cache and forces constant eviction. Per-sample timing adds overhead too.</td><td><span class="t hi">solid</span></td></tr>
 <tr><td>"Runs inside a 64 MB cap"</td><td class="n">~660k/s, 23 MB heap</td><td>The <code>tiny</code> preset, run with Node flags <code>--max-old-space-size=64 --max-semi-space-size=2</code> (V8's heap limit) for 3 minutes and 118M messages. Note this is the JS heap cap; the whole process uses more (RSS).</td><td><span class="t hi">solid</span></td></tr>
-<tr><td>The 4 PM "3–4× slowdown"</td><td class="n">not a code issue</td><td>A re-run looked much slower. One re-run looked much slower; older commits re-measured just as slowly, which traced it to other software loading the machine, not to the code. The earlier numbers above came from an idle machine.</td><td><span class="t md">conditional</span></td></tr>
+<tr><td>Machine load</td><td class="n">numbers vary</td><td>One re-run looked 3 to 4 times slower. Older commits re-measured just as slowly, which traced it to other software loading the machine, not to the code. The numbers above came from an idle machine.</td><td><span class="t md">conditional</span></td></tr>
 </table></div>
 
 <h2>6. Other claims</h2>
@@ -142,8 +142,7 @@ cost, cast first   = 1.89% × $1,000 = <b>$18.91</b> per 1M messages
 </ul>
 
 <h2>8. Reproduce any number</h2>
-<pre>cd 
-npm test                 # 121 tests, including the tier-0 accuracy gates
+<pre>npm test                 # the full suite, including the tier-0 accuracy gates
 npm run eval             # writes reports/accuracy.md (sections 1-2)
 npm run bench            # writes reports/bench-latest.md (section 3)
 npm run bench:shards     # writes reports/shards.md
