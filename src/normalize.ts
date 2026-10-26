@@ -177,27 +177,44 @@ export class Normalizer {
 
   /**
    * Routing by composition: each message takes the cheapest path that is safe for its characters.
-   *   >= 8 units and pure ASCII -> encodeInto + scanAscii over bytes (most chat)
-   *   anything else             -> scanString(): fused per-code-point fold + emit
+   *   pure ASCII  -> scanAscii over bytes (most chat): copied by encodeInto (>= 8 units) or by a
+   *                  tiny probe loop (< 8 units, where the native call overhead loses)
+   *   otherwise   -> scanString(): fused per-code-point fold + emit
    * encodeInto both copies the string out and answers "is it ASCII?" in one native call
    * (UTF-8 bytes written == UTF-16 units read). Byte loops beat charCodeAt on sliced/cons
-   * strings by ~2x (measured). Below 8 units the call overhead loses, so short messages take scanString.
+   * strings by ~2x (measured). 
    */
   run(text: string): void {
     const src = text.length > this.maxLen ? text.slice(0, this.maxLen) : text;
-    if (src.length >= ENCODE_MIN) {
+    let ascii = false;
+    let len = src.length;
+    if (len >= ENCODE_MIN) {
       const r = ENC.encodeInto(src, this.bytes);
-      if (r.written === src.length && r.read === src.length) {
-        this.route = 0;
-        this.capped = false;
-        this.scanAscii(this.bytes, r.written);
-        // Pure ASCII: only Latin is possible and no weird shape can occur.
-        this.scripts = this.letters > 0 ? 2 : 0;
-        this.anomaly = 0;
-        this.foreignScript = 0;
-        this.foreignLetters = 0;
-        return;
+      ascii = r.written === len && r.read === len;
+    } else {
+      // Short message ("W", "gg", "LUL"): a tiny probe + copy beats the native call, and keeps
+      // short ASCII off the Unicode path (which carries script / weird-shape bookkeeping).
+      const b = this.bytes;
+      ascii = true;
+      for (let i = 0; i < len; i++) {
+        const c = src.charCodeAt(i);
+        if (c > 127) {
+          ascii = false;
+          break;
+        }
+        b[i] = c;
       }
+    }
+    if (ascii) {
+      this.route = 0;
+      this.capped = false;
+      this.scanAscii(this.bytes, len);
+      // Pure ASCII: only Latin is possible and no weird shape can occur.
+      this.scripts = this.letters > 0 ? 2 : 0;
+      this.anomaly = 0;
+      this.foreignScript = 0;
+      this.foreignLetters = 0;
+      return;
     }
     this.route = 1;
     this.scanString(src);

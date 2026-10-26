@@ -386,7 +386,8 @@ export class Cast {
         score += this.unknownLinkScore;
         if (reasons !== null) reasons.push("link.unknown");
       }
-      if (this.behavior !== null) {
+      // No user and no channel: behaviour has nothing to record or check (sound early exit).
+      if (this.behavior !== null && (msg.userId !== undefined || msg.channelId !== undefined)) {
         const sig = this.behavior.observe(boundId(msg.userId), boundId(msg.channelId), content.hash, content.normLen, this.now(msg), msg.newUser, text.charCodeAt(0) === 33 /* ! */, content.scripts, content.foreignScript, content.foreignLetters);
         if (sig !== 0) {
           score += this.applySignals(sig, reasons);
