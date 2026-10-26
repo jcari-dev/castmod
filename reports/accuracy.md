@@ -1,6 +1,6 @@
 # Cast accuracy report
 
-seed 1337, 33900 samples. Generated 2026-10-26T12:40:29.599Z.
+seed 1337, 33900 samples. Generated 2026-10-26T14:58:12.768Z.
 
 | metric | value |
 |---|---|
@@ -61,11 +61,11 @@ seed 1337, 33900 samples. Generated 2026-10-26T12:40:29.599Z.
 | | bait_leet | 104 | 100.00% | 100.00% |
 | **link** | *all* | 1000 | 100.00% | 100.00% |
 | | blocked_domain | 1000 | 100.00% | 100.00% |
-| **hard** | *all* | 400 | 0.00% | 0.00% |
+| **hard** | *all* | 400 | 25.00% | 25.00% |
 | | hard_0 | 100 | 0.00% | 0.00% |
 | | hard_1 | 100 | 0.00% | 0.00% |
 | | hard_2 | 100 | 0.00% | 0.00% |
-| | hard_3 | 100 | 0.00% | 0.00% |
+| | hard_3 | 100 | 100.00% | 100.00% |
 
 ## Confusion (rows = expected, cols = got; excludes `hard`)
 
@@ -83,9 +83,13 @@ seed 1337, 33900 samples. Generated 2026-10-26T12:40:29.599Z.
 | repeater | 150 | 70.00% | 70.00% |
 | flooder | 1026 | 89.86% | 89.86% |
 | hype | 180 | 0.00% | 100.00% |
-| raid | 240 | 75.42% | 75.42% |
+| raid | 240 | 74.17% | 74.17% |
+| friendly | 150 | 0.00% | 100.00% |
+| giveaway | 120 | 0.00% | 100.00% |
+| thanks | 40 | 0.00% | 100.00% |
+| combo | 80 | 0.00% | 100.00% |
 
-normal/hype should be ~0% flagged. flooder/repeater/raid can't reach 100%: their first messages look normal by design.
+normal, hype, friendly, giveaway, thanks and combo are legit and should be ~0% flagged. flooder/repeater/raid can't reach 100%: their first messages look normal by design.
 
 ## False positives (unique, up to 40)
 

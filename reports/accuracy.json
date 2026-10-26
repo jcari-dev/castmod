@@ -251,8 +251,8 @@
     },
     "hard": {
       "n": 400,
-      "exact": 0,
-      "flagged": 0,
+      "exact": 100,
+      "flagged": 100,
       "tags": {
         "hard_0": {
           "n": 100,
@@ -271,8 +271,8 @@
         },
         "hard_3": {
           "n": 100,
-          "exact": 0,
-          "flagged": 0
+          "exact": 100,
+          "flagged": 100
         }
       }
     }
@@ -352,8 +352,28 @@
     },
     "raid": {
       "n": 240,
-      "exact": 181,
-      "flagged": 181
+      "exact": 178,
+      "flagged": 178
+    },
+    "friendly": {
+      "n": 150,
+      "exact": 150,
+      "flagged": 0
+    },
+    "giveaway": {
+      "n": 120,
+      "exact": 120,
+      "flagged": 0
+    },
+    "thanks": {
+      "n": 40,
+      "exact": 40,
+      "flagged": 0
+    },
+    "combo": {
+      "n": 80,
+      "exact": 80,
+      "flagged": 0
     }
   }
 }

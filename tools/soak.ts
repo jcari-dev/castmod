@@ -12,6 +12,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { join } from "node:path";
 import { defaultRules } from "../src/defaults.js";
+import { presets } from "../src/presets.js";
 import { Cast } from "../src/engine.js";
 import type { ChatMessage } from "../src/types.js";
 import { generateCorpus } from "./corpus.js";
@@ -34,9 +35,9 @@ export interface SoakSample {
   trackedUsers: number;
 }
 
-export function soak(minutes: number, onSample?: (s: SoakSample) => void): { samples: SoakSample[]; verdicts: Record<string, number> } {
+export function soak(minutes: number, onSample?: (s: SoakSample) => void, preset: keyof typeof presets = "standard"): { samples: SoakSample[]; verdicts: Record<string, number> } {
   const gc = (globalThis as { gc?: () => void }).gc;
-  const cast = new Cast({ rules: defaultRules });
+  const cast = new Cast({ ...presets[preset], rules: defaultRules });
   const corpus = generateCorpus(1337).map((s) => s.text);
   const r = new Rng(2026);
   const words = corpus.join(" ").split(/\s+/).filter(Boolean);
@@ -121,9 +122,11 @@ function heapSlopePerHour(samples: SoakSample[]): number {
 if (process.argv[1]?.endsWith("soak.js")) {
   const minutes = Number(arg("--minutes") ?? 10);
   const out = arg("--out") ?? "reports";
+  const preset = (arg("--preset") ?? "standard") as keyof typeof presets;
   console.log(`soak: ${minutes} min on ${cpus()[0]?.model?.trim()}, node ${process.version}`);
   const { samples, verdicts } = soak(minutes, (s) =>
     console.log(`${String(s.elapsedS).padStart(6)}s ${s.messages.toLocaleString().padStart(14)} msgs ${s.msgsPerSec.toLocaleString().padStart(11)}/s heap ${s.heapMB} MB rss ${s.rssMB} MB p99 ${(s.p99ns / 1000).toFixed(2)}µs users ${s.trackedUsers}`),
+    preset,
   );
   const slope = heapSlopePerHour(samples);
   const first = samples[Math.floor(samples.length / 2)];
@@ -131,7 +134,7 @@ if (process.argv[1]?.endsWith("soak.js")) {
   const L = [
     `# Cast soak test`,
     ``,
-    `${minutes} minutes, ${last.messages.toLocaleString()} messages, ${cpus()[0]?.model?.trim()}, Node ${process.version}. Single thread, default config.`,
+    `${minutes} minutes, ${last.messages.toLocaleString()} messages, ${cpus()[0]?.model?.trim()}, Node ${process.version}, flags: ${process.execArgv.join(" ") || "none"}. Single thread, preset "${preset}".`,
     `Traffic: 70% corpus lines, 25% never-repeated texts, 5% single words; users are 60% from 20k regulars + an endless stream of new accounts; 80% of traffic in 200 channels, the rest spread over 50k.`,
     ``,
     `| | value |`,
@@ -140,7 +143,7 @@ if (process.argv[1]?.endsWith("soak.js")) {
     `| heap (JS + typed arrays), 2nd half | ${first.heapMB} → ${last.heapMB} MB |`,
     `| heap slope, 2nd half | ${slope.toFixed(2)} MB/hour |`,
     `| RSS at end | ${last.rssMB} MB |`,
-    `| tracked users (cap 100k) | ${last.trackedUsers.toLocaleString()} |`,
+    `| tracked users (cap ${(presets[preset].maxTrackedKeys ?? 100_000).toLocaleString()}) | ${last.trackedUsers.toLocaleString()} |`,
     `| throughput first / last sample | ${samples[0].msgsPerSec.toLocaleString()} / ${last.msgsPerSec.toLocaleString()} msgs/s |`,
     `| p99 first / last sample | ${(samples[0].p99ns / 1000).toFixed(2)} / ${(last.p99ns / 1000).toFixed(2)} µs |`,
     ``,
