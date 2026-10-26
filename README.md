@@ -31,7 +31,7 @@ One core of an i9-13900K, Node 22 (`npm run bench`; full report in [reports/benc
 | 50,000 phrase rules, clean chat | ~2M | n/a |
 | HTTP `/v1/batch`, 1,000 msgs per request | ~490k | n/a |
 
-At 10,000 msgs/s (a very large live chat) cast uses a fraction of one percent of one core. Memory is hard-bounded (about 260 bytes per tracked user, about 2 KB per channel). The `tiny` preset runs inside a 64 MB V8 heap: see [reports/soak-tiny.md](reports/soak-tiny.md).
+At 10,000 msgs/s (a very large live chat) cast uses a fraction of one percent of one core. Memory is hard-bounded (about 260 bytes per tracked user, about 2 KB per channel). The `tiny` preset runs inside a 64 MB V8 heap: on deliberately hostile churn traffic it holds about 660k msgs/s with a flat 23 MB heap ([reports/soak-tiny.md](reports/soak-tiny.md)). The standard 10-minute soak sends 361M messages at about 600k msgs/s, with the heap flat at 77 MB and p99 at 3.7 µs ([reports/soak.md](reports/soak.md)).
 
 The production number leans on the cache, because simulated chat repeats itself. Real chat repeats a lot too (emotes, "W", "gg"), but treat the cache-off rows as the floor. Benchmarks are tagged with the CPU, and each run is compared with the previous one on the same machine, so you can run them anywhere.
 
