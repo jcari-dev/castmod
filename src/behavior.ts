@@ -1,7 +1,7 @@
 import type { RateConfig, RepeatConfig } from "./types.js";
 
 /** See engine.ts flat(): copy before storing so a key never pins a request body. */
-const flat = (s: string): string => (" " + s).slice(1);
+const flat = (s: string): string => (s.length < 13 ? s : (" " + s).slice(1));
 
 /**
  * Bounded map with CLOCK / second-chance eviction (SIEVE-style insertion: new entries start

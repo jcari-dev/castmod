@@ -744,7 +744,9 @@ export const VERSION = "0.1.0";
  * flattening. Costs ~40 ns, and only on insertion (rare), never on lookup.
  */
 export function flat(s: string): string {
-  return (" " + s).slice(1);
+  // V8 only makes SlicedStrings (which pin their parent) for slices of 13+ units; shorter slices
+  // are already copies, so most ids (Twitch / Discord ids, short texts) skip the copy entirely.
+  return s.length < 13 ? s : (" " + s).slice(1);
 }
 
 /**
