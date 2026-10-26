@@ -1,0 +1,125 @@
+/** Final decision for a message. Ordered by severity. */
+export type Verdict = "allow" | "review" | "block";
+
+/** What a rule recommends when it fires. `log` records a signal only; `allow` is an override. */
+export type Severity = "log" | "allow" | "review" | "block";
+
+/** Text surface a phrase rule is matched against. */
+export type Form = "normalized" | "compact";
+
+export interface ChatMessage {
+  text: string;
+  userId?: string;
+  channelId?: string;
+  messageId?: string;
+  /** Epoch ms. Defaults to Date.now(). Pass it in for deterministic replays. */
+  timestamp?: number;
+  /** Trusted users (mods, VIPs, subs...) skip behaviour checks and link penalties. */
+  trusted?: boolean;
+  /** Platform hint that this is a first-time chatter / fresh account (e.g. Twitch "first-msg"). */
+  newUser?: boolean;
+}
+
+export interface CheckResult {
+  verdict: Verdict;
+  score: number;
+  /** Rule / signal ids that contributed. Empty for clean messages. */
+  reasons: string[];
+  messageId?: string;
+}
+
+interface RuleBase {
+  id: string;
+  severity: Severity;
+  /** Contribution to the total score. Negative values reduce it. */
+  score?: number;
+}
+
+/** Literal phrases, matched with Aho-Corasick. */
+export interface PhraseRule extends RuleBase {
+  kind: "phrase";
+  patterns: string[];
+  /** Defaults to ["normalized"]. Add "compact" to catch "f r 3 3  f.o.l.l.o.w.e.r.s" style obfuscation. */
+  forms?: Form[];
+  /**
+   * Require the match to start and end on original token boundaries (default true).
+   * Prevents "Scunthorpe" false positives on both surfaces. false = substring match.
+   */
+  wholeWord?: boolean;
+}
+
+/**
+ * Regex over the normalized surface (lowercase words separated by single spaces).
+ * Regex is the expensive tier, so it is gated:
+ *  - `triggers`: literal phrases (normalized form, whole word). The regex runs only if one
+ *    of them occurs. This is the recommended setup: near-zero cost on clean chat.
+ *  - `always`: run on every message.
+ *  - neither: run only on the warm path (another rule fired, or the text has links,
+ *    non-ASCII, leet symbols or invisible characters).
+ */
+export interface RegexRule extends RuleBase {
+  kind: "regex";
+  pattern: string;
+  triggers?: string[];
+  always?: boolean;
+}
+
+/** Block or flag links by domain (suffix match: "example.com" covers "a.example.com"). */
+export interface DomainRule extends RuleBase {
+  kind: "domain";
+  domains: string[];
+}
+
+export interface ShapeRule extends RuleBase {
+  kind: "shape";
+  /** Fires when one character repeats more than this many times in a row. */
+  maxRepeatedRun?: number;
+  /** Fires when uppercase/letters ratio exceeds this (only counted at >= 12 letters). */
+  maxCapsRatio?: number;
+  /** Fires when the message is longer than this (UTF-16 units). */
+  maxLength?: number;
+}
+
+export type Rule = PhraseRule | RegexRule | DomainRule | ShapeRule;
+
+export interface RateConfig {
+  /** Burst size per user. */
+  burst: number;
+  /** Tokens refilled per second per user. */
+  perSecond: number;
+  /** Score added when a user is over the limit. */
+  score: number;
+  /** After running dry, keep flagging every message until this long after the last over-limit one. Default 10_000. */
+  cooldownMs?: number;
+}
+
+export interface RepeatConfig {
+  /** Same normalized message from the same user more than this many times, each copy within windowMs of the last. */
+  userMax: number;
+  /** Raid / copypasta: decayed count of one message across the channel must exceed this... */
+  channelMax: number;
+  /** ...and be more than this share of recent channel traffic. Default 0.05. */
+  raidShare?: number;
+  /**
+   * Raid scoring only applies to accounts with at most this many messages seen (default 3), so a
+   * hype wave from regulars ("TEAM BLUE LETS GO" x60) is not punished. ChatMessage.newUser overrides.
+   */
+  newUserMessages?: number;
+  windowMs: number;
+  score: number;
+}
+
+export interface CastConfig {
+  rules: Rule[];
+  thresholds?: { review: number; block: number };
+  /** Score for a link to a domain no rule mentions. Default 15. */
+  unknownLinkScore?: number;
+  rate?: RateConfig | false;
+  repeat?: RepeatConfig | false;
+  /** Content-verdict cache size (keyed by raw text; a text is admitted the 2nd time it is seen). 0 disables. Default 16384. */
+  cacheSize?: number;
+  /** Hard cap on input length; longer text is truncated before scanning. Default 2000. */
+  maxInputLength?: number;
+  /** Max tracked users / channels before oldest are evicted. Default 100_000. */
+  maxTrackedKeys?: number;
+}

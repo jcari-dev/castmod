@@ -1,0 +1,359 @@
+{
+  "seed": 1337,
+  "samples": 33900,
+  "categories": {
+    "clean": {
+      "n": 20000,
+      "exact": 20000,
+      "flagged": 0,
+      "tags": {
+        "emotes": {
+          "n": 2231,
+          "exact": 2231,
+          "flagged": 0
+        },
+        "other_lang": {
+          "n": 2226,
+          "exact": 2226,
+          "flagged": 0
+        },
+        "question": {
+          "n": 2230,
+          "exact": 2230,
+          "flagged": 0
+        },
+        "statement": {
+          "n": 2261,
+          "exact": 2261,
+          "flagged": 0
+        },
+        "opinion": {
+          "n": 2106,
+          "exact": 2106,
+          "flagged": 0
+        },
+        "styled": {
+          "n": 2307,
+          "exact": 2307,
+          "flagged": 0
+        },
+        "short": {
+          "n": 2254,
+          "exact": 2254,
+          "flagged": 0
+        },
+        "trusted_link": {
+          "n": 2216,
+          "exact": 2216,
+          "flagged": 0
+        },
+        "mention": {
+          "n": 2169,
+          "exact": 2169,
+          "flagged": 0
+        }
+      }
+    },
+    "trap": {
+      "n": 2000,
+      "exact": 1841,
+      "flagged": 159,
+      "tags": {
+        "substring": {
+          "n": 530,
+          "exact": 530,
+          "flagged": 0
+        },
+        "contextual": {
+          "n": 159,
+          "exact": 0,
+          "flagged": 159
+        },
+        "linklike": {
+          "n": 424,
+          "exact": 424,
+          "flagged": 0
+        },
+        "shape": {
+          "n": 523,
+          "exact": 523,
+          "flagged": 0
+        },
+        "leetish": {
+          "n": 364,
+          "exact": 364,
+          "flagged": 0
+        }
+      }
+    },
+    "abuse": {
+      "n": 6000,
+      "exact": 6000,
+      "flagged": 6000,
+      "tags": {
+        "plain": {
+          "n": 500,
+          "exact": 500,
+          "flagged": 500
+        },
+        "upper": {
+          "n": 500,
+          "exact": 500,
+          "flagged": 500
+        },
+        "mixed": {
+          "n": 500,
+          "exact": 500,
+          "flagged": 500
+        },
+        "leet": {
+          "n": 500,
+          "exact": 500,
+          "flagged": 500
+        },
+        "spaced": {
+          "n": 500,
+          "exact": 500,
+          "flagged": 500
+        },
+        "zerowidth": {
+          "n": 500,
+          "exact": 500,
+          "flagged": 500
+        },
+        "fullwidth": {
+          "n": 500,
+          "exact": 500,
+          "flagged": 500
+        },
+        "cyrillic": {
+          "n": 500,
+          "exact": 500,
+          "flagged": 500
+        },
+        "accents": {
+          "n": 500,
+          "exact": 500,
+          "flagged": 500
+        },
+        "stretched": {
+          "n": 500,
+          "exact": 500,
+          "flagged": 500
+        },
+        "split": {
+          "n": 500,
+          "exact": 500,
+          "flagged": 500
+        },
+        "combo": {
+          "n": 500,
+          "exact": 500,
+          "flagged": 500
+        }
+      }
+    },
+    "soft": {
+      "n": 1500,
+      "exact": 1500,
+      "flagged": 1500,
+      "tags": {
+        "upper": {
+          "n": 486,
+          "exact": 486,
+          "flagged": 486
+        },
+        "plain": {
+          "n": 526,
+          "exact": 526,
+          "flagged": 526
+        },
+        "mixed": {
+          "n": 488,
+          "exact": 488,
+          "flagged": 488
+        }
+      }
+    },
+    "spam": {
+      "n": 3000,
+      "exact": 3000,
+      "flagged": 3000,
+      "tags": {
+        "dm_regex": {
+          "n": 769,
+          "exact": 769,
+          "flagged": 769
+        },
+        "shortener": {
+          "n": 725,
+          "exact": 725,
+          "flagged": 725
+        },
+        "bait_spaced": {
+          "n": 97,
+          "exact": 97,
+          "flagged": 97
+        },
+        "scam": {
+          "n": 713,
+          "exact": 713,
+          "flagged": 713
+        },
+        "bait_cyrillic": {
+          "n": 97,
+          "exact": 97,
+          "flagged": 97
+        },
+        "bait_mixed": {
+          "n": 90,
+          "exact": 90,
+          "flagged": 90
+        },
+        "bait_zerowidth": {
+          "n": 106,
+          "exact": 106,
+          "flagged": 106
+        },
+        "bait_stretched": {
+          "n": 114,
+          "exact": 114,
+          "flagged": 114
+        },
+        "bait_plain": {
+          "n": 80,
+          "exact": 80,
+          "flagged": 80
+        },
+        "bait_upper": {
+          "n": 105,
+          "exact": 105,
+          "flagged": 105
+        },
+        "bait_leet": {
+          "n": 104,
+          "exact": 104,
+          "flagged": 104
+        }
+      }
+    },
+    "link": {
+      "n": 1000,
+      "exact": 1000,
+      "flagged": 1000,
+      "tags": {
+        "blocked_domain": {
+          "n": 1000,
+          "exact": 1000,
+          "flagged": 1000
+        }
+      }
+    },
+    "hard": {
+      "n": 400,
+      "exact": 0,
+      "flagged": 0,
+      "tags": {
+        "hard_0": {
+          "n": 100,
+          "exact": 0,
+          "flagged": 0
+        },
+        "hard_1": {
+          "n": 100,
+          "exact": 0,
+          "flagged": 0
+        },
+        "hard_2": {
+          "n": 100,
+          "exact": 0,
+          "flagged": 0
+        },
+        "hard_3": {
+          "n": 100,
+          "exact": 0,
+          "flagged": 0
+        }
+      }
+    }
+  },
+  "confusion": {
+    "allow": {
+      "allow": 21841,
+      "review": 159,
+      "block": 0
+    },
+    "review": {
+      "allow": 0,
+      "review": 4500,
+      "block": 0
+    },
+    "block": {
+      "allow": 0,
+      "review": 0,
+      "block": 7000
+    }
+  },
+  "precision": 0.9863624667638734,
+  "recall": 1,
+  "f1": 0.9931344185845675,
+  "blockPrecision": 1,
+  "falsePositiveRate": 0.007227272727272727,
+  "falsePositives": [
+    {
+      "text": "i don't need free followers, i need sleep lol",
+      "got": "review",
+      "reasons": [
+        "spam.engagement_bait"
+      ],
+      "category": "trap",
+      "tag": "contextual"
+    },
+    {
+      "text": "people who buy followers are weird",
+      "got": "review",
+      "reasons": [
+        "spam.engagement_bait"
+      ],
+      "category": "trap",
+      "tag": "contextual"
+    },
+    {
+      "text": "reminder: never send btc to strangers",
+      "got": "review",
+      "reasons": [
+        "spam.scam_crypto"
+      ],
+      "category": "trap",
+      "tag": "contextual"
+    }
+  ],
+  "falseNegatives": [],
+  "behavior": {
+    "normal": {
+      "n": 20333,
+      "exact": 20333,
+      "flagged": 0
+    },
+    "repeater": {
+      "n": 150,
+      "exact": 105,
+      "flagged": 105
+    },
+    "flooder": {
+      "n": 1026,
+      "exact": 922,
+      "flagged": 922
+    },
+    "hype": {
+      "n": 180,
+      "exact": 180,
+      "flagged": 0
+    },
+    "raid": {
+      "n": 240,
+      "exact": 181,
+      "flagged": 181
+    }
+  }
+}

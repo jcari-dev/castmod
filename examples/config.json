@@ -1,0 +1,18 @@
+{
+  "thresholds": { "review": 30, "block": 80 },
+  "unknownLinkScore": 15,
+  "rate": { "burst": 8, "perSecond": 1, "score": 40, "cooldownMs": 10000 },
+  "repeat": { "userMax": 3, "channelMax": 20, "raidShare": 0.05, "newUserMessages": 3, "windowMs": 30000, "score": 45 },
+  "cacheSize": 16384,
+  "maxInputLength": 2000,
+  "rules": [
+    { "id": "abuse.hard", "kind": "phrase", "severity": "block", "forms": ["normalized", "compact"], "patterns": ["placeholderbadword", "fakeslurone"] },
+    { "id": "abuse.soft", "kind": "phrase", "severity": "review", "patterns": ["fakeinsult"] },
+    { "id": "spam.bait", "kind": "phrase", "severity": "review", "score": 45, "forms": ["normalized", "compact"], "patterns": ["free followers", "cheap viewers"] },
+    { "id": "spam.dm", "kind": "regex", "severity": "review", "score": 25, "pattern": "\\b(dm|message) me for (promo|collab)\\b", "triggers": ["dm me", "message me"] },
+    { "id": "ok.game_term", "kind": "phrase", "severity": "allow", "patterns": ["fakeinsult island"] },
+    { "id": "link.trusted", "kind": "domain", "severity": "allow", "domains": ["youtube.com", "twitch.tv"] },
+    { "id": "link.blocked", "kind": "domain", "severity": "block", "domains": ["spam-domain.example"] },
+    { "id": "shape.caps", "kind": "shape", "severity": "log", "score": 15, "maxCapsRatio": 0.85 }
+  ]
+}

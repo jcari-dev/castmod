@@ -1,0 +1,8 @@
+{"text":"hello chat!","user":"alice","channel":"demo","timestamp":1767225600000,"label":"allow"}
+{"text":"what game is next?","user":"bob","channel":"demo","timestamp":1767225601000,"label":"allow"}
+{"text":"FR33 F0LL0WERS at my channel","user":"spammer1","channel":"demo","timestamp":1767225602000,"label":"review"}
+{"text":"p l a c e h o l d e r b a d w o r d","user":"troll","channel":"demo","timestamp":1767225603000,"label":"block"}
+{"text":"claim your gift https://free-nitro.example/x","user":"bot7","channel":"demo","timestamp":1767225604000,"label":"block"}
+{"text":"KEKW","user":"carol","channel":"demo","timestamp":1767225605000,"label":"allow"}
+{"text":"i don't need free followers lol","user":"dave","channel":"demo","timestamp":1767225606000,"label":"allow"}
+{"text":"check my clip https://clips.twitch.tv/FunnyClip","user":"erin","channel":"demo","timestamp":1767225607000,"label":"allow"}
