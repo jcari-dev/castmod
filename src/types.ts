@@ -219,6 +219,12 @@ export interface CastConfig {
   overlong?: "escalate" | "scan-prefix";
   /** Memory budget per phrase automaton; a rule set that needs more is rejected at load. Default 64 MB. */
   maxAutomatonBytes?: number;
+  /**
+   * "global" (default): one rate / repeat state per user across all channels. "channel": per
+   * (channel, user) pair, so `serve --shards N` gives exactly the same verdicts as one engine
+   * (each shard owns whole channels). Use "channel" when sharding; it is in the fingerprint.
+   */
+  userScope?: "global" | "channel";
   /** Max tracked users / channels before oldest are evicted. Default 100_000. */
   maxTrackedKeys?: number;
   /**

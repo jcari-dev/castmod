@@ -160,6 +160,7 @@ export function validateConfig(cfg: unknown): asserts cfg is CastConfig {
     const m = cfg.anomaly.minForeignLetters;
     if (m !== undefined && !(Number.isInteger(m) && (m as number) >= 1)) throw new ConfigError("anomaly.minForeignLetters must be a positive integer");
   }
+  if (cfg.userScope !== undefined && cfg.userScope !== "global" && cfg.userScope !== "channel") throw new ConfigError('userScope must be "global" or "channel"');
   if (cfg.overlong !== undefined && cfg.overlong !== "escalate" && cfg.overlong !== "scan-prefix") throw new ConfigError('overlong must be "escalate" or "scan-prefix"');
   if (cfg.clock !== undefined && typeof cfg.clock !== "function") throw new ConfigError("clock must be a function");
 }

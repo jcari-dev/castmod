@@ -47,3 +47,21 @@ test("sharded serve gives the same verdicts as one engine; dead shard fails towa
     sup.kill();
   }
 });
+
+test("userScope channel: per-channel engines give exactly the verdicts of one engine", () => {
+  // Users post in several channels; channel-scoped state makes shards independent.
+  const base = simulateStream(9, 90_000).filter((m) => !m.event);
+  const msgs = base.map(({ actor, ...m }, i) => ({ ...m, channelId: `ch${i % 7}` }));
+  const cfg = { rules: defaultRules, userScope: "channel" as const };
+  const single = new Cast(cfg);
+  const expected = msgs.map((m) => single.check(m).verdict);
+  const shards = [0, 1, 2].map(() => new Cast(cfg));
+  const got = msgs.map((m) => shards[shardFor(m.channelId, 3)].check(m).verdict);
+  assert.deepEqual(got, expected);
+  // Global scope differs here (users span channels) -- that's why channel scope exists.
+  const g = new Cast({ rules: defaultRules });
+  const gs = [0, 1, 2].map(() => new Cast({ rules: defaultRules }));
+  const a = msgs.map((m) => g.check(m).verdict);
+  const b = msgs.map((m) => gs[shardFor(m.channelId, 3)].check(m).verdict);
+  assert.notDeepEqual(a, b);
+});

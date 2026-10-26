@@ -195,6 +195,7 @@ export class Cast {
   private readonly clock: () => number;
   private readonly overlongEscalate: boolean;
   private readonly maxAutomatonBytes: number;
+  private readonly channelScope: boolean;
   private readonly anomaly: { mixedScript: AnomalyAction; styled: AnomalyAction; zalgo: AnomalyAction; unusualScript: AnomalyAction };
   private readonly semantic: object;
 
@@ -260,6 +261,7 @@ export class Cast {
     this.maxInput = config.maxInputLength ?? 4096;
     this.overlongEscalate = (config.overlong ?? "escalate") === "escalate";
     this.maxAutomatonBytes = config.maxAutomatonBytes ?? 64 * 1048576;
+    this.channelScope = config.userScope === "channel";
     this.normalizer = new Normalizer(this.maxInput);
     const cacheSize = config.cacheSize ?? 16_384;
     this.cache = cacheSize > 0 ? new ClockMap(cacheSize) : null;
@@ -282,7 +284,7 @@ export class Cast {
     // cacheSize is not, because the cache never changes a result.
     this.semantic = {
       thresholds: config.thresholds, unknownLinkScore: config.unknownLinkScore, rate: config.rate, repeat: config.repeat,
-      maxInputLength: config.maxInputLength, overlong: config.overlong, anomaly: config.anomaly, maxTrackedKeys: config.maxTrackedKeys ?? 100_000,
+      maxInputLength: config.maxInputLength, overlong: config.overlong, anomaly: config.anomaly, maxTrackedKeys: config.maxTrackedKeys ?? 100_000, userScope: config.userScope ?? "global",
     };
     this.reload(config.rules);
   }
@@ -344,6 +346,12 @@ export class Cast {
     return this.check({ text, trusted: true });
   }
 
+  /** Behaviour key for the sender: the user id, or (channel, user) under userScope "channel". */
+  private userKey(msg: ChatMessage): string | undefined {
+    const u = boundId(msg.userId);
+    return u === undefined || !this.channelScope ? u : `${boundId(msg.channelId) ?? ""} ${u}`;
+  }
+
   /**
    * Time for behaviour state: the message timestamp if it is a finite number, else the clock.
    * A non-finite timestamp (JSON 1e400 parses to Infinity) would otherwise poison a user's state
@@ -388,7 +396,7 @@ export class Cast {
       }
       // No user and no channel: behaviour has nothing to record or check (sound early exit).
       if (this.behavior !== null && (msg.userId !== undefined || msg.channelId !== undefined)) {
-        const sig = this.behavior.observe(boundId(msg.userId), boundId(msg.channelId), content.hash, content.normLen, this.now(msg), msg.newUser, text.charCodeAt(0) === 33 /* ! */, content.scripts, content.foreignScript, content.foreignLetters);
+        const sig = this.behavior.observe(this.userKey(msg), boundId(msg.channelId), content.hash, content.normLen, this.now(msg), msg.newUser, text.charCodeAt(0) === 33 /* ! */, content.scripts, content.foreignScript, content.foreignLetters);
         if (sig !== 0) {
           score += this.applySignals(sig, reasons);
           if (sig & SIG_UNUSUAL_SCRIPT && this.anomaly.unusualScript === "escalate") forceEscalate = true;
@@ -686,7 +694,7 @@ export class Cast {
       if (this.behavior === null) step(14, "behaviour (rate / repeat / raid)", false, "rate and repeat both disabled in config");
       else if (!opts.observe) step(14, "behaviour (rate / repeat / raid)", false, "explain is side-effect free by default; pass { observe: true } to record and evaluate behaviour");
       else {
-        const sig = this.behavior.observe(boundId(msg.userId), boundId(msg.channelId), content.hash, content.normLen, this.now(msg), msg.newUser, text.charCodeAt(0) === 33, content.scripts, content.foreignScript, content.foreignLetters);
+        const sig = this.behavior.observe(this.userKey(msg), boundId(msg.channelId), content.hash, content.normLen, this.now(msg), msg.newUser, text.charCodeAt(0) === 33, content.scripts, content.foreignScript, content.foreignLetters);
         score += this.applySignals(sig, reasons);
         if (sig & SIG_UNUSUAL_SCRIPT && this.anomaly.unusualScript === "escalate") forceEscalateExplain = true;
         if (sig & this.throttleMask) forceBlockExplain = true;
