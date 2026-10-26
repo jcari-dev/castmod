@@ -146,6 +146,12 @@ export interface RateConfig {
   score: number;
   /** After running dry, keep flagging every message until this long after the last over-limit one. Default 10_000. */
   cooldownMs?: number;
+  /**
+   * Verdict for over-limit messages. "block" (default) throttles them: flooding is a fact about
+   * behaviour, not a judgement of content, and an AI can't add context to "30 messages in 10 s",
+   * so escalating would only cost money. "escalate" sends them to the AI tier instead.
+   */
+  action?: "block" | "escalate";
 }
 
 export interface RepeatConfig {
@@ -167,6 +173,8 @@ export interface RepeatConfig {
   raidScore?: number;
   /** Lines shorter than this (normalized) are not tracked for per-user repeats. Default 6. */
   minLen?: number;
+  /** Verdict for a user's repeated copies beyond userMax: "block" (default, a duplicate filter) or "escalate". Raids always escalate. */
+  action?: "block" | "escalate";
 }
 
 /** What a "weird shape" signal does: escalate (default) to the AI tier, log a reason only, or off. */

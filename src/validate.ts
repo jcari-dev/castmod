@@ -130,6 +130,7 @@ export function validateConfig(cfg: unknown): asserts cfg is CastConfig {
     positive("rate.burst", cfg.rate.burst, true);
     positive("rate.perSecond", cfg.rate.perSecond);
     if (!Number.isSafeInteger(cfg.rate.score)) throw new ConfigError("rate.score must be an integer");
+    if (cfg.rate.action !== undefined && cfg.rate.action !== "block" && cfg.rate.action !== "escalate") throw new ConfigError('rate.action must be "block" or "escalate"');
     if (cfg.rate.cooldownMs !== undefined && !(Number.isInteger(cfg.rate.cooldownMs) && (cfg.rate.cooldownMs as number) >= 0)) throw new ConfigError("rate.cooldownMs must be a non-negative integer");
   } else if (cfg.rate !== undefined && cfg.rate !== false) throw new ConfigError("rate must be an object or false");
   if (isObj(cfg.repeat)) {
@@ -141,6 +142,7 @@ export function validateConfig(cfg: unknown): asserts cfg is CastConfig {
     if (r.raidScore !== undefined && !Number.isSafeInteger(r.raidScore)) throw new ConfigError("repeat.raidScore must be an integer");
     if (r.raidShare !== undefined && !(typeof r.raidShare === "number" && r.raidShare > 0 && r.raidShare < 1)) throw new ConfigError("repeat.raidShare must be between 0 and 1");
     if (r.newUserMessages !== undefined) positive("repeat.newUserMessages", r.newUserMessages, true);
+    if (r.action !== undefined && r.action !== "block" && r.action !== "escalate") throw new ConfigError('repeat.action must be "block" or "escalate"');
     if (r.minLen !== undefined && !(Number.isInteger(r.minLen) && (r.minLen as number) >= 0)) throw new ConfigError("repeat.minLen must be a non-negative integer");
   } else if (cfg.repeat !== undefined && cfg.repeat !== false) throw new ConfigError("repeat must be an object or false");
   for (const f of ["cacheSize", "maxInputLength", "maxTrackedKeys", "maxAutomatonBytes"] as const) {

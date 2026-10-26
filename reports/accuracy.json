@@ -280,17 +280,17 @@
   "confusion": {
     "allow": {
       "allow": 21841,
-      "review": 159,
+      "escalate": 159,
       "block": 0
     },
-    "review": {
+    "escalate": {
       "allow": 0,
-      "review": 4500,
+      "escalate": 4500,
       "block": 0
     },
     "block": {
       "allow": 0,
-      "review": 0,
+      "escalate": 0,
       "block": 7000
     }
   },
@@ -302,7 +302,7 @@
   "falsePositives": [
     {
       "text": "i don't need free followers, i need sleep lol",
-      "got": "review",
+      "got": "escalate",
       "reasons": [
         "spam.engagement_bait"
       ],
@@ -311,7 +311,7 @@
     },
     {
       "text": "people who buy followers are weird",
-      "got": "review",
+      "got": "escalate",
       "reasons": [
         "spam.engagement_bait"
       ],
@@ -320,7 +320,7 @@
     },
     {
       "text": "reminder: never send btc to strangers",
-      "got": "review",
+      "got": "escalate",
       "reasons": [
         "spam.scam_crypto"
       ],
@@ -374,6 +374,25 @@
       "n": 80,
       "exact": 80,
       "flagged": 0
+    }
+  },
+  "tier0": {
+    "corpus": {
+      "decided": 0.8609253731343284,
+      "escalated": 0.13907462686567165,
+      "missedBad": 0,
+      "wrongBlock": 0
+    },
+    "stream": {
+      "messages": 22319,
+      "allow": 0.9173798109234285,
+      "block": 0.06371253192347327,
+      "escalate": 0.018907657153098258,
+      "decided": 0.9810923428469017,
+      "aiCallsAvoidedX": 52.888625592417064,
+      "costPerMillionAllAi": 1000,
+      "costPerMillionTier0": 18.907657153098256,
+      "aiCostPer1k": 1
     }
   }
 }

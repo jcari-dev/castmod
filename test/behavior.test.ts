@@ -8,8 +8,8 @@ test("rate limit: burst allowed, flood flagged, cooldown, refill", () => {
   const c = new Cast({ rules: [], repeat: false, rate: { burst: 3, perSecond: 1, score: 40, cooldownMs: 5_000 } });
   const v = (t: number, text = `m${t}`) => c.verdictOf({ text, userId: "u", timestamp: T0 + t });
   assert.deepEqual([v(0), v(10), v(20)], ["allow", "allow", "allow"]);
-  assert.equal(v(30), "escalate");
-  assert.equal(v(2_000), "escalate"); // has tokens again but still cooling down
+  assert.equal(v(30), "block");
+  assert.equal(v(2_000), "block"); // has tokens again but still cooling down
   assert.equal(v(7_100), "allow"); // quiet for > cooldown
   assert.equal(c.verdictOf({ text: "x", userId: "other", timestamp: T0 + 40 }), "allow"); // per user
 });
@@ -18,8 +18,8 @@ test("out-of-order timestamps never grant extra tokens", () => {
   const c = new Cast({ rules: [], repeat: false, rate: { burst: 2, perSecond: 1, score: 40, cooldownMs: 0 } });
   const v = (t: number, text: string) => c.verdictOf({ text, userId: "u", timestamp: T0 + t });
   assert.deepEqual([v(10_000, "a"), v(10_001, "b")], ["allow", "allow"]);
-  assert.equal(v(0, "c"), "escalate"); // an earlier timestamp must not refill the bucket
-  assert.equal(v(10_002, "d"), "escalate");
+  assert.equal(v(0, "c"), "block"); // an earlier timestamp must not refill the bucket
+  assert.equal(v(10_002, "d"), "block");
 });
 
 test("trusted users skip behaviour checks", () => {
@@ -33,7 +33,7 @@ test("user repeat: flags beyond userMax while copies keep coming", () => {
   assert.equal(v(0).verdict, "allow");
   assert.equal(v(8_000).verdict, "allow");
   assert.deepEqual(v(16_000).reasons, ["behavior.repeat"]); // 3rd copy, each gap < window
-  assert.equal(v(17_000, "SAME   thing!!").verdict, "escalate"); // normalization makes these equal
+  assert.equal(v(17_000, "SAME   thing!!").verdict, "block"); // normalization makes these equal
   assert.equal(v(40_000).verdict, "allow"); // gap > window resets
 });
 
@@ -122,14 +122,14 @@ test("a regular survives a wave of 200k one-shot accounts", () => {
     if (i % 1000 === 0) c.verdictOf({ text: "y", userId: "regular", timestamp: T0 + 2 + i }); // keeps being seen
   }
   // Still tracked (not re-created with a fresh bucket), so still rate limited.
-  assert.equal(c.verdictOf({ text: "z", userId: "regular", timestamp: T0 + 300_000 }), "escalate");
+  assert.equal(c.verdictOf({ text: "z", userId: "regular", timestamp: T0 + 300_000 }), "block");
 });
 
 test("repeat ring: interleaving can't flush the spam line; short lines aren't tracked", () => {
   const c = new Cast({ rules: [], rate: false, repeat: { userMax: 2, channelMax: 1000, windowMs: 60_000, score: 45 } });
   const seq = ["SPAM SPAM SPAM", "aaaaaa", "bbbbbb", "cccccc", "SPAM SPAM SPAM", "dddddd", "eeeeee", "ffffff", "SPAM SPAM SPAM"];
   const out = seq.map((text, i) => c.verdictOf({ text, userId: "u", timestamp: T0 + i * 1000 }));
-  assert.equal(out[8], "escalate");
+  assert.equal(out[8], "block");
   const short = new Cast({ rules: [], rate: false, repeat: { userMax: 1, channelMax: 1000, windowMs: 60_000, score: 45 } });
   for (let i = 0; i < 10; i++) assert.equal(short.verdictOf({ text: "LUL", userId: "u", timestamp: T0 + i * 1000 }), "allow");
 });

@@ -54,8 +54,8 @@ test("4: compactSeverity is rejected on allow rules", () => {
 test("5: allow-listed domains don't lift the behaviour-only block cap", () => {
   const c = new Cast({
     rules: [{ id: "ok.link", kind: "domain", severity: "allow", domains: ["twitch.tv"] }],
-    rate: { burst: 1, perSecond: 0.001, score: 40 },
-    repeat: { userMax: 1, channelMax: 1000, windowMs: 60_000, score: 45 },
+    rate: { burst: 1, perSecond: 0.001, score: 40, action: "escalate" },
+    repeat: { userMax: 1, channelMax: 1000, windowMs: 60_000, score: 45, action: "escalate" },
   });
   const v = [0, 1, 2].map((i) => c.check({ text: "hello friends twitch.tv/x", userId: "u", timestamp: T0 + i }));
   assert.equal(v[2].verdict, "escalate");

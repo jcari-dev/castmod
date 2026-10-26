@@ -1,6 +1,6 @@
 # Cast accuracy report
 
-seed 1337, 33900 samples. Generated 2026-10-26T14:58:12.768Z.
+seed 1337, 33900 samples. Generated 2026-10-26T16:56:08.441Z.
 
 | metric | value |
 |---|---|
@@ -9,6 +9,20 @@ seed 1337, 33900 samples. Generated 2026-10-26T14:58:12.768Z.
 | F1 | 99.31% |
 | block precision | 100.00% |
 | false positive rate (clean+trap) | 0.72% |
+
+## Tier-0: what cast decides without the AI
+
+| | value |
+|---|---|
+| production-like stream: decided by cast alone (allow + block) | **98.11%** (22319 messages) |
+| production-like stream: escalated to the AI tier | 1.89% -> 53x fewer AI calls |
+| cost per 1M messages, everything to AI (at $1/1k calls, illustrative) | $1000.00 |
+| cost per 1M messages, cast first | **$18.91** (+ cast itself: ~0.0002 CPU-seconds per 1k messages) |
+| labelled corpus: bad messages cast let through as allow (missed) | 0.00% |
+| labelled corpus: clean messages cast blocked (wrong block) | 0.00% |
+| labelled corpus: decided alone / escalated | 86.09% / 13.91% |
+
+The corpus is ~40% bad on purpose (to test detection), so its escalation share is not representative; the stream rows are.
 
 ## By category
 
@@ -69,10 +83,10 @@ seed 1337, 33900 samples. Generated 2026-10-26T14:58:12.768Z.
 
 ## Confusion (rows = expected, cols = got; excludes `hard`)
 
-| | allow | review | block |
+| | allow | escalate | block |
 |---|---|---|---|
 | allow | 21841 | 159 | 0 |
-| review | 0 | 4500 | 0 |
+| escalate | 0 | 4500 | 0 |
 | block | 0 | 0 | 7000 |
 
 ## Behaviour simulation (virtual 10-minute stream)
@@ -93,9 +107,9 @@ normal, hype, friendly, giveaway, thanks and combo are legit and should be ~0% f
 
 ## False positives (unique, up to 40)
 
-- `"i don't need free followers, i need sleep lol"` -> review [spam.engagement_bait] (trap/contextual)
-- `"people who buy followers are weird"` -> review [spam.engagement_bait] (trap/contextual)
-- `"reminder: never send btc to strangers"` -> review [spam.scam_crypto] (trap/contextual)
+- `"i don't need free followers, i need sleep lol"` -> escalate [spam.engagement_bait] (trap/contextual)
+- `"people who buy followers are weird"` -> escalate [spam.engagement_bait] (trap/contextual)
+- `"reminder: never send btc to strangers"` -> escalate [spam.scam_crypto] (trap/contextual)
 
 ## Misses / wrong verdict on bad samples (unique, up to 40)
 

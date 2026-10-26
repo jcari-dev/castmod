@@ -4,6 +4,8 @@ export { Normalizer } from "./normalize.js";
 export { AhoCorasick } from "./aho.js";
 export * from "./features.js";
 export { presets } from "./presets.js";
+export { Tier0, openAiModerator, perspectiveModerator } from "./tier0.js";
+export type { AiDecision, AiModerator, AiRequest, Tier0Options, Tier0Result } from "./tier0.js";
 export { ConfigError } from "./validate.js";
 export { CompiledRegex, RegexSyntaxError } from "./regex.js";
 export type * from "./types.js";

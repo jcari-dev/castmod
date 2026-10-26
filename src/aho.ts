@@ -11,6 +11,8 @@
 export class AhoCorasick {
   readonly patternCount: number;
   readonly patternLen: Int32Array;
+  /** Shortest non-empty pattern: a text shorter than this cannot match anything (early exit). */
+  readonly minLen: number;
   private readonly classOf: Uint16Array;
   private readonly k: number;
   private readonly delta: Int32Array;
@@ -20,6 +22,9 @@ export class AhoCorasick {
   constructor(patterns: ArrayLike<number>[], maxBytes = 64 * 1048576) {
     this.patternCount = patterns.length;
     this.patternLen = new Int32Array(patterns.length);
+    let min = Infinity;
+    for (const p of patterns) if (p.length > 0 && p.length < min) min = p.length;
+    this.minLen = min;
 
     // Alphabet compression.
     const classOf = new Uint16Array(65536);

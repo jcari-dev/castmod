@@ -31,6 +31,11 @@ export interface AccuracyReport {
   falsePositives: { text: string; got: Verdict; reasons: string[]; category: string; tag: string }[];
   falseNegatives: { text: string; got: Verdict; expect: Verdict; category: string; tag: string }[];
   behavior: Record<Actor, Bucket>;
+  /** Tier-0 view: what cast decides alone vs hands to the AI tier. */
+  tier0: {
+    corpus: { decided: number; escalated: number; missedBad: number; wrongBlock: number };
+    stream: { messages: number; allow: number; block: number; escalate: number; decided: number; aiCallsAvoidedX: number; costPerMillionAllAi: number; costPerMillionTier0: number; aiCostPer1k: number };
+  };
 }
 
 const V: Verdict[] = ["allow", "escalate", "block"];
@@ -96,6 +101,54 @@ export function runAccuracy(config: CastConfig, seed = 1337, scale = 1): Accurac
     if ((got !== "allow") === shouldFlag) b.exact++;
   }
 
+  // ---- tier-0 metrics ----
+  let decided = 0, escalated = 0, missedBad = 0, wrongBlock = 0, gated = 0, bad = 0;
+  {
+    const t0 = new Cast({ ...config, rate: false, repeat: false });
+    for (const s of corpus) {
+      if (s.category === "hard") continue;
+      gated++;
+      const v = t0.verdictOf({ text: s.text });
+      if (v === "escalate") escalated++;
+      else decided++;
+      if (s.expect !== "allow") {
+        bad++;
+        if (v === "allow") missedBad++;
+      } else if (v === "block") wrongBlock++;
+    }
+  }
+  // Production-like stream: the simulated live chat plus 3% content violations (as in the bench).
+  const aiCostPer1k = 1.0; // illustrative: USD per 1,000 AI moderation calls; scale to your provider
+  const counts = { allow: 0, block: 0, escalate: 0 };
+  {
+    const live2 = new Cast(config);
+    const bads = corpus.filter((s) => s.expect !== "allow" && s.category !== "hard");
+    let k = 0;
+    for (const m of simulateStream(seed)) {
+      if (m.event === "raid") {
+        live2.noteRaid(m.channelId!, m.timestamp);
+        continue;
+      }
+      const text = (k++ * 2654435761) % 100 < 3 ? bads[k % bads.length].text : m.text; // deterministic 3%
+      counts[live2.verdictOf({ ...m, text })]++;
+    }
+  }
+  const streamN = counts.allow + counts.block + counts.escalate;
+  const tier0 = {
+    corpus: { decided: decided / gated, escalated: escalated / gated, missedBad: missedBad / Math.max(1, bad), wrongBlock: wrongBlock / Math.max(1, gated - bad) },
+    stream: {
+      messages: streamN,
+      allow: counts.allow / streamN,
+      block: counts.block / streamN,
+      escalate: counts.escalate / streamN,
+      decided: (counts.allow + counts.block) / streamN,
+      aiCallsAvoidedX: streamN / Math.max(1, counts.escalate),
+      costPerMillionAllAi: aiCostPer1k * 1000,
+      costPerMillionTier0: (counts.escalate / streamN) * aiCostPer1k * 1000,
+      aiCostPer1k,
+    },
+  };
+
   const precision = tp / Math.max(1, tp + fp);
   const recall = tp / Math.max(1, tp + fn);
   return {
@@ -111,6 +164,7 @@ export function runAccuracy(config: CastConfig, seed = 1337, scale = 1): Accurac
     falsePositives: fps,
     falseNegatives: fns,
     behavior,
+    tier0,
   };
 }
 
@@ -122,6 +176,17 @@ export function accuracyMarkdown(r: AccuracyReport): string {
   L.push(`| metric | value |`, `|---|---|`);
   L.push(`| precision (flagged that should be) | ${pct(r.precision)} |`, `| recall (bad that got flagged) | ${pct(r.recall)} |`, `| F1 | ${pct(r.f1)} |`);
   L.push(`| block precision | ${pct(r.blockPrecision)} |`, `| false positive rate (clean+trap) | ${pct(r.falsePositiveRate)} |`, ``);
+  const t = r.tier0;
+  L.push(`## Tier-0: what cast decides without the AI`, ``);
+  L.push(`| | value |`, `|---|---|`);
+  L.push(`| production-like stream: decided by cast alone (allow + block) | **${pct(t.stream.decided)}** (${t.stream.messages} messages) |`);
+  L.push(`| production-like stream: escalated to the AI tier | ${pct(t.stream.escalate)} -> ${t.stream.aiCallsAvoidedX.toFixed(0)}x fewer AI calls |`);
+  L.push(`| cost per 1M messages, everything to AI (at $${t.stream.aiCostPer1k}/1k calls, illustrative) | $${t.stream.costPerMillionAllAi.toFixed(2)} |`);
+  L.push(`| cost per 1M messages, cast first | **$${t.stream.costPerMillionTier0.toFixed(2)}** (+ cast itself: ~0.0002 CPU-seconds per 1k messages) |`);
+  L.push(`| labelled corpus: bad messages cast let through as allow (missed) | ${pct(t.corpus.missedBad)} |`);
+  L.push(`| labelled corpus: clean messages cast blocked (wrong block) | ${pct(t.corpus.wrongBlock)} |`);
+  L.push(`| labelled corpus: decided alone / escalated | ${pct(t.corpus.decided)} / ${pct(t.corpus.escalated)} |`, ``);
+  L.push(`The corpus is ~40% bad on purpose (to test detection), so its escalation share is not representative; the stream rows are.`, ``);
   L.push(`## By category`, ``, `| category | tag | n | exact verdict | flagged |`, `|---|---|---|---|---|`);
   for (const [c, b] of Object.entries(r.categories)) {
     L.push(`| **${c}** | *all* | ${b.n} | ${pct(b.exact / b.n)} | ${pct(b.flagged / b.n)} |`);

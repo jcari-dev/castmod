@@ -8,7 +8,7 @@ import {
   FEAT_MIXED_SCRIPT, FEAT_RAID, FEAT_RATE, FEAT_REGEX_RAN, FEAT_REPEAT, FEAT_STYLED, FEAT_TRUNCATED, FEAT_TRUSTED, FEAT_UNKNOWN_LINK, FEAT_ZALGO,
 } from "./features.js";
 import { A_MIXED_SCRIPT, A_STYLED, A_ZALGO, C_END, C_START, F_LINK, Normalizer, SPACE } from "./normalize.js";
-import type { AnomalyAction, CastConfig, ChatMessage, CheckResult, ExplainMatch, ExplainResult, LadderStep, Rule, Severity, ShapeRule, Verdict } from "./types.js";
+import type { AnomalyAction, CastConfig, ChatMessage, RateConfig, RepeatConfig, CheckResult, ExplainMatch, ExplainResult, LadderStep, Rule, Severity, ShapeRule, Verdict } from "./types.js";
 import { asciiLower, validateConfig, validateRules } from "./validate.js";
 
 // Allow rules suppress the rules they name instead of subtracting points (explicit overrides).
@@ -20,8 +20,8 @@ const FLOOR_BLOCK = 2;
 const CACHE_MAX_KEY = 256;
 const DOOR_MASK = (1 << 16) - 1;
 const EMPTY: string[] = [];
-const DEFAULT_RATE = { burst: 8, perSecond: 1, score: 40, cooldownMs: 10_000 };
-const DEFAULT_REPEAT = { userMax: 3, channelMax: 20, raidShare: 0.05, newUserMessages: 3, windowMs: 30_000, score: 45, raidScore: 40 };
+const DEFAULT_RATE: RateConfig = { burst: 8, perSecond: 1, score: 40, cooldownMs: 10_000 };
+const DEFAULT_REPEAT: RepeatConfig = { userMax: 3, channelMax: 20, raidShare: 0.05, newUserMessages: 3, windowMs: 30_000, score: 45, raidScore: 40 };
 
 interface CRule {
   id: string;
@@ -190,6 +190,8 @@ export class Cast {
   private readonly rateScore: number;
   private readonly repeatScore: number;
   private readonly raidScore: number;
+  /** Behaviour facts cast enforces itself (no AI can add context): bit set = force block. */
+  private readonly throttleMask: number;
   private readonly clock: () => number;
   private readonly overlongEscalate: boolean;
   private readonly maxAutomatonBytes: number;
@@ -270,6 +272,7 @@ export class Cast {
     this.rateScore = rate ? rate.score : 0;
     this.repeatScore = repeat ? repeat.score : 0;
     this.raidScore = repeat ? repeat.raidScore ?? 40 : 0;
+    this.throttleMask = (rate && (rate.action ?? "block") === "block" ? SIG_RATE : 0) | (repeat && (repeat.action ?? "block") === "block" ? SIG_REPEAT : 0);
     this.escalate = config.thresholds?.escalate ?? 30;
     this.block = config.thresholds?.block ?? 80;
     this.unknownLinkScore = config.unknownLinkScore ?? 15;
@@ -324,6 +327,12 @@ export class Cast {
     return out;
   }
 
+  /** cast's normalized surface for a text (lowercase, folded, single spaces). Dedupe key for the AI tier. */
+  surface(text: string): string {
+    this.normalizer.run(text);
+    return this.normalizer.normString();
+  }
+
   /** Content-only check of a text (no behaviour state touched). Useful for usernames, titles, bios. */
   checkText(text: string): CheckResult {
     return this.check({ text, trusted: true });
@@ -359,6 +368,7 @@ export class Cast {
 
     let score = content.score;
     let forceEscalate = false;
+    let forceBlock = false;
     const trusted = msg.trusted === true;
     if (reasons !== null && content.reasons.length) for (const r of content.reasons) reasons.push(r);
 
@@ -375,6 +385,7 @@ export class Cast {
         if (sig !== 0) {
           score += this.applySignals(sig, reasons);
           if (sig & SIG_UNUSUAL_SCRIPT && this.anomaly.unusualScript === "escalate") forceEscalate = true;
+          if (sig & this.throttleMask) forceBlock = true;
         }
         features |= sig * FEAT_RATE; // SIG_RATE/REPEAT/RAID are bits 0-2; FEAT_RATE/REPEAT/RAID are consecutive
       }
@@ -383,6 +394,7 @@ export class Cast {
     score = this.capBehaviorOnly(content, score);
     this.lastScore = score;
     this.lastFeatures = features;
+    if (forceBlock) return "block";
     const v = this.resolve(content, score);
     return forceEscalate && v === "allow" ? "escalate" : v;
   }
@@ -470,10 +482,14 @@ export class Cast {
     // Both phrase surfaces in one interleaved pass (normalized with word boundaries; compact
     // for spaced-out / leetspeak obfuscation, with original-token boundaries). Two independent
     // DFA load chains overlap in the CPU pipeline, so this costs little more than one scan.
-    if (c.normAc !== null && c.compactAc !== null) {
-      AhoCorasick.scanPair(c.normAc, nz.norm, nz.normLen, this.onNorm, c.compactAc, nz.compact, nz.compactLen, this.onCompact);
-    } else if (c.normAc !== null) c.normAc.scan(nz.norm, nz.normLen, this.onNorm);
-    else if (c.compactAc !== null) c.compactAc.scan(nz.compact, nz.compactLen, this.onCompact);
+    // Early exit (sound): a surface shorter than the automaton's shortest pattern cannot match,
+    // so "W", "gg", "o7", "LUL" never enter the DFA loops at all.
+    const scanNorm = c.normAc !== null && nz.normLen >= c.normAc.minLen;
+    const scanCompact = c.compactAc !== null && nz.compactLen >= c.compactAc.minLen;
+    if (scanNorm && scanCompact) {
+      AhoCorasick.scanPair(c.normAc!, nz.norm, nz.normLen, this.onNorm, c.compactAc!, nz.compact, nz.compactLen, this.onCompact);
+    } else if (scanNorm) c.normAc!.scan(nz.norm, nz.normLen, this.onNorm);
+    else if (scanCompact) c.compactAc!.scan(nz.compact, nz.compactLen, this.onCompact);
     if (this.fired.length > 0) {
       features |= FEAT_PHRASE_HIT;
       for (const r of this.fired) if (this.compactStamp[r] === this.epoch && this.normStamp[r] !== this.epoch) features |= FEAT_OBFUSCATED;
@@ -625,6 +641,7 @@ export class Cast {
     const trusted = msg.trusted === true;
     const ladder: LadderStep[] = [];
     let forceEscalateExplain = false;
+    let forceBlockExplain = false;
     const step = (level: number, name: string, ran: boolean, why: string) => ladder.push({ level, name, ran, why });
 
     const cached = this.cache !== null && text.length <= CACHE_MAX_KEY && this.cache.get(text) !== undefined;
@@ -639,8 +656,8 @@ export class Cast {
         : "shorter than 8 units: a plain loop beats the encodeInto call overhead");
     step(3, "normalized surface", true, `"${surfaces.normalized}"`);
     step(4, "compact surface", true, `"${surfaces.compact}" (leet folded, separators removed, runs collapsed)`);
-    step(5, "Aho-Corasick: normalized", c.normAc !== null && nz.normLen > 0, c.normAc === null ? "no normalized-form patterns or triggers in the rule set" : nz.normLen === 0 ? "normalized surface is empty" : `one DFA pass over ${nz.normLen} units`);
-    step(6, "Aho-Corasick: compact", c.compactAc !== null && nz.compactLen > 0, c.compactAc === null ? "no compact-form patterns in the rule set" : nz.compactLen === 0 ? "compact surface is empty" : `interleaved with level 5, ${nz.compactLen} units`);
+    step(5, "Aho-Corasick: normalized", c.normAc !== null && nz.normLen >= c.normAc.minLen, c.normAc === null ? "no normalized-form patterns or triggers in the rule set" : nz.normLen < c.normAc.minLen ? `early exit: ${nz.normLen} units is shorter than the shortest pattern (${c.normAc.minLen}), nothing can match` : `one DFA pass over ${nz.normLen} units`);
+    step(6, "Aho-Corasick: compact", c.compactAc !== null && nz.compactLen >= c.compactAc.minLen, c.compactAc === null ? "no compact-form patterns in the rule set" : nz.compactLen < c.compactAc.minLen ? `early exit: ${nz.compactLen} units is shorter than the shortest pattern (${c.compactAc.minLen})` : `interleaved with level 5, ${nz.compactLen} units`);
     const rejected = trace.matches.filter((m) => !m.accepted).length;
     step(7, "word-boundary verification", trace.rawHits > 0, trace.rawHits === 0 ? "no automaton hits to verify" : `${trace.rawHits} raw hits, ${rejected} rejected by boundaries`);
     step(8, "Unicode fold / confusables", !ascii && (features & FEAT_NON_ASCII) !== 0, ascii || (features & FEAT_NON_ASCII) === 0 ? "ASCII-only text: nothing to fold" : "non-ASCII folded via the precomputed per-code-point table (part of level 2/3)");
@@ -665,6 +682,7 @@ export class Cast {
         const sig = this.behavior.observe(boundId(msg.userId), boundId(msg.channelId), content.hash, content.normLen, this.now(msg), msg.newUser, text.charCodeAt(0) === 33, content.scripts, content.foreignScript, content.foreignLetters);
         score += this.applySignals(sig, reasons);
         if (sig & SIG_UNUSUAL_SCRIPT && this.anomaly.unusualScript === "escalate") forceEscalateExplain = true;
+        if (sig & this.throttleMask) forceBlockExplain = true;
         features |= sig * FEAT_RATE;
         step(14, "behaviour (rate / repeat / raid)", true, sig === 0 ? "no behaviour signal" : `signals: ${describeFeatures(sig * FEAT_RATE).join(", ")}`);
       }
@@ -674,8 +692,9 @@ export class Cast {
     const capNote = capped !== score ? ` (behaviour-only total ${score} capped to ${capped}: blocks must trace to a content rule)` : "";
     score = capped;
     const resolved = this.resolve(content, score);
-    const verdict = forceEscalateExplain && resolved === "allow" ? "escalate" : resolved;
-    const decision = verdict !== resolved ? "escalate: the message's main script is rare in this channel (unusual_script); the AI tier decides" :
+    const verdict = forceBlockExplain ? "block" : forceEscalateExplain && resolved === "allow" ? "escalate" : resolved;
+    const decision = forceBlockExplain ? "block: throttled (rate limit / duplicate): a behaviour fact cast enforces itself, no AI context needed"
+      : verdict !== resolved ? "escalate: the message's main script is rare in this channel (unusual_script); the AI tier decides" :
       content.floor === FLOOR_BLOCK ? `block: a block-severity rule fired (${reasons.filter((r) => c.rules.find((x) => x.id === r)?.severity === "block").join(", ")})`
         : score >= this.block ? `block: score ${score} >= block threshold ${this.block}`
         : content.floor === FLOOR_ESCALATE ? `escalate: ${reasons.includes("input.truncated") ? "input longer than maxInputLength (overlong: escalate)" : "an escalate-severity rule fired and no allow rule suppressed it"}${capNote}`

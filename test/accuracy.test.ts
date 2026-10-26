@@ -20,6 +20,12 @@ test("accuracy gates on the synthetic corpus", () => {
   assert.ok(rate("spam") >= 0.98, `spam ${rate("spam")}`);
   assert.ok(rate("link") >= 0.99, `link ${rate("link")}`);
 
+  // Tier-0 contract: never let a known-bad message through as allow, never block a clean one,
+  // and decide the vast majority of production-like traffic without the AI.
+  assert.equal(r.tier0.corpus.missedBad, 0, "a known-bad message was allowed");
+  assert.equal(r.tier0.corpus.wrongBlock, 0, "a clean message was blocked");
+  assert.ok(r.tier0.stream.decided >= 0.95, `only ${(r.tier0.stream.decided * 100).toFixed(1)}% decided without AI`);
+
   const b = r.behavior;
   assert.ok(b.normal.flagged / b.normal.n <= 0.001, `normal viewers flagged ${b.normal.flagged}`);
   for (const legit of ["hype", "friendly", "giveaway", "thanks", "combo"] as const) {

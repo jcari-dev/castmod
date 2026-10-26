@@ -175,7 +175,7 @@ test("overlong input is escalated by default; scan-prefix opt-out", () => {
 });
 
 test("behaviour signals alone can escalate but never block", () => {
-  const c = new Cast({ rules: [], rate: { burst: 1, perSecond: 0.001, score: 60 }, repeat: { userMax: 1, channelMax: 1000, windowMs: 60_000, score: 60 } });
+  const c = new Cast({ rules: [], rate: { burst: 1, perSecond: 0.001, score: 60, action: "escalate" }, repeat: { userMax: 1, channelMax: 1000, windowMs: 60_000, score: 60, action: "escalate" } });
   c.verdictOf({ text: "same line here", userId: "u", timestamp: 1 });
   const r = c.check({ text: "same line here", userId: "u", timestamp: 2 });
   assert.deepEqual([r.verdict, r.score], ["escalate", 79]); // 120 capped below block (80)
