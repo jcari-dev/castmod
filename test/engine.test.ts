@@ -27,14 +27,17 @@ test("severity floors and allow overrides", () => {
   const rules: Rule[] = [
     { id: "r", kind: "phrase", severity: "review", score: 5, patterns: ["sus phrase"] },
     { id: "b", kind: "phrase", severity: "block", score: 1, patterns: ["hard phrase"] },
-    { id: "ok", kind: "phrase", severity: "allow", patterns: ["sus phrase is a game"] },
+    { id: "ok", kind: "phrase", severity: "allow", patterns: ["sus phrase is a game"], overrides: ["r", "b"] },
     { id: "l", kind: "phrase", severity: "log", score: 0, patterns: ["noted"] },
   ];
   const c = new Cast({ rules, rate: false, repeat: false });
   assert.equal(c.check({ text: "a sus phrase" }).verdict, "review"); // floor even though score 5 < 30
   assert.equal(c.check({ text: "hard phrase" }).verdict, "block"); // floor even though score 1
-  assert.equal(c.check({ text: "sus phrase is a game" }).verdict, "allow"); // explicit override
-  assert.equal(c.check({ text: "sus phrase is a game hard phrase" }).verdict, "block"); // allow never beats block
+  assert.deepEqual(c.check({ text: "sus phrase is a game" }).reasons, ["ok>r"]); // explicit, scoped override
+  assert.equal(c.check({ text: "sus phrase is a game" }).verdict, "allow");
+  assert.equal(c.check({ text: "sus phrase is a game hard phrase" }).verdict, "allow"); // block named explicitly in overrides
+  const wild = new Cast({ rules: [rules[0], rules[1], { ...rules[2], overrides: ["*"] }], rate: false, repeat: false });
+  assert.equal(wild.check({ text: "sus phrase is a game hard phrase" }).verdict, "block"); // wildcards never cover block rules
   assert.deepEqual(c.check({ text: "noted" }), { verdict: "allow", score: 0, reasons: ["l"], features: 1 << 9 /* phrase_hit */ });
 });
 
@@ -123,9 +126,47 @@ test("reload swaps rules; invalid rules keep the old set", () => {
   assert.equal(c.check({ text: "beta" }).verdict, "block");
 });
 
-test("config validation", () => {
-  assert.throws(() => new Cast({ rules: [{ id: "d", kind: "log" as never, severity: "log" }, { id: "d", kind: "shape", severity: "log" }] }), /duplicate/);
-  assert.throws(() => new Cast({ rules: [{ id: "c", kind: "phrase", severity: "block", patterns: ["ab"], forms: ["compact"] }] }), /too short/);
+test("config validation fails loudly, naming the rule", () => {
+  const bad = (rules: unknown, re: RegExp) => assert.throws(() => new Cast({ rules: rules as Rule[] }), re);
+  bad([{ id: "d", kind: "shape", severity: "log", maxLength: 5 }, { id: "d", kind: "shape", severity: "log", maxLength: 5 }], /duplicate rule id "d"/);
+  bad([{ id: "x", kind: "phrsae", severity: "log", patterns: ["a"] }], /rule "x": unknown kind/);
+  bad([{ id: "x", kind: "phrase", severity: "blokc", patterns: ["a"] }], /rule "x": unknown severity/);
+  bad([{ id: "x", kind: "phrase", severity: "block", patterns: "foo" }], /patterns must be an array/);
+  bad([{ id: "x", kind: "phrase", severity: "block", patterns: ["a"], score: "100" }], /score must be an integer/);
+  bad([{ id: "x", kind: "phrase", severity: "block", patterns: ["a"], forms: ["skeleton"] }], /forms/);
+  bad([{ id: "x", kind: "phrase", severity: "allow", patterns: ["a"] }], /need overrides/);
+  bad([{ id: "x", kind: "phrase", severity: "allow", patterns: ["a"], overrides: ["nope"] }], /matches no rule/);
+  bad([{ id: "x", kind: "domain", severity: "block", domains: ["a.com"] }, { id: "y", kind: "domain", severity: "allow", domains: ["a.com"] }], /appears in both/);
+  bad([{ id: "x", kind: "domain", severity: "block", domains: ["bücher.de"] }], /punycode/);
+  bad([{ id: "x", kind: "shape", severity: "log" }], /sets no limit/);
+  bad([{ id: "c", kind: "phrase", severity: "block", patterns: ["ab"], forms: ["compact"] }], /too short/);
+  assert.throws(() => new Cast({ rules: [], thresholds: { review: 80, block: 30 } }), /0 < review < block/);
+  assert.throws(() => new Cast({ rules: [], rate: { burst: 0, perSecond: 1, score: 1 } }), /rate.burst/);
+});
+
+test("allow rules: appending an allow-listed phrase cannot cancel unrelated rules", () => {
+  const rules: Rule[] = [
+    { id: "spam.x", kind: "phrase", severity: "review", patterns: ["free followers"] },
+    { id: "allow.gg", kind: "phrase", severity: "allow", patterns: ["good game"], overrides: ["abuse.soft"] },
+    { id: "abuse.soft", kind: "phrase", severity: "review", patterns: ["fakeinsult"] },
+  ];
+  const c = new Cast({ rules, rate: false, repeat: false });
+  assert.equal(c.check({ text: "free followers good game" }).verdict, "review");
+  assert.equal(c.check({ text: "fakeinsult good game" }).verdict, "allow");
+});
+
+test("overlong input goes to review by default; scan-prefix opt-out", () => {
+  const padded = "a ".repeat(3000) + "placeholderbadword";
+  const r = new Cast({ rules: defaultRules }).check({ text: padded });
+  assert.deepEqual([r.verdict, r.reasons.includes("input.truncated")], ["review", true]);
+  assert.equal(new Cast({ rules: defaultRules, overlong: "scan-prefix" }).check({ text: padded }).verdict, "allow");
+});
+
+test("behaviour signals alone can review but never block", () => {
+  const c = new Cast({ rules: [], rate: { burst: 1, perSecond: 0.001, score: 60 }, repeat: { userMax: 1, channelMax: 1000, windowMs: 60_000, score: 60 } });
+  c.verdictOf({ text: "same line here", userId: "u", timestamp: 1 });
+  const r = c.check({ text: "same line here", userId: "u", timestamp: 2 });
+  assert.deepEqual([r.verdict, r.score], ["review", 79]); // 120 capped below block (80)
 });
 
 test("checkBatch and checkText", () => {

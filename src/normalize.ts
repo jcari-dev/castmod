@@ -69,7 +69,9 @@ const FOLD = new Int32Array(65536);
 const EXP: number[] = [];
 const WORD_RE = /[\p{L}\p{N}]/u;
 const MARK_RE = /[\p{Mn}\p{Me}]/u;
-const FORMAT_RE = /\p{Cf}/u;
+// Invisible = format chars plus every Default_Ignorable_Code_Point (Hangul fillers U+115F/1160/3164/FFA0,
+// Mongolian selectors, CGJ...): UTS #39 / DerivedCoreProperties. All are dropped without a separator.
+const FORMAT_RE = /[\p{Cf}\p{Default_Ignorable_Code_Point}]/u;
 const CONF_MAP = new Map<number, number>();
 for (const k in CONFUSABLES) CONF_MAP.set(k.charCodeAt(0), CONFUSABLES[k].charCodeAt(0));
 
@@ -84,7 +86,7 @@ export function foldCodePoint(cp: number): number[] {
     const d = ch.codePointAt(0)!;
     if (d < 128) out.push(d);
     else if (CONF_MAP.has(d)) out.push(CONF_MAP.get(d)!);
-    else if (MARK_RE.test(ch) || FORMAT_RE.test(ch)) continue;
+    else if (FORMAT_RE.test(ch) || MARK_RE.test(ch)) continue;
     else if (WORD_RE.test(ch)) {
       for (const l of ch.toLowerCase().normalize("NFKD")) {
         if (MARK_RE.test(l)) continue;
@@ -100,7 +102,7 @@ export function foldCodePoint(cp: number): number[] {
 function foldBmp(c: number): number {
   const units = foldCodePoint(c);
   let v: number;
-  if (units.length === 0) v = FORMAT_RE.test(String.fromCharCode(c)) ? 2 : 3;
+  if (units.length === 0 || FORMAT_RE.test(String.fromCharCode(c))) v = FORMAT_RE.test(String.fromCharCode(c)) ? 2 : 3;
   else if (units.length === 1) v = units[0] === 32 ? 1 : units[0] + 4;
   else {
     v = -(EXP.length + 1);
@@ -128,7 +130,7 @@ function foldAstral(cp: number): number[] {
 function foldPlane1(cp: number): number {
   const units = foldCodePoint(cp);
   let v: number;
-  if (units.length === 0) v = 3;
+  if (units.length === 0) v = FORMAT_RE.test(String.fromCodePoint(cp)) ? 2 : 3;
   else if (units.length === 1) v = units[0] === 32 ? 1 : units[0] + 4;
   else {
     v = -(EXP.length + 1);
@@ -331,6 +333,9 @@ export class Normalizer {
               } else if (v === 1) {
                 u = 32;
                 key = cp;
+              } else if (v === 2) {
+                flags |= 8 /* F_INVISIBLE */;
+                continue;
               } else if (v === 3) continue;
               else {
                 at = -v - 1;
@@ -341,7 +346,10 @@ export class Normalizer {
             } else {
               astral = foldAstral(cp);
               rem = astral.length;
-              if (rem === 0) continue;
+              if (rem === 0) {
+                flags |= 8 /* F_INVISIBLE: tags, variation selectors supplement */;
+                continue;
+              }
               u = astral[0];
               key = rem === 1 && u !== 32 ? (u < 128 ? NORM[u] || u : u) : cp;
             }

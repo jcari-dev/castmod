@@ -7,8 +7,10 @@ import {
 } from "./features.js";
 import { C_END, C_START, F_LINK, Normalizer, SPACE } from "./normalize.js";
 import type { CastConfig, ChatMessage, CheckResult, ExplainMatch, ExplainResult, LadderStep, Rule, Severity, ShapeRule, Verdict } from "./types.js";
+import { validateConfig, validateRules } from "./validate.js";
 
-const DEFAULT_SCORE: Record<Severity, number> = { log: 0, allow: -50, review: 40, block: 100 };
+// Allow rules suppress the rules they name instead of subtracting points (explicit overrides).
+const DEFAULT_SCORE: Record<Severity, number> = { log: 0, allow: 0, review: 40, block: 100 };
 const FLOOR_NONE = 0;
 const FLOOR_REVIEW = 1;
 const FLOOR_BLOCK = 2;
@@ -17,14 +19,14 @@ const CACHE_MAX_KEY = 256;
 const DOOR_MASK = (1 << 16) - 1;
 const EMPTY: string[] = [];
 const DEFAULT_RATE = { burst: 8, perSecond: 1, score: 40, cooldownMs: 10_000 };
-const DEFAULT_REPEAT = { userMax: 3, channelMax: 20, raidShare: 0.05, newUserMessages: 3, windowMs: 30_000, score: 45 };
+const DEFAULT_REPEAT = { userMax: 3, channelMax: 20, raidShare: 0.05, newUserMessages: 3, windowMs: 30_000, score: 45, raidScore: 40 };
 
 interface CRule {
   id: string;
   severity: Severity;
   score: number;
-  /** An allow rule that lifts the review floor (phrase/regex). Allow-listed domains only suppress the unknown-link penalty. */
-  override: boolean;
+  /** Allow rules: indices of the rules this one may suppress. Empty for everything else (and for allow-listed domains, which only cancel the unknown-link penalty). */
+  targets: number[];
 }
 
 interface PatternMeta {
@@ -38,7 +40,6 @@ interface PatternMeta {
 interface Content {
   score: number;
   floor: number;
-  allowFired: boolean;
   unknownLink: boolean;
   reasons: string[];
   hash: number;
@@ -74,13 +75,7 @@ class Compiled {
       if (ids.has(r.id)) throw new Error(`cast: duplicate rule id "${r.id}"`);
       ids.add(r.id);
       const idx = this.rules.length;
-      const allowDomain = r.kind === "domain" && r.severity === "allow";
-      this.rules.push({
-        id: r.id,
-        severity: r.severity,
-        score: r.score ?? (allowDomain ? 0 : DEFAULT_SCORE[r.severity]),
-        override: r.severity === "allow" && !allowDomain,
-      });
+      this.rules.push({ id: r.id, severity: r.severity, score: r.severity === "allow" ? 0 : r.score ?? DEFAULT_SCORE[r.severity], targets: [] });
 
       switch (r.kind) {
         case "phrase": {
@@ -121,6 +116,20 @@ class Compiled {
           break;
       }
     }
+    // Resolve allow-rule overrides to rule indices. Wildcards never cover block rules.
+    rules.forEach((r, i) => {
+      if (r.severity !== "allow" || !r.overrides) return;
+      const t = new Set<number>();
+      for (const o of r.overrides) {
+        this.rules.forEach((x, j) => {
+          if (x.severity === "allow") return;
+          const exact = x.id === o;
+          const wild = o === "*" || (o.endsWith(".*") && x.id.startsWith(o.slice(0, -1)));
+          if (exact || (wild && x.severity !== "block")) t.add(j);
+        });
+      }
+      this.rules[i].targets = [...t].sort((a, b) => a - b);
+    });
     this.normAc = normPats.length ? new AhoCorasick(normPats) : null;
     this.compactAc = compactPats.length ? new AhoCorasick(compactPats) : null;
   }
@@ -151,13 +160,16 @@ export class Cast {
   private readonly unknownLinkScore: number;
   private readonly rateScore: number;
   private readonly repeatScore: number;
+  private readonly raidScore: number;
   private readonly clock: () => number;
+  private readonly overlongReview: boolean;
 
   // Per-check scratch. Rules fire at most once per message: stamp[rule] === epoch means fired.
   private stamp = new Uint32Array(0);
   private normStamp = new Uint32Array(0);
   private compactStamp = new Uint32Array(0);
   private gateStamp = new Uint32Array(0);
+  private suppressStamp = new Uint32Array(0);
   private epoch = 0;
   private fired: number[] = [];
   private trace: Trace | null = null;
@@ -199,7 +211,9 @@ export class Cast {
   lastFeatures = 0;
 
   constructor(config: CastConfig) {
-    this.maxInput = config.maxInputLength ?? 2000;
+    validateConfig(config);
+    this.maxInput = config.maxInputLength ?? 4096;
+    this.overlongReview = (config.overlong ?? "review") === "review";
     this.normalizer = new Normalizer(this.maxInput);
     const cacheSize = config.cacheSize ?? 16_384;
     this.cache = cacheSize > 0 ? new FifoMap(cacheSize) : null;
@@ -208,6 +222,7 @@ export class Cast {
     this.behavior = rate || repeat ? new Behavior(rate, repeat, config.maxTrackedKeys ?? 100_000) : null;
     this.rateScore = rate ? rate.score : 0;
     this.repeatScore = repeat ? repeat.score : 0;
+    this.raidScore = repeat ? repeat.raidScore ?? 40 : 0;
     this.review = config.thresholds?.review ?? 30;
     this.block = config.thresholds?.block ?? 80;
     this.unknownLinkScore = config.unknownLinkScore ?? 15;
@@ -217,12 +232,14 @@ export class Cast {
 
   /** Compile a new rule set and swap it in. Throws (keeping the old rules) if the new set is invalid. */
   reload(rules: Rule[]): void {
+    validateRules(rules);
     const next = new Compiled(rules, this.normalizer);
     this.c = next;
     const n = next.rules.length;
     this.stamp = new Uint32Array(n);
     this.normStamp = new Uint32Array(n);
     this.compactStamp = new Uint32Array(n);
+    this.suppressStamp = new Uint32Array(n);
     this.gateStamp = new Uint32Array(next.regexes.length);
     // Cached results belong to the old rules: clear them on reload.
     this.cache?.clear();
@@ -288,9 +305,19 @@ export class Cast {
       }
     }
 
+    score = this.capBehaviorOnly(content, score);
     this.lastScore = score;
     this.lastFeatures = features;
     return this.resolve(content, score);
+  }
+
+  /**
+   * Behaviour signals alone (rate, repeat, raid, unknown link) can reach review but never block:
+   * every automated block must trace to a content rule (human review for the
+   * uncertain cases). Without this, raid + repeat = 85 would block a first-time chatter.
+   */
+  private capBehaviorOnly(content: Content, score: number): number {
+    return content.reasons.length === 0 && score >= this.block ? this.block - 1 : score;
   }
 
   private applySignals(sig: number, reasons: string[] | null): number {
@@ -304,7 +331,7 @@ export class Cast {
       if (reasons !== null) reasons.push("behavior.repeat");
     }
     if (sig & SIG_RAID) {
-      add += this.repeatScore;
+      add += this.raidScore;
       if (reasons !== null) reasons.push("behavior.raid");
     }
     return add;
@@ -316,7 +343,7 @@ export class Cast {
    */
   private resolve(content: Content, score: number): Verdict {
     if (content.floor === FLOOR_BLOCK || score >= this.block) return "block";
-    if ((content.floor === FLOOR_REVIEW && !content.allowFired) || score >= this.review) return "review";
+    if (content.floor === FLOOR_REVIEW || score >= this.review) return "review";
     return "allow";
   }
 
@@ -435,20 +462,43 @@ export class Cast {
 
     let score = 0;
     let floor = FLOOR_NONE;
-    let allowFired = false;
     let reasons = EMPTY;
     if (this.fired.length) {
       reasons = [];
+      // Sorted by rule index so reasons never depend on match order (stable, deterministic output).
+      if (this.fired.length > 1) this.fired.sort((a, b) => a - b);
+      // Explicit suppression: a fired allow rule cancels only the fired rules it names.
       for (const i of this.fired) {
         const r = c.rules[i];
+        if (r.targets.length === 0) continue;
+        for (const t of r.targets) {
+          if (this.stamp[t] === this.epoch && this.suppressStamp[t] !== this.epoch) {
+            this.suppressStamp[t] = this.epoch;
+            reasons.push(`${r.id}>${c.rules[t].id}`);
+          }
+        }
+      }
+      for (const i of this.fired) {
+        const r = c.rules[i];
+        if (this.suppressStamp[i] === this.epoch) continue;
+        if (r.severity === "allow") {
+          if (r.targets.length === 0) reasons.push(r.id); // allow-listed domain: say why the link was not "unknown"
+          continue;
+        }
         score += r.score;
         reasons.push(r.id);
         if (r.severity === "block") floor = FLOOR_BLOCK;
         else if (r.severity === "review" && floor === FLOOR_NONE) floor = FLOOR_REVIEW;
-        else if (r.override) allowFired = true;
       }
     }
-    return { score, floor, allowFired, unknownLink, reasons, hash: nz.hash(), normLen: nz.normLen, features };
+    // Docs Level 0: an overlong message can be sent to review without a full scan, so padding
+    // can't push a term past the scanned prefix.
+    if (text.length > this.maxInput && this.overlongReview) {
+      if (reasons === EMPTY) reasons = [];
+      reasons.push("input.truncated");
+      if (floor === FLOOR_NONE) floor = FLOOR_REVIEW;
+    }
+    return { score, floor, unknownLink, reasons, hash: nz.hash(), normLen: nz.normLen, features };
   }
 
   /**
@@ -522,14 +572,16 @@ export class Cast {
       }
     }
 
+    const capped = this.capBehaviorOnly(content, score);
+    const capNote = capped !== score ? ` (behaviour-only total ${score} capped to ${capped}: blocks must trace to a content rule)` : "";
+    score = capped;
     const verdict = this.resolve(content, score);
     const decision =
       content.floor === FLOOR_BLOCK ? `block: a block-severity rule fired (${reasons.filter((r) => c.rules.find((x) => x.id === r)?.severity === "block").join(", ")})`
         : score >= this.block ? `block: score ${score} >= block threshold ${this.block}`
-        : content.floor === FLOOR_REVIEW && !content.allowFired ? "review: a review-severity rule fired and no allow rule overrides it"
-        : score >= this.review ? `review: score ${score} >= review threshold ${this.review}`
-        : content.floor === FLOOR_REVIEW ? `allow: review floor lifted by an allow rule; score ${score} < ${this.review}`
-        : `allow: score ${score} < review threshold ${this.review} and no floor`;
+        : content.floor === FLOOR_REVIEW ? `review: ${reasons.includes("input.truncated") ? "input longer than maxInputLength (overlong: review)" : "a review-severity rule fired and no allow rule suppressed it"}${capNote}`
+        : score >= this.review ? `review: score ${score} >= review threshold ${this.review}${capNote}`
+        : `allow: score ${score} < review threshold ${this.review} and no floor${reasons.some((r) => r.includes(">")) ? " (suppressed by an allow rule: " + reasons.filter((r) => r.includes(">")).join(", ") + ")" : ""}`;
     step(15, "verdict resolver", true, decision);
 
     const out: ExplainResult = {

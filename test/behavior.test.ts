@@ -14,6 +14,14 @@ test("rate limit: burst allowed, flood flagged, cooldown, refill", () => {
   assert.equal(c.verdictOf({ text: "x", userId: "other", timestamp: T0 + 40 }), "allow"); // per user
 });
 
+test("out-of-order timestamps never grant extra tokens", () => {
+  const c = new Cast({ rules: [], repeat: false, rate: { burst: 2, perSecond: 1, score: 40, cooldownMs: 0 } });
+  const v = (t: number, text: string) => c.verdictOf({ text, userId: "u", timestamp: T0 + t });
+  assert.deepEqual([v(10_000, "a"), v(10_001, "b")], ["allow", "allow"]);
+  assert.equal(v(0, "c"), "review"); // an earlier timestamp must not refill the bucket
+  assert.equal(v(10_002, "d"), "review");
+});
+
 test("trusted users skip behaviour checks", () => {
   const c = new Cast({ rules: [], repeat: false, rate: { burst: 1, perSecond: 0.001, score: 40 } });
   for (let i = 0; i < 10; i++) assert.equal(c.verdictOf({ text: "x", userId: "mod", trusted: true, timestamp: T0 + i }), "allow");

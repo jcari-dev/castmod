@@ -66,8 +66,14 @@ export interface ExplainResult extends CheckResult {
 interface RuleBase {
   id: string;
   severity: Severity;
-  /** Contribution to the total score. Negative values reduce it. */
+  /** Contribution to the total score (integer). Ignored for allow rules, which suppress instead. */
   score?: number;
+  /**
+   * Allow rules only (required for phrase/regex allow rules): which rules this allow rule may
+   * suppress when both fire. Exact ids, "prefix.*", or "*". A wildcard never suppresses a
+   * block-severity rule; block rules must be named exactly (explicit overrides only).
+   */
+  overrides?: string[];
 }
 
 /** Literal phrases, matched with Aho-Corasick. */
@@ -141,7 +147,10 @@ export interface RepeatConfig {
    */
   newUserMessages?: number;
   windowMs: number;
+  /** Score for a repeated message from one user. */
   score: number;
+  /** Score for a raid / copypasta signal. Default 40. */
+  raidScore?: number;
 }
 
 export interface CastConfig {
@@ -153,8 +162,14 @@ export interface CastConfig {
   repeat?: RepeatConfig | false;
   /** Content-verdict cache size (keyed by raw text; a text is admitted the 2nd time it is seen). 0 disables. Default 16384. */
   cacheSize?: number;
-  /** Hard cap on input length; longer text is truncated before scanning. Default 2000. */
+  /** Hard cap on input length; longer text only has its prefix scanned. Default 4096 (Discord Nitro limit is 4000). */
   maxInputLength?: number;
+  /**
+   * What to do with text longer than maxInputLength. "review" (default) sets a review floor with
+   * reason input.truncated, so padding can't push a term past the scanned prefix. "scan-prefix"
+   * just scans the prefix.
+   */
+  overlong?: "review" | "scan-prefix";
   /** Max tracked users / channels before oldest are evicted. Default 100_000. */
   maxTrackedKeys?: number;
   /**

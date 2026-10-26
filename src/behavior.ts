@@ -136,9 +136,12 @@ export class Behavior {
         u = new UserState(this.burst, now);
         this.users.set(userId, u);
       }
+      // Monotonic per user: platform events can arrive out of order; never let time run
+      // backwards (an earlier timestamp would otherwise refill the bucket a second time).
+      const t = now > u.last ? now : u.last;
       total = ++u.total;
-      if (this.rateOn && !this.take(u, now)) sig |= SIG_RATE;
-      if (this.repeatOn && normLen > 0 && this.repeat(u, hash, now) > this.userMax) sig |= SIG_REPEAT;
+      if (this.rateOn && !this.take(u, t)) sig |= SIG_RATE;
+      if (this.repeatOn && normLen > 0 && this.repeat(u, hash, t) > this.userMax) sig |= SIG_REPEAT;
     }
     if (this.repeatOn && channelId !== undefined && this.raid(channelId, hash, normLen, now)) {
       const isNew = newUser ?? (userId === undefined || total <= this.newUserMessages);
@@ -187,7 +190,8 @@ export class Behavior {
       this.channels.set(channelId, c);
     }
     const tau = this.tau;
-    c.total = c.total * Math.exp(-Math.max(0, now - c.last) / tau) + 1;
+    if (now < c.last) now = c.last; // monotonic per channel
+    c.total = c.total * Math.exp(-(now - c.last) / tau) + 1;
     c.last = now;
     if (normLen < RAID_MIN_LEN) return false;
 

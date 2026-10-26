@@ -105,7 +105,7 @@ function oracle(text: string): [string, string] {
   const leetMap: Record<string, string> = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", "@": "a", $: "s" };
   const units: string[] = [];
   for (const ch of text.normalize("NFKD")) {
-    if (/[\p{Mn}\p{Me}\p{Cf}]/u.test(ch)) continue;
+    if (/[\p{Mn}\p{Me}\p{Cf}\p{Default_Ignorable_Code_Point}]/u.test(ch)) continue;
     const c = conf.get(ch) ?? ch;
     if (c.charCodeAt(0) < 128) units.push(c);
     else if (/[\p{L}\p{N}]/u.test(c)) {
