@@ -170,6 +170,29 @@ Current numbers are in [`reports/`](../reports).
 | `2 ** x` decay per message is cheap | `raid()` was 40% of the profile | Doorkeeper, `Math.exp`, 16 ms tick |
 | Module-scope tables in hot loops | Context load plus TDZ check, about 40% slower | Hoisted to locals |
 
+The NDJSON/TSV stream socket (`createStreamServer`) and `userScope: "channel"` were deferred at first and are now built ([API.md](API.md)).
+
+## Adversarial code review
+
+An adversarial code review tried to break the engine's claims and found 8 bugs, each reproduced. All are fixed, each with a regression test that fails on the old code (`test/review-regressions.test.ts`):
+
+1. **Expansion characters slipped past the scan cap.** U+FDFA folds to 18 units, so 1,000 of them pushed a phrase past the cap and the message was allowed. Now, hitting the fold-buffer cap counts as truncation, which means an escalation.
+2. **Raid detection died after an idle channel.** The forward-decay weight overflowed to Infinity after about 1,024 half-lives (around 3 hours), and raids were never seen again in that channel. Renormalization now moves the landmark all the way to "now" using an exact power-of-two scale.
+3. **Allow overrides missed `compactSeverity` shadow rules.** Naming a rule now also covers its compact shadow.
+4. **`compactSeverity` was accepted on allow rules**, which created an escalate-severity shadow. Validation now rejects it.
+5. **An allow-listed link lifted the behaviour-only block cap.** The cap now checks content score and floor, not the reasons list.
+6. **Invisible and combining characters split hosts.** `ev​il.com` evaded a domain rule. Dropped characters are now skipped inside hosts.
+7. **Memory was bounded by key count, not bytes.** 100 KB ids made 10 GB possible. Ids are now capped at 128 units, and HTTP rejects longer ones.
+8. **Non-finite timestamps poisoned a user's state forever.** JSON `1e400` parses to Infinity. Non-finite timestamps now fall back to the clock.
+
+The review confirmed these held up:
+- The cache never changes a result.
+- Regex gating is sound, and the fold table is idempotent on every output unit.
+- The ASCII and Unicode paths agree on 200k random strings.
+- Compact boundaries produced no false positives.
+- Wildcards never suppress block rules.
+- There are no ICU calls at runtime.
+
 ## Deferred (needs a decision or data)
 
 - **UTS #39 confusables subset.** About 1,100 more lookalikes. It needs `confusables.txt` from unicode.org and a precedence list for digit-shaped letters. Not used yet; using it depends on its licence terms.
