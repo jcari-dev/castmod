@@ -187,3 +187,10 @@ test("checkBatch and checkText", () => {
   assert.deepEqual(r.map((x) => x.verdict), ["allow", "review"]);
   assert.equal(c.checkText("placeholderbadword_user").verdict, "block");
 });
+
+test("lookalike domains fold to the real host (Cyrillic, fullwidth, ideographic dots)", () => {
+  const c = new Cast({ rules: defaultRules, rate: false, repeat: false });
+  for (const t of ["spam-dоmain.example/x", "ｓｐａｍ-ｄｏｍａｉｎ．ｅｘａｍｐｌｅ", "spam-domain。example", "SPAM-DOMAIN.EXAMPLE"]) {
+    assert.equal(c.check({ text: `go ${t}` }).verdict, "block", t);
+  }
+});

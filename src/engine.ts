@@ -8,7 +8,7 @@ import {
 } from "./features.js";
 import { C_END, C_START, F_LINK, Normalizer, SPACE } from "./normalize.js";
 import type { CastConfig, ChatMessage, CheckResult, ExplainMatch, ExplainResult, LadderStep, Rule, Severity, ShapeRule, Verdict } from "./types.js";
-import { validateConfig, validateRules } from "./validate.js";
+import { asciiLower, validateConfig, validateRules } from "./validate.js";
 
 // Allow rules suppress the rules they name instead of subtracting points (explicit overrides).
 const DEFAULT_SCORE: Record<Severity, number> = { log: 0, allow: 0, review: 40, block: 100 };
@@ -119,7 +119,7 @@ class Compiled {
           break;
         }
         case "domain":
-          for (const d of r.domains) this.domains.set(d.toLowerCase().replace(/^\.+/, ""), idx);
+          for (const d of r.domains) this.domains.set(asciiLower(d).replace(/^\.+/, ""), idx);
           break;
         case "shape":
           this.shapes.push({ rule: idx, r });

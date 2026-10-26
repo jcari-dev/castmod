@@ -86,7 +86,7 @@ export function validateRules(rules: unknown): asserts rules is Rule[] {
       case "domain":
         strings(id, "domains", r.domains, true);
         for (const d of r.domains as string[]) {
-          const host = d.toLowerCase().replace(/^\.+/, "");
+          const host = asciiLower(d).replace(/^\.+/, "");
           if (!/^[a-z0-9.-]+$/.test(host)) throw new ConfigError(`rule "${id}": domain "${d}" must be ASCII (use punycode for IDNs)`);
           const prev = domainOwner.get(host);
           if (prev !== undefined) throw new ConfigError(`domain "${host}" appears in both "${prev}" and "${id}"`);
@@ -142,4 +142,9 @@ export function validateConfig(cfg: unknown): asserts cfg is CastConfig {
   }
   if (cfg.overlong !== undefined && cfg.overlong !== "review" && cfg.overlong !== "scan-prefix") throw new ConfigError('overlong must be "review" or "scan-prefix"');
   if (cfg.clock !== undefined && typeof cfg.clock !== "function") throw new ConfigError("clock must be a function");
+}
+
+/** ASCII-only lowercase (no ICU: String#toLowerCase depends on the runtime's Unicode data). */
+export function asciiLower(s: string): string {
+  return s.replace(/[A-Z]/g, (c) => String.fromCharCode(c.charCodeAt(0) | 0x20));
 }

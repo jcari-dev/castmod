@@ -9,9 +9,7 @@ const TLDS = new Set(
   ).split(" "),
 );
 
-// Host characters: a-z 0-9 . - (after lowercasing). Lookup table for the linear scanner.
-const HOST = new Uint8Array(128);
-for (let c = 0; c < 128; c++) HOST[c] = (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 46 || c === 45 ? 1 : 0;
+import { hostUnit } from "./normalize.js";
 
 function validHost(h: string): string | null {
   // Trim stray dots / hyphens ("example.com." at the end of a sentence).
@@ -32,31 +30,49 @@ function validHost(h: string): string | null {
 }
 
 /**
- * Calls onHost(rule) for each link-like host in the text (rule = domain rule index or -1).
+ * Calls onHost(rule, host) for each link-like host in the text (rule = domain rule index or -1).
  * Hosts covered by a domain rule always count; otherwise a host needs a scheme, "www." or a
  * common TLD. Linear time: a hand-written scanner instead of a backtracking regex.
+ *
+ * Every character goes through hostUnit(): ASCII is lowercased by table and non-ASCII is folded
+ * with the same frozen tables as the normalizer, so "spam-dоmain.example" (Cyrillic о) or
+ * fullwidth "ｓｐａｍ" resolve to the real host (UTS #46-style dots included). No toLowerCase(): the
+ * result does not depend on the host's ICU.
  * Only called when the normalizer flagged something link-shaped.
  */
+const hostBuf: number[] = [];
+// ASCII host characters, lowercased (0 = not a host character). Inline table for the hot loop;
+// hostUnit() is only called for non-ASCII.
+const HOST_ASCII = new Uint8Array(128);
+for (let c = 0; c < 128; c++) HOST_ASCII[c] = hostUnit(c);
+
 export function scanDomains(text: string, rules: Map<string, number>, onHost: (rule: number, host: string) => void): void {
-  const lower = text.toLowerCase();
-  const n = lower.length;
+  const n = text.length;
+  const H = HOST_ASCII;
   let i = 0;
   while (i < n) {
-    const c = lower.charCodeAt(i);
-    if (c >= 128 || HOST[c] === 0) {
+    const c0 = text.charCodeAt(i);
+    if ((c0 < 128 ? H[c0] : hostUnit(c0)) === 0) {
       i++;
       continue;
     }
     const start = i;
-    while (i < n) {
-      const d = lower.charCodeAt(i);
-      if (d >= 128 || HOST[d] === 0) break;
-      i++;
+    // Fast path: a host that is already lowercase ASCII is a plain slice of the input.
+    let verbatim = true;
+    hostBuf.length = 0;
+    for (; i < n; i++) {
+      const c = text.charCodeAt(i);
+      const u = c < 128 ? H[c] : hostUnit(c);
+      if (u === 0) break;
+      if (u !== c) verbatim = false;
+      hostBuf.push(u);
     }
-    const host = validHost(lower.slice(start, i));
+    const len = i - start;
+    if (len < 4 || len > 300) continue;
+    const host = validHost(verbatim ? text.slice(start, i) : String.fromCharCode.apply(null, hostBuf));
     if (host === null) continue;
     const rule = rules.size ? lookupDomain(rules, host) : -1;
-    const scheme = start >= 3 && lower.startsWith("://", start - 3);
+    const scheme = start >= 3 && text.startsWith("://", start - 3);
     if (rule !== -1 || scheme || host.startsWith("www.") || TLDS.has(host.slice(host.lastIndexOf(".") + 1))) onHost(rule, host);
   }
 }

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { C_END, C_START, CONFUSABLES, F_INVISIBLE, F_LINK, F_NON_ASCII, F_SYMBOL, Normalizer } from "../src/normalize.js";
+import { C_END, C_START, F_INVISIBLE, F_LINK, F_NON_ASCII, F_SYMBOL, Normalizer } from "../src/normalize.js";
+import { CONFUSABLES } from "../tools/unicode-def.js";
 
 const nz = new Normalizer(2000);
 const norm = (s: string) => (nz.run(s), nz.normString());
@@ -104,10 +105,14 @@ function oracle(text: string): [string, string] {
   const conf = new Map(Object.entries(CONFUSABLES));
   const leetMap: Record<string, string> = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", "@": "a", $: "s" };
   const units: string[] = [];
-  for (const ch of text.normalize("NFKD")) {
+  // Hangul syllables stay composed (documented choice in tools/unicode-def.ts). Decomposing per
+  // code point equals whole-string NFKD up to the order of combining marks, which are dropped.
+  const decomposed = [...text].map((cp) => (/[\uac00-\ud7a3]/.test(cp) ? cp : cp.normalize("NFKD"))).join("");
+  for (const ch of decomposed) {
     if (/[\p{Mn}\p{Me}\p{Cf}\p{Default_Ignorable_Code_Point}]/u.test(ch)) continue;
     const c = conf.get(ch) ?? ch;
     if (c.charCodeAt(0) < 128) units.push(c);
+    else if (/[가-힣]/.test(c)) units.push(c);
     else if (/[\p{L}\p{N}]/u.test(c)) {
       for (const l of c.toLowerCase().normalize("NFKD")) if (!/[\p{Mn}\p{Me}]/u.test(l)) units.push(conf.get(l) ?? (l.length > 1 ? " " : l));
     } else units.push(" ");

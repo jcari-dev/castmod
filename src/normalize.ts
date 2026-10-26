@@ -14,6 +14,8 @@
  * Patterns are compiled through the same normalizer, so both sides always agree.
  */
 
+import { BMP_RLE, EXP_B64, PLANE1_RLE } from "./unicode-tables.js";
+
 export const SPACE = 32;
 export const C_START = 1;
 export const C_END = 2;
@@ -35,109 +37,74 @@ for (let c = 0; c < 128; c++) {
 const leet: Record<string, string> = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", "@": "a", "$": "s" };
 for (const k in leet) ASCII_LEET[k.charCodeAt(0)] = leet[k].charCodeAt(0);
 
-// Visually confusable non-Latin letters folded to ASCII (Cyrillic / Greek lookalikes).
-// NFKD already handles fullwidth, math alphanumerics, ligatures and most accents.
-export const CONFUSABLES: Record<string, string> = {
-  а: "a", в: "b", е: "e", ё: "e", к: "k", м: "m", н: "h", о: "o", р: "p", с: "c", т: "t", у: "y", х: "x", і: "i", ј: "j", ѕ: "s", ԁ: "d", ԛ: "q", ԝ: "w",
-  А: "a", В: "b", Е: "e", К: "k", М: "m", Н: "h", О: "o", Р: "p", С: "c", Т: "t", У: "y", Х: "x", І: "i", Ј: "j", Ѕ: "s",
-  α: "a", β: "b", ε: "e", ι: "i", κ: "k", ν: "v", ο: "o", ρ: "p", τ: "t", υ: "u", χ: "x",
-  Α: "a", Β: "b", Ε: "e", Ζ: "z", Η: "h", Ι: "i", Κ: "k", Μ: "m", Ν: "n", Ο: "o", Ρ: "p", Τ: "t", Υ: "y", Χ: "x",
-  ı: "i", ł: "l", ø: "o", đ: "d", ß: "s", æ: "a", œ: "o",
-};
-
 /*
- * Per-code-point fold table: the approach ICU uses for its own normalization data (precomputed
- * decompositions looked up per code point) instead of normalizing whole strings.
+ * Fold tables, frozen at build time (tools/gen-unicode.ts from tools/unicode-def.ts) so the
+ * runtime never calls ICU: folding is byte-identical on every Node version and runtime, and no
+ * code point pays a first-sight cost (no lazy fill, no latency spike that depends on history).
+ * This is the approach ICU itself uses for normalization data: precomputed per-code-point
+ * mappings looked up in O(1), instead of normalizing whole strings.
  *
- * For each non-ASCII code point we compute ONCE: NFKD decomposition -> drop combining marks and
- * format characters -> fold confusables -> lowercase -> classify, and store the resulting units.
- * Per message that is one Int32Array load per code unit: no String.normalize() call and no
- * intermediate string (measured before: whole-string NFKD cost ~10 ns/char on Cyrillic and
- * ~50 ns/char on expansion bombs).
- *
- * FOLD[c] for BMP code units:
- *   0       not computed yet (filled lazily; afterwards constant for a given Node/ICU version)
+ * FOLD[c] (BMP) and PLANE1[cp - 0x10000]:
  *   1       separator (emit one space)
- *   2       drop, invisible format char (Cf: zero-width joiners, BOM...)  -> F_INVISIBLE
- *   3       drop, combining mark (Mn/Me: accents after decomposition)
+ *   2       drop, invisible (format chars, default-ignorables)  -> F_INVISIBLE
+ *   3       drop, combining mark (accents after decomposition)
  *   v >= 4  exactly one output unit (v - 4)
  *   v < 0   several units: EXP[-v - 1] = count, then the units (ligatures, NFKD bombs)
- * Output units are ASCII with case preserved (so caps counting still works), or lowercased
- * non-ASCII word characters; separators are emitted as 32.
+ * Output units are ASCII with case preserved (so caps counting works) or lowercased non-ASCII
+ * word characters; separators are emitted as 32. Planes 2+ need no table: tags and variation
+ * selectors (U+E0000-E0FFF) are invisible, everything else (CJK extensions, emoji) separates.
  */
-const FOLD = new Int32Array(65536);
-const EXP: number[] = [];
-const WORD_RE = /[\p{L}\p{N}]/u;
-const MARK_RE = /[\p{Mn}\p{Me}]/u;
-// Invisible = format chars plus every Default_Ignorable_Code_Point (Hangul fillers U+115F/1160/3164/FFA0,
-// Mongolian selectors, CGJ...): UTS #39 / DerivedCoreProperties. All are dropped without a separator.
-const FORMAT_RE = /[\p{Cf}\p{Default_Ignorable_Code_Point}]/u;
-const CONF_MAP = new Map<number, number>();
-for (const k in CONFUSABLES) CONF_MAP.set(k.charCodeAt(0), CONFUSABLES[k].charCodeAt(0));
-
-/** Fold one code point to output units (empty = drop). Cold path: once per distinct code point. */
-export function foldCodePoint(cp: number): number[] {
-  // Regional indicator symbols spell letters ("🇫🇷"): fold to a-z so they can't smuggle terms.
-  if (cp >= 0x1f1e6 && cp <= 0x1f1ff) return [97 + cp - 0x1f1e6];
-  const conf = CONF_MAP.get(cp);
-  if (conf !== undefined) return [conf];
+function b64(s: string): Uint8Array {
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+/** Zigzag LEB128 varints, as written by the generator. */
+function varints(bytes: Uint8Array): number[] {
   const out: number[] = [];
-  for (const ch of String.fromCodePoint(cp).normalize("NFKD")) {
-    const d = ch.codePointAt(0)!;
-    if (d < 128) out.push(d);
-    else if (CONF_MAP.has(d)) out.push(CONF_MAP.get(d)!);
-    else if (FORMAT_RE.test(ch) || MARK_RE.test(ch)) continue;
-    else if (WORD_RE.test(ch)) {
-      for (const l of ch.toLowerCase().normalize("NFKD")) {
-        if (MARK_RE.test(l)) continue;
-        const e = l.codePointAt(0)!;
-        // Astral letters have no single 16-bit unit; treat as a separator.
-        out.push(e < 128 ? e : CONF_MAP.get(e) ?? (e > 0xffff ? 32 : e));
-      }
-    } else out.push(32);
+  let z = 0;
+  let mul = 1;
+  for (const byte of bytes) {
+    z += (byte & 0x7f) * mul;
+    if (byte & 0x80) mul *= 0x80;
+    else {
+      out.push(z % 2 === 0 ? z / 2 : -(z + 1) / 2);
+      z = 0;
+      mul = 1;
+    }
   }
   return out;
 }
-
-function foldBmp(c: number): number {
-  const units = foldCodePoint(c);
-  let v: number;
-  if (units.length === 0 || FORMAT_RE.test(String.fromCharCode(c))) v = FORMAT_RE.test(String.fromCharCode(c)) ? 2 : 3;
-  else if (units.length === 1) v = units[0] === 32 ? 1 : units[0] + 4;
-  else {
-    v = -(EXP.length + 1);
-    EXP.push(units.length, ...units);
+function decodeTable(rle: string, base: number): Int32Array {
+  const t = new Int32Array(65536);
+  const pairs = varints(b64(rle));
+  let i = 0;
+  for (let p = 0; p < pairs.length; p += 2) {
+    const count = pairs[p];
+    const key = pairs[p + 1];
+    for (let j = 0; j < count; j++, i++) t[i] = key % 2 === 0 ? key / 2 + base + i + 4 : (key - 1) / 2;
   }
-  FOLD[c] = v;
-  return v;
+  if (i !== 65536) throw new Error("cast: corrupt unicode table");
+  return t;
 }
+const FOLD = decodeTable(BMP_RLE, 0);
+const PLANE1 = decodeTable(PLANE1_RLE, 0x10000);
+const EXP = varints(b64(EXP_B64));
 
 /**
- * Astral code points. Plane 1 (U+10000-1FFFF) holds emoji, math alphanumerics and regional
- * indicators, so it gets a flat table like the BMP (same encoding; a Map lookup per emoji was
- * measured ~3 ns/char slower). Planes 2+ (rare CJK extensions) use a small capped Map.
+ * One character of a host name, folded: lowercase a-z / 0-9 / '.' / '-', or 0 if the character
+ * cannot be part of a host. Non-ASCII goes through the same frozen FOLD table (lookalikes,
+ * fullwidth) and the ideographic / fullwidth / halfwidth full stops count as dots (UTS #46).
  */
-const PLANE1 = new Int32Array(65536);
-const ASTRAL = new Map<number, number[]>();
-function foldAstral(cp: number): number[] {
-  let u = ASTRAL.get(cp);
-  if (u === undefined) {
-    u = foldCodePoint(cp);
-    if (ASTRAL.size < 4096) ASTRAL.set(cp, u);
-  }
-  return u;
-}
-function foldPlane1(cp: number): number {
-  const units = foldCodePoint(cp);
-  let v: number;
-  if (units.length === 0) v = FORMAT_RE.test(String.fromCodePoint(cp)) ? 2 : 3;
-  else if (units.length === 1) v = units[0] === 32 ? 1 : units[0] + 4;
-  else {
-    v = -(EXP.length + 1);
-    EXP.push(units.length, ...units);
-  }
-  PLANE1[cp - 0x10000] = v;
-  return v;
+export function hostUnit(c: number): number {
+  if (c < 128) return ASCII_NORM[c] || (c === 46 || c === 45 ? c : 0);
+  if (c === 0x3002 || c === 0xff0e || c === 0xff61) return 46;
+  if (c >= 0xd800 && c <= 0xdfff) return 0;
+  const v = FOLD[c];
+  if (v < 4) return 0;
+  const u = v - 4;
+  return u < 128 ? ASCII_NORM[u] || (u === 46 || u === 45 ? u : 0) : 0;
 }
 
 const ENC = new TextEncoder();
@@ -308,11 +275,10 @@ export class Normalizer {
     for (let i = 0; i < src.length && n < cap && m < cap; i++) {
       const c = src.charCodeAt(i);
       // Resolve this source unit to output units: `u` is the first, `rem` how many, `at` the
-      // EXP cursor for expansions, `astral` the array for astral code points.
+      // EXP cursor for expansions.
       let u: number;
       let rem = 1;
       let at = -1;
-      let astral: number[] | null = null;
       let key: number;
       if (c < 128) {
         u = c;
@@ -325,8 +291,7 @@ export class Normalizer {
             const cp = ((c - 0xd800) << 10) + (d - 0xdc00) + 0x10000;
             i++;
             if (cp < 0x20000) {
-              let v = PLANE1[cp - 0x10000];
-              if (v === 0) v = foldPlane1(cp);
+              const v = PLANE1[cp - 0x10000];
               if (v >= 4) {
                 u = v - 4;
                 key = u < 128 ? NORM[u] || u : u;
@@ -343,23 +308,19 @@ export class Normalizer {
                 u = EXP[at + 1];
                 key = cp;
               }
+            } else if (cp >= 0xe0000 && cp <= 0xe0fff) {
+              flags |= 8 /* F_INVISIBLE: tags, variation selectors supplement */;
+              continue;
             } else {
-              astral = foldAstral(cp);
-              rem = astral.length;
-              if (rem === 0) {
-                flags |= 8 /* F_INVISIBLE: tags, variation selectors supplement */;
-                continue;
-              }
-              u = astral[0];
-              key = rem === 1 && u !== 32 ? (u < 128 ? NORM[u] || u : u) : cp;
+              u = 32; // planes 2+: CJK extensions and the like have no 16-bit unit; separator
+              key = cp;
             }
           } else {
             u = 32; // lone surrogate: invalid UTF-16, treat as a separator
             key = c;
           }
         } else {
-          let v = F[c];
-          if (v === 0) v = foldBmp(c);
+          const v = F[c];
           if (v >= 4) {
             u = v - 4;
             key = u < 128 ? NORM[u] || u : u;
@@ -440,7 +401,7 @@ export class Normalizer {
         }
         // ---- next unit of an expansion ----
         if (++j === rem) break;
-        u = astral !== null ? astral[j] : EXP[at + 1 + j];
+        u = EXP[at + 1 + j];
       }
     }
     if (inTok) cflags[m - 1] |= 2 /* C_END */;
