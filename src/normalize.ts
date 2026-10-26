@@ -114,6 +114,11 @@ const SCRIPT1 = decodeRaw(SCRIPT_PLANE1_RLE);
 export const A_MIXED_SCRIPT = 1; // a word mixes Latin / Cyrillic / Greek letters ("frее" with Cyrillic е)
 export const A_STYLED = 2; // 3+ styled letters (𝐟𝐫𝐞𝐞, ｆｒｅｅ, 🅵🆁🅴🅴)
 export const A_ZALGO = 4; // 3+ combining marks stacked on one character
+/** Styled only because of fullwidth ASCII (ＬＭＡＯ), no CJK in the message: the engine escalates it
+ *  unless the channel mostly chats in han / kana / hangul, where fullwidth is ordinary typing. */
+export const A_WIDE = 8;
+/** Letters this close after an open bracket are kaomoji parts ((ФωФ), (ｉДｉ)), not a word. */
+const KAOMOJI_SPAN = 12;
 
 /**
  * One character of a host name, folded: lowercase a-z / 0-9 / '.' / '-', 0 if the character
@@ -346,10 +351,13 @@ export class Normalizer {
     let wide = 0; // styled letters that are fullwidth ASCII (U+FF01-FF5E)
     let markRun = 0;
     let zalgo = false;
+    let parenAt = -1 - KAOMOJI_SPAN; // index of the open bracket still open, if any
 
     let i = 0;
     for (; i < src.length && n < cap && m < cap; i++) {
       const c = src.charCodeAt(i);
+      if (c === 0x28 || c === 0xff08) parenAt = i;
+      else if (c === 0x29 || c === 0xff09) parenAt = -1 - KAOMOJI_SPAN;
       // Resolve this source unit to output units: `u` is the first, `rem` how many, `at` the
       // EXP cursor for expansions.
       let u: number;
@@ -436,7 +444,7 @@ export class Normalizer {
           styled++;
           if (c >= 0xff01 && c <= 0xff5e) wide++;
         }
-        if (b <= 3) tokMask |= 1 << b;
+        if (b <= 3 && i - parenAt > KAOMOJI_SPAN) tokMask |= 1 << b;
       }
 
       if (key === prevKey) {
@@ -523,8 +531,10 @@ export class Normalizer {
     this.scripts = scripts;
     // CJK keyboards type fullwidth letters and digits as ordinary text (ｗｗｗ, ８８８, ＣＭ), so next
     // to han / kana / hangul they are not a disguise and do not count as styled.
+    let wideOnly = false;
     if ((scripts & ((1 << 9) | (1 << 10) | (1 << 11))) !== 0) styled -= wide;
-    this.anomaly = (mixed ? A_MIXED_SCRIPT : 0) | (styled >= 3 ? A_STYLED : 0) | (zalgo ? A_ZALGO : 0);
+    else if (styled >= 3 && styled - wide < 3) wideOnly = true;
+    this.anomaly = (mixed ? A_MIXED_SCRIPT : 0) | (styled >= 3 && !wideOnly ? A_STYLED : 0) | (zalgo ? A_ZALGO : 0) | (wideOnly ? A_WIDE : 0);
     let fb = 0;
     let fc = 0;
     for (let b = 2; b < 15; b++) if (counts[b] > fc) (fb = b), (fc = counts[b]);

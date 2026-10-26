@@ -75,3 +75,31 @@ test("real-chat regressions: CJK fullwidth, ideographic stops, flag emoji and hy
   assert.ok(c.check({ text: "ｈｅｌｌｏ ｃｈａｔ" }).reasons.includes("shape.styled"));
   assert.ok(c.check({ text: "🇫🇷🇪🇪 followers" }).reasons.includes("spam.engagement_bait"));
 });
+
+test("kaomoji are not mixed script, real lookalike words still are", () => {
+  const c = content();
+  for (const text of ["これは天使(ФωФ)", "希望有！(ｉДｉ）", "(yﾟД ﾟ)yヨウ", "nice (ФωФ) stream"]) {
+    const r = c.check({ text });
+    assert.ok(!r.reasons.includes("shape.mixed_script"), `${text}: ${r.reasons}`);
+  }
+  for (const text of ["frее stuff here", "log in to pαypal now", "(ok) then frее stuff"]) {
+    assert.ok(c.check({ text }).reasons.includes("shape.mixed_script"), text);
+  }
+});
+
+test("fullwidth-only text escalates except in a mostly-CJK channel; check and explain agree", () => {
+  const c = new Cast({ rules: defaultRules, rate: false, repeat: false });
+  let t = T0;
+  for (let i = 0; i < 40; i++) c.check({ text: i % 3 ? "今日もかわいい" : "lol nice", channelId: "jp", userId: `u${i}`, timestamp: (t += 500) });
+  for (let i = 0; i < 40; i++) c.check({ text: "lol nice play", channelId: "en", userId: `u${i}`, timestamp: (t += 500) });
+  for (const [channelId, want] of [["jp", "allow"], ["en", "escalate"], [undefined, "escalate"]] as const) {
+    const msg = { text: "ＬＭＡＯ", channelId, userId: "x", timestamp: (t += 500) };
+    const e = c.explain(msg);
+    const r = c.check(msg);
+    assert.equal(r.verdict, want, `${channelId}: ${r.reasons}`);
+    assert.equal(e.verdict, want, `explain ${channelId}`);
+    assert.equal(r.reasons.includes("shape.styled"), want === "escalate");
+  }
+  // Math / circled styling is a disguise in any channel.
+  assert.equal(c.check({ text: "𝐟𝐫𝐞𝐞 𝐬𝐭𝐮𝐟𝐟", channelId: "jp", userId: "x", timestamp: (t += 500) }).verdict, "escalate");
+});

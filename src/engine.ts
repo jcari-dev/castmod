@@ -7,7 +7,7 @@ import {
   describeFeatures, FEAT_CAPS, FEAT_NON_ASCII, FEAT_CHAR_RUN, FEAT_EMPTY, FEAT_LONG, FEAT_OBFUSCATED, FEAT_PHRASE_HIT,
   FEAT_MIXED_SCRIPT, FEAT_RAID, FEAT_RATE, FEAT_REGEX_RAN, FEAT_REPEAT, FEAT_STYLED, FEAT_TRUNCATED, FEAT_TRUSTED, FEAT_UNKNOWN_LINK, FEAT_ZALGO,
 } from "./features.js";
-import { A_MIXED_SCRIPT, A_STYLED, A_ZALGO, C_END, C_START, F_LINK, Normalizer, SPACE } from "./normalize.js";
+import { A_MIXED_SCRIPT, A_STYLED, A_WIDE, A_ZALGO, C_END, C_START, F_LINK, Normalizer, SPACE } from "./normalize.js";
 import type { AnomalyAction, CastConfig, ChatMessage, RateConfig, RepeatConfig, CheckResult, ExplainMatch, ExplainResult, LadderStep, Rule, Severity, ShapeRule, Verdict } from "./types.js";
 import { asciiLower, validateConfig, validateRules } from "./validate.js";
 
@@ -54,6 +54,9 @@ interface Content {
   scripts: number;
   foreignScript: number;
   foreignLetters: number;
+  /** Styled only by fullwidth ASCII (A_WIDE) with styled = escalate: escalates unless the
+   *  channel is mostly CJK. Decided per message, so the cached content stays text-only. */
+  wideStyled: boolean;
 }
 
 /** Explain-mode recorder. null on the normal paths, so tracing costs one null check per match. */
@@ -405,6 +408,11 @@ export class Cast {
         features |= sig * FEAT_RATE; // SIG_RATE/REPEAT/RAID are bits 0-2; FEAT_RATE/REPEAT/RAID are consecutive
       }
     }
+    // Fullwidth-only styling: ordinary typing in a mostly-CJK channel, a disguise anywhere else.
+    if (content.wideStyled && !this.behavior?.cjkChannel(boundId(msg.channelId))) {
+      forceEscalate = true;
+      if (reasons !== null) reasons.push("shape.styled");
+    }
 
     score = this.capBehaviorOnly(content, score);
     this.lastScore = score;
@@ -613,6 +621,7 @@ export class Cast {
     }
     // Weird-shape signals: escalate-only (never block), not suppressible by allow rules.
     const an = nz.anomaly;
+    let wideStyled = false;
     if (an !== 0) {
       const sig = (bit: number, feat: number, action: AnomalyAction, id: string) => {
         if ((an & bit) === 0 || action === "off") return;
@@ -624,8 +633,13 @@ export class Cast {
       sig(A_MIXED_SCRIPT, FEAT_MIXED_SCRIPT, this.anomaly.mixedScript, "shape.mixed_script");
       sig(A_STYLED, FEAT_STYLED, this.anomaly.styled, "shape.styled");
       sig(A_ZALGO, FEAT_ZALGO, this.anomaly.zalgo, "shape.zalgo");
+      if (an & A_WIDE && this.anomaly.styled !== "off") {
+        features |= FEAT_STYLED;
+        if (this.anomaly.styled === "escalate") wideStyled = true;
+        else sig(A_WIDE, FEAT_STYLED, "log", "shape.styled");
+      }
     }
-    return { score, floor, unknownLink, reasons, hash: nz.hash(), normLen: nz.normLen, features, scripts: nz.scripts, foreignScript: nz.foreignScript, foreignLetters: nz.foreignLetters };
+    return { score, floor, unknownLink, reasons, hash: nz.hash(), normLen: nz.normLen, features, scripts: nz.scripts, foreignScript: nz.foreignScript, foreignLetters: nz.foreignLetters, wideStyled };
   }
 
   /**
@@ -702,6 +716,11 @@ export class Cast {
         step(14, "behaviour (rate / repeat / raid)", true, sig === 0 ? "no behaviour signal" : `signals: ${describeFeatures(sig * FEAT_RATE).join(", ")}`);
       }
     }
+    const wideForced = content.wideStyled && !this.behavior?.cjkChannel(boundId(msg.channelId));
+    if (wideForced) {
+      forceEscalateExplain = true;
+      reasons.push("shape.styled");
+    }
 
     const capped = this.capBehaviorOnly(content, score);
     const capNote = capped !== score ? ` (behaviour-only total ${score} capped to ${capped}: blocks must trace to a content rule)` : "";
@@ -709,6 +728,7 @@ export class Cast {
     const resolved = this.resolve(content, score);
     const verdict = forceBlockExplain ? "block" : forceEscalateExplain && resolved === "allow" ? "escalate" : resolved;
     const decision = forceBlockExplain ? "block: throttled (rate limit / duplicate): a behaviour fact cast enforces itself, no AI context needed"
+      : verdict !== resolved && wideForced ? "escalate: fullwidth letters (ＬＭＡＯ) outside a mostly-CJK channel look like a disguise (styled); the AI tier decides"
       : verdict !== resolved ? "escalate: the message's main script is rare in this channel (unusual_script); the AI tier decides" :
       content.floor === FLOOR_BLOCK ? `block: a block-severity rule fired (${reasons.filter((r) => c.rules.find((x) => x.id === r)?.severity === "block").join(", ")})`
         : score >= this.block ? `block: score ${score} >= block threshold ${this.block}`

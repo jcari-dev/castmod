@@ -38,6 +38,11 @@ export class ClockMap<K, V> {
     this.ref[slot] = 1;
     return this.vals[slot];
   }
+  /** get() without marking the entry as used. */
+  peek(k: K): V | undefined {
+    const slot = this.index.get(k);
+    return slot === undefined ? undefined : this.vals[slot];
+  }
   /** Inserts or updates; returns the evicted value (if any) so callers can recycle it. */
   set(k: K, v: V): V | undefined {
     const existing = this.index.get(k);
@@ -167,6 +172,11 @@ class ChannelState {
   }
 }
 
+/** Share of a channel's recent messages with CJK text above which fullwidth ASCII counts as normal
+ *  typing. A quarter: a bilingual JP/EN stream clears it, an English stream with the odd
+ *  Japanese line does not. */
+const CJK_SHARE = 0.25;
+
 export const SIG_RATE = 1;
 export const SIG_REPEAT = 2;
 export const SIG_RAID = 4;
@@ -289,6 +299,16 @@ export class Behavior {
    *  messages dilute the share of a hostile copypasta instead of being invisible. */
   observeVolume(channelId: string | undefined, now: number, scripts: number): void {
     if (this.channelsOn && channelId !== undefined) this.raid(channelId, 0, 0, now, scripts, 0, 0);
+  }
+
+  /** True when at least CJK_SHARE of this channel's recent messages contain han / kana / hangul.
+   *  Read-only (no reference bit, no channel created), so explain() can ask it too. */
+  cjkChannel(channelId: string | undefined): boolean {
+    if (!this.channelsOn || channelId === undefined) return false;
+    const c = this.channels.peek(channelId);
+    if (c === undefined || c.total <= 0) return false;
+    const w = c.scriptW;
+    return (w[9] + w[10] + w[11]) / c.total >= CJK_SHARE;
   }
 
   /** A platform-announced raid (e.g. Twitch USERNOTICE msg-id=raid): no raid signals in this
