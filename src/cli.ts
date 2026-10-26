@@ -9,6 +9,7 @@ import type { CastConfig, Rule } from "./types.js";
 const USAGE = `cast <command> [options]
 
   check <text...>         moderate one message and print the result
+  explain <text...>       explain mode: cost-ladder trace, matches, surfaces, decision
   stdin                   moderate JSONL ({"text":...}) or plain lines from stdin, print JSONL
   serve [--port 8787]     HTTP API (POST /v1/check, POST /v1/batch)
 
@@ -33,6 +34,9 @@ const cast = new Cast(loadConfig());
 switch (cmd) {
   case "check":
     console.log(JSON.stringify(cast.check({ text: rest.join(" ") }), null, 2));
+    break;
+  case "explain":
+    console.log(JSON.stringify(cast.explain({ text: rest.join(" ") }), null, 2));
     break;
   case "stdin": {
     const rl = createInterface({ input: process.stdin });

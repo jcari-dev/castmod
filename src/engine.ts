@@ -1,13 +1,18 @@
 import { AhoCorasick } from "./aho.js";
 import { Behavior, FifoMap, SIG_RAID, SIG_RATE, SIG_REPEAT } from "./behavior.js";
 import { scanDomains } from "./domains.js";
+import {
+  describeFeatures, FEAT_CAPS, FEAT_NON_ASCII, FEAT_CHAR_RUN, FEAT_EMPTY, FEAT_LONG, FEAT_OBFUSCATED, FEAT_PHRASE_HIT,
+  FEAT_RAID, FEAT_RATE, FEAT_REGEX_RAN, FEAT_REPEAT, FEAT_TRUNCATED, FEAT_TRUSTED, FEAT_UNKNOWN_LINK,
+} from "./features.js";
 import { C_END, C_START, F_LINK, Normalizer, SPACE } from "./normalize.js";
-import type { CastConfig, ChatMessage, CheckResult, Rule, Severity, ShapeRule, Verdict } from "./types.js";
+import type { CastConfig, ChatMessage, CheckResult, ExplainMatch, ExplainResult, LadderStep, Rule, Severity, ShapeRule, Verdict } from "./types.js";
 
 const DEFAULT_SCORE: Record<Severity, number> = { log: 0, allow: -50, review: 40, block: 100 };
 const FLOOR_NONE = 0;
 const FLOOR_REVIEW = 1;
 const FLOOR_BLOCK = 2;
+/** Longer texts are almost never repeated verbatim; caching them would only cost memory. */
 const CACHE_MAX_KEY = 256;
 const DOOR_MASK = (1 << 16) - 1;
 const EMPTY: string[] = [];
@@ -38,6 +43,15 @@ interface Content {
   reasons: string[];
   hash: number;
   normLen: number;
+  /** Content-level feature bits (FEAT_* up to FEAT_REGEX_RAN). */
+  features: number;
+}
+
+/** Explain-mode recorder. null on the normal paths, so tracing costs one null check per match. */
+interface Trace {
+  matches: ExplainMatch[];
+  regex: { rule: string; ran: boolean; why: string }[];
+  rawHits: number;
 }
 
 /** Everything built from the rule set. Immutable; swapped atomically on reload. */
@@ -89,6 +103,7 @@ class Compiled {
         case "regex": {
           const gate = this.regexes.length;
           const triggers = r.triggers ?? [];
+          // No flags: a non-global RegExp keeps no lastIndex state, so test() is a pure function.
           this.regexes.push({ rule: idx, re: new RegExp(r.pattern), always: r.always ?? false, gated: triggers.length > 0 });
           for (const t of triggers) {
             normalizer.run(t);
@@ -111,9 +126,17 @@ class Compiled {
   }
 }
 
+function decodeSpan(buf: Uint16Array, start: number, end: number): string {
+  return String.fromCharCode.apply(null, buf.subarray(start, end) as unknown as number[]);
+}
+
 /**
  * The moderation engine. One instance per process (or per worker thread).
  * Not re-entrant: check() is synchronous and uses shared scratch buffers.
+ *
+ * Determinism: for a fixed config, the output of check() is a pure function of the sequence of
+ * messages it has seen, provided each message has a timestamp or a clock is injected. Caching,
+ * cache eviction and doorkeeper admission never change a result, only how fast it is computed.
  */
 export class Cast {
   private c!: Compiled;
@@ -128,33 +151,52 @@ export class Cast {
   private readonly unknownLinkScore: number;
   private readonly rateScore: number;
   private readonly repeatScore: number;
+  private readonly clock: () => number;
 
-  // Per-check scratch.
+  // Per-check scratch. Rules fire at most once per message: stamp[rule] === epoch means fired.
   private stamp = new Uint32Array(0);
+  private normStamp = new Uint32Array(0);
+  private compactStamp = new Uint32Array(0);
   private gateStamp = new Uint32Array(0);
   private epoch = 0;
   private fired: number[] = [];
+  private trace: Trace | null = null;
 
   // Match callbacks, created once (no per-message closure allocation).
   private readonly onNorm = (id: number, end: number): void => {
     const m = this.c.normMeta[id];
+    const start = end - this.c.normAc!.patternLen[id];
+    let ok = true;
     if (m.wholeWord) {
       const buf = this.normalizer.norm;
-      const start = end - this.c.normAc!.patternLen[id];
-      if ((start !== 0 && buf[start - 1] !== SPACE) || (end !== this.normalizer.normLen && buf[end] !== SPACE)) return;
+      ok = (start === 0 || buf[start - 1] === SPACE) && (end === this.normalizer.normLen || buf[end] === SPACE);
     }
-    if (m.gate === -1) this.fire(m.rule);
-    else this.gateStamp[m.gate] = this.epoch;
+    if (this.trace !== null) this.traceHit("normalized", m, start, end, ok);
+    if (!ok) return;
+    if (m.gate !== -1) {
+      this.gateStamp[m.gate] = this.epoch;
+      return;
+    }
+    this.normStamp[m.rule] = this.epoch;
+    this.fire(m.rule);
   };
   private readonly onCompact = (id: number, end: number): void => {
     const m = this.c.compactMeta[id];
+    const start = end - this.c.compactAc!.patternLen[id];
     const cf = this.normalizer.compactFlags;
-    if (m.wholeWord && ((cf[end - this.c.compactAc!.patternLen[id]] & C_START) === 0 || (cf[end - 1] & C_END) === 0)) return;
+    const ok = !m.wholeWord || ((cf[start] & C_START) !== 0 && (cf[end - 1] & C_END) !== 0);
+    if (this.trace !== null) this.traceHit("compact", m, start, end, ok);
+    if (!ok) return;
+    this.compactStamp[m.rule] = this.epoch;
     this.fire(m.rule);
   };
 
+  /** Counters for metrics. Not part of any result, so they can't affect determinism. */
+  readonly stats = { checks: 0, cacheHits: 0, contentScans: 0 };
+
   /** Last evaluation, for allocation-free fast mode. */
   lastScore = 0;
+  lastFeatures = 0;
 
   constructor(config: CastConfig) {
     this.maxInput = config.maxInputLength ?? 2000;
@@ -169,6 +211,7 @@ export class Cast {
     this.review = config.thresholds?.review ?? 30;
     this.block = config.thresholds?.block ?? 80;
     this.unknownLinkScore = config.unknownLinkScore ?? 15;
+    this.clock = config.clock ?? Date.now;
     this.reload(config.rules);
   }
 
@@ -176,21 +219,25 @@ export class Cast {
   reload(rules: Rule[]): void {
     const next = new Compiled(rules, this.normalizer);
     this.c = next;
-    this.stamp = new Uint32Array(next.rules.length);
+    const n = next.rules.length;
+    this.stamp = new Uint32Array(n);
+    this.normStamp = new Uint32Array(n);
+    this.compactStamp = new Uint32Array(n);
     this.gateStamp = new Uint32Array(next.regexes.length);
+    // Cached results belong to the old rules: clear them on reload.
     this.cache?.clear();
   }
 
-  /** Full result with reasons. */
+  /** Normal mode: verdict, score, reason ids and feature bits. */
   check(msg: ChatMessage): CheckResult {
     const reasons: string[] = [];
     const verdict = this.evaluate(msg, reasons);
-    const out: CheckResult = { verdict, score: this.lastScore, reasons };
+    const out: CheckResult = { verdict, score: this.lastScore, reasons, features: this.lastFeatures };
     if (msg.messageId !== undefined) out.messageId = msg.messageId;
     return out;
   }
 
-  /** Fast mode: verdict only, no result object. Score is in `lastScore`. */
+  /** Fast mode: verdict only, no allocation. Score and features are in lastScore / lastFeatures. */
   verdictOf(msg: ChatMessage): Verdict {
     return this.evaluate(msg, null);
   }
@@ -214,42 +261,60 @@ export class Cast {
     if (content === undefined) {
       content = this.content(text);
       if (cacheable) {
-        // Doorkeeper admission (TinyLFU-style): cache a text only the second time its normalized
-        // form is seen, so the long tail of one-off messages never evicts the hot set.
+        // Doorkeeper admission (TinyLFU): cache a text only the second time its normalized form
+        // is seen, so the long tail of one-off messages never evicts the hot set.
         const slot = content.hash & DOOR_MASK;
         if (this.door[slot] === content.hash) this.cache!.set(text, content);
         else this.door[slot] = content.hash;
       }
-    }
+    } else this.stats.cacheHits++;
+    this.stats.checks++;
+    let features = content.features;
 
     let score = content.score;
     const trusted = msg.trusted === true;
     if (reasons !== null && content.reasons.length) for (const r of content.reasons) reasons.push(r);
 
-    if (content.unknownLink && !trusted) {
-      score += this.unknownLinkScore;
-      if (reasons !== null) reasons.push("link.unknown");
-    }
-
-    if (!trusted && this.behavior !== null) {
-      const sig = this.behavior.observe(msg.userId, msg.channelId, content.hash, content.normLen, msg.timestamp ?? Date.now(), msg.newUser);
-      if (sig !== 0) {
-        if (sig & SIG_RATE) {
-          score += this.rateScore;
-          if (reasons !== null) reasons.push("behavior.rate");
-        }
-        if (sig & SIG_REPEAT) {
-          score += this.repeatScore;
-          if (reasons !== null) reasons.push("behavior.repeat");
-        }
-        if (sig & SIG_RAID) {
-          score += this.repeatScore;
-          if (reasons !== null) reasons.push("behavior.raid");
-        }
+    if (trusted) features |= FEAT_TRUSTED;
+    else {
+      if (content.unknownLink) {
+        score += this.unknownLinkScore;
+        if (reasons !== null) reasons.push("link.unknown");
+      }
+      if (this.behavior !== null) {
+        const sig = this.behavior.observe(msg.userId, msg.channelId, content.hash, content.normLen, msg.timestamp ?? this.clock(), msg.newUser);
+        if (sig !== 0) score += this.applySignals(sig, reasons);
+        features |= sig * FEAT_RATE; // SIG_RATE/REPEAT/RAID are bits 0-2; FEAT_RATE/REPEAT/RAID are consecutive
       }
     }
 
     this.lastScore = score;
+    this.lastFeatures = features;
+    return this.resolve(content, score);
+  }
+
+  private applySignals(sig: number, reasons: string[] | null): number {
+    let add = 0;
+    if (sig & SIG_RATE) {
+      add += this.rateScore;
+      if (reasons !== null) reasons.push("behavior.rate");
+    }
+    if (sig & SIG_REPEAT) {
+      add += this.repeatScore;
+      if (reasons !== null) reasons.push("behavior.repeat");
+    }
+    if (sig & SIG_RAID) {
+      add += this.repeatScore;
+      if (reasons !== null) reasons.push("behavior.raid");
+    }
+    return add;
+  }
+
+  /**
+   * A high-confidence block beats weak allow signals; an explicit allow rule may lift a
+   * review floor (known false positive) but never a block floor.
+   */
+  private resolve(content: Content, score: number): Verdict {
     if (content.floor === FLOOR_BLOCK || score >= this.block) return "block";
     if ((content.floor === FLOOR_REVIEW && !content.allowFired) || score >= this.review) return "review";
     return "allow";
@@ -262,50 +327,109 @@ export class Cast {
     }
   }
 
-  /** Runs every content scanner, cheapest first. */
+  private traceHit(stage: "normalized" | "compact", m: PatternMeta, start: number, end: number, ok: boolean): void {
+    const t = this.trace!;
+    t.rawHits++;
+    const buf = stage === "normalized" ? this.normalizer.norm : this.normalizer.compact;
+    const rule = this.c.rules[m.rule].id;
+    const isGate = m.gate !== -1;
+    t.matches.push({
+      rule,
+      stage: isGate ? "regex-trigger" : stage,
+      text: decodeSpan(buf, start, end),
+      span: [start, end],
+      accepted: ok,
+      why: ok
+        ? isGate
+          ? "trigger literal found on the normalized surface; the regex is now allowed to run"
+          : m.wholeWord
+            ? `whole-word match on the ${stage} surface`
+            : `substring match on the ${stage} surface (rule has wholeWord: false)`
+        : stage === "normalized"
+          ? "rejected: match is inside a longer word (no space boundary on both sides)"
+          : "rejected: compact match does not start and end on original token boundaries",
+    });
+  }
+
+  /** Runs every content scanner, cheapest first (cost ladder). */
   private content(text: string): Content {
     const c = this.c;
     const nz = this.normalizer;
     nz.run(text);
+    this.stats.contentScans++;
     this.epoch = (this.epoch + 1) >>> 0 || 1;
     this.fired.length = 0;
+    let features = nz.flags; // FEAT bits 0-3 == normalizer flags
 
     // Both phrase surfaces in one interleaved pass (normalized with word boundaries; compact
-    // for spaced-out / leetspeak obfuscation, with original-token boundaries).
+    // for spaced-out / leetspeak obfuscation, with original-token boundaries). Two independent
+    // DFA load chains overlap in the CPU pipeline, so this costs little more than one scan.
     if (c.normAc !== null && c.compactAc !== null) {
       AhoCorasick.scanPair(c.normAc, nz.norm, nz.normLen, this.onNorm, c.compactAc, nz.compact, nz.compactLen, this.onCompact);
     } else if (c.normAc !== null) c.normAc.scan(nz.norm, nz.normLen, this.onNorm);
     else if (c.compactAc !== null) c.compactAc.scan(nz.compact, nz.compactLen, this.onCompact);
+    if (this.fired.length > 0) {
+      features |= FEAT_PHRASE_HIT;
+      for (const r of this.fired) if (this.compactStamp[r] === this.epoch && this.normStamp[r] !== this.epoch) features |= FEAT_OBFUSCATED;
+    }
 
-    // Shape.
+    // Shape: counters already collected by the normalizer pass, so this is a few comparisons.
+    if (nz.letters >= 12 && nz.upper / nz.letters > 0.7) features |= FEAT_CAPS;
+    if (nz.maxRun >= 8) features |= FEAT_CHAR_RUN;
+    if (text.length > 500) features |= FEAT_LONG;
+    if (text.length > this.maxInput) features |= FEAT_TRUNCATED;
+    if (nz.normLen === 0) features |= FEAT_EMPTY;
     for (let i = 0; i < c.shapes.length; i++) {
       const { rule, r } = c.shapes[i];
       if (
         (r.maxRepeatedRun !== undefined && nz.maxRun > r.maxRepeatedRun) ||
         (r.maxCapsRatio !== undefined && nz.letters >= 12 && nz.upper / nz.letters > r.maxCapsRatio) ||
         (r.maxLength !== undefined && text.length > r.maxLength)
-      )
+      ) {
         this.fire(rule);
+        if (this.trace !== null) this.trace.matches.push({ rule: c.rules[rule].id, stage: "shape", accepted: true, why: shapeWhy(r, nz, text.length) });
+      }
     }
 
-    // Links (only when the normalizer saw something link-shaped).
+    // Links: only when the normalizer saw something link-shaped (no '.'+word or "://" -> skip).
     let unknownLink = false;
     if (nz.flags & F_LINK) {
-      scanDomains(text.length > this.maxInput ? text.slice(0, this.maxInput) : text, c.domains, (rule) => {
+      scanDomains(text.length > this.maxInput ? text.slice(0, this.maxInput) : text, c.domains, (rule, host) => {
         if (rule === -1) unknownLink = true;
         else this.fire(rule);
+        if (this.trace !== null)
+          this.trace.matches.push({
+            rule: rule === -1 ? "link.unknown" : c.rules[rule].id,
+            stage: "domain",
+            text: host,
+            accepted: true,
+            why: rule === -1 ? "link to a domain no rule covers (adds unknownLinkScore for untrusted senders)" : "host matches a domain rule (suffix match)",
+          });
       });
     }
+    if (unknownLink) features |= FEAT_UNKNOWN_LINK;
 
-    // Regex: only when a trigger matched, the rule says always, or (untriggered rules) the warm path.
+    // Regex: the expensive tier. Only when a trigger matched, the rule says always, or (rules
+    // without triggers) the warm path: something already looked suspicious.
     if (c.regexes.length) {
       const warm = this.fired.length > 0 || nz.flags !== 0;
       let s: string | null = null;
       for (let g = 0; g < c.regexes.length; g++) {
         const { rule, re, always, gated } = c.regexes[g];
-        if (!always && (gated ? this.gateStamp[g] !== this.epoch : !warm)) continue;
+        const run = always || (gated ? this.gateStamp[g] === this.epoch : warm);
+        if (this.trace !== null)
+          this.trace.regex.push({
+            rule: c.rules[rule].id,
+            ran: run,
+            why: always ? "rule has always: true" : gated ? (run ? "a trigger literal matched" : "no trigger literal matched") : run ? "warm path: another signal already fired" : "cold path: nothing suspicious, regex skipped",
+          });
+        if (!run) continue;
+        features |= FEAT_REGEX_RAN;
         if (s === null) s = nz.normString();
-        if (re.test(s)) this.fire(rule);
+        if (re.test(s)) {
+          this.fire(rule);
+          if (this.trace !== null) this.trace.matches.push({ rule: c.rules[rule].id, stage: "regex", text: s, accepted: true, why: `regex /${re.source}/ matched the normalized surface` });
+        }
       }
     }
 
@@ -324,8 +448,113 @@ export class Cast {
         else if (r.override) allowFired = true;
       }
     }
-    return { score, floor, allowFired, unknownLink, reasons, hash: nz.hash(), normLen: nz.normLen };
+    return { score, floor, allowFired, unknownLink, reasons, hash: nz.hash(), normLen: nz.normLen, features };
   }
+
+  /**
+   * Explain / debug mode. Recomputes everything (never reads or fills the cache) and
+   * reports every step of the cost ladder, every match including rejected ones, and how the
+   * verdict was resolved. Deterministic.
+   *
+   * By default it is side-effect free: behaviour state is NOT updated and behaviour signals are
+   * not evaluated. Pass { observe: true } to also record the message and report its signals.
+   */
+  explain(msg: ChatMessage, opts: { observe?: boolean } = {}): ExplainResult {
+    const c = this.c;
+    const nz = this.normalizer;
+    const text = msg.text;
+    const trace: Trace = { matches: [], regex: [], rawHits: 0 };
+    this.trace = trace;
+    let content: Content;
+    try {
+      content = this.content(text);
+    } finally {
+      this.trace = null;
+    }
+    const surfaces = { normalized: nz.normString(), compact: nz.compactString() };
+    const ascii = nz.route === 0;
+    const reasons = [...content.reasons];
+    let score = content.score;
+    let features = content.features;
+    const trusted = msg.trusted === true;
+    const ladder: LadderStep[] = [];
+    const step = (level: number, name: string, ran: boolean, why: string) => ladder.push({ level, name, ran, why });
+
+    const cached = this.cache !== null && text.length <= CACHE_MAX_KEY && this.cache.get(text) !== undefined;
+    step(0, "exact result cache", false,
+      this.cache === null ? "cache disabled (cacheSize: 0)"
+        : text.length > CACHE_MAX_KEY ? `not cacheable: longer than ${CACHE_MAX_KEY} units`
+        : `explain always recomputes; check() would ${cached ? "hit the cache" : "miss the cache"}`);
+    step(1, "metadata", true, `length ${text.length}${text.length > this.maxInput ? ` (truncated to ${this.maxInput})` : ""}, user ${msg.userId ?? "none"}, channel ${msg.channelId ?? "none"}, trusted ${trusted}`);
+    step(2, "byte scan + routing", true,
+      ascii ? "pure ASCII and >= 8 units: one native encodeInto copy, then a single byte loop (no Unicode work)"
+        : features & FEAT_NON_ASCII ? "non-ASCII present: per-code-point fold table (NFKD + confusables + lowercase, precomputed per code point)"
+        : "shorter than 8 units: a plain loop beats the encodeInto call overhead");
+    step(3, "normalized surface", true, `"${surfaces.normalized}"`);
+    step(4, "compact surface", true, `"${surfaces.compact}" (leet folded, separators removed, runs collapsed)`);
+    step(5, "Aho-Corasick: normalized", c.normAc !== null && nz.normLen > 0, c.normAc === null ? "no normalized-form patterns or triggers in the rule set" : nz.normLen === 0 ? "normalized surface is empty" : `one DFA pass over ${nz.normLen} units`);
+    step(6, "Aho-Corasick: compact", c.compactAc !== null && nz.compactLen > 0, c.compactAc === null ? "no compact-form patterns in the rule set" : nz.compactLen === 0 ? "compact surface is empty" : `interleaved with level 5, ${nz.compactLen} units`);
+    const rejected = trace.matches.filter((m) => !m.accepted).length;
+    step(7, "word-boundary verification", trace.rawHits > 0, trace.rawHits === 0 ? "no automaton hits to verify" : `${trace.rawHits} raw hits, ${rejected} rejected by boundaries`);
+    step(8, "Unicode fold / confusables", !ascii && (features & FEAT_NON_ASCII) !== 0, ascii || (features & FEAT_NON_ASCII) === 0 ? "ASCII-only text: nothing to fold" : "non-ASCII folded via the precomputed per-code-point table (part of level 2/3)");
+    step(9, "shape checks", true, `letters ${nz.letters}, uppercase ${nz.upper}, longest run ${nz.maxRun}; ${c.shapes.length} shape rules`);
+    step(10, "URL / domain checks", (nz.flags & F_LINK) !== 0, nz.flags & F_LINK ? "link-shaped text found ('.' between word chars or '://')" : "no link-shaped text: domain scanner skipped");
+    if (trace.regex.length === 0) step(11, "regex fallback", false, "no regex rules");
+    for (const r of trace.regex) step(11, `regex: ${r.rule}`, r.ran, r.why);
+    step(12, "fuzzy matching", false, "not built: out of scope (docs/SCOPE.md)");
+    step(13, "ML fallback", false, "not built: out of scope (docs/SCOPE.md)");
+
+    if (trusted) {
+      features |= FEAT_TRUSTED;
+      step(14, "behaviour (rate / repeat / raid)", false, "trusted sender: behaviour checks and link penalties skipped");
+    } else {
+      if (content.unknownLink) {
+        score += this.unknownLinkScore;
+        reasons.push("link.unknown");
+      }
+      if (this.behavior === null) step(14, "behaviour (rate / repeat / raid)", false, "rate and repeat both disabled in config");
+      else if (!opts.observe) step(14, "behaviour (rate / repeat / raid)", false, "explain is side-effect free by default; pass { observe: true } to record and evaluate behaviour");
+      else {
+        const sig = this.behavior.observe(msg.userId, msg.channelId, content.hash, content.normLen, msg.timestamp ?? this.clock(), msg.newUser);
+        score += this.applySignals(sig, reasons);
+        features |= sig * FEAT_RATE;
+        step(14, "behaviour (rate / repeat / raid)", true, sig === 0 ? "no behaviour signal" : `signals: ${describeFeatures(sig * FEAT_RATE).join(", ")}`);
+      }
+    }
+
+    const verdict = this.resolve(content, score);
+    const decision =
+      content.floor === FLOOR_BLOCK ? `block: a block-severity rule fired (${reasons.filter((r) => c.rules.find((x) => x.id === r)?.severity === "block").join(", ")})`
+        : score >= this.block ? `block: score ${score} >= block threshold ${this.block}`
+        : content.floor === FLOOR_REVIEW && !content.allowFired ? "review: a review-severity rule fired and no allow rule overrides it"
+        : score >= this.review ? `review: score ${score} >= review threshold ${this.review}`
+        : content.floor === FLOOR_REVIEW ? `allow: review floor lifted by an allow rule; score ${score} < ${this.review}`
+        : `allow: score ${score} < review threshold ${this.review} and no floor`;
+    step(15, "verdict resolver", true, decision);
+
+    const out: ExplainResult = {
+      verdict,
+      score,
+      reasons,
+      features,
+      featureNames: describeFeatures(features),
+      route: nz.normLen === 0 && nz.compactLen === 0 ? "empty" : ascii ? "ascii-bytes" : "unicode-fold",
+      surfaces,
+      matches: trace.matches,
+      ladder,
+      decision,
+    };
+    if (msg.messageId !== undefined) out.messageId = msg.messageId;
+    return out;
+  }
+}
+
+function shapeWhy(r: ShapeRule, nz: Normalizer, len: number): string {
+  const parts: string[] = [];
+  if (r.maxRepeatedRun !== undefined && nz.maxRun > r.maxRepeatedRun) parts.push(`longest run ${nz.maxRun} > ${r.maxRepeatedRun}`);
+  if (r.maxCapsRatio !== undefined && nz.letters >= 12 && nz.upper / nz.letters > r.maxCapsRatio) parts.push(`caps ratio ${(nz.upper / nz.letters).toFixed(2)} > ${r.maxCapsRatio}`);
+  if (r.maxLength !== undefined && len > r.maxLength) parts.push(`length ${len} > ${r.maxLength}`);
+  return parts.join("; ");
 }
 
 export function createCast(config: CastConfig): Cast {

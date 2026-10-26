@@ -40,6 +40,7 @@ function toMessage(v: unknown): ChatMessage | null {
  * Language-agnostic integration: any bot (Python, Go, Rust...) can POST here.
  *   POST /v1/check  {"text": "...", "user_id": "u1", "channel_id": "c1", "message_id": "m1"}
  *   POST /v1/batch  {"messages": [ ...same shape... ]}
+ *   POST /v1/explain  same body as /v1/check; side-effect free cost-ladder trace
  *   GET  /healthz
  * Batch is the cheap path: HTTP overhead dominates tiny messages.
  */
@@ -60,6 +61,11 @@ export function createHttpServer(cast: Cast): Server {
         if (!m) return send(400, { error: "expected {text: string}" });
         const r = cast.check(m);
         return send(200, { ...r, latency_us: Number(process.hrtime.bigint() - t0) / 1000 });
+      }
+      if (req.url === "/v1/explain") {
+        const m = toMessage(body);
+        if (!m) return send(400, { error: "expected {text: string}" });
+        return send(200, cast.explain(m));
       }
       if (req.url === "/v1/batch") {
         const list = (body as { messages?: unknown }).messages;

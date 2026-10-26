@@ -37,7 +37,7 @@ function validHost(h: string): string | null {
  * common TLD. Linear time: a hand-written scanner instead of a backtracking regex.
  * Only called when the normalizer flagged something link-shaped.
  */
-export function scanDomains(text: string, rules: Map<string, number>, onHost: (rule: number) => void): void {
+export function scanDomains(text: string, rules: Map<string, number>, onHost: (rule: number, host: string) => void): void {
   const lower = text.toLowerCase();
   const n = lower.length;
   let i = 0;
@@ -57,7 +57,7 @@ export function scanDomains(text: string, rules: Map<string, number>, onHost: (r
     if (host === null) continue;
     const rule = rules.size ? lookupDomain(rules, host) : -1;
     const scheme = start >= 3 && lower.startsWith("://", start - 3);
-    if (rule !== -1 || scheme || host.startsWith("www.") || TLDS.has(host.slice(host.lastIndexOf(".") + 1))) onHost(rule);
+    if (rule !== -1 || scheme || host.startsWith("www.") || TLDS.has(host.slice(host.lastIndexOf(".") + 1))) onHost(rule, host);
   }
 }
 

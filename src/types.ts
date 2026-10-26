@@ -25,7 +25,42 @@ export interface CheckResult {
   score: number;
   /** Rule / signal ids that contributed. Empty for clean messages. */
   reasons: string[];
+  /** Feature bitmask (see features.ts / describeFeatures()). */
+  features: number;
   messageId?: string;
+}
+
+/** One rule hit (or near-hit) seen while explaining a message. */
+export interface ExplainMatch {
+  rule: string;
+  /** Where it matched. */
+  stage: "normalized" | "compact" | "regex-trigger" | "regex" | "domain" | "shape";
+  /** Matched text on that surface, when there is one. */
+  text?: string;
+  /** Position on the surface [start, end). */
+  span?: [number, number];
+  /** false = the automaton matched but a boundary check rejected it. */
+  accepted: boolean;
+  why: string;
+}
+
+/** One step of the cost ladder: did it run, and why / why not. */
+export interface LadderStep {
+  level: number;
+  name: string;
+  ran: boolean;
+  why: string;
+}
+
+/** Explain mode: everything the engine did for one message, deterministic. */
+export interface ExplainResult extends CheckResult {
+  featureNames: string[];
+  route: "ascii-bytes" | "unicode-fold" | "empty";
+  surfaces: { normalized: string; compact: string };
+  matches: ExplainMatch[];
+  ladder: LadderStep[];
+  /** How the verdict was resolved from floors and score thresholds. */
+  decision: string;
 }
 
 interface RuleBase {
@@ -122,4 +157,10 @@ export interface CastConfig {
   maxInputLength?: number;
   /** Max tracked users / channels before oldest are evicted. Default 100_000. */
   maxTrackedKeys?: number;
+  /**
+   * Time source for messages without a timestamp. Default Date.now. For fully deterministic runs
+   * (replays, tests, audits) either pass timestamps on every message or inject a clock here:
+   * outputs are then a pure function of (config, message sequence).
+   */
+  clock?: () => number;
 }

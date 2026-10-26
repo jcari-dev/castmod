@@ -6,7 +6,7 @@ const content = () => new Cast({ rules: defaultRules, rate: false, repeat: false
 
 test("clean message allows with no reasons", () => {
   const r = content().check({ text: "hello chat gg", messageId: "m1" });
-  assert.deepEqual(r, { verdict: "allow", score: 0, reasons: [], messageId: "m1" });
+  assert.deepEqual(r, { verdict: "allow", score: 0, reasons: [], features: 0, messageId: "m1" });
 });
 
 test("hard term blocks across obfuscations", () => {
@@ -35,7 +35,7 @@ test("severity floors and allow overrides", () => {
   assert.equal(c.check({ text: "hard phrase" }).verdict, "block"); // floor even though score 1
   assert.equal(c.check({ text: "sus phrase is a game" }).verdict, "allow"); // explicit override
   assert.equal(c.check({ text: "sus phrase is a game hard phrase" }).verdict, "block"); // allow never beats block
-  assert.deepEqual(c.check({ text: "noted" }), { verdict: "allow", score: 0, reasons: ["l"] });
+  assert.deepEqual(c.check({ text: "noted" }), { verdict: "allow", score: 0, reasons: ["l"], features: 1 << 9 /* phrase_hit */ });
 });
 
 test("score thresholds combine weak signals", () => {

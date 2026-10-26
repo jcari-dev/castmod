@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { C_END, C_START, F_INVISIBLE, F_LINK, F_NON_ASCII, F_SYMBOL, Normalizer } from "../src/normalize.js";
+import { C_END, C_START, CONFUSABLES, F_INVISIBLE, F_LINK, F_NON_ASCII, F_SYMBOL, Normalizer } from "../src/normalize.js";
 
 const nz = new Normalizer(2000);
 const norm = (s: string) => (nz.run(s), nz.normString());
@@ -89,8 +89,64 @@ test("ASCII byte fast path and generic path produce identical surfaces", async (
     for (let k = 8 + r.int(120); k > 0; k--) s += alphabet[r.int(alphabet.length)];
     a.run(s); // >= 8 chars of ASCII: encodeInto + scanAscii
     const fast = [a.normString(), a.compactString(), Array.from(a.compactFlags.subarray(0, a.compactLen)).join(), a.flags, a.maxRun, a.letters, a.upper, a.hash()];
-    (a as unknown as { scan(s: string, ascii: boolean): void }).scan(s, true); // generic charCodeAt path
+    (a as unknown as { scanString(s: string): void }).scanString(s); // generic Unicode path
     const slow = [a.normString(), a.compactString(), Array.from(a.compactFlags.subarray(0, a.compactLen)).join(), a.flags, a.maxRun, a.letters, a.upper, a.hash()];
     assert.deepEqual(fast, slow, JSON.stringify(s));
   }
+});
+
+/**
+ * Independent oracle: the textbook definition (whole-string NFKD, drop marks/format chars,
+ * fold confusables, lowercase, collapse separators), written for clarity not speed.
+ * The per-code-point fold table must agree with it on every BMP input.
+ */
+function oracle(text: string): [string, string] {
+  const conf = new Map(Object.entries(CONFUSABLES));
+  const leetMap: Record<string, string> = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", "@": "a", $: "s" };
+  const units: string[] = [];
+  for (const ch of text.normalize("NFKD")) {
+    if (/[\p{Mn}\p{Me}\p{Cf}]/u.test(ch)) continue;
+    const c = conf.get(ch) ?? ch;
+    if (c.charCodeAt(0) < 128) units.push(c);
+    else if (/[\p{L}\p{N}]/u.test(c)) {
+      for (const l of c.toLowerCase().normalize("NFKD")) if (!/[\p{Mn}\p{Me}]/u.test(l)) units.push(conf.get(l) ?? (l.length > 1 ? " " : l));
+    } else units.push(" ");
+  }
+  let norm = "";
+  let compact = "";
+  for (const u of units) {
+    const word = u.charCodeAt(0) >= 128 || /[a-z0-9]/i.test(u);
+    if (word) norm += u.toLowerCase();
+    else if (norm && !norm.endsWith(" ")) norm += " ";
+    const cp = word ? (leetMap[u.toLowerCase()] ?? u.toLowerCase()) : leetMap[u];
+    if (cp && !compact.endsWith(cp)) compact += cp;
+  }
+  return [norm.trimEnd(), compact];
+}
+
+test("fold table agrees with the whole-string NFKD oracle (random BMP text)", async () => {
+  const { Rng } = await import("../tools/rng.js");
+  const r = new Rng(23);
+  const nz = new Normalizer(2000);
+  const ranges = [[0x20, 0x7e], [0xa0, 0x24f], [0x300, 0x36f], [0x370, 0x3ff], [0x400, 0x4ff], [0x2000, 0x206f], [0x2460, 0x24ff], [0x3040, 0x30ff], [0xac00, 0xac40], [0xfb00, 0xfb06], [0xfe70, 0xfeff], [0xff01, 0xff5e]];
+  for (let i = 0; i < 20_000; i++) {
+    let s = "";
+    for (let k = 1 + r.int(30); k > 0; k--) {
+      const [lo, hi] = ranges[r.int(ranges.length)];
+      s += String.fromCharCode(lo + r.int(hi - lo + 1));
+    }
+    nz.run(s);
+    assert.deepEqual([nz.normString(), nz.compactString()], oracle(s), JSON.stringify(s));
+  }
+});
+
+test("astral: math alphanumerics and regional indicators fold to letters, emoji separate", () => {
+  const nz = new Normalizer(2000);
+  nz.run("𝐟𝐫𝐞𝐞 𝓯𝓸𝓵𝓵𝓸𝔀");
+  assert.equal(nz.normString(), "free follow");
+  nz.run("🇫🇷🇪🇪");
+  assert.equal(nz.normString(), "free");
+  nz.run("gg😂😂😂gg");
+  assert.equal(nz.normString(), "gg gg");
+  assert.equal(nz.maxRun, 3);
 });
