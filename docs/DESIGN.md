@@ -191,6 +191,48 @@ cast is a filter in front of AI moderation. It outputs `allow` / `block` / `esca
 - **Measured on the simulated stream:** 98.1% decided without AI (53× fewer AI calls), 0 known-bad messages let through and 0 clean messages blocked on the labelled corpus. All three are gated in `npm test`.
 - **Early exit:** a surface shorter than the automaton's shortest pattern skips the DFA. This is sound: nothing can match.
 
+## Network layer and multicore
+
+Every option was measured on one machine, with each finding cross-checked.
+
+**Findings:**
+- The engine costs about 0.15 µs/msg. JSON decode plus encode is 3–4× that.
+- The quoted "2 µs/msg" over HTTP was mostly the client waiting on sequential requests.
+
+**What was built:**
+- **Hand JSON serializer.**
+  - A clean result is a constant string.
+  - Output is byte-identical to `JSON.stringify` (golden test).
+  - Encode time dropped from about 0.17 to 0.02 µs/msg.
+- **Length-prefixed TSV (`/v1/tsv`).**
+  - The body is decoded once as latin1; only texts with high bytes are decoded as UTF-8.
+  - The parser is validated and bounded, and fuzzed: it never hangs and names the bad record.
+  - The response is one verdict byte per message.
+  - Measured end to end: about 2× JSON (1.6M vs 0.84M msgs/s per server core, 4 in flight).
+- **Deterministic responses:** `latency_us` appears only with `?timing=1`.
+- **Fingerprint** now includes `maxTrackedKeys` (eviction changes verdicts under memory pressure) and the anomaly settings.
+- **Keys are flattened before insertion.** A slice of a request body would otherwise pin the whole body: 194 MB for 200 keys.
+- **`--shards N`** runs channel-sharded processes routed by jump consistent hash (Lamping & Veach 2014).
+  - Hash modulo N would move about all channels when N changes; jump hash moves about 1/N.
+  - A supervisor restarts crashed shards and logs state-reset markers.
+  - The client fails toward `escalate`.
+  - Measured: 1 → 2 → 4 → 8 shards gives 2.0 → 3.9 → 6.8 → 8.3M msgs/s.
+
+**Rejected, with measurements:**
+
+| Idea | Why |
+|---|---|
+| `worker_threads` | Structured clone (0.72 µs/msg) costs more than the parse it offloads (0.37) |
+| `SharedArrayBuffer` rings | No gain at realistic batch sizes, and timing-dependent shared state breaks determinism |
+| `node:cluster` / `reusePort` | They balance connections, not channels, and `reusePort` doesn't exist on Windows |
+| HTTP/2 | Slowest option measured, and it loses ordering |
+| WebSocket | Needs a dependency, and slower than NDJSON in the sketch |
+| Native add-ons | Break the zero-dependency rule |
+
+**Deferred:**
+
+- An in-process `CastPool`.
+
 The NDJSON/TSV stream socket (`createStreamServer`) and `userScope: "channel"` were deferred at first and are now built ([API.md](API.md)).
 
 ## Adversarial code review

@@ -101,11 +101,42 @@ Presets: `new Cast({ ...presets.tiny, rules })`.
 | Twitch | `attachTwitch(tmiClient, cast, { timeoutSeconds })`, handles friendly raids ([example](examples/twitch-bot.mjs)) |
 | YouTube Live | `pollYouTubeLiveChat(cast, { liveChatId, accessToken })` ([example](examples/youtube-live.mjs)) |
 | anything in Node | `check()`, `verdictOf()` (no allocation), `explain()`, `checkText()` for usernames, `noteRaid()` |
-| any language | `cast serve [--config c.json --watch]`: `/v1/check`, `/v1/batch`, `/v1/explain`, `/v1/raid`, `/healthz`, `/metrics` (Prometheus) |
+| any language | `cast serve [--config c.json --watch]`: `/v1/check`, `/v1/batch`, `/v1/tsv` (fast path), `/v1/explain`, `/v1/raid`, `/healthz`, `/metrics` (Prometheus) |
+| all cores | `cast serve --shards N` plus `CastClient` (routes by channel with jump hash, parallel, in-order results) |
 | containers | `Dockerfile` (multi-stage, runs the tests while building, non-root, healthcheck) |
 | shell pipelines | `cast stdin < chat.jsonl` (deterministic: uses the log's own timestamps) |
 
 The adapters are typed structurally, so castmod doesn't depend on discord.js or tmi.js.
+
+## Network and multicore
+
+The engine costs about 0.15 µs per message, so over the network the cost was mostly JSON.
+
+**`/v1/tsv`: a length-prefixed batch format.**
+- Each request line is `flags \t user \t channel \t dt \t len \t <text bytes>\n`. The text is never escaped, so it's exact.
+- The response is one verdict byte per message (`a` / `e` / `b`), then reasons only for messages that weren't allowed.
+- It's about 2× faster end to end than JSON. One server core handles about **1.6–2.0M msgs/s** over loopback HTTP.
+- `encodeTsv` is the reference encoder.
+
+**JSON stays the default.** It's serialized by hand (byte-identical to `JSON.stringify`, which is tested), and responses have no wall-clock fields, so they're deterministic.
+
+**Shards, not threads.**
+- `--shards N` runs N independent processes. Each channel lives on exactly one shard, so its state stays consistent and in order.
+- Worker threads were measured and rejected: copying a batch to a thread costs more than parsing it.
+- Crashed shards restart automatically, and the client fails toward `escalate`, never `allow`.
+
+| shards | msgs/s over HTTP (TSV, i9-13900K, load generators on the same machine) |
+|---|---|
+| 1 | ~2.0M |
+| 2 | ~3.9M |
+| 4 | ~6.8M |
+| 8 | ~8.3M |
+
+**Hardening:**
+- binds 127.0.0.1 by default (`--host` to expose)
+- `--token` for control calls
+- 413 for oversized bodies
+- connection cap, timeouts, graceful shutdown
 
 ## Determinism
 
