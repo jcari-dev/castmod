@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cast Safety Standards</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--mut:#62605a;--line:#e3e0d8;--card:#fff;--acc:#2f5d8a;--ok:#2d7a46;--warn:#9a6a10;--bad:#a33a2a;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ebe9e4;--mut:#a29f97;--line:#33322f;--card:#1f1f1d;--acc:#7fb0e0;--ok:#6cc48a;--warn:#e0b55a;--bad:#e88070;--code:#2a2a27}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ebe9e4;--mut:#a29f97;--line:#33322f;--card:#1f1f1d;--acc:#7fb0e0;--ok:#6cc48a;--warn:#e0b55a;--bad:#e88070;--code:#2a2a27}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1020px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:2rem;margin:0 0 4px}h2{margin:40px 0 10px;font-size:1.3rem;border-bottom:1px solid var(--line);padding-bottom:6px}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+a{color:var(--acc)}code{font-family:ui-monospace,Consolas,monospace;font-size:.86em;background:var(--code);border-radius:5px;padding:1px 5px}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.03em}
+ul,ol{padding-left:22px}li{margin:4px 0}.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+<h1>Can cast be "PG-13 safe"? Standards it can align with</h1>
+<p class="sub">Oct 26, 2026 · checked against official pages, or a mirror of the official text where the entry says "mirror".</p>
+
+<div class="card">
+<b>Short answer.</b> <b>No body certifies a chat filter as "PG-13" or "kid-safe."</b> Film and game ratings rate fixed content, and they explicitly leave user chat unrated. Child-safety laws (COPPA in the US, the UK Online Safety Act, the EU Digital Services Act) put the duty on the <i>platform operator</i>, not on a library it uses.
+<br><br>
+What cast <b>can</b> do is still strong and checkable:
+<ol>
+<li>Map every rule to published category schemes.</li>
+<li>Offer age-tiered presets whose language levels are modelled on public rating guidance.</li>
+<li>Emit exactly the fields regulators ask platforms to record.</li>
+<li>Publish pass/fail results on public test suites.</li>
+</ol>
+That makes cast <i>the tool a platform uses to comply</i>. It is a stronger and safer position than claiming to be compliant itself.
+</div>
+
+<h2>1. What cast may and may not claim</h2>
+<div class="two">
+<div class="card"><b class="ok">Can say</b><ul>
+<li>"Rules carry category labels aligned to UK Online Safety Act s.61/62, the EU DSA statement-of-reasons categories, Llama Guard and OpenAI moderation."</li>
+<li>"statementOfReasons() fills the fields DSA Art. 17(3)(c) asks for: whether automated means were used, and the ground for the decision."</li>
+<li>"The PII detector is designed to support COPPA §312.2's 'delete personal information from a child's postings before they are made public'."</li>
+<li>"The <code>teen</code> preset's language levels are modelled on the MPA ratings guide and the ESRB T band."</li>
+<li>Published benchmark numbers, with how they were measured.</li>
+</ul></div>
+<div class="card"><b class="bad">Must never say</b><ul>
+<li>"COPPA / OSA / DSA / Children's Code compliant." Those duties belong to the operator.</li>
+<li>"PG-13 certified," "ESRB / PEGI / kidSAFE approved," or any use of their names or marks as branding.</li>
+<li>"Safe for kids." No filter can guarantee that.</li>
+<li>That cast performs Ofcom's CSAM URL measure, unless it is actually wired to an expert-maintained list such as the IWF's.</li>
+</ul></div>
+</div>
+<p>This is why cast does not use "PG-13" in any preset name. Research confirmed that no certification exists to back it, and that the MPA's guidance is written for whole films, not individual chat messages.</p>
+
+<h2>2. The five standards worth aligning with</h2>
+<div class="tbl"><table>
+<tr><th>#</th><th>Standard</th><th>What it asks for</th><th>Concrete cast feature that shows alignment</th></tr>
+<tr><td>1</td><td><b>EU Digital Services Act</b>, Reg. 2022/2065: Art. 17 statement of reasons, Art. 15(1)(e) transparency, and the Transparency Database categories. <a href="https://transparency.dsa.ec.europa.eu/page/documentation">docs</a> · <a href="https://www.springlex.eu/en/packages/dsa/dsa-regulation/article-17/">Art. 17 (mirror)</a></td><td>Every moderation decision states whether it used automated means, what it was based on, and how to appeal. Transparency reports give accuracy and error rates for automated tools. A published category taxonomy (for example "Protection of minors", "Scams and/or fraud", "Cyber violence").</td><td><code>PolicyEngine.statementOfReasons()</code> sets <code>automated_detection</code> and <code>automated_decision: fully | partially</code> (partially when escalated), plus rule ID, category code and appeal hint. Measured precision and recall per category feeds the operator's Art. 15 report.</td></tr>
+<tr><td>2</td><td><b>UK Online Safety Act 2023</b> s.61/62 categories, plus the Ofcom Protection of Children Codes (Apr 2025, in force Jul 2025). <a href="https://www.legislation.gov.uk/ukpga/2023/50/section/61">s.61</a> · <a href="https://www.legislation.gov.uk/ukpga/2023/50/section/62">s.62</a></td><td>s.61 "primary priority" harms: pornography, and suicide, self-harm and eating-disorder content. s.62 "priority" harms: hate, violence, bullying, dangerous stunts, harmful substances. The codes require a content-moderation function that acts swiftly.</td><td>Every rule labelled with its OSA category. The <code>kids-u13</code> preset blocks every s.61 and s.62 category; the <code>teen</code> preset blocks s.61 and blocks or escalates s.62. (The codes were confirmed through techUK.)</td></tr>
+<tr><td>3</td><td><b>US COPPA Rule</b>, 16 CFR 312 (amended Jan 2025; full compliance by Apr 22, 2026). <a href="https://www.law.cornell.edu/cfr/text/16/312.2">§312.2 (mirror)</a> · <a href="https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-finalizes-changes-childrens-privacy-rule-limiting-companies-ability-monetize-kids-data">FTC</a></td><td>An operator has not "collected" a child's personal information if it takes "reasonable measures to delete all or virtually all personal information from a child's postings before they are made public" and deletes it from its records.</td><td>A <b>COPPA delete-before-posting mode</b>: the PII detector blocks or masks phone numbers, emails, addresses, ages, schools and handles, including spelled-out digits ("five five five…"). <b>The raw text is never kept or logged</b> (hashed or dropped from explain()). A published PII recall test suite.</td></tr>
+<tr><td>4</td><td><b>Language bands</b> from the MPA ratings guide, ESRB and PEGI. <a href="https://www.filmratings.com/RatingsGuide">MPA</a> · <a href="https://www.esrb.org/ratings-guide/">ESRB</a> · <a href="https://pegi.info/news/pegi-expands-age-rating-criteria-interactive-risk-categories">PEGI 2026</a></td><td>Public descriptions of what language each age band allows: PG-13 permits limited strong words, ESRB T allows "infrequent strong language". The ESRB states that ratings don't cover chat. <b>New in 2026:</b> PEGI rates games with entirely unrestricted communication (no blocking, reporting or moderation) PEGI 18.</td><td>Preset language tiers modelled on those bands, adapted from whole-film counts to individual messages. Every word list stays in a private, operator-supplied file. Cast can also output a "moderation is active" record (explain logs) that a game publisher can show PEGI.</td></tr>
+<tr><td>5</td><td><b>AI moderation category schemes</b>: Llama Guard 3 (S1–S14, based on MLCommons), OpenAI omni-moderation. <a href="https://huggingface.co/meta-llama/Llama-Guard-3-8B">Llama Guard</a> · <a href="https://developers.openai.com/api/docs/guides/moderation">OpenAI</a></td><td>Standard labels such as hate, harassment, sexual/minors, self-harm and violence.</td><td>Rules emit <code>labels: {osa, dsa, llamaGuard, openai}</code>, so escalating to any of these AI moderators works without translation, and results can be benchmarked against them.</td></tr>
+</table></div>
+<p>Close sixth: <b>ISO/IEC 25389:2025, the "Safe Framework"</b> (the DTSP trust-and-safety framework, adopted by ISO). It is organisation-level, so cast can document how its features support its practices. Confirmed through a national standards catalogue.</p>
+
+<h2>3. Recommended presets (neutral names, documented mappings)</h2>
+<div class="tbl"><table>
+<tr><th>Preset</th><th>Audience</th><th>Behaviour</th><th>Modelled on</th></tr>
+<tr><td><code>kids-u9</code></td><td>Under 9</td><td>CAST's strictest free-text filter. No profanity. PII blocked in COPPA mode. Turning chat off or limiting it to an allow-list is the platform's choice, above CAST.</td><td>Roblox Kids (chat off by default), Xbox "Friendly", ESRB E / PEGI 3 language</td></tr>
+<tr><td><code>kids-u13</code></td><td>9–12</td><td>Mild language at most. PII blocked in COPPA mode. OSA s.61/62 categories set to block (threats escalate).</td><td>ESRB E10+ / PEGI 7–12, Roblox's stricter under-13 filtering, COPPA §312.2</td></tr>
+<tr><td><code>teen</code></td><td>13–17</td><td>Limited strong language. Slurs blocked. PII escalated. Separate policy for messages from strangers.</td><td>MPA PG-13 language guidance, ESRB T, Discord teen defaults, Xbox friends-vs-others filtering</td></tr>
+<tr><td><code>general</code></td><td>18+</td><td>Adult language allowed. Hard floor stays.</td><td>Xbox "Mature", PEGI 16</td></tr>
+<tr><td><code>floor</code></td><td>Opt-in adult spaces</td><td>Only the floor: exploitation of minors and grooming patterns, scams, and clearly illegal content always block.</td><td>DSA "Protection of minors" and "Scams/fraud" categories, and the "floor" idea from ad-industry brand safety</td></tr>
+</table></div>
+<p>Also borrow two API patterns. <b>An overall level plus per-category overrides</b>, as in Twitch AutoMod's API. <b>Separate rules for friends and strangers</b>, as Xbox and Discord do.</p>
+
+<h2>4. How we'd prove it: a published conformance suite</h2>
+<div class="card">
+<p>No external certification exists for chat filters, so cast publishes its own, in a form anyone can re-run:</p>
+<ul>
+<li><b>One test file per preset</b>, giving each case's expected allow, escalate or block, tagged with the framework clause it represents (OSA s.62 bullying, DSA scam, COPPA PII and so on). Placeholder terms only; real word lists stay private.</li>
+<li><b>HateCheck</b> (Röttger et al., ACL 2021, 3,728 cases across 29 functions), reporting per-function results so over-blocking of counter-speech and reclaimed words is visible. <a href="https://github.com/paul-rottger/hate-functional-tests">data</a></li>
+<li><b>A PII recall suite</b> covering phone, email, address, age, school and handle, including disguised and spelled-out forms. Roblox's open-sourced PII classifier is a reference point to compare against. <a href="https://about.roblox.com/newsroom/2025/11/open-sourcing-roblox-pii-classifier-ai-pii-detection-chat">Roblox</a></li>
+<li><b>Precision and recall per category, with confidence intervals</b>, in the format DSA Art. 15(1)(e) transparency reports need.</li>
+</ul>
+<p>Each external dataset is used under its own licence and kept outside the repository.</p>
+</div>
+
+<h2>5. Industry precedents</h2>
+<ul>
+<li><b>Roblox</b> checks ages and splits users into six age groups for chat. It filters under-13 chat more strictly, open-sourced a PII classifier (Nov 2025) and launched Kids and Select accounts (2026). <a href="https://about.roblox.com/newsroom/2025/11/roblox-requires-age-checks-limits-minor-and-adult-chat">link</a></li>
+<li><b>Xbox</b> has four text filter levels (Friendly, Medium, Mature, Unfiltered). Child accounts default to Friendly. <a href="https://support.xbox.com/en-US/help/family-online-safety/online-safety/safety-settings-for-messages">link</a></li>
+<li><b>Discord</b> made teen safety settings the default worldwide (Feb 2026; age checks delayed to the second half of 2026). <a href="https://discord.com/press-releases/discord-launches-teen-by-default-settings-globally">link</a></li>
+<li><b>Twitch AutoMod</b> combines an overall level with per-category levels in its API. <a href="https://dev.twitch.tv/docs/api/reference/#get-automod-settings">link</a></li>
+</ul>
+
+<h2>6. Platform-level only (cast helps, can't claim)</h2>
+<ul>
+<li>The UK ICO Children's Code: cast supports its data-minimisation standard by working in memory and keeping traces only as long as configured. <a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/">link</a></li>
+<li>IEEE 2089-2021 (age-appropriate services) and IEEE 2089.1-2024 / ISO/IEC 27566-1:2025 (age assurance). An age check's result could be an <i>input</i> that picks the preset. <a href="https://standards.ieee.org/ieee/2089/7633/">IEEE 2089</a></li>
+<li>Australia's Basic Online Safety Expectations (2024 amendment) and Phase 2 industry codes (in force March 2026).</li>
+<li>COPPA safe-harbor seals (kidSAFE, PRIVO, ESRB Privacy Certified, among others) certify operators. Cast can only be a component a certified operator uses.</li>
+<li><b>Skip:</b> the GARM brand-safety framework (discontinued in 2024 and legally contested) and IAB content taxonomies (a weak fit for chat).</li>
+</ul>
+
+<h2>7. What could not be verified</h2>
+<ul>
+<li>The final text of Ofcom's codes; the codes themselves were confirmed through techUK. A fraud keyword-detection measure was reportedly removed from the final code.</li>
+<li>The Federal Register and eCFR pages directly. Dates came from the FTC press release and secondary sources.</li>
+<li>The iso.org pages; the standard was confirmed through a national standards catalogue.</li>
+<li>The chat requirements inside the kidSAFE, PRIVO and ESRB seal programs, which aren't public.</li>
+<li>The text of the EU's Art. 28 guidelines for minors.</li>
+<li>The licence of Roblox's PII classifier.</li>
+<li>Twitch's full 0–4 scale.</li>
+<li>Whether Discord's global rollout has completed.</li>
+</ul>
+</main>
+</body>
+</html>
