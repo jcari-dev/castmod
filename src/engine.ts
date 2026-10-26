@@ -137,22 +137,24 @@ class Compiled {
           break;
       }
     }
-    // Resolve allow-rule overrides to rule indices. Wildcards never cover block rules.
+    // Shadow rules live after the declared ones, so rule indices of declared rules stay stable.
+    for (const x of this.extra) this.rules.push(x);
+    // Resolve allow-rule overrides to rule indices. Naming a rule also covers its compact shadow
+    // ("<id>@compact"). Wildcards never cover block rules (shadow or not).
     rules.forEach((r, i) => {
       if (r.severity !== "allow" || !r.overrides) return;
       const t = new Set<number>();
       for (const o of r.overrides) {
         this.rules.forEach((x, j) => {
           if (x.severity === "allow") return;
-          const exact = x.id === o;
-          const wild = o === "*" || (o.endsWith(".*") && x.id.startsWith(o.slice(0, -1)));
+          const base = x.shadowOf === -1 ? x.id : this.rules[x.shadowOf].id;
+          const exact = base === o;
+          const wild = o === "*" || (o.endsWith(".*") && base.startsWith(o.slice(0, -1)));
           if (exact || (wild && x.severity !== "block")) t.add(j);
         });
       }
       this.rules[i].targets = [...t].sort((a, b) => a - b);
     });
-    // Shadow rules live after the declared ones, so rule indices of declared rules stay stable.
-    for (const x of this.extra) this.rules.push(x);
     this.normAc = normPats.length ? new AhoCorasick(normPats, maxAutomatonBytes) : null;
     this.compactAc = compactPats.length ? new AhoCorasick(compactPats, maxAutomatonBytes) : null;
   }
@@ -304,7 +306,8 @@ export class Cast {
    * together are not punished. Deterministic as long as replays include the event.
    */
   noteRaid(channelId: string, timestamp?: number, graceMs = 60_000): void {
-    this.behavior?.noteRaid(channelId, timestamp ?? this.clock(), graceMs);
+    const t = typeof timestamp === "number" && Number.isFinite(timestamp) ? timestamp : this.clock();
+    this.behavior?.noteRaid(boundId(channelId)!, t, Number.isFinite(graceMs) ? graceMs : 60_000);
   }
 
   checkBatch(msgs: ChatMessage[]): CheckResult[] {
@@ -316,6 +319,16 @@ export class Cast {
   /** Content-only check of a text (no behaviour state touched). Useful for usernames, titles, bios. */
   checkText(text: string): CheckResult {
     return this.check({ text, trusted: true });
+  }
+
+  /**
+   * Time for behaviour state: the message timestamp if it is a finite number, else the clock.
+   * A non-finite timestamp (JSON 1e400 parses to Infinity) would otherwise poison a user's state
+   * forever (found in a code review).
+   */
+  private now(msg: ChatMessage): number {
+    const t = msg.timestamp;
+    return typeof t === "number" && Number.isFinite(t) ? t : this.clock();
   }
 
   private evaluate(msg: ChatMessage, reasons: string[] | null): Verdict {
@@ -342,14 +355,14 @@ export class Cast {
 
     if (trusted) {
       features |= FEAT_TRUSTED;
-      this.behavior?.observeVolume(msg.channelId, msg.timestamp ?? this.clock());
+      this.behavior?.observeVolume(boundId(msg.channelId), this.now(msg));
     } else {
       if (content.unknownLink) {
         score += this.unknownLinkScore;
         if (reasons !== null) reasons.push("link.unknown");
       }
       if (this.behavior !== null) {
-        const sig = this.behavior.observe(msg.userId, msg.channelId, content.hash, content.normLen, msg.timestamp ?? this.clock(), msg.newUser, text.charCodeAt(0) === 33 /* ! */);
+        const sig = this.behavior.observe(boundId(msg.userId), boundId(msg.channelId), content.hash, content.normLen, this.now(msg), msg.newUser, text.charCodeAt(0) === 33 /* ! */);
         if (sig !== 0) score += this.applySignals(sig, reasons);
         features |= sig * FEAT_RATE; // SIG_RATE/REPEAT/RAID are bits 0-2; FEAT_RATE/REPEAT/RAID are consecutive
       }
@@ -367,7 +380,9 @@ export class Cast {
    * uncertain cases). Without this, raid + repeat = 85 would block a first-time chatter.
    */
   private capBehaviorOnly(content: Content, score: number): number {
-    return content.reasons.length === 0 && score >= this.block ? this.block - 1 : score;
+    // "A content rule contributed": positive content score or a block floor. Reasons alone are not
+    // enough: allow-listed domains and input.truncated add reasons but justify nothing.
+    return content.score <= 0 && content.floor !== FLOOR_BLOCK && score >= this.block ? this.block - 1 : score;
   }
 
   private applySignals(sig: number, reasons: string[] | null): number {
@@ -454,7 +469,8 @@ export class Cast {
     if (nz.letters >= 12 && nz.upper / nz.letters > 0.7) features |= FEAT_CAPS;
     if (nz.maxRun >= 8) features |= FEAT_CHAR_RUN;
     if (text.length > 500) features |= FEAT_LONG;
-    if (text.length > this.maxInput) features |= FEAT_TRUNCATED;
+    const truncated = text.length > this.maxInput || nz.capped;
+    if (truncated) features |= FEAT_TRUNCATED;
     if (nz.normLen === 0) features |= FEAT_EMPTY;
     for (let i = 0; i < c.shapes.length; i++) {
       const { rule, r } = c.shapes[i];
@@ -545,7 +561,7 @@ export class Cast {
     }
     // Docs Level 0: an overlong message can be sent to review without a full scan, so padding
     // can't push a term past the scanned prefix.
-    if (text.length > this.maxInput && this.overlongReview) {
+    if (truncated && this.overlongReview) {
       if (reasons === EMPTY) reasons = [];
       reasons.push("input.truncated");
       if (floor === FLOOR_NONE) floor = FLOOR_REVIEW;
@@ -617,7 +633,7 @@ export class Cast {
       if (this.behavior === null) step(14, "behaviour (rate / repeat / raid)", false, "rate and repeat both disabled in config");
       else if (!opts.observe) step(14, "behaviour (rate / repeat / raid)", false, "explain is side-effect free by default; pass { observe: true } to record and evaluate behaviour");
       else {
-        const sig = this.behavior.observe(msg.userId, msg.channelId, content.hash, content.normLen, msg.timestamp ?? this.clock(), msg.newUser, text.charCodeAt(0) === 33);
+        const sig = this.behavior.observe(boundId(msg.userId), boundId(msg.channelId), content.hash, content.normLen, this.now(msg), msg.newUser, text.charCodeAt(0) === 33);
         score += this.applySignals(sig, reasons);
         features |= sig * FEAT_RATE;
         step(14, "behaviour (rate / repeat / raid)", true, sig === 0 ? "no behaviour signal" : `signals: ${describeFeatures(sig * FEAT_RATE).join(", ")}`);
@@ -655,6 +671,16 @@ export class Cast {
 }
 
 export const VERSION = "0.1.0";
+
+/**
+ * Behaviour state is bounded by key COUNT (maxTrackedKeys); this bounds each key's size too, so
+ * memory is bounded in bytes: ids longer than 128 UTF-16 units keep their first 128 (real
+ * platform ids are far shorter; 100 KB ids added 2 GB per 10k keys before this).
+ */
+const MAX_ID = 128;
+function boundId(id: string | undefined): string | undefined {
+  return id === undefined || id.length <= MAX_ID ? id : id.slice(0, MAX_ID);
+}
 
 /** Canonical JSON (sorted keys, undefined dropped) so key order in a config file can't change it. */
 function canonical(v: unknown): string {

@@ -26,12 +26,17 @@ function toMessage(v: unknown): ChatMessage | null {
   const o = v as Record<string, unknown>;
   if (typeof o.text !== "string") return null;
   const str = (x: unknown) => (typeof x === "string" ? x : typeof x === "number" ? String(x) : undefined);
+  const id = (x: unknown) => {
+    const s = str(x);
+    if (s !== undefined && s.length > 128) throw new Error("ids are limited to 128 characters");
+    return s;
+  };
   return {
     text: o.text,
-    userId: str(o.user_id ?? o.userId),
-    channelId: str(o.channel_id ?? o.channelId),
-    messageId: str(o.message_id ?? o.messageId),
-    timestamp: typeof o.timestamp === "number" ? o.timestamp : undefined,
+    userId: id(o.user_id ?? o.userId),
+    channelId: id(o.channel_id ?? o.channelId),
+    messageId: id(o.message_id ?? o.messageId),
+    timestamp: typeof o.timestamp === "number" && Number.isFinite(o.timestamp) ? o.timestamp : undefined,
     trusted: o.trusted === true,
     newUser: o.new_user === true || o.newUser === true ? true : undefined,
   };

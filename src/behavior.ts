@@ -297,14 +297,19 @@ export class Behavior {
       c.wAt = now;
     }
     if (w > RESCALE_AT) {
-      // Renormalize: multiply every weight by exactly 2^-40 and move the landmark forward.
-      const f = 1 / RESCALE_AT;
+      // Renormalize: move the landmark forward a whole number of half-lives, all the way to now,
+      // and scale every weight by exactly 2^-shift (exact in floating point; old weights may
+      // underflow to 0, which is their true decayed value). Moving only a fixed 40 half-lives was
+      // not enough after a long idle gap: exp() overflowed to Infinity and raids were never seen
+      // again in that channel (found in a code review).
+      const shift = Math.floor((now - c.landmark) / this.halfLife);
+      const f = 2 ** -shift;
       c.total *= f;
       for (let i = 0; i < c.used; i++) {
         c.count[i] *= f;
         c.err[i] *= f;
       }
-      c.landmark += 40 * this.halfLife;
+      c.landmark += shift * this.halfLife;
       w = c.w = Math.exp((now - c.landmark) * this.ln2PerMs);
       c.wAt = now;
     }

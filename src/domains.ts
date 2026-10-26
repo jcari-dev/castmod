@@ -52,7 +52,7 @@ export function scanDomains(text: string, rules: Map<string, number>, onHost: (r
   let i = 0;
   while (i < n) {
     const c0 = text.charCodeAt(i);
-    if ((c0 < 128 ? H[c0] : hostUnit(c0)) === 0) {
+    if ((c0 < 128 ? H[c0] : hostUnit(c0)) <= 0) {
       i++;
       continue;
     }
@@ -65,9 +65,9 @@ export function scanDomains(text: string, rules: Map<string, number>, onHost: (r
       const u = c < 128 ? H[c] : hostUnit(c);
       if (u === 0) break;
       if (u !== c) verbatim = false;
-      hostBuf.push(u);
+      if (u !== -1) hostBuf.push(u);
     }
-    const len = i - start;
+    const len = hostBuf.length;
     if (len < 4 || len > 300) continue;
     const host = validHost(verbatim ? text.slice(start, i) : String.fromCharCode.apply(null, hostBuf));
     if (host === null) continue;

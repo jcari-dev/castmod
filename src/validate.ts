@@ -67,6 +67,7 @@ export function validateRules(rules: unknown): asserts rules is Rule[] {
         }
         if (r.wholeWord !== undefined && typeof r.wholeWord !== "boolean") throw new ConfigError(`rule "${id}": wholeWord must be boolean`);
         if (r.compactSeverity !== undefined) {
+          if (r.severity === "allow") throw new ConfigError(`rule "${id}": compactSeverity is not valid on allow rules`);
           if (r.compactSeverity !== "review" && r.compactSeverity !== "block") throw new ConfigError(`rule "${id}": compactSeverity must be "review" or "block"`);
           if (!Array.isArray(r.forms) || !r.forms.includes("compact")) throw new ConfigError(`rule "${id}": compactSeverity needs "compact" in forms`);
         }
@@ -74,6 +75,7 @@ export function validateRules(rules: unknown): asserts rules is Rule[] {
         break;
       case "regex":
         if (typeof r.pattern !== "string" || r.pattern === "") throw new ConfigError(`rule "${id}": pattern must be a non-empty string`);
+        if (r.pattern.length > 1024) throw new ConfigError(`rule "${id}": regex pattern longer than 1024 chars`);
         if (r.triggers !== undefined || r.always !== undefined) throw new ConfigError(`rule "${id}": triggers/always were replaced by gate ("auto" extracts triggers automatically)`);
         if (r.gate !== undefined && r.gate !== "auto" && r.gate !== "always" && r.gate !== "warm") throw new ConfigError(`rule "${id}": gate must be "auto", "always" or "warm"`);
         try {

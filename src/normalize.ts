@@ -93,8 +93,8 @@ const PLANE1 = decodeTable(PLANE1_RLE, 0x10000);
 const EXP = varints(b64(EXP_B64));
 
 /**
- * One character of a host name, folded: lowercase a-z / 0-9 / '.' / '-', or 0 if the character
- * cannot be part of a host. Non-ASCII goes through the same frozen FOLD table (lookalikes,
+ * One character of a host name, folded: lowercase a-z / 0-9 / '.' / '-', 0 if the character
+ * cannot be part of a host, or -1 if it is invisible / a combining mark (skip it, keep the host). Non-ASCII goes through the same frozen FOLD table (lookalikes,
  * fullwidth) and the ideographic / fullwidth / halfwidth full stops count as dots (UTS #46).
  */
 export function hostUnit(c: number): number {
@@ -102,6 +102,9 @@ export function hostUnit(c: number): number {
   if (c === 0x3002 || c === 0xff0e || c === 0xff61) return 46;
   if (c >= 0xd800 && c <= 0xdfff) return 0;
   const v = FOLD[c];
+  // Invisible and combining characters are dropped by the normalizer, so they must not split a
+  // host either: "ev\u200Bil.com", "e\u00ADvil.com", "evi\u0301l.com" are all "evil.com". -1 = skip.
+  if (v === 2 || v === 3) return -1;
   if (v < 4) return 0;
   const u = v - 4;
   return u < 128 ? ASCII_NORM[u] || (u === 46 || u === 45 ? u : 0) : 0;
@@ -124,6 +127,12 @@ export class Normalizer {
   upper = 0;
   /** Which path the last run() took: 0 = ASCII byte fast path, 1 = Unicode fold path. */
   route = 0;
+  /**
+   * The folded text hit the buffer cap before the input ended (expansion characters like U+FDFA
+   * fold to 18 units each). The engine treats this exactly like an overlong input, so expansion
+   * can't be used to push a term past the scanned part.
+   */
+  capped = false;
   private h = 0;
   private readonly bytes: Uint8Array;
 
@@ -149,6 +158,7 @@ export class Normalizer {
       const r = ENC.encodeInto(src, this.bytes);
       if (r.written === src.length && r.read === src.length) {
         this.route = 0;
+        this.capped = false;
         return this.scanAscii(this.bytes, r.written);
       }
     }
@@ -272,7 +282,8 @@ export class Normalizer {
     let pendingDot = false; // '.' seen right after a word char; becomes a link hint if a word char follows
     let pendingColon = 0; // progress through "://"
 
-    for (let i = 0; i < src.length && n < cap && m < cap; i++) {
+    let i = 0;
+    for (; i < src.length && n < cap && m < cap; i++) {
       const c = src.charCodeAt(i);
       // Resolve this source unit to output units: `u` is the first, `rem` how many, `at` the
       // EXP cursor for expansions.
@@ -413,6 +424,7 @@ export class Normalizer {
     this.normLen = n;
     this.compactLen = m;
     this.flags = flags;
+    this.capped = i < src.length;
     this.maxRun = maxRun;
     this.letters = letters;
     this.upper = upper;
