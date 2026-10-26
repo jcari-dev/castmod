@@ -8,13 +8,21 @@
  *   flooder   one account posting every ~300 ms
  *   repeater  posts the same line every ~4 s
  *   raid      many fresh accounts posting the same long copypasta within a few seconds
+ * Legit look-alikes that must NOT be punished (false-positive traps):
+ *   friendly  a streamer raids in with 150 fresh viewers greeting together; the platform
+ *             announces it (event: "raid") so the engine can tell it from a bot raid
+ *   giveaway  "!enter ..." from many accounts, half of them new
+ *   thanks    regulars thanking a gifted-sub donor with the same long line
+ *   combo     80 viewers spamming an emote combo
  */
 import { Rng } from "./rng.js";
 import type { ChatMessage } from "../src/types.js";
 
-export type Actor = "normal" | "hype" | "flooder" | "repeater" | "raid";
+export type Actor = "normal" | "hype" | "flooder" | "repeater" | "raid" | "friendly" | "giveaway" | "thanks" | "combo";
 export interface SimMessage extends ChatMessage {
   actor: Actor;
+  /** Platform event instead of a chat line (replayed through cast.noteRaid). */
+  event?: "raid";
 }
 
 const LINES = [
@@ -80,6 +88,25 @@ export function simulateStream(seed = 7, durationMs = 10 * 60_000): SimMessage[]
     for (let a = 0; a < 120; a++) {
       out.push({ text: COPYPASTA[w], userId: `r${w}_${a}`, channelId, timestamp: Math.round(at + r.next() * 6_000), actor: "raid" });
     }
+  }
+
+  // Friendly raid at 330 s, announced by the platform just before the greetings.
+  out.push({ text: "", channelId, timestamp: t0 + 330_000 - 1, actor: "friendly", event: "raid" });
+  for (let a = 0; a < 150; a++) {
+    out.push({ text: "raid hype from the other stream hello everyone", userId: `fr${a}`, channelId, timestamp: Math.round(t0 + 330_000 + r.next() * 10_000), actor: "friendly" });
+  }
+  // Giveaway at 400 s: "!enter" commands, half from accounts that never chatted.
+  for (let a = 0; a < 120; a++) {
+    const userId = a % 2 ? `n${r.int(1500)}` : `g${a}`;
+    out.push({ text: "!enter the giveaway please", userId, channelId, timestamp: Math.round(t0 + 400_000 + r.next() * 15_000), actor: "giveaway" });
+  }
+  // Gifted-sub thank-you chain at 500 s from regulars.
+  for (let a = 0; a < 40; a++) {
+    out.push({ text: "thank you so much for the gifted sub", userId: `n${r.int(1500)}`, channelId, timestamp: Math.round(t0 + 500_000 + r.next() * 8_000), actor: "thanks" });
+  }
+  // Emote combo at 540 s.
+  for (let a = 0; a < 80; a++) {
+    out.push({ text: "KEKW KEKW KEKW", userId: `n${r.int(1500)}`, channelId, timestamp: Math.round(t0 + 540_000 + r.next() * 5_000), actor: "combo" });
   }
 
   out.sort((a, b) => a.timestamp! - b.timestamp!);

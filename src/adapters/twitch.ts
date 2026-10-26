@@ -15,6 +15,7 @@ export interface TwitchTags {
 /** Structural subset of a tmi.js Client. */
 export interface TwitchClientLike {
   on(event: "message", listener: (channel: string, tags: TwitchTags, message: string, self: boolean) => void): unknown;
+  on(event: "raided", listener: (channel: string, username: string, viewers: number) => void): unknown;
   deleteMessage?(channel: string, messageId: string): Promise<unknown>;
   timeout?(channel: string, username: string, seconds: number, reason?: string): Promise<unknown>;
 }
@@ -38,6 +39,8 @@ const defaultTrusted = (t: TwitchTags) => t.mod === true || t.badges?.broadcaste
 export function attachTwitch(client: TwitchClientLike, cast: Cast, opts: TwitchOptions = {}): void {
   const trusted = opts.isTrusted ?? defaultTrusted;
   const del = opts.deleteBlocked ?? true;
+  // Friendly raid: the incoming streamer's viewers greet together; don't treat it as a bot raid.
+  client.on("raided", (channel) => cast.noteRaid(channel));
   client.on("message", (channel, tags, message, self) => {
     if (self) return;
     const ts = tags["tmi-sent-ts"];

@@ -152,6 +152,8 @@ export interface RepeatConfig {
   score: number;
   /** Score for a raid / copypasta signal. Default 40. */
   raidScore?: number;
+  /** Lines shorter than this (normalized) are not tracked for per-user repeats. Default 6. */
+  minLen?: number;
 }
 
 export interface CastConfig {

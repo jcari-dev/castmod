@@ -84,9 +84,13 @@ export function runAccuracy(config: CastConfig, seed = 1337, scale = 1): Accurac
   const live = new Cast(config);
   const behavior = {} as Record<Actor, Bucket>;
   for (const m of simulateStream(seed)) {
+    if (m.event === "raid") {
+      live.noteRaid(m.channelId!, m.timestamp);
+      continue;
+    }
     const b = (behavior[m.actor] ??= bucket());
     const got = live.verdictOf(m);
-    const shouldFlag = m.actor !== "normal" && m.actor !== "hype";
+    const shouldFlag = m.actor === "flooder" || m.actor === "repeater" || m.actor === "raid";
     b.n++;
     if (got !== "allow") b.flagged++;
     if ((got !== "allow") === shouldFlag) b.exact++;
@@ -127,7 +131,7 @@ export function accuracyMarkdown(r: AccuracyReport): string {
   for (const e of V) L.push(`| ${e} | ${V.map((g) => r.confusion[e][g]).join(" | ")} |`);
   L.push(``, `## Behaviour simulation (virtual 10-minute stream)`, ``, `| actor | messages | flagged | correct |`, `|---|---|---|---|`);
   for (const [a, b] of Object.entries(r.behavior)) L.push(`| ${a} | ${b.n} | ${pct(b.flagged / b.n)} | ${pct(b.exact / b.n)} |`);
-  L.push(``, `normal/hype should be ~0% flagged. flooder/repeater/raid can't reach 100%: their first messages look normal by design.`);
+  L.push(``, `normal, hype, friendly, giveaway, thanks and combo are legit and should be ~0% flagged. flooder/repeater/raid can't reach 100%: their first messages look normal by design.`);
   L.push(``, `## False positives (unique, up to 40)`, ``);
   for (const f of r.falsePositives) L.push(`- \`${JSON.stringify(f.text)}\` -> ${f.got} [${f.reasons.join(", ")}] (${f.category}/${f.tag})`);
   if (!r.falsePositives.length) L.push(`none`);

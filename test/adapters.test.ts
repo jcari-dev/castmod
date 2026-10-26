@@ -30,7 +30,9 @@ test("twitch: mods are trusted, blocked messages deleted", async () => {
   let listener!: (channel: string, tags: TwitchTags, message: string, self: boolean) => void;
   const log: string[] = [];
   const client = {
-    on: (_: "message", fn: typeof listener) => (listener = fn),
+    on: (ev: string, fn: (...a: never[]) => void) => {
+      if (ev === "message") listener = fn as unknown as typeof listener;
+    },
     deleteMessage: async (ch: string, id: string) => void log.push(`delete ${ch} ${id}`),
   };
   attachTwitch(client, new Cast({ rules: defaultRules }));

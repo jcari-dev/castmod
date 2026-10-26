@@ -1,5 +1,5 @@
 import { AhoCorasick } from "./aho.js";
-import { Behavior, FifoMap, SIG_RAID, SIG_RATE, SIG_REPEAT } from "./behavior.js";
+import { Behavior, ClockMap, SIG_RAID, SIG_RATE, SIG_REPEAT } from "./behavior.js";
 import { scanDomains } from "./domains.js";
 import { CompiledRegex } from "./regex.js";
 import {
@@ -161,7 +161,7 @@ export class Cast {
   private c!: Compiled;
   private readonly normalizer: Normalizer;
   private readonly maxInput: number;
-  private readonly cache: FifoMap<string, Content> | null;
+  private readonly cache: ClockMap<string, Content> | null;
   private readonly door = new Int32Array(DOOR_MASK + 1).fill(-1);
   /** null when both rate and repeat are disabled. */
   readonly behavior: Behavior | null;
@@ -226,7 +226,7 @@ export class Cast {
     this.overlongReview = (config.overlong ?? "review") === "review";
     this.normalizer = new Normalizer(this.maxInput);
     const cacheSize = config.cacheSize ?? 16_384;
-    this.cache = cacheSize > 0 ? new FifoMap(cacheSize) : null;
+    this.cache = cacheSize > 0 ? new ClockMap(cacheSize) : null;
     const rate = config.rate === undefined ? DEFAULT_RATE : config.rate || null;
     const repeat = config.repeat === undefined ? DEFAULT_REPEAT : config.repeat || null;
     this.behavior = rate || repeat ? new Behavior(rate, repeat, config.maxTrackedKeys ?? 100_000) : null;
@@ -269,6 +269,15 @@ export class Cast {
     return this.evaluate(msg, null);
   }
 
+  /**
+   * A platform-announced raid (Twitch USERNOTICE msg-id=raid, a host/"raided" event...): suppress
+   * raid signals in this channel for graceMs, so a friendly streamer's viewers saying hello
+   * together are not punished. Deterministic as long as replays include the event.
+   */
+  noteRaid(channelId: string, timestamp?: number, graceMs = 60_000): void {
+    this.behavior?.noteRaid(channelId, timestamp ?? this.clock(), graceMs);
+  }
+
   checkBatch(msgs: ChatMessage[]): CheckResult[] {
     const out = new Array<CheckResult>(msgs.length);
     for (let i = 0; i < msgs.length; i++) out[i] = this.check(msgs[i]);
@@ -302,14 +311,16 @@ export class Cast {
     const trusted = msg.trusted === true;
     if (reasons !== null && content.reasons.length) for (const r of content.reasons) reasons.push(r);
 
-    if (trusted) features |= FEAT_TRUSTED;
-    else {
+    if (trusted) {
+      features |= FEAT_TRUSTED;
+      this.behavior?.observeVolume(msg.channelId, msg.timestamp ?? this.clock());
+    } else {
       if (content.unknownLink) {
         score += this.unknownLinkScore;
         if (reasons !== null) reasons.push("link.unknown");
       }
       if (this.behavior !== null) {
-        const sig = this.behavior.observe(msg.userId, msg.channelId, content.hash, content.normLen, msg.timestamp ?? this.clock(), msg.newUser);
+        const sig = this.behavior.observe(msg.userId, msg.channelId, content.hash, content.normLen, msg.timestamp ?? this.clock(), msg.newUser, text.charCodeAt(0) === 33 /* ! */);
         if (sig !== 0) score += this.applySignals(sig, reasons);
         features |= sig * FEAT_RATE; // SIG_RATE/REPEAT/RAID are bits 0-2; FEAT_RATE/REPEAT/RAID are consecutive
       }
@@ -576,7 +587,7 @@ export class Cast {
       if (this.behavior === null) step(14, "behaviour (rate / repeat / raid)", false, "rate and repeat both disabled in config");
       else if (!opts.observe) step(14, "behaviour (rate / repeat / raid)", false, "explain is side-effect free by default; pass { observe: true } to record and evaluate behaviour");
       else {
-        const sig = this.behavior.observe(msg.userId, msg.channelId, content.hash, content.normLen, msg.timestamp ?? this.clock(), msg.newUser);
+        const sig = this.behavior.observe(msg.userId, msg.channelId, content.hash, content.normLen, msg.timestamp ?? this.clock(), msg.newUser, text.charCodeAt(0) === 33);
         score += this.applySignals(sig, reasons);
         features |= sig * FEAT_RATE;
         step(14, "behaviour (rate / repeat / raid)", true, sig === 0 ? "no behaviour signal" : `signals: ${describeFeatures(sig * FEAT_RATE).join(", ")}`);

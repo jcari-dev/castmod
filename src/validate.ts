@@ -135,6 +135,7 @@ export function validateConfig(cfg: unknown): asserts cfg is CastConfig {
     if (r.raidScore !== undefined && !Number.isSafeInteger(r.raidScore)) throw new ConfigError("repeat.raidScore must be an integer");
     if (r.raidShare !== undefined && !(typeof r.raidShare === "number" && r.raidShare > 0 && r.raidShare < 1)) throw new ConfigError("repeat.raidShare must be between 0 and 1");
     if (r.newUserMessages !== undefined) positive("repeat.newUserMessages", r.newUserMessages, true);
+    if (r.minLen !== undefined && !(Number.isInteger(r.minLen) && (r.minLen as number) >= 0)) throw new ConfigError("repeat.minLen must be a non-negative integer");
   } else if (cfg.repeat !== undefined && cfg.repeat !== false) throw new ConfigError("repeat must be an object or false");
   for (const f of ["cacheSize", "maxInputLength", "maxTrackedKeys"] as const) {
     const v = cfg[f];

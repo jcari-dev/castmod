@@ -22,7 +22,9 @@ test("accuracy gates on the synthetic corpus", () => {
 
   const b = r.behavior;
   assert.ok(b.normal.flagged / b.normal.n <= 0.001, `normal viewers flagged ${b.normal.flagged}`);
-  assert.ok(b.hype.flagged / b.hype.n <= 0.01, `hype flagged ${b.hype.flagged}`);
+  for (const legit of ["hype", "friendly", "giveaway", "thanks", "combo"] as const) {
+    assert.ok(b[legit].flagged / b[legit].n <= 0.01, `${legit} flagged ${b[legit].flagged} of ${b[legit].n}`);
+  }
   assert.ok(b.flooder.flagged / b.flooder.n >= 0.8, "flood detection regressed");
   assert.ok(b.repeater.flagged / b.repeater.n >= 0.65, "repeat detection regressed");
   assert.ok(b.raid.flagged / b.raid.n >= 0.7, "raid detection regressed");
