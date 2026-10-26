@@ -170,6 +170,27 @@ Current numbers are in [`reports/`](../reports).
 | `2 ** x` decay per message is cheap | `raid()` was 40% of the profile | Doorkeeper, `Math.exp`, 16 ms tick |
 | Module-scope tables in hot loops | Context load plus TDZ check, about 40% slower | Hoisted to locals |
 
+## Tier-0 role (docs/SCOPE.md)
+
+cast is a filter in front of AI moderation. It outputs `allow` / `block` / `escalate`.
+
+- **Throttling is a fact, not a judgement.** Rate-limit and duplicate signals `block` by default, because an AI can't add context to "30 messages in 10 s". Measured: escalating them sent 6.4% of a simulated stream to the AI; blocking them leaves 1.9%.
+- **Raids and weird shapes `escalate`.** These are genuinely uncertain: they need context.
+- **Weird-shape signals:** computed in the existing Unicode pass, so free on ASCII.
+  - **Mixed script inside one word** (UTS #39 §5): Latin with Cyrillic or Greek, as in "frее" with a Cyrillic е.
+  - **Styled letters**: 3+ fullwidth, math, circled or negative forms.
+  - **Zalgo**: 3+ stacked combining marks.
+  - **Unusual script for the channel**: a forward-decayed per-channel script profile, the same machinery as the raid table. A main script below 2% of recent traffic escalates, and bilingual channels learn their second script.
+  - **Script data:** a frozen 4 KB script table generated with the fold tables. It is a fixed list of script buckets; no language lists grow.
+  - **None of these signals can block.**
+- **`Tier0` gateway:**
+  - micro-batching
+  - dedupe by normalized text (a spam wave costs one AI call; in-flight requests are shared)
+  - a per-channel token-bucket budget on message time
+  - explicit over-budget and error fallbacks
+- **Measured on the simulated stream:** 98.1% decided without AI (53× fewer AI calls), 0 known-bad messages let through and 0 clean messages blocked on the labelled corpus. All three are gated in `npm test`.
+- **Early exit:** a surface shorter than the automaton's shortest pattern skips the DFA. This is sound: nothing can match.
+
 The NDJSON/TSV stream socket (`createStreamServer`) and `userScope: "channel"` were deferred at first and are now built ([API.md](API.md)).
 
 ## Adversarial code review
