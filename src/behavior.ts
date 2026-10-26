@@ -1,12 +1,24 @@
 import type { RateConfig, RepeatConfig } from "./types.js";
 
 /**
- * Map with a hard size cap; evicts the oldest-inserted key. O(1), no timers.
- * Composition rather than `extends Map`: calls stay monomorphic and inline well.
+ * Map with a hard size cap that evicts the oldest-inserted key (FIFO). O(1) per operation.
+ *
+ * Why not `map.keys().next()` to find the oldest: V8's ordered hash table leaves deleted
+ * entries as holes until it rehashes, and a fresh iterator must skip all of them, so under
+ * constant churn eviction degrades towards O(cap). The soak test measured throughput falling
+ * from millions to ~40k msgs/s. A ring of insertion-ordered keys makes eviction O(1).
+ *
+ * Why FIFO and not true LRU: LRU needs a reorder on every hit (two extra Map operations per
+ * message). Entries here are cheap to rebuild, and admission control (the doorkeeper in the
+ * engine) already keeps one-off keys out, so FIFO gives nearly the same hit rate for less work.
  */
-export class LruMap<K, V> {
+export class FifoMap<K, V> {
   private readonly m = new Map<K, V>();
-  constructor(private readonly cap: number) {}
+  private readonly ring: (K | undefined)[];
+  private head = 0;
+  constructor(private readonly cap: number) {
+    this.ring = new Array<K | undefined>(cap).fill(undefined);
+  }
   get size(): number {
     return this.m.size;
   }
@@ -14,14 +26,20 @@ export class LruMap<K, V> {
     return this.m.get(k);
   }
   set(k: K, v: V): void {
-    if (this.m.size >= this.cap) {
-      const oldest = this.m.keys().next().value as K;
-      this.m.delete(oldest);
+    if (this.m.has(k)) {
+      this.m.set(k, v);
+      return;
     }
+    const old = this.ring[this.head];
+    if (old !== undefined) this.m.delete(old);
+    this.ring[this.head] = k;
+    this.head = this.head + 1 === this.cap ? 0 : this.head + 1;
     this.m.set(k, v);
   }
   clear(): void {
     this.m.clear();
+    this.ring.fill(undefined);
+    this.head = 0;
   }
 }
 
@@ -78,8 +96,8 @@ const MAX_TRACKED_HASHES = 20_000;
  *          and a hype wave from regulars is not a raid.
  */
 export class Behavior {
-  private readonly users: LruMap<string, UserState>;
-  private readonly channels: LruMap<string, ChannelState>;
+  private readonly users: FifoMap<string, UserState>;
+  private readonly channels: FifoMap<string, ChannelState>;
   private readonly burst: number;
   private readonly perMs: number;
   private readonly cooldown: number;
@@ -93,8 +111,8 @@ export class Behavior {
   private readonly tau: number;
 
   constructor(rate: RateConfig | null, repeat: RepeatConfig | null, maxKeys: number) {
-    this.users = new LruMap(maxKeys);
-    this.channels = new LruMap(Math.max(1024, maxKeys >> 4));
+    this.users = new FifoMap(maxKeys);
+    this.channels = new FifoMap(Math.max(1024, maxKeys >> 4));
     this.rateOn = rate !== null;
     this.burst = rate?.burst ?? 0;
     this.perMs = (rate?.perSecond ?? 0) / 1000;

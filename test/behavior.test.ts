@@ -56,3 +56,22 @@ test("tracked state is bounded", () => {
   for (let i = 0; i < 50_000; i++) c.verdictOf({ text: "hi there", userId: `u${i}`, channelId: `c${i % 5000}`, timestamp: T0 + i });
   assert.ok(c.behavior!.trackedUsers <= 1000 && c.behavior!.trackedChannels <= 1024);
 });
+
+test("FifoMap: capped, evicts oldest, updates in place", async () => {
+  const { FifoMap } = await import("../src/behavior.js");
+  const m = new FifoMap<string, number>(3);
+  m.set("a", 1); m.set("b", 2); m.set("c", 3);
+  m.set("a", 10); // update, no eviction
+  assert.deepEqual([m.size, m.get("a")], [3, 10]);
+  m.set("d", 4); // evicts "a" (oldest inserted)
+  assert.deepEqual([m.get("a"), m.get("b"), m.get("d"), m.size], [undefined, 2, 4, 3]);
+  m.clear();
+  assert.equal(m.size, 0);
+});
+
+test("eviction stays O(1) under heavy churn", () => {
+  const c = new Cast({ rules: [], maxTrackedKeys: 50_000 });
+  const t0 = performance.now();
+  for (let i = 0; i < 1_000_000; i++) c.verdictOf({ text: "hi", userId: `u${i}`, timestamp: T0 + i });
+  assert.ok(performance.now() - t0 < 3000, `1M churned users took ${performance.now() - t0} ms`);
+});

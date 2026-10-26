@@ -1,5 +1,5 @@
 import { AhoCorasick } from "./aho.js";
-import { Behavior, LruMap, SIG_RAID, SIG_RATE, SIG_REPEAT } from "./behavior.js";
+import { Behavior, FifoMap, SIG_RAID, SIG_RATE, SIG_REPEAT } from "./behavior.js";
 import { scanDomains } from "./domains.js";
 import { C_END, C_START, F_LINK, Normalizer, SPACE } from "./normalize.js";
 import type { CastConfig, ChatMessage, CheckResult, Rule, Severity, ShapeRule, Verdict } from "./types.js";
@@ -119,7 +119,7 @@ export class Cast {
   private c!: Compiled;
   private readonly normalizer: Normalizer;
   private readonly maxInput: number;
-  private readonly cache: LruMap<string, Content> | null;
+  private readonly cache: FifoMap<string, Content> | null;
   private readonly door = new Int32Array(DOOR_MASK + 1).fill(-1);
   /** null when both rate and repeat are disabled. */
   readonly behavior: Behavior | null;
@@ -160,7 +160,7 @@ export class Cast {
     this.maxInput = config.maxInputLength ?? 2000;
     this.normalizer = new Normalizer(this.maxInput);
     const cacheSize = config.cacheSize ?? 16_384;
-    this.cache = cacheSize > 0 ? new LruMap(cacheSize) : null;
+    this.cache = cacheSize > 0 ? new FifoMap(cacheSize) : null;
     const rate = config.rate === undefined ? DEFAULT_RATE : config.rate || null;
     const repeat = config.repeat === undefined ? DEFAULT_REPEAT : config.repeat || null;
     this.behavior = rate || repeat ? new Behavior(rate, repeat, config.maxTrackedKeys ?? 100_000) : null;
