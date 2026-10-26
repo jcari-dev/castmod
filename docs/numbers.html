@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cast Numbers Explained</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--mut:#62605a;--line:#e3e0d8;--card:#fff;--acc:#2f5d8a;--ok:#2d7a46;--warn:#9a6a10;--bad:#a33a2a;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ebe9e4;--mut:#a29f97;--line:#33322f;--card:#1f1f1d;--acc:#7fb0e0;--ok:#6cc48a;--warn:#e0b55a;--bad:#e88070;--code:#2a2a27}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ebe9e4;--mut:#a29f97;--line:#33322f;--card:#1f1f1d;--acc:#7fb0e0;--ok:#6cc48a;--warn:#e0b55a;--bad:#e88070;--code:#2a2a27}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.9rem;margin:0 0 4px}h2{margin:40px 0 10px;font-size:1.3rem;border-bottom:1px solid var(--line);padding-bottom:6px}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(--code);border-radius:5px}
+code{padding:1px 5px}pre{padding:12px;overflow-x:auto;line-height:1.45}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.03em}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.t{display:inline-block;font-size:.75rem;font-weight:700;padding:1px 7px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.hi{color:var(--ok)}.md{color:var(--warn)}.lo{color:var(--bad)}
+.math{font-family:ui-monospace,Consolas,monospace;font-size:.95rem;line-height:1.9}
+ul{padding-left:22px}li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Where every cast number comes from</h1>
+<p class="sub">Status report · Oct 26, 2026 · i9-13900K, Node 22.14, Windows 11</p>
+
+<div class="card">
+<b>Short answer.</b> Every number was measured by scripts in this repo, on this one PC, against <b>test data cast generates itself</b>. Nothing comes from real Twitch, YouTube or Discord chat yet, and no real AI provider was called. The speed numbers are solid measurements. The accuracy numbers show that cast does what its rules say. They do <b>not</b> yet show how it does on real chat. Each row below gives the number, the calculation, the file it comes from, and how much to trust it.
+<br><br>
+Trust: <span class="t hi">solid</span> measured directly and repeatable · <span class="t md">conditional</span> real measurement, but it depends on an assumption that can change · <span class="t lo">synthetic</span> only as good as the generated test data.
+</div>
+
+<h2>1. The "53× fewer AI calls" number, worked out</h2>
+<div class="card">
+<p><code>npm run eval</code> plays a simulated 10-minute live stream through cast (<code>tools/simulate.ts</code>, seed 1337). The stream has:</p>
+<ul>
+<li>1,500 normal viewers</li>
+<li>3 hype waves</li>
+<li>10 flooders and 15 repeaters</li>
+<li>a bot raid and a friendly raid</li>
+<li>giveaway, thanks and emote-combo bursts</li>
+</ul>
+<p>Separately, exactly 3% of messages are replaced with known-bad lines from the test corpus, picked by a fixed formula rather than at random. The code is in <code>tools/eval.ts</code>.</p>
+<div class="math">
+total messages            = 22,319<br>
+cast said allow           = 20,475 &nbsp;(91.74%)<br>
+cast said block           = &nbsp;1,422 &nbsp;(6.37%)<br>
+cast said escalate (→ AI) = &nbsp;&nbsp;&nbsp;422 &nbsp;(1.89%)<br>
+<br>
+decided without AI = (20,475 + 1,422) / 22,319 = <b>98.11%</b><br>
+fewer AI calls     = 22,319 / 422 = 52.9 → <b>53×</b><br>
+cost, all to AI    = 1,000,000 × $1 / 1,000 = <b>$1,000</b> per 1M messages<br>
+cost, cast first   = 1.89% × $1,000 = <b>$18.91</b> per 1M messages
+</div>
+<p><b>Assumptions that move this number:</b></p>
+<ul>
+<li><b>The $1 per 1,000 AI calls price is made up</b> as an example (<code>aiCostPer1k = 1.0</code>). The 53× ratio doesn't depend on it; the dollar amounts do. Put in the real price of the AI provider in use.</li>
+<li><b>The 3% bad-message rate and the simulated crowd behaviour</b> are assumptions about a busy stream. A channel with more borderline chat escalates more, so the ratio comes out lower.</li>
+<li><b>The labelled test corpus</b> is about 40% bad on purpose, so detection gets a real workout. On it, cast escalates 13.9% of messages, which is about 7× fewer AI calls. That is roughly the worst case and is not typical.</li>
+</ul>
+<p>Trust: <span class="t md">conditional</span>. The arithmetic is exact; what it predicts for real chat is not proven until real logs are replayed.</p>
+</div>
+
+<h2>2. Accuracy numbers</h2>
+<p>Source: <code>reports/accuracy.md</code> (from <code>npm run eval</code>). The corpus is 35,550 lines generated by <code>tools/corpus.ts</code> with seed 1337: 20,000 clean lines, 2,000 traps, 7,200 abuse lines, 1,500 soft, 3,000 spam, 1,300 links and 550 hard cases. All abuse words are placeholders, not real slurs.</p>
+<div class="tbl"><table>
+<tr><th>Claim</th><th>Number</th><th>How it is computed</th><th>Trust</th></tr>
+<tr><td>Bad messages let through</td><td class="n">0 / 13,000</td><td>Every abuse, soft, spam and link line, run with rate and repeat limits off. A miss means one of them came back <code>allow</code>. This is gated in <code>npm test</code>, so any regression fails the build.</td><td><span class="t lo">synthetic</span></td></tr>
+<tr><td>Clean messages blocked</td><td class="n">0 / 22,000</td><td>Clean lines and trap lines that came back <code>block</code>. Also gated in <code>npm test</code>.</td><td><span class="t lo">synthetic</span></td></tr>
+<tr><td>17 kinds of disguise caught 100%</td><td class="n">7,200 / 7,200</td><td>500 lines each of plain, upper, mixed, leet, spaced, zero-width, fullwidth, cyrillic, accents, stretched, split and combo, plus 240 each of small caps, a second lookalike set, right-to-left override, tag characters and variation selectors. These are the 17 rows in the "abuse" table.</td><td><span class="t lo">synthetic</span></td></tr>
+<tr><td>False-positive rate</td><td class="n">0.72%</td><td>159 of 22,000 clean and trap lines were flagged. All 159 are copies of the same 3 "contextual" traps, for example "reminder: never send btc to strangers". Each one went to <b>escalate</b>, not block. That is the intended behaviour: cast sees the scam words and hands the context question to the AI.</td><td><span class="t hi">solid</span></td></tr>
+<tr><td>Precision / recall / F1</td><td class="n">98.64 / 100 / 99.31%</td><td>Computed from the confusion matrix: 11,500 caught out of 11,659 flagged, and 11,500 caught out of 11,500 bad.</td><td><span class="t lo">synthetic</span></td></tr>
+<tr><td>Hard evasions</td><td class="n">25%</td><td>400 lines cast is <b>expected</b> to miss. They are reported, never gated. Missed: a word buried inside a longer word, reversed text, and phonetic misspellings. Caught: regional-indicator letters. This row shows the limits on purpose.</td><td><span class="t hi">solid</span> (as a limit)</td></tr>
+<tr><td>Legit crowd behaviour flagged</td><td class="n">0%</td><td>Simulated normal chat, hype, friendly raid, giveaway, thanks and emote combos, plus a scored behaviour run (rows "normal" through "combo").</td><td><span class="t lo">synthetic</span></td></tr>
+<tr><td>Abusers caught</td><td class="n">90 / 74 / 70%</td><td>Flooders / bot raid / repeaters. Their early messages look normal by design, so no tool can reach 100% here. What matters is how fast they get cut off.</td><td><span class="t lo">synthetic</span></td></tr>
+</table></div>
+<div class="card"><b>Why "synthetic" matters.</b> The same project wrote both the rules and the generator that makes the test lines, so a 100% score partly shows that the two agree with each other. That is still useful: it proves every disguise trick is undone correctly and stays fixed, since the tests fail if one regresses. It does not show how often real people use disguises cast has never seen. Replaying real chat logs is the fix, and that is the top next step.</div>
+
+<h2>3. Speed numbers</h2>
+<p>Sources: <a href="https://github.com/jcari-dev/castmod/blob/main/docs/PERFORMANCE.md">docs/PERFORMANCE.md</a> for the production-mix, fast-mode and clean-chat rows (its headline run is <code>reports/bench-speedbar.md</code>, 10 processes); the other rows come from <code>reports/bench-latest.md</code> (from <code>npm run bench</code>, 3 processes). Both runs were on a busy machine and their reports mark them noisy (PERFORMANCE.md §2 explains how to read that), so treat the rows from <code>bench-latest.md</code> as approximate. All run single-threaded. Method:</p>
+<ul>
+<li>warm-up until the timings stop changing (changepoint detection), so the JIT compiles first;</li>
+<li>then 9 timed trials of about 200 ms in each of several separate processes;</li>
+<li>msgs/s is the median of the per-process medians, with a 95% interval;</li>
+<li>percentiles time each message one at a time with <code>process.hrtime</code>;</li>
+<li>GC counts come from <code>--expose-gc</code>.</li>
+</ul>
+<div class="tbl"><table>
+<tr><th>Claim</th><th>Number</th><th>What was measured</th><th>Trust</th></tr>
+<tr><td>"5.78M msgs/s per core"</td><td class="n">5,782,853/s</td><td>The production mix: the simulated stream plus 3% violations, with cache, rate, repeat and raid checks all on, through <code>check()</code> with full result objects. That is 173 ns per message, 95% interval 170 to 175 ns.</td><td><span class="t hi">solid</span></td></tr>
+<tr><td>Fast mode</td><td class="n">5,872,617/s</td><td>The same mix through <code>verdictOf()</code>, which returns only the verdict and builds no result object. 0 GCs during the run.</td><td><span class="t hi">solid</span></td></tr>
+<tr><td>Clean chat, cache off</td><td class="n">2.16M/s</td><td>The full scan cost on every message, with no cache help (463 ns, PERFORMANCE.md §7.1). This is the honest worst case for normal chat.</td><td><span class="t hi">solid</span></td></tr>
+<tr><td>Every message is a violation</td><td class="n">1,438,312/s</td><td>Every message matches, so the slow path runs every time, building reasons and explanations.</td><td><span class="t hi">solid</span></td></tr>
+<tr><td>Cache-hot short lines</td><td class="n">25.9M/s</td><td>Emote spam and repeated hype lines that hit the cache. Real chat repeats a lot, which is why the production mix beats the cache-off number.</td><td><span class="t md">conditional</span></td></tr>
+<tr><td>Adversarial 2,000-char attacks</td><td class="n">24,457/s</td><td>Unicode noise, emoji walls, combining-mark storms and expansion bombs, each 2,000 characters long. Cost grows linearly with length (16 chars: 417 ns, 2,000 chars: 91 µs), so long attacks can't stall the engine.</td><td><span class="t hi">solid</span></td></tr>
+<tr><td>Rule count barely matters</td><td class="n">522 → 534 ns</td><td>Going from 10 to 50,000 phrases costs only about 2% more per message. That is the Aho-Corasick property: one pass over the text regardless of rule count.</td><td><span class="t hi">solid</span></td></tr>
+<tr><td>Memory per user</td><td class="n">≤ 237 bytes</td><td>Measured worst case per tracked user (rate and repeat state, 18-character ids, full repeat ring), PERFORMANCE.md §5.3.</td><td><span class="t hi">solid</span></td></tr>
+<tr><td>"10k msgs/s needs 0.0017 cores"</td><td class="n">10,000 ÷ 5.78M</td><td>Simple division from the production-mix number.</td><td><span class="t md">conditional</span></td></tr>
+</table></div>
+
+<h2>4. Network and multicore numbers</h2>
+<p>For each of these, the server runs in its own process and a separate process sends load. Sources: <code>reports/stream.md</code> and <code>reports/shards.md</code>.</p>
+<div class="tbl"><table>
+<tr><th>Claim</th><th>Number</th><th>Setup</th><th>Trust</th></tr>
+
+<tr><td>Stream connection ("2.2M/s")</td><td class="n">2,205,901/s</td><td>1,000,000 messages over one persistent TCP connection using TSV (NDJSON: 964,582/s).</td><td><span class="t hi">solid</span></td></tr>
+<tr><td>Shards ("8.3M/s on 8 cores")</td><td class="n">2.0 / 3.9 / 6.8 / 8.3M</td><td>1, 2, 4 and 8 server processes, each with its own load process. Scaling is 1.00×, 2.00×, 3.44× and 4.21×. It isn't 8× at 8 shards because the 8 load generators compete with the servers for the same CPU. The i9's mix of fast and slow cores also matters. A real deployment wouldn't generate its own load.</td><td><span class="t md">conditional</span></td></tr>
+</table></div>
+
+<h2>5. Long-run (soak) numbers</h2>
+<p>Source: <code>reports/soak.md</code> and <code>reports/soak-tiny.md</code> (from <code>tools/soak.ts</code>).</p>
+<div class="tbl"><table>
+<tr><th>Claim</th><th>Number</th><th>Setup</th><th>Trust</th></tr>
+<tr><td>Memory stays flat</td><td class="n">76.6 → 76.6 MB</td><td>A 10-minute run with 361M messages on the standard preset. Over the second half the heap slope was 0.00 MB/hour, and tracked users held at the 100,000 cap.</td><td><span class="t hi">solid</span></td></tr>
+<tr><td>Soak throughput</td><td class="n">~600k/s, p99 3.7 µs</td><td>Lower than the 5.78M bench <b>on purpose</b>, because the traffic is hostile: 25% never-repeated texts, a never-ending stream of new accounts, and 50,000 channels. That defeats the cache and forces constant eviction. Per-sample timing adds overhead too.</td><td><span class="t hi">solid</span></td></tr>
+<tr><td>"Runs inside a 64 MB cap"</td><td class="n">~660k/s, 23 MB heap</td><td>The <code>tiny</code> preset, run with Node flags <code>--max-old-space-size=64 --max-semi-space-size=2</code> (V8's heap limit) for 3 minutes and 118M messages. Note this is the JS heap cap; the whole process uses more (RSS).</td><td><span class="t hi">solid</span></td></tr>
+<tr><td>The 4 PM "3–4× slowdown"</td><td class="n">not a code issue</td><td>A re-run looked much slower. One re-run looked much slower; older commits re-measured just as slowly, which traced it to other software loading the machine, not to the code. The earlier numbers above came from an idle machine.</td><td><span class="t md">conditional</span></td></tr>
+</table></div>
+
+<h2>6. Other claims</h2>
+<div class="tbl"><table>
+<tr><th>Claim</th><th>Where it comes from</th></tr>
+<tr><td>"Same answer every time"</td><td>The engine never uses randomness or the wall clock, so time can be injected. The Unicode tables are frozen into the source and checked by SHA-256, and a test fails if the runtime code ever calls ICU (<code>test/unicode-tables.test.ts</code>). The cache is tested to never change a result.</td></tr>
+<tr><td>"Regex can't hang"</td><td>cast uses its own regex engine (<code>src/regex.ts</code>, Thompson NFA). It runs in time linear in the text, with no backtracking, so catastrophic-backtracking (ReDoS) patterns can't stall it. This is covered in <code>test/regex.test.ts</code>.</td></tr>
+<tr><td>"8 review bugs fixed"</td><td>A code review found 8 bugs. Each fix has a regression test in <code>test/review-regressions.test.ts</code>, checked to fail on the old code.</td></tr>
+<tr><td>"The tests pass"</td><td>The output of <code>npm test</code>.</td></tr>
+</table></div>
+
+<h2>7. What none of this proves yet</h2>
+<ul>
+<li><b>Real-chat accuracy.</b> All accuracy numbers use data cast generated itself. That needs real chat logs.</li>
+<li><b>Real AI cost.</b> The $1 per 1,000 calls is a placeholder, and no live AI call has been made (it needs API keys).</li>
+<li><b>Other machines.</b> Everything ran on one fast desktop CPU. Expect a cheap VPS core to run several times slower, which is still far more than any single chat needs.</li>
+<li><b>Real word lists.</b> The rules are placeholders, and a real list will shift precision and recall.</li>
+</ul>
+
+<h2>8. Reproduce any number</h2>
+<pre>cd 
+npm test                 # 121 tests, including the tier-0 accuracy gates
+npm run eval             # writes reports/accuracy.md (sections 1-2)
+npm run bench            # writes reports/bench-latest.md (section 3)
+npm run bench:shards     # writes reports/shards.md
+node dist/bench/stream.js
+node --expose-gc dist/tools/soak.js --preset standard
+node --expose-gc --max-old-space-size=64 --max-semi-space-size=2 dist/tools/soak.js --preset tiny</pre>
+<p class="sub">Everything uses fixed seeds, so the accuracy numbers come out identical on every run. The speed numbers vary by a few percent, and by more if other programs are busy.</p>
+</main>
+</body>
+</html>
