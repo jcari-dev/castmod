@@ -15,7 +15,6 @@ import { join } from "node:path";
 import { PerformanceObserver } from "node:perf_hooks";
 import type { AddressInfo } from "node:net";
 import { Cast, defaultRules, type CastConfig, type ChatMessage, type Rule } from "../src/index.js";
-import { createHttpServer } from "../src/http.js";
 import { generateCorpus } from "../tools/corpus.js";
 import { Rng } from "../tools/rng.js";
 import { simulateStream } from "../tools/simulate.js";
@@ -224,19 +223,31 @@ if (gc) {
   extras.bytesPerTrackedUser = Math.round(((h1 - h0) * 1048576) / users);
 }
 
-// HTTP batch API end to end (loopback).
+// HTTP end to end: the server runs in its own process (as in production); the client sends
+// 1000-message batches sequentially and with 4 in flight. JSON (/v1/batch) vs TSV (/v1/tsv).
 if (HTTP) {
-  const c = new Cast({ rules: defaultRules });
-  const server = createHttpServer(c);
-  await new Promise<void>((r) => server.listen(0, r));
-  const port = (server.address() as AddressInfo).port;
-  const batch = JSON.stringify({ messages: mix.slice(0, 1000).map((m) => ({ text: m.text, user_id: m.userId, channel_id: m.channelId })) });
-  const reqs = QUICK ? 20 : 100;
-  const t0 = performance.now();
-  for (let i = 0; i < reqs; i++) await (await fetch(`http://127.0.0.1:${port}/v1/batch`, { method: "POST", body: batch })).arrayBuffer();
-  const ms = performance.now() - t0;
-  results.push({ name: "HTTP /v1/batch (1000 msgs/request, sequential)", msgsPerSec: ((reqs * 1000) / ms) * 1000, nsPerMsg: (ms * 1e6) / (reqs * 1000), note: "JSON parse + serialize + loopback" });
-  server.close();
+  const { spawn } = await import("node:child_process");
+  const { encodeTsv } = await import("../src/wire.js");
+  const port = 18000 + (process.pid % 1000);
+  const child = spawn(process.execPath, ["dist/src/cli.js", "serve", "--port", String(port)], { stdio: ["ignore", "pipe", "inherit"] });
+  await new Promise<void>((resolve) => child.stdout!.on("data", (d: Buffer) => d.toString().includes("listening") && resolve()));
+  const sample = mix.slice(0, 1000).map((m) => ({ text: m.text, userId: m.userId, channelId: m.channelId, timestamp: m.timestamp }));
+  const jsonBody = JSON.stringify({ messages: sample.map((m) => ({ text: m.text, user_id: m.userId, channel_id: m.channelId, timestamp: m.timestamp })) });
+  const tsvBody = new Uint8Array(encodeTsv(sample, sample[0].timestamp));
+  const reqs = QUICK ? 40 : 200;
+  for (const [name, path, body] of [["JSON /v1/batch", "/v1/batch", jsonBody], ["TSV /v1/tsv", "/v1/tsv", tsvBody]] as const) {
+    for (const conc of [1, 4]) {
+      for (let i = 0; i < 5; i++) await (await fetch(`http://127.0.0.1:${port}${path}`, { method: "POST", body })).arrayBuffer(); // warm-up
+      const t0 = performance.now();
+      let next = 0;
+      await Promise.all(Array.from({ length: conc }, async () => {
+        while (next++ < reqs) await (await fetch(`http://127.0.0.1:${port}${path}`, { method: "POST", body })).arrayBuffer();
+      }));
+      const ms = performance.now() - t0;
+      results.push({ name: `HTTP ${name}, 1000 msgs/req, ${conc} in flight`, msgsPerSec: ((reqs * 1000) / ms) * 1000, nsPerMsg: (ms * 1e6) / (reqs * 1000), note: "server in its own process; one server core" });
+    }
+  }
+  child.kill();
 }
 
 // ---------- report ----------

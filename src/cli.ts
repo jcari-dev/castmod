@@ -4,6 +4,7 @@ import { createInterface } from "node:readline";
 import { defaultRules } from "./defaults.js";
 import { Cast } from "./engine.js";
 import { createHttpServer } from "./http.js";
+import { superviseShards } from "./shard.js";
 import type { CastConfig, Rule } from "./types.js";
 
 const USAGE = `cast <command> [options]
@@ -18,10 +19,12 @@ const USAGE = `cast <command> [options]
   --host <addr>           serve: bind address (default 127.0.0.1; use 0.0.0.0 to expose deliberately)
   --token <secret>        serve: require "Authorization: Bearer <secret>" for /v1/raid (or CAST_TOKEN env)
   --max-connections <n>   serve: connection cap (default 256)
+  --shards <n>            serve: run n shard processes on ports port..port+n-1, routed by channel
+                          (use CastClient or shardFor() to route); crashed shards restart
   --watch                 serve: reload rules when the config file changes (keeps old rules on error)
 `;
 
-const VALUE_FLAGS = new Set(["--config", "--port", "--host", "--token", "--max-connections"]);
+const VALUE_FLAGS = new Set(["--config", "--port", "--host", "--token", "--max-connections", "--shards"]);
 const argv = process.argv.slice(2);
 const flag = (name: string): string | undefined => {
   const i = argv.indexOf(name);
@@ -67,6 +70,31 @@ switch (cmd) {
   }
   case "serve": {
     const port = Number(flag("--port") ?? 8787);
+    const shards = Number(flag("--shards") ?? 1);
+    if (shards > 1) {
+      // Supervisor: N independent shard processes; pass through everything except --shards.
+      const pass: string[] = [];
+      for (let i = 0; i < argv.length; i++) {
+        if (argv[i] === "serve" || argv[i] === "--port") {
+          if (argv[i] === "--port") i++;
+          continue;
+        }
+        if (argv[i] === "--shards") {
+          i++;
+          continue;
+        }
+        pass.push(argv[i]);
+      }
+      const sup = superviseShards({ shards, basePort: port, args: pass, entry: process.argv[1] });
+      console.log(`cast supervisor: ${shards} shards on ports ${port}..${port + shards - 1}, routed by channel (jump hash)`);
+      const stop = () => {
+        sup.stop();
+        setTimeout(() => process.exit(0), 3000).unref();
+      };
+      process.on("SIGTERM", stop);
+      process.on("SIGINT", stop);
+      break;
+    }
     const host = flag("--host") ?? "127.0.0.1";
     const server = createHttpServer(cast, { token: flag("--token") ?? process.env.CAST_TOKEN, maxConnections: Number(flag("--max-connections") ?? 256) });
     server.listen(port, host, () => console.log(`cast listening on http://${host}:${port} (${cast.fingerprint})`));
