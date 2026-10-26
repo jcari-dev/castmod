@@ -46,3 +46,12 @@ test("spraying distinct astral code points costs flat time (no cache, no allocat
   const later = time(chunk(0x2a000)); // never seen before
   assert.ok(later < first * 3 + 5, `first ${first.toFixed(1)} ms, later ${later.toFixed(1)} ms`);
 });
+
+test("source files contain no raw control characters (they break browsers and editors)", () => {
+  for (const dir of ["src", "tools", "test", "bench"]) {
+    for (const f of readdirSync(dir).filter((f) => f.endsWith(".ts"))) {
+      const src = readFileSync(`${dir}/${f}`, "utf8");
+      assert.doesNotMatch(src, /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/, `${dir}/${f} has a raw control character; use an escape`);
+    }
+  }
+});

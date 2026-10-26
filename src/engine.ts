@@ -349,7 +349,7 @@ export class Cast {
   /** Behaviour key for the sender: the user id, or (channel, user) under userScope "channel". */
   private userKey(msg: ChatMessage): string | undefined {
     const u = boundId(msg.userId);
-    return u === undefined || !this.channelScope ? u : `${boundId(msg.channelId) ?? ""} ${u}`;
+    return u === undefined || !this.channelScope ? u : `${boundId(msg.channelId) ?? ""}\u0000${u}`;
   }
 
   /**

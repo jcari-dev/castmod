@@ -1,0 +1,288 @@
+<title>cast Playground</title>
+
+<style>
+/* Layout: broadcast control console. A tester desk on the left, a live chat monitor on the right,
+   stacking to one column on phones. Verdict colors are semantic (allow / escalate / block). */
+:root {
+  --bg: #eef1f4; --panel: #ffffff; --ink: #14181f; --muted: #5a6473; --line: #d6dce4;
+  --accent: #2f5bea; --accent-soft: #e3e9fd;
+  --allow: #1f8a4c; --allow-soft: #e2f4e9; --esc: #b26a00; --esc-soft: #fbefd9; --block: #c4302b; --block-soft: #fbe3e1;
+  --display: "Segoe UI", system-ui, sans-serif;
+  --body: "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1117; --panel: #151b24; --ink: #e6ebf2; --muted: #93a0b2; --line: #263040;
+  --accent: #7c9cff; --accent-soft: #1d2741;
+  --allow: #4cc883; --allow-soft: #12291d; --esc: #f0b04d; --esc-soft: #2c2210; --block: #ff6b63; --block-soft: #331614; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d1117; --panel: #151b24; --ink: #e6ebf2; --muted: #93a0b2; --line: #263040;
+  --accent: #7c9cff; --accent-soft: #1d2741;
+  --allow: #4cc883; --allow-soft: #12291d; --esc: #f0b04d; --esc-soft: #2c2210; --block: #ff6b63; --block-soft: #331614; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 22px }
+header { display: grid; gap: 6px }
+h1 { font: 700 clamp(30px, 5vw, 46px)/1.05 var(--display); letter-spacing: -0.02em; margin: 0; text-wrap: balance }
+h1 .tag { color: var(--accent) }
+.lede { margin: 0; color: var(--muted); max-width: 70ch }
+.strip { display: flex; flex-wrap: wrap; gap: 8px 18px; font: 500 12px/1.4 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em }
+.strip b { color: var(--ink); font-weight: 500 }
+.grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 22px; align-items: start }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr) } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; min-width: 0 }
+h2 { font: 700 19px/1.2 var(--display); margin: 0; letter-spacing: -0.01em }
+.hint { color: var(--muted); font-size: 13px; margin: -8px 0 0 }
+label.small { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted) }
+textarea { width: 100%; min-height: 76px; resize: vertical; font: 16px/1.45 var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px }
+textarea:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { font: 500 12px/1 var(--body); padding: 7px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer }
+.chip:hover { border-color: var(--accent); color: var(--accent) }
+.verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px }
+.pill { font: 700 15px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; padding: 9px 14px; border-radius: 6px }
+.pill.allow { background: var(--allow-soft); color: var(--allow) } .pill.escalate { background: var(--esc-soft); color: var(--esc) } .pill.block { background: var(--block-soft); color: var(--block) }
+.kv { display: flex; gap: 14px; flex-wrap: wrap; font: 13px/1.4 var(--mono); color: var(--muted) }
+.kv b { color: var(--ink); font-weight: 500 }
+.decision { font-size: 14px; margin: 0 }
+.tags { display: flex; flex-wrap: wrap; gap: 6px }
+.tag-r { font: 500 12px/1 var(--mono); padding: 5px 7px; border-radius: 4px; background: var(--accent-soft); color: var(--accent) }
+.tag-f { font: 500 12px/1 var(--mono); padding: 5px 7px; border-radius: 4px; border: 1px dashed var(--line); color: var(--muted) }
+.surfaces { display: grid; gap: 6px; font: 13px/1.45 var(--mono) }
+.surfaces div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px }
+.surfaces span:first-child { color: var(--muted) }
+.surfaces code { overflow-wrap: anywhere; background: var(--bg); padding: 2px 6px; border-radius: 4px }
+ol.ladder { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 13px }
+ol.ladder li { display: grid; grid-template-columns: 30px 150px minmax(0, 1fr); gap: 8px; padding: 6px 8px; border-radius: 6px; align-items: baseline }
+ol.ladder li.ran { background: var(--accent-soft) }
+ol.ladder .lv { font: 500 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums }
+ol.ladder .nm { font-weight: 600 }
+ol.ladder li:not(.ran) .nm { color: var(--muted); font-weight: 500 }
+ol.ladder .why { color: var(--muted); overflow-wrap: anywhere }
+@media (max-width: 520px) { ol.ladder li { grid-template-columns: 26px minmax(0, 1fr) } ol.ladder .why { grid-column: 2 } }
+.meters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
+@media (max-width: 520px) { .meters { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.meter { border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 2px }
+.meter .n { font: 700 24px/1.1 var(--display); font-variant-numeric: tabular-nums }
+.meter .l { font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+.meter.big .n { color: var(--accent) }
+.bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--bg) }
+.bar i { display: block; height: 100% } .bar .a { background: var(--allow) } .bar .e { background: var(--esc) } .bar .b { background: var(--block) }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+button.main { font: 600 14px/1 var(--body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--panel); cursor: pointer }
+button.ghost { font: 500 14px/1 var(--body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer }
+select { font: 14px var(--body); padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink) }
+.feed { height: 360px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 6px; display: flex; flex-direction: column; gap: 2px; font-size: 13px }
+.row { display: grid; grid-template-columns: 66px 74px minmax(0, 1fr); gap: 8px; padding: 4px 6px; border-radius: 4px; align-items: baseline }
+.row .v { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em }
+.row.allow .v { color: var(--allow) } .row.escalate { background: var(--esc-soft) } .row.escalate .v { color: var(--esc) } .row.block { background: var(--block-soft) } .row.block .v { color: var(--block) }
+.row .u { color: var(--muted); font: 12px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.row .t { overflow-wrap: anywhere }
+.row .why { grid-column: 3; color: var(--muted); font: 11px var(--mono) }
+.note { color: var(--muted); font-size: 12.5px; margin: 0 }
+footer { color: var(--muted); font-size: 13px }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>cast <span class="tag">tier-0</span> moderation</h1>
+    <p class="lede">The real cast engine, running in your browser. It decides the obvious chat messages in microseconds and hands only the ambiguous ones to an AI. Type a message, or run a simulated live stream through it.</p>
+    <div class="strip" id="strip"><span>engine <b id="fp">loading</b></span></div>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="t1">
+      <h2 id="t1">Message tester</h2>
+      <p class="hint">Every check is traced: which steps of the cost ladder ran, which were skipped, and why.</p>
+      <div>
+        <label class="small" for="msg">Message</label>
+        <textarea id="msg" spellcheck="false">FR33 f.o.l.l.o.w.e.r.s at my channel</textarea>
+      </div>
+      <div class="chips" id="samples" aria-label="Sample messages"></div>
+      <div class="verdict">
+        <span class="pill allow" id="pill">allow</span>
+        <div class="kv"><span>score <b id="score">0</b></span><span>time <b id="time">-</b></span><span>route <b id="route">-</b></span></div>
+      </div>
+      <p class="decision" id="decision"></p>
+      <div class="tags" id="reasons"></div>
+      <div class="tags" id="features"></div>
+      <div class="surfaces">
+        <div><span>normalized</span><code id="norm"></code></div>
+        <div><span>compact</span><code id="comp"></code></div>
+      </div>
+      <div>
+        <label class="small">Cost ladder</label>
+        <ol class="ladder" id="ladder"></ol>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="t2">
+      <h2 id="t2">Live stream</h2>
+      <p class="hint">A simulated 10-minute stream: regular viewers, hype waves, a friendly raid, a giveaway, flooders, repeaters, a bot raid, and 3% planted violations.</p>
+      <div class="controls">
+        <button class="main" id="play" type="button">Play stream</button>
+        <button class="ghost" id="burst" type="button">Run all at full speed</button>
+        <label class="small" for="speed">speed</label>
+        <select id="speed"><option value="1">1x</option><option value="10" selected>10x</option><option value="60">60x</option></select>
+      </div>
+      <div class="meters">
+        <div class="meter big"><span class="n" id="m-decided">0%</span><span class="l">decided without AI</span></div>
+        <div class="meter"><span class="n" id="m-ai">0</span><span class="l">sent to AI</span></div>
+        <div class="meter"><span class="n" id="m-total">0</span><span class="l">messages</span></div>
+        <div class="meter"><span class="n" id="m-us">-</span><span class="l">µs per message</span></div>
+      </div>
+      <div class="bar" aria-hidden="true"><i class="a" id="b-a" style="width:0"></i><i class="e" id="b-e" style="width:0"></i><i class="b" id="b-b" style="width:0"></i></div>
+      <div class="kv"><span>allow <b id="c-a">0</b></span><span>escalate <b id="c-e">0</b></span><span>block <b id="c-b">0</b></span><span>AI calls avoided <b id="c-x">-</b></span></div>
+      <div class="feed" id="feed" aria-live="off"></div>
+      <p class="note">Abuse terms are placeholders (placeholderbadword, fakeslurone). Timings are measured in this tab with performance.now, so they include browser overhead; the repo's benchmarks measure the engine alone.</p>
+    </section>
+  </div>
+  <footer>Deterministic: the same messages in the same order always give the same verdicts. Zero dependencies, about 190 KB including the frozen Unicode tables.</footer>
+</div>
+
+<script>
+// Minimal AMD loader for the TypeScript --outFile bundle below.
+const __defs = {};
+function define(id, deps, f) { __defs[id] = { deps, f, exports: null }; }
+function __req(id) {
+  const d = __defs[id];
+  if (d.exports) return d.exports;
+  const exports = (d.exports = {});
+  d.f(...d.deps.map((x) => (x === "require" ? __req : x === "exports" ? exports : __req(x))));
+  return exports;
+}
+/*__CAST_BUNDLE__*/
+const castLib = __req("src/browser");
+</script>
+<script>
+(() => {
+  const { Cast, defaultRules, simulateStream } = castLib;
+  const $ = (id) => document.getElementById(id);
+  const tester = new Cast({ rules: defaultRules });
+  $("fp").textContent = tester.fingerprint.split("/")[0] + " · " + defaultRules.length + " rules";
+
+  const SAMPLES = [
+    ["clean", "gg that clutch was insane"],
+    ["leet + dots", "FR33 f.o.l.l.o.w.e.r.s at my channel"],
+    ["spaced", "p l a c e h o l d e r b a d w o r d"],
+    ["lookalike", "you plаcеholdеrbаdword"],
+    ["fullwidth", "ｐｌａｃｅｈｏｌｄｅｒｂａｄｗｏｒｄ"],
+    ["invisible", "placeholder​bad⁠word"],
+    ["mixed script", "log in to pαypal now"],
+    ["styled", "𝐟𝐫𝐞𝐞 𝐬𝐭𝐮𝐟𝐟 𝐡𝐞𝐫𝐞"],
+    ["zalgo", "z̷̢͎a̵̡l̴̢g̸̡o̶̢ is here"],
+    ["context", "never send btc to strangers"],
+    ["bad link", "free nitro https://gift.free-nitro.example/claim"],
+    ["lookalike link", "claim at spam-dоmain.example"],
+    ["not a word", "free subscription box arrived"],
+  ];
+  for (const [label, text] of SAMPLES) {
+    const b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.textContent = label;
+    b.addEventListener("click", () => { $("msg").value = text; run(); });
+    $("samples").append(b);
+  }
+
+  function tags(el, list, cls) {
+    el.replaceChildren(...list.map((t) => { const s = document.createElement("span"); s.className = cls; s.textContent = t; return s; }));
+  }
+  function run() {
+    const text = $("msg").value;
+    const t0 = performance.now();
+    let n = 0, r;
+    // Repeat a few hundred times for a stable per-call time (explain() itself is slower; time check()).
+    do { r = tester.verdictOf({ text }); n++; } while (performance.now() - t0 < 4 && n < 2000);
+    const us = ((performance.now() - t0) * 1000) / n;
+    const e = tester.explain({ text });
+    const pill = $("pill");
+    pill.className = "pill " + e.verdict; pill.textContent = e.verdict;
+    $("score").textContent = e.score;
+    $("time").textContent = us < 1 ? us.toFixed(2) + " µs" : us.toFixed(1) + " µs";
+    $("route").textContent = e.route;
+    $("decision").textContent = e.decision;
+    tags($("reasons"), e.reasons, "tag-r");
+    tags($("features"), e.featureNames, "tag-f");
+    $("norm").textContent = JSON.stringify(e.surfaces.normalized);
+    $("comp").textContent = JSON.stringify(e.surfaces.compact);
+    $("ladder").replaceChildren(...e.ladder.map((s) => {
+      const li = document.createElement("li");
+      if (s.ran) li.className = "ran";
+      li.innerHTML = '<span class="lv"></span><span class="nm"></span><span class="why"></span>';
+      li.children[0].textContent = "L" + s.level; li.children[1].textContent = s.name; li.children[2].textContent = s.why;
+      return li;
+    }));
+  }
+  $("msg").addEventListener("input", run);
+  run();
+
+  // ---------------- live stream ----------------
+  const BAD = SAMPLES.filter(([l]) => !["clean", "context", "not a word"].includes(l)).map(([, t]) => t);
+  const stream = simulateStream(7).map((m, i) => (!m.event && (i * 2654435761) % 100 < 3 ? { ...m, text: BAD[i % BAD.length] } : m));
+  let live, idx, counts, castMs, playing = false, raf = 0, simClock = 0, wall = 0;
+  function reset() {
+    live = new Cast({ rules: defaultRules }); idx = 0; counts = { allow: 0, escalate: 0, block: 0 }; castMs = 0;
+    simClock = stream[0].timestamp; $("feed").replaceChildren(); paint();
+  }
+  function paint() {
+    const total = counts.allow + counts.escalate + counts.block;
+    const pct = (x) => (total ? (100 * x) / total : 0);
+    $("m-decided").textContent = total ? (100 - pct(counts.escalate)).toFixed(1) + "%" : "0%";
+    $("m-ai").textContent = counts.escalate.toLocaleString();
+    $("m-total").textContent = total.toLocaleString();
+    $("m-us").textContent = total ? ((castMs * 1000) / total).toFixed(2) : "-";
+    $("c-a").textContent = counts.allow.toLocaleString(); $("c-e").textContent = counts.escalate.toLocaleString(); $("c-b").textContent = counts.block.toLocaleString();
+    $("c-x").textContent = counts.escalate ? (total / counts.escalate).toFixed(0) + "x" : "-";
+    $("b-a").style.width = pct(counts.allow) + "%"; $("b-e").style.width = pct(counts.escalate) + "%"; $("b-b").style.width = pct(counts.block) + "%";
+  }
+  function feedRow(m, r) {
+    const feed = $("feed");
+    const row = document.createElement("div");
+    row.className = "row " + r.verdict;
+    row.innerHTML = '<span class="v"></span><span class="u"></span><span class="t"></span>';
+    row.children[0].textContent = r.verdict; row.children[1].textContent = m.userId || ""; row.children[2].textContent = m.text;
+    if (r.verdict !== "allow" && r.reasons.length) { const w = document.createElement("span"); w.className = "why"; w.textContent = r.reasons.join(", "); row.append(w); }
+    feed.append(row);
+    while (feed.childElementCount > 160) feed.firstElementChild.remove();
+    feed.scrollTop = feed.scrollHeight;
+  }
+  function step(upTo, show) {
+    while (idx < stream.length && stream[idx].timestamp <= upTo) {
+      const m = stream[idx++];
+      if (m.event === "raid") { live.noteRaid(m.channelId, m.timestamp); continue; }
+      const t0 = performance.now();
+      const r = live.check(m);
+      castMs += performance.now() - t0;
+      counts[r.verdict]++;
+      if (show) feedRow(m, r);
+    }
+  }
+  function frame(now) {
+    if (!playing) return;
+    const dt = Math.min(100, now - wall); wall = now;
+    simClock += dt * Number($("speed").value);
+    step(simClock, true); paint();
+    if (idx >= stream.length) { playing = false; $("play").textContent = "Replay stream"; return; }
+    raf = requestAnimationFrame(frame);
+  }
+  $("play").addEventListener("click", () => {
+    if (playing) { playing = false; cancelAnimationFrame(raf); $("play").textContent = "Resume stream"; return; }
+    if (idx >= stream.length) reset();
+    playing = true; wall = performance.now(); $("play").textContent = "Pause stream"; raf = requestAnimationFrame(frame);
+  });
+  $("burst").addEventListener("click", () => {
+    playing = false; cancelAnimationFrame(raf); reset();
+    step(Infinity, false); paint();
+    // show the most recent non-allow decisions as a sample of what got stopped
+    const tail = new Cast({ rules: defaultRules });
+    const shown = [];
+    for (const m of stream) { if (m.event === "raid") { tail.noteRaid(m.channelId, m.timestamp); continue; } const r = tail.check(m); if (r.verdict !== "allow") shown.push([m, r]); }
+    for (const [m, r] of shown.slice(-120)) feedRow(m, r);
+    $("play").textContent = "Replay stream";
+  });
+  reset();
+  // Open in a working state: play the first stretch of the stream immediately.
+  step(stream[0].timestamp + 45_000, true); paint();
+})();
+</script>
