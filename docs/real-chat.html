@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cast Real Chat Replay</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--mut:#62605a;--line:#e3e0d8;--card:#fff;--acc:#2f5d8a;--ok:#2d7a46;--warn:#9a6a10;--bad:#a33a2a;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ebe9e4;--mut:#a29f97;--line:#33322f;--card:#1f1f1d;--acc:#7fb0e0;--ok:#6cc48a;--warn:#e0b55a;--bad:#e88070;--code:#2a2a27}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ebe9e4;--mut:#a29f97;--line:#33322f;--card:#1f1f1d;--acc:#7fb0e0;--ok:#6cc48a;--warn:#e0b55a;--bad:#e88070;--code:#2a2a27}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.9rem;margin:0 0 4px}h2{margin:38px 0 10px;font-size:1.3rem;border-bottom:1px solid var(--line);padding-bottom:6px}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-size:1.7rem;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:.88rem}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(--code);border-radius:5px}
+code{padding:1px 5px}pre{padding:12px;overflow-x:auto}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.03em}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+ul{padding-left:22px}li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Cast on real chat: first replay</h1>
+<p class="sub">Status report · Oct 26, 2026 · 805,156 real YouTube live-chat messages · default rules, content checks only · i9-13900K, Node 22</p>
+
+<div class="card">
+<b>Short answer.</b> On 402,578 real, normal YouTube live-chat messages cast <b>blocked nothing</b> and settled 99.63% on its own without any AI. The 0.37% it escalated were almost all harmless. They showed one real tuning bug: Japanese chat writes letters and numbers in fullwidth, and cast mistakes that for disguised "styled" letters. Cast caught only <b>0.83%</b> of the messages moderators removed. That is expected for now, because the default word lists are placeholders and this dataset has no user IDs, so the flood and repeat checks can't run. This replay measures false alarms and speed on real text. It does not yet measure how much abuse cast catches.
+</div>
+
+<div class="kpis">
+<div class="kpi"><b class="ok">0</b><span>normal real messages blocked (of 402,578)</span></div>
+<div class="kpi"><b class="ok">99.63%</b><span>normal chat decided without AI</span></div>
+<div class="kpi"><b class="warn">0.83%</b><span>moderator-removed messages flagged (all escalate)</span></div>
+<div class="kpi"><b>2.0–3.6M/s</b><span>msgs/s on real text, one core, no cache</span></div>
+</div>
+
+<h2>1. The data</h2>
+<div class="card">
+<ul>
+<li><b>Source:</b> the <b>Sensai</b> dataset (<code>huggingface.co/datasets/holodata/sensai</code>). It is real YouTube live chat from VTuber streams (Hololive, Nijisanji and others), released as public domain under the ODC PDDL licence.</li>
+<li><b>Files</b> (February 2021):
+  <ul>
+  <li><code>chats_flagged_2021-02.parquet</code> (5.0 MB, 402,578 messages moderators removed)</li>
+  <li><code>chats_nonflag_2021-02.parquet</code> (6.4 MB, 402,578 randomly sampled normal messages)</li>
+  </ul></li>
+<li><b>Where they live:</b> <code><data-dir>/</code>, outside the repo, so they are never committed or shipped. A parquet reader was installed there too: <code>hyparquet</code> 1.31.5.</li>
+<li><b>Labels:</b> "deleted" means a moderator deleted that one message. "Hidden" means its author was banned or hidden, so every message from that person is hidden, including harmless ones. The file has only the text and the label: no user, channel or time. So cast ran its content checks only (<code>rate: false, repeat: false</code>).</li>
+<li><b>Language:</b> mostly Japanese, plus English, Indonesian and other languages. That made it a good test of whether cast stays calm on non-English chat.</li>
+</ul>
+</div>
+
+<h2>2. Results</h2>
+<div class="tbl"><table>
+<tr><th>Set</th><th>Messages</th><th>Allow</th><th>Escalate (→ AI)</th><th>Block</th><th>Avg length</th></tr>
+<tr><td>Normal chat</td><td class="n">402,578</td><td class="n">401,084 (99.63%)</td><td class="n">1,494 (0.37%)</td><td class="n ok">0</td><td class="n">9.8 chars</td></tr>
+<tr><td>Removed: deleted by a moderator</td><td class="n">27,837</td><td class="n">27,117</td><td class="n">720 (2.59%)</td><td class="n">0</td><td class="n" rowspan="2">27.4 chars</td></tr>
+<tr><td>Removed: author banned or hidden</td><td class="n">374,741</td><td class="n">372,132</td><td class="n">2,609 (0.70%)</td><td class="n">0</td></tr>
+</table></div>
+<p>Messages moderators deleted one by one were escalated <b>7× more often</b> than normal chat (2.59% vs 0.37%). The shape checks do separate them a little, but nowhere near enough to count as catching abuse.</p>
+
+<h2>3. Why it escalated normal chat (the 0.37%)</h2>
+<div class="tbl"><table>
+<tr><th>Reason</th><th>Count</th><th>Real examples</th><th>Verdict on cast</th></tr>
+<tr><td><code>shape.styled</code></td><td class="n">1,107</td><td>ｗｗｗｗ · ＣＭ入ったｗ · ２ｐｃつよ · ８８８８８８ · 今日も。。。</td><td class="bad"><b>Bug.</b> Japanese keyboards type fullwidth letters and digits normally. ｗｗｗ is "lol" and ８８８ is clapping. Cast treats them as fancy disguised letters.</td></tr>
+<tr><td><code>shape.char_flood</code> + <code>caps</code></td><td class="n">352 / 327</td><td>NOOOOOOOOOOOO · WHYYYYYYYYYY · LET'S GOOOOOOOO</td><td class="warn">Hype, not abuse. Escalating it is safe but wastes AI calls. A long run of the same letter alone shouldn't be enough to escalate.</td></tr>
+<tr><td><code>shape.mixed_script</code></td><td class="n">58</td><td>(ФωФ) · Σｄ(ﾟ∀ﾟ) · VΔLZ (a band name)</td><td class="warn">Kaomoji (Japanese text faces) borrow Greek and Cyrillic letters. It's a small number, but the check could skip short runs inside brackets.</td></tr>
+<tr><td><code>shape.zalgo</code></td><td class="n">4</td><td>Kaomoji with stacked marks</td><td>Fine.</td></tr>
+</table></div>
+
+<h2>4. Why it caught so little of the removed chat</h2>
+<ul>
+<li><b>Placeholder rules.</b> The default rules contain made-up words only, never real slurs or insults, by design. With a real word list this number will move a lot.</li>
+<li><b>No behaviour data.</b> Banned users often repeat the same line many times, for example one fan message eight times in a row. With user IDs, cast's repeat and flood checks would catch those. This file doesn't have user IDs.</li>
+<li><b>Many removals are about context.</b> Removed messages include off-topic comments, other languages, backseating and messages from banned users that were themselves harmless. A tier-0 filter shouldn't try to decide those: that is the AI's job, or the moderator's.</li>
+</ul>
+
+<h2>5. Speed on real text</h2>
+<div class="card">
+<p>Measured in a second pass with cache off, using <code>verdictOf()</code>, single thread, after 20,000 warm-up messages:</p>
+<ul>
+<li><b>3,640,008 msgs/s</b> on the normal set (short messages, mostly Japanese)</li>
+<li><b>2,054,902 msgs/s</b> on the removed set (longer messages, more caps and styled text)</li>
+</ul>
+<p>This is in line with the synthetic benchmark's 2.2M/s for clean chat with cache off. Real non-English text doesn't slow cast down.</p>
+</div>
+
+<h2>6. What to do next</h2>
+<ol>
+<li><b>Fix the fullwidth bug</b> (small). If a message contains Japanese, Chinese or Korean characters, stop counting its fullwidth letters and digits as styled, and don't count <code>。</code>. That should remove about three quarters of the false escalations on normal chat.</li>
+<li><b>Calm the hype check</b> (small). A long run of one letter alone should be logged, not escalated, unless it combines with another signal.</li>
+<li><b>Get labelled data with user IDs</b> to test the behaviour checks on real traffic. It needs a dataset with user IDs.</li>
+<li><b>A real word list</b> is what would actually raise the catch rate on removed messages. Each operator brings their own list.</li>
+</ol>
+
+<h2>7. Reproduce</h2>
+<pre>cd <data-dir>/pq
+node convert.mjs ..\sensai\chats_flagged_2021-02.parquet ..\sensai\flagged.jsonl flagged
+node convert.mjs ..\sensai\chats_nonflag_2021-02.parquet ..\sensai\nonflag.jsonl allow
+node analyze.mjs ..\sensai\flagged.jsonl ..\sensai\nonflag.jsonl ..\sensai\result.json</pre>
+<p class="sub">Raw results, including up to 400 example messages per verdict: <code><data-dir>/sensai\result.json</code>.</p>
+</main>
+</body>
+</html>
