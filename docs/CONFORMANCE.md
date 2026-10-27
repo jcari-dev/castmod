@@ -68,6 +68,12 @@ The conclusion: structural patterns generalise, while free-text personal details
 
 To rerun it, add `--set heldout` or `--set heldout2`. Don't tune on the held-out cases. If they get used for tuning, a new held-out set is needed.
 
+**Held-out set 3** (pre-registered as H16; `reports/conformance-heldout3.md`). It was written blind, without access to cast's rules, and run on main with the broad kids cues:
+- **PII:** 80.0% [62.7, 90.5] flagged in the kids tiers. 8 of 10 phone and email cases blocked, the rest escalated.
+- **Counter-speech:** 0 of 10 blocked (all escalated).
+- **Look-alikes:** 5 of 12 escalated, none blocked.
+- **Misses:** non-English disclosures, abbreviated school names, and a handle given without a platform word.
+
 **Expected verdicts and the project's rule.** Cast follows "when in doubt, escalate": a word-list rule may block only if the operator marked that list unambiguous ([POLICY.md](POLICY.md)). Most list-backed categories therefore expect `flag` (escalate or block) even in the kids tiers. Hard blocks are expected only for the floor: slurs from a list marked unambiguous, grooming phrases, illegal content and blocked links.
 
 ## 2. What a case looks like

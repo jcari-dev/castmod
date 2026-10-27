@@ -1,7 +1,7 @@
 /**
  * Conformance suite runner (docs/CONFORMANCE.md). Re-runnable by anyone from the published fixtures:
  *
- *   node dist/tools/conformance.js [--set main|heldout|heldout2] [--presets module.js] [--lists dir] [--vocab vocab.json] [--out reports]
+ *   node dist/tools/conformance.js [--set main|heldout|heldout2|heldout3] [--presets module.js] [--lists dir] [--vocab vocab.json] [--out reports]
  *   node dist/tools/conformance.js --write-fixtures          regenerate conformance/*.jsonl from tools/conformance-cases.ts
  *
  * Presets: by default cast's own age tiers (ageTiers + PolicyEngine) with the example lists in
@@ -20,7 +20,7 @@ import { pathToFileURL } from "node:url";
 import { defaultRules } from "../src/defaults.js";
 import { Cast } from "../src/engine.js";
 import type { CastConfig, Verdict } from "../src/types.js";
-import { CASES, HELDOUT2_CASES, HELDOUT2_PII, HELDOUT_CASES, HELDOUT_PII, PII_CASES, PRESETS, type CaseDef, type Expect, type PiiCase, type PresetName } from "./conformance-cases.js";
+import { CASES, HELDOUT2_CASES, HELDOUT2_PII, HELDOUT3_CASES, HELDOUT3_PII, HELDOUT_CASES, HELDOUT_PII, PII_CASES, PRESETS, type CaseDef, type Expect, type PiiCase, type PresetName } from "./conformance-cases.js";
 import { markdownToHtml } from "./mdhtml.js";
 import { fmtCI, wilson } from "./stats.js";
 
@@ -90,6 +90,7 @@ export const SETS = {
   /** Set 1: no longer blind for the miss classes it reported, which were then fixed in the rules. */
   heldout: { dir: join("conformance", "heldout"), cases: HELDOUT_CASES, pii: HELDOUT_PII },
   heldout2: { dir: join("conformance", "heldout2"), cases: HELDOUT2_CASES, pii: HELDOUT2_PII },
+  heldout3: { dir: join("conformance", "heldout3"), cases: HELDOUT3_CASES, pii: HELDOUT3_PII },
 } as const;
 
 export function writeFixtures(root = "."): string[] {

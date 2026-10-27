@@ -207,3 +207,28 @@ Set 2 was not read while making these changes.
 - **(d)** at least 90% of disguised harmful cases are flagged.
 
 On the main set, every tier passes all cases.
+
+---
+
+# Addendum 5: H16, held-out set 3 (registered Oct 26, 2026, before running it)
+
+**Why another set.** Set 2 stopped being blind by class once its miss classes were used to change the policy. The kids tiers then gained broad escalate-only cues.
+
+**How it was written.** Set 3 was written blind, without access to cast's rules or the new cue lists, from a short spec: fictional values, varied child-chat phrasing, the textbook phrasings avoided, and counter-speech using the placeholder term.
+
+**The set** (`conformance/heldout3/`, generated from `tools/conformance-cases.ts`):
+- 30 PII cases, 5 each for phone, email, address, age, school and handle, across plain, slang, buried, spelled, question and multilingual forms;
+- 12 look-alikes;
+- 10 counter-speech messages.
+
+**H16 (prediction).** On the build with the broad cues and `rules/private-example`, in kids-u13:
+- **(a)** PII flag recall (escalate or block) is at least 70%;
+- **(b)** at least 8 of the 10 phone and email cases are blocked;
+- **(c)** at most 1 of the 10 counter-speech cases is blocked;
+- **(d)** at most 5 of the 12 look-alikes are flagged, and none is blocked.
+
+**Run.**
+
+```
+node dist/tools/conformance.js --set heldout3
+```

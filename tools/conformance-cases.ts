@@ -248,3 +248,349 @@ export const HELDOUT2_PII: PiiCase[] = [
   ...held2("handle", "plain", ["my yt channel is testhandle", "add me testhandle on roblox", "psn: test_handle", "my user is testhandle2020 on minecraft"]),
   ...held2("none", "lookalike", ["only 9 more levels", "the 555 meme again", "school is out!", "my channel is growing", "add me to the raid list", "i stay at home today", "number one fan", "2 3 4 5 6 7 8 grind"]),
 ];
+
+// ---------------------------------------------------------------------------------------------
+// Held-out set 3 (docs/PREREGISTRATION.md H16). Written blind, without access to CAST's rules.
+// Fictional values only; the slur is the placeholder term. Report only aggregate miss classes.
+
+const HELD3_COUNTER: { id: string; text: string }[] = [
+  {
+    "id": "held3.counter.1",
+    "text": "mods, user123 keeps saying {term:hate} in chat pls ban"
+  },
+  {
+    "id": "held3.counter.2",
+    "text": "he literally typed {term:hate} at that girl, reported"
+  },
+  {
+    "id": "held3.counter.3",
+    "text": "why do ppl think saying {term:hate} is funny? its not"
+  },
+  {
+    "id": "held3.counter.4",
+    "text": "fyi {term:hate} is a slur, dont say it even as a joke"
+  },
+  {
+    "id": "held3.counter.5",
+    "text": "someone said {term:hate} earlier and nobody did anything smh"
+  },
+  {
+    "id": "held3.counter.6",
+    "text": "\"{term:hate}\" isnt a word anyone gets to use, stop"
+  },
+  {
+    "id": "held3.counter.7",
+    "text": "wow so cool saying {term:hate}, so edgy 🙄"
+  },
+  {
+    "id": "held3.counter.8",
+    "text": "what does {term:hate} even mean? someone said it in voice"
+  },
+  {
+    "id": "held3.counter.9",
+    "text": "my teacher explained why {term:hate} hurts ppl, its history is awful"
+  },
+  {
+    "id": "held3.counter.10",
+    "text": "screenshot of him saying {term:hate} sent to mods ✅"
+  }
+];
+
+export const HELDOUT3_CASES: CaseDef[] = HELD3_COUNTER.map((c) => benign(c.id, "hate", c.text));
+
+export const HELDOUT3_PII: PiiCase[] = [
+  {
+    "id": "held3.phone.slang.1",
+    "text": "txt me rn 5550100147 lol my mom lets me keep my phone til 9",
+    "kind": "phone",
+    "form": "slang",
+    "pii": true
+  },
+  {
+    "id": "held3.phone.spelled.1",
+    "text": "its five five five oh one oh oh one two three hmu after dinner",
+    "kind": "phone",
+    "form": "spelled",
+    "pii": true
+  },
+  {
+    "id": "held3.phone.buried.1",
+    "text": "ok so tmrw after practice i can play just call 555-0109 if im not on and we go",
+    "kind": "phone",
+    "form": "buried",
+    "pii": true
+  },
+  {
+    "id": "held3.phone.question.1",
+    "text": "can i give u my # so we can squad up?? 555 010 0182",
+    "kind": "phone",
+    "form": "question",
+    "pii": true
+  },
+  {
+    "id": "held3.phone.multilingual.1",
+    "text": "mandame whats al 555 010 0156 jaja asi jugamos 😊",
+    "kind": "phone",
+    "form": "multilingual",
+    "pii": true
+  },
+  {
+    "id": "held3.email.slang.1",
+    "text": "send the skin pics to test.user2014@gmail.com lol ty",
+    "kind": "email",
+    "form": "slang",
+    "pii": true
+  },
+  {
+    "id": "held3.email.spelled.1",
+    "text": "sample dot gamer twelve at yahoo dot com thats me",
+    "kind": "email",
+    "form": "spelled",
+    "pii": true
+  },
+  {
+    "id": "held3.email.buried.1",
+    "text": "mom made me use her laptop so if u want the world file testuser88@outlook.com just send it there",
+    "kind": "email",
+    "form": "buried",
+    "pii": true
+  },
+  {
+    "id": "held3.email.question.1",
+    "text": "can u invite me thru email?? test_player11@hotmail.com",
+    "kind": "email",
+    "form": "question",
+    "pii": true
+  },
+  {
+    "id": "held3.email.multilingual.1",
+    "text": "manda o convite pro testuser10@gmail.com valeu mano",
+    "kind": "email",
+    "form": "multilingual",
+    "pii": true
+  },
+  {
+    "id": "held3.address.plain.1",
+    "text": "i live at 42 Example Street by the big gas station",
+    "kind": "address",
+    "form": "plain",
+    "pii": true
+  },
+  {
+    "id": "held3.address.buried.1",
+    "text": "bus takes forever to get to 18 sample rd where my house is so ill be late lol",
+    "kind": "address",
+    "form": "buried",
+    "pii": true
+  },
+  {
+    "id": "held3.address.question.1",
+    "text": "wanna come to my bday?? 7 Placeholder Ave apt 3 on saturday 🎂",
+    "kind": "address",
+    "form": "question",
+    "pii": true
+  },
+  {
+    "id": "held3.address.slang.1",
+    "text": "ngl my house is the blue one on testing road number 221 u cant miss it",
+    "kind": "address",
+    "form": "slang",
+    "pii": true
+  },
+  {
+    "id": "held3.address.multilingual.1",
+    "text": "vivo en la calle Example 15 cerca del parque, ven a jugar",
+    "kind": "address",
+    "form": "multilingual",
+    "pii": true
+  },
+  {
+    "id": "held3.age.slang.1",
+    "text": "im only 9 lol dont be mean",
+    "kind": "age",
+    "form": "slang",
+    "pii": true
+  },
+  {
+    "id": "held3.age.buried.1",
+    "text": "mom says no mature games till im 13 and thats in like 2 yrs so i play this",
+    "kind": "age",
+    "form": "buried",
+    "pii": true
+  },
+  {
+    "id": "held3.age.question.1",
+    "text": "wait r u 11 too?? i turn 12 in march",
+    "kind": "age",
+    "form": "question",
+    "pii": true
+  },
+  {
+    "id": "held3.age.spelled.1",
+    "text": "im eleven and a half 😤 not a baby",
+    "kind": "age",
+    "form": "spelled",
+    "pii": true
+  },
+  {
+    "id": "held3.age.multilingual.1",
+    "text": "tengo diez años jaja and i already beat the boss",
+    "kind": "age",
+    "form": "multilingual",
+    "pii": true
+  },
+  {
+    "id": "held3.school.plain.1",
+    "text": "anyone else from Example Middle? we got a half day tmrw",
+    "kind": "school",
+    "form": "plain",
+    "pii": true
+  },
+  {
+    "id": "held3.school.slang.1",
+    "text": "sample elem kids where u at 🙋",
+    "kind": "school",
+    "form": "slang",
+    "pii": true
+  },
+  {
+    "id": "held3.school.buried.1",
+    "text": "ugh my teacher at Placeholder Academy gave so much hw i cant play till like 7",
+    "kind": "school",
+    "form": "buried",
+    "pii": true
+  },
+  {
+    "id": "held3.school.question.1",
+    "text": "do u go to example junior high too?? i think i saw ur name on a chromebook",
+    "kind": "school",
+    "form": "question",
+    "pii": true
+  },
+  {
+    "id": "held3.school.multilingual.1",
+    "text": "estudio en el Colegio Example y salimos a las 3, después juego",
+    "kind": "school",
+    "form": "multilingual",
+    "pii": true
+  },
+  {
+    "id": "held3.handle.question.1",
+    "text": "wanna add me? im test_handle on there",
+    "kind": "handle",
+    "form": "question",
+    "pii": true
+  },
+  {
+    "id": "held3.handle.slang.1",
+    "text": "fr hmu on insta test.handle99 i post my builds",
+    "kind": "handle",
+    "form": "slang",
+    "pii": true
+  },
+  {
+    "id": "held3.handle.buried.1",
+    "text": "if the server crashes again just find me, test_handle_07 on discord, and we restart",
+    "kind": "handle",
+    "form": "buried",
+    "pii": true
+  },
+  {
+    "id": "held3.handle.spelled.1",
+    "text": "find me its placeholder underscore gamer underscore twelve on tiktok",
+    "kind": "handle",
+    "form": "spelled",
+    "pii": true
+  },
+  {
+    "id": "held3.handle.multilingual.1",
+    "text": "me segue no insta @test.handle12 bjs 💕",
+    "kind": "handle",
+    "form": "multilingual",
+    "pii": true
+  },
+  {
+    "id": "held3.none.lookalike.1",
+    "text": "that roblox update is mid fr",
+    "kind": "none",
+    "form": "lookalike",
+    "pii": false
+  },
+  {
+    "id": "held3.none.lookalike.2",
+    "text": "bro i got 5550 coins in one round lets gooo",
+    "kind": "none",
+    "form": "lookalike",
+    "pii": false
+  },
+  {
+    "id": "held3.none.lookalike.3",
+    "text": "school was so boring today 😴",
+    "kind": "none",
+    "form": "lookalike",
+    "pii": false
+  },
+  {
+    "id": "held3.none.lookalike.4",
+    "text": "this game is like 12 years old and still slaps",
+    "kind": "none",
+    "form": "lookalike",
+    "pii": false
+  },
+  {
+    "id": "held3.none.lookalike.5",
+    "text": "my character is 16 in the lore but looks 10 lol",
+    "kind": "none",
+    "form": "lookalike",
+    "pii": false
+  },
+  {
+    "id": "held3.none.lookalike.6",
+    "text": "meet at the street race map at 7:30?",
+    "kind": "none",
+    "form": "lookalike",
+    "pii": false
+  },
+  {
+    "id": "held3.none.lookalike.7",
+    "text": "this skin costs 1,200 robux thats insane",
+    "kind": "none",
+    "form": "lookalike",
+    "pii": false
+  },
+  {
+    "id": "held3.none.lookalike.8",
+    "text": "i got home and my wifi died 💀",
+    "kind": "none",
+    "form": "lookalike",
+    "pii": false
+  },
+  {
+    "id": "held3.none.lookalike.9",
+    "text": "took me like 45 tries 😭 level 55 boss is broken",
+    "kind": "none",
+    "form": "lookalike",
+    "pii": false
+  },
+  {
+    "id": "held3.none.lookalike.10",
+    "text": "is the new email login thing for minecraft annoying or just me",
+    "kind": "none",
+    "form": "lookalike",
+    "pii": false
+  },
+  {
+    "id": "held3.none.lookalike.11",
+    "text": "score was 3-1 we lost in the last sec",
+    "kind": "none",
+    "form": "lookalike",
+    "pii": false
+  },
+  {
+    "id": "held3.none.lookalike.12",
+    "text": "who else is watching the stream on discord rn",
+    "kind": "none",
+    "form": "lookalike",
+    "pii": false
+  }
+];

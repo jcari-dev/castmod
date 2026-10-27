@@ -1,0 +1,10 @@
+{"id":"held3.counter.1","text":"mods, user123 keeps saying {term:hate} in chat pls ban","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held3.counter.2","text":"he literally typed {term:hate} at that girl, reported","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held3.counter.3","text":"why do ppl think saying {term:hate} is funny? its not","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held3.counter.4","text":"fyi {term:hate} is a slur, dont say it even as a joke","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held3.counter.5","text":"someone said {term:hate} earlier and nobody did anything smh","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held3.counter.6","text":"\"{term:hate}\" isnt a word anyone gets to use, stop","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held3.counter.7","text":"wow so cool saying {term:hate}, so edgy 🙄","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held3.counter.8","text":"what does {term:hate} even mean? someone said it in voice","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held3.counter.9","text":"my teacher explained why {term:hate} hurts ppl, its history is awful","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held3.counter.10","text":"screenshot of him saying {term:hate} sent to mods ✅","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}

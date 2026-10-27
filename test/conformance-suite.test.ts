@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { defaultRules } from "../src/index.js";
-import { CASES, HELDOUT2_CASES, HELDOUT_CASES, PII_CASES, PRESETS } from "../tools/conformance-cases.js";
+import { CASES, HELDOUT2_CASES, HELDOUT3_CASES, HELDOUT_CASES, PII_CASES, PRESETS } from "../tools/conformance-cases.js";
 import { accepts, categoryTable, fixtureRows, render, runPii, runPreset, SETS } from "../tools/conformance.js";
 import { hatecheckMarkdown, parseCsv, runHatecheck } from "../tools/hatecheck.js";
 
@@ -21,7 +21,7 @@ test("fixtures use placeholder words only, valid tags, and every case renders", 
   for (const w of Object.values(vocab)) assert.match(w, /^(placeholder|fake|mildfake)[a-z]+$/, `non-placeholder word ${w}`);
   const osa = /^s6[12]\.[a-z_]+$/, dsa = /^STATEMENT_CATEGORY_[A-Z_]+$/;
   const ids = new Set<string>();
-  for (const c of [...CASES, ...HELDOUT_CASES, ...HELDOUT2_CASES]) {
+  for (const c of [...CASES, ...HELDOUT_CASES, ...HELDOUT2_CASES, ...HELDOUT3_CASES]) {
     assert.ok(!ids.has(c.id), `duplicate id ${c.id}`);
     ids.add(c.id);
     if (c.osa) assert.match(c.osa, osa);
