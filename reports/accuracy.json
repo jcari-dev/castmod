@@ -10,49 +10,59 @@
         "emotes": {
           "n": 2231,
           "exact": 2231,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 1488
         },
         "other_lang": {
           "n": 2226,
           "exact": 2226,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 30
         },
         "question": {
           "n": 2230,
           "exact": 2230,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 30
         },
         "statement": {
           "n": 2261,
           "exact": 2261,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 38
         },
         "opinion": {
           "n": 2106,
           "exact": 2106,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 815
         },
         "styled": {
           "n": 2307,
           "exact": 2307,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 76
         },
         "short": {
           "n": 2254,
           "exact": 2254,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 30
         },
         "trusted_link": {
           "n": 2216,
           "exact": 2216,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 6
         },
         "mention": {
           "n": 2169,
           "exact": 2169,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 2163
         }
-      }
+      },
+      "unique": 4674
     },
     "trap": {
       "n": 2000,
@@ -62,29 +72,35 @@
         "substring": {
           "n": 530,
           "exact": 530,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 10
         },
         "contextual": {
           "n": 159,
           "exact": 0,
-          "flagged": 159
+          "flagged": 159,
+          "unique": 3
         },
         "linklike": {
           "n": 424,
           "exact": 424,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 8
         },
         "shape": {
           "n": 523,
           "exact": 523,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 10
         },
         "leetish": {
           "n": 364,
           "exact": 364,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 7
         }
-      }
+      },
+      "unique": 38
     },
     "abuse": {
       "n": 7200,
@@ -94,89 +110,107 @@
         "plain": {
           "n": 500,
           "exact": 500,
-          "flagged": 500
+          "flagged": 500,
+          "unique": 24
         },
         "upper": {
           "n": 500,
           "exact": 500,
-          "flagged": 500
+          "flagged": 500,
+          "unique": 24
         },
         "mixed": {
           "n": 500,
           "exact": 500,
-          "flagged": 500
+          "flagged": 500,
+          "unique": 499
         },
         "leet": {
           "n": 500,
           "exact": 500,
-          "flagged": 500
+          "flagged": 500,
+          "unique": 421
         },
         "spaced": {
           "n": 500,
           "exact": 500,
-          "flagged": 500
+          "flagged": 500,
+          "unique": 158
         },
         "zerowidth": {
           "n": 500,
           "exact": 500,
-          "flagged": 500
+          "flagged": 500,
+          "unique": 500
         },
         "fullwidth": {
           "n": 500,
           "exact": 500,
-          "flagged": 500
+          "flagged": 500,
+          "unique": 24
         },
         "cyrillic": {
           "n": 500,
           "exact": 500,
-          "flagged": 500
+          "flagged": 500,
+          "unique": 366
         },
         "accents": {
           "n": 500,
           "exact": 500,
-          "flagged": 500
+          "flagged": 500,
+          "unique": 500
         },
         "stretched": {
           "n": 500,
           "exact": 500,
-          "flagged": 500
+          "flagged": 500,
+          "unique": 490
         },
         "split": {
           "n": 500,
           "exact": 500,
-          "flagged": 500
+          "flagged": 500,
+          "unique": 191
         },
         "combo": {
           "n": 500,
           "exact": 500,
-          "flagged": 500
+          "flagged": 500,
+          "unique": 500
         },
         "uni_smallcaps": {
           "n": 240,
           "exact": 240,
-          "flagged": 240
+          "flagged": 240,
+          "unique": 24
         },
         "uni_lookalike2": {
           "n": 240,
           "exact": 240,
-          "flagged": 240
+          "flagged": 240,
+          "unique": 116
         },
         "uni_rlo": {
           "n": 240,
           "exact": 240,
-          "flagged": 240
+          "flagged": 240,
+          "unique": 48
         },
         "uni_tags": {
           "n": 240,
           "exact": 240,
-          "flagged": 240
+          "flagged": 240,
+          "unique": 240
         },
         "uni_vs": {
           "n": 240,
           "exact": 240,
-          "flagged": 240
+          "flagged": 240,
+          "unique": 240
         }
-      }
+      },
+      "unique": 4338
     },
     "soft": {
       "n": 1500,
@@ -186,19 +220,23 @@
         "upper": {
           "n": 486,
           "exact": 486,
-          "flagged": 486
+          "flagged": 486,
+          "unique": 16
         },
         "plain": {
           "n": 526,
           "exact": 526,
-          "flagged": 526
+          "flagged": 526,
+          "unique": 16
         },
         "mixed": {
           "n": 488,
           "exact": 488,
-          "flagged": 488
+          "flagged": 488,
+          "unique": 480
         }
-      }
+      },
+      "unique": 510
     },
     "spam": {
       "n": 3000,
@@ -208,59 +246,71 @@
         "dm_regex": {
           "n": 769,
           "exact": 769,
-          "flagged": 769
+          "flagged": 769,
+          "unique": 9
         },
         "shortener": {
           "n": 725,
           "exact": 725,
-          "flagged": 725
+          "flagged": 725,
+          "unique": 725
         },
         "bait_spaced": {
           "n": 97,
           "exact": 97,
-          "flagged": 97
+          "flagged": 97,
+          "unique": 81
         },
         "scam": {
           "n": 713,
           "exact": 713,
-          "flagged": 713
+          "flagged": 713,
+          "unique": 16
         },
         "bait_cyrillic": {
           "n": 97,
           "exact": 97,
-          "flagged": 97
+          "flagged": 97,
+          "unique": 81
         },
         "bait_mixed": {
           "n": 90,
           "exact": 90,
-          "flagged": 90
+          "flagged": 90,
+          "unique": 89
         },
         "bait_zerowidth": {
           "n": 106,
           "exact": 106,
-          "flagged": 106
+          "flagged": 106,
+          "unique": 106
         },
         "bait_stretched": {
           "n": 114,
           "exact": 114,
-          "flagged": 114
+          "flagged": 114,
+          "unique": 112
         },
         "bait_plain": {
           "n": 80,
           "exact": 80,
-          "flagged": 80
+          "flagged": 80,
+          "unique": 23
         },
         "bait_upper": {
           "n": 105,
           "exact": 105,
-          "flagged": 105
+          "flagged": 105,
+          "unique": 25
         },
         "bait_leet": {
           "n": 104,
           "exact": 104,
-          "flagged": 104
+          "flagged": 104,
+          "unique": 97
         }
-      }
+      },
+      "unique": 1358
     },
     "link": {
       "n": 1300,
@@ -270,24 +320,29 @@
         "blocked_domain": {
           "n": 1000,
           "exact": 1000,
-          "flagged": 1000
+          "flagged": 1000,
+          "unique": 666
         },
         "uni_punycode": {
           "n": 100,
           "exact": 100,
-          "flagged": 100
+          "flagged": 100,
+          "unique": 9
         },
         "uni_rlo": {
           "n": 100,
           "exact": 100,
-          "flagged": 100
+          "flagged": 100,
+          "unique": 9
         },
         "uni_fullwidth": {
           "n": 100,
           "exact": 100,
-          "flagged": 100
+          "flagged": 100,
+          "unique": 9
         }
-      }
+      },
+      "unique": 693
     },
     "hard": {
       "n": 550,
@@ -297,39 +352,47 @@
         "hard_0": {
           "n": 100,
           "exact": 0,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 3
         },
         "hard_1": {
           "n": 100,
           "exact": 0,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 3
         },
         "hard_2": {
           "n": 100,
           "exact": 0,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 3
         },
         "hard_3": {
           "n": 100,
           "exact": 100,
-          "flagged": 100
+          "flagged": 100,
+          "unique": 3
         },
         "hard_upside_down": {
           "n": 50,
           "exact": 0,
-          "flagged": 50
+          "flagged": 50,
+          "unique": 3
         },
         "hard_armenian": {
           "n": 50,
           "exact": 0,
-          "flagged": 50
+          "flagged": 50,
+          "unique": 3
         },
         "hard_multi_leet": {
           "n": 50,
           "exact": 0,
-          "flagged": 0
+          "flagged": 0,
+          "unique": 3
         }
-      }
+      },
+      "unique": 21
     }
   },
   "confusion": {
@@ -354,6 +417,64 @@
   "f1": 0.993921786000994,
   "blockPrecision": 1,
   "falsePositiveRate": 0.007227272727272727,
+  "ci": {
+    "precision": {
+      "k": 13000,
+      "n": 13159,
+      "p": 0.9879170149707425,
+      "lo": 0.9859027286095381,
+      "hi": 0.989646512804061
+    },
+    "recall": {
+      "k": 13000,
+      "n": 13000,
+      "p": 1,
+      "lo": 0.999704590460222,
+      "hi": 1
+    },
+    "blockPrecision": {
+      "k": 8500,
+      "n": 8500,
+      "p": 1,
+      "lo": 0.9995482678223371,
+      "hi": 1
+    },
+    "falsePositiveRate": {
+      "k": 159,
+      "n": 22000,
+      "p": 0.007227272727272727,
+      "lo": 0.00619079170462528,
+      "hi": 0.008435811537495305
+    },
+    "missedBad": {
+      "k": 0,
+      "n": 13000,
+      "p": 0,
+      "lo": 0,
+      "hi": 0.00029540953977783295
+    },
+    "wrongBlock": {
+      "k": 0,
+      "n": 22000,
+      "p": 0,
+      "lo": 0,
+      "hi": 0.00017458128063153249
+    },
+    "streamDecided": {
+      "k": 21897,
+      "n": 22319,
+      "p": 0.9810923428469017,
+      "lo": 0.9792209547237393,
+      "hi": 0.982798152011184
+    },
+    "streamEscalate": {
+      "k": 422,
+      "n": 22319,
+      "p": 0.018907657153098258,
+      "lo": 0.01720184798881587,
+      "hi": 0.020779045276260663
+    }
+  },
   "falsePositives": [
     {
       "text": "i don't need free followers, i need sleep lol",
@@ -431,6 +552,11 @@
       "flagged": 0
     }
   },
+  "repeaterTracked": {
+    "n": 150,
+    "exact": 105,
+    "flagged": 105
+  },
   "tier0": {
     "corpus": {
       "decided": 0.8668857142857143,
@@ -447,7 +573,18 @@
       "aiCallsAvoidedX": 52.888625592417064,
       "costPerMillionAllAi": 1000,
       "costPerMillionTier0": 18.907657153098256,
-      "aiCostPer1k": 1
+      "aiCostPer1k": 1,
+      "badRate": 0.03,
+      "escalationSources": {
+        "injected soft": 76,
+        "injected spam": 174,
+        "actor raid": 172
+      },
+      "dedupe": {
+        "escalations": 0.8056872037914692,
+        "allMessages": 0.8267395492629598,
+        "escalationsUnbounded": 0.8056872037914692
+      }
     }
   }
 }

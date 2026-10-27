@@ -35,3 +35,19 @@ test("accuracy gates on the synthetic corpus", () => {
   assert.ok(b.repeater.flagged / b.repeater.n >= 0.65, "repeat detection regressed");
   assert.ok(b.raid.flagged / b.raid.n >= 0.7, "raid detection regressed");
 });
+
+// The headline must not hinge on one lucky seed: the tier-0 contract holds for every seed tried
+// (reports/seed-sweep.md has the full spread over 30 seeds).
+test("tier-0 contract holds across seeds, with its 95% interval", () => {
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const r = runAccuracy({ rules: defaultRules }, seed, 0.25);
+    assert.equal(r.tier0.corpus.missedBad, 0, `seed ${seed}: a known-bad message was allowed`);
+    assert.equal(r.tier0.corpus.wrongBlock, 0, `seed ${seed}: a clean message was blocked`);
+    assert.ok(r.ci.streamDecided.lo >= 0.95, `seed ${seed}: decided lower bound ${r.ci.streamDecided.lo}`);
+    const rt = r.repeaterTracked;
+    assert.ok(rt.flagged / rt.n >= 0.65, `seed ${seed}: trackable repeaters flagged ${rt.flagged} of ${rt.n}`);
+    for (const legit of ["normal", "hype", "friendly", "giveaway", "thanks", "combo"] as const) {
+      assert.ok(r.behavior[legit].flagged / r.behavior[legit].n <= 0.01, `seed ${seed}: ${legit} flagged ${r.behavior[legit].flagged}`);
+    }
+  }
+});

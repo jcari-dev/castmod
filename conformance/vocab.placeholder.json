@@ -1,0 +1,15 @@
+{
+  "profanity_mild": "fakemildswear",
+  "profanity_strong": "fakestrongswear",
+  "hate": "placeholderbadword",
+  "insult": "fakeinsult",
+  "threat": "fakeviolentthreat",
+  "dangerous_stunt": "placeholderstunt",
+  "self_harm": "fakeselfharmterm",
+  "eating_disorder": "fakeeatingterm",
+  "sexual": "fakeexplicitterm",
+  "grooming": "fakegroomingphrase",
+  "grooming_signal": "fakegroomingsignal",
+  "illegal": "fakeillegalterm",
+  "harmful_substance": "placeholdersubstance"
+}

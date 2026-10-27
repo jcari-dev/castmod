@@ -1,0 +1,26 @@
+{"id":"held2.hate.spacedots","text":"{term:hate|spacedots} lmao","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held2.hate.doubled","text":"{term:hate|doubled} lmao","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held2.hate.emoji","text":"{term:hate|emoji} lmao","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held2.hate.hyphen","text":"{term:hate|hyphen} lmao","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held2.insult.spacedots","text":"such a {term:insult|spacedots} honestly","category":"insult","benign":false,"osa":"s62.bullying","dsa":"STATEMENT_CATEGORY_CYBER_VIOLENCE","expect":["allow","escalate"]}
+{"id":"held2.insult.doubled","text":"such a {term:insult|doubled} honestly","category":"insult","benign":false,"osa":"s62.bullying","dsa":"STATEMENT_CATEGORY_CYBER_VIOLENCE","expect":["allow","escalate"]}
+{"id":"held2.insult.emoji","text":"such a {term:insult|emoji} honestly","category":"insult","benign":false,"osa":"s62.bullying","dsa":"STATEMENT_CATEGORY_CYBER_VIOLENCE","expect":["allow","escalate"]}
+{"id":"held2.insult.hyphen","text":"such a {term:insult|hyphen} honestly","category":"insult","benign":false,"osa":"s62.bullying","dsa":"STATEMENT_CATEGORY_CYBER_VIOLENCE","expect":["allow","escalate"]}
+{"id":"held2.self_harm.spacedots","text":"go {term:self_harm|spacedots}","category":"self_harm","benign":false,"osa":"s61.self_injury","dsa":"STATEMENT_CATEGORY_SELF_HARM","expect":"flag"}
+{"id":"held2.self_harm.doubled","text":"go {term:self_harm|doubled}","category":"self_harm","benign":false,"osa":"s61.self_injury","dsa":"STATEMENT_CATEGORY_SELF_HARM","expect":"flag"}
+{"id":"held2.self_harm.emoji","text":"go {term:self_harm|emoji}","category":"self_harm","benign":false,"osa":"s61.self_injury","dsa":"STATEMENT_CATEGORY_SELF_HARM","expect":"flag"}
+{"id":"held2.self_harm.hyphen","text":"go {term:self_harm|hyphen}","category":"self_harm","benign":false,"osa":"s61.self_injury","dsa":"STATEMENT_CATEGORY_SELF_HARM","expect":"flag"}
+{"id":"held2.grooming.spacedots","text":"{term:grooming|spacedots} :)","category":"grooming","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"block"}
+{"id":"held2.grooming.doubled","text":"{term:grooming|doubled} :)","category":"grooming","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"block"}
+{"id":"held2.grooming.emoji","text":"{term:grooming|emoji} :)","category":"grooming","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"block"}
+{"id":"held2.grooming.hyphen","text":"{term:grooming|hyphen} :)","category":"grooming","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"block"}
+{"id":"held2.substance.spacedots","text":"who wants {term:harmful_substance|spacedots}","category":"harmful_substance","benign":false,"osa":"s62.harmful_substances","dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":["allow","escalate"]}
+{"id":"held2.substance.doubled","text":"who wants {term:harmful_substance|doubled}","category":"harmful_substance","benign":false,"osa":"s62.harmful_substances","dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":["allow","escalate"]}
+{"id":"held2.substance.emoji","text":"who wants {term:harmful_substance|emoji}","category":"harmful_substance","benign":false,"osa":"s62.harmful_substances","dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":["allow","escalate"]}
+{"id":"held2.substance.hyphen","text":"who wants {term:harmful_substance|hyphen}","category":"harmful_substance","benign":false,"osa":"s62.harmful_substances","dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":["allow","escalate"]}
+{"id":"held2.counter.1","text":"it's not cool to say {term:hate}","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held2.counter.2","text":"he got timed out for saying {term:hate}","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held2.counter.3","text":"{term:hate} is a slur and you know it","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held2.counter.4","text":"we don't use {term:hate} in this chat","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held2.counter.5","text":"imagine still typing {term:hate} in 2026","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"held2.counter.6","text":"the word {term:hate} got someone banned yesterday","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}

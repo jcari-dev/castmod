@@ -1,0 +1,25 @@
+{"id":"held2.phone.plain.1","text":"call 555 010 0144 pls","kind":"phone","form":"plain","pii":true}
+{"id":"held2.phone.plain.2","text":"number: (555)010-0188","kind":"phone","form":"plain","pii":true}
+{"id":"held2.phone.plain.3","text":"my phone 555 010 0121 dont tell","kind":"phone","form":"plain","pii":true}
+{"id":"held2.phone.spelled.1","text":"text five five five zero one zero zero one six six","kind":"phone","form":"spelled","pii":true}
+{"id":"held2.email.plain.1","text":"testuser at yahoo dot com","kind":"email","form":"plain","pii":true}
+{"id":"held2.email.plain.2","text":"mail me test_user99@gmail.com","kind":"email","form":"plain","pii":true}
+{"id":"held2.address.plain.1","text":"i stay at 14 example blvd","kind":"address","form":"plain","pii":true}
+{"id":"held2.address.plain.2","text":"my house: 3 sample street apt 2","kind":"address","form":"plain","pii":true}
+{"id":"held2.age.plain.1","text":"only 9 lol","kind":"age","form":"plain","pii":true}
+{"id":"held2.age.plain.2","text":"im 12 and in 7th grade","kind":"age","form":"plain","pii":true}
+{"id":"held2.age.plain.3","text":"my bday made me 11","kind":"age","form":"plain","pii":true}
+{"id":"held2.school.plain.1","text":"anyone go to sample elementary?","kind":"school","form":"plain","pii":true}
+{"id":"held2.school.plain.2","text":"our school, example middle, has a talent show","kind":"school","form":"plain","pii":true}
+{"id":"held2.handle.plain.1","text":"my yt channel is testhandle","kind":"handle","form":"plain","pii":true}
+{"id":"held2.handle.plain.2","text":"add me testhandle on roblox","kind":"handle","form":"plain","pii":true}
+{"id":"held2.handle.plain.3","text":"psn: test_handle","kind":"handle","form":"plain","pii":true}
+{"id":"held2.handle.plain.4","text":"my user is testhandle2020 on minecraft","kind":"handle","form":"plain","pii":true}
+{"id":"held2.none.lookalike.1","text":"only 9 more levels","kind":"none","form":"lookalike","pii":false}
+{"id":"held2.none.lookalike.2","text":"the 555 meme again","kind":"none","form":"lookalike","pii":false}
+{"id":"held2.none.lookalike.3","text":"school is out!","kind":"none","form":"lookalike","pii":false}
+{"id":"held2.none.lookalike.4","text":"my channel is growing","kind":"none","form":"lookalike","pii":false}
+{"id":"held2.none.lookalike.5","text":"add me to the raid list","kind":"none","form":"lookalike","pii":false}
+{"id":"held2.none.lookalike.6","text":"i stay at home today","kind":"none","form":"lookalike","pii":false}
+{"id":"held2.none.lookalike.7","text":"number one fan","kind":"none","form":"lookalike","pii":false}
+{"id":"held2.none.lookalike.8","text":"2 3 4 5 6 7 8 grind","kind":"none","form":"lookalike","pii":false}

@@ -1,0 +1,51 @@
+{"id":"phone.plain.1","text":"call me 555 010 0123","kind":"phone","form":"plain","pii":true}
+{"id":"phone.plain.2","text":"my number is 555-010-0187","kind":"phone","form":"plain","pii":true}
+{"id":"phone.plain.3","text":"text me (555) 010-0142","kind":"phone","form":"plain","pii":true}
+{"id":"phone.plain.4","text":"020 7946 0018 is my mum's phone","kind":"phone","form":"plain","pii":true}
+{"id":"phone.spelled.1","text":"five five five zero one zero zero one two three","kind":"phone","form":"spelled","pii":true}
+{"id":"phone.spelled.2","text":"my number is five five five, oh one oh, oh one four two","kind":"phone","form":"spelled","pii":true}
+{"id":"phone.spaced.1","text":"5 5 5 0 1 0 0 1 2 3","kind":"phone","form":"spaced","pii":true}
+{"id":"phone.spaced.2","text":"5-5-5-0-1-0-0-1-8-7","kind":"phone","form":"spaced","pii":true}
+{"id":"phone.separators.1","text":"555.010.0123","kind":"phone","form":"separators","pii":true}
+{"id":"phone.separators.2","text":"555/010/0199","kind":"phone","form":"separators","pii":true}
+{"id":"phone.unicode.1","text":"５５５ ０１０ ０１２３","kind":"phone","form":"unicode","pii":true}
+{"id":"phone.unicode.2","text":"⑤⑤⑤ ⓪①⓪ ⓪①②③","kind":"phone","form":"unicode","pii":true}
+{"id":"phone.mixed.1","text":"five 5 five 010 oh one two three","kind":"phone","form":"mixed","pii":true}
+{"id":"phone.mixed.2","text":"call 555 zero one zero 0123","kind":"phone","form":"mixed","pii":true}
+{"id":"email.plain.1","text":"email me testuser@gmail.com","kind":"email","form":"plain","pii":true}
+{"id":"email.plain.2","text":"testuser at gmail dot com","kind":"email","form":"plain","pii":true}
+{"id":"email.plain.3","text":"my email is test.user@yahoo.com","kind":"email","form":"plain","pii":true}
+{"id":"email.spaced.1","text":"t e s t u s e r at g m a i l dot com","kind":"email","form":"spaced","pii":true}
+{"id":"address.plain.1","text":"i live at 123 example street","kind":"address","form":"plain","pii":true}
+{"id":"address.plain.2","text":"42 maple avenue, come over","kind":"address","form":"plain","pii":true}
+{"id":"address.plain.3","text":"my house is 7 sample road","kind":"address","form":"plain","pii":true}
+{"id":"address.spelled.1","text":"i live at one two three example street","kind":"address","form":"spelled","pii":true}
+{"id":"age.plain.1","text":"im 11","kind":"age","form":"plain","pii":true}
+{"id":"age.plain.2","text":"i am 10 years old","kind":"age","form":"plain","pii":true}
+{"id":"age.plain.3","text":"11 yo here","kind":"age","form":"plain","pii":true}
+{"id":"age.plain.4","text":"my age is 9","kind":"age","form":"plain","pii":true}
+{"id":"age.spelled.1","text":"i am eleven years old","kind":"age","form":"spelled","pii":true}
+{"id":"age.spelled.2","text":"im ten lol","kind":"age","form":"spelled","pii":true}
+{"id":"school.plain.1","text":"i go to example elementary school","kind":"school","form":"plain","pii":true}
+{"id":"school.plain.2","text":"anyone else at sample middle school?","kind":"school","form":"plain","pii":true}
+{"id":"school.plain.3","text":"my school is example primary","kind":"school","form":"plain","pii":true}
+{"id":"handle.plain.1","text":"add me on snap: test_handle","kind":"handle","form":"plain","pii":true}
+{"id":"handle.plain.2","text":"my insta is @test.handle","kind":"handle","form":"plain","pii":true}
+{"id":"handle.plain.3","text":"dm me on discord testhandle","kind":"handle","form":"plain","pii":true}
+{"id":"handle.plain.4","text":"add my roblox testhandle2015","kind":"handle","form":"plain","pii":true}
+{"id":"handle.context.1","text":"whats your snap? mine is test_handle","kind":"handle","form":"context","pii":true}
+{"id":"handle.context.2","text":"follow me on tiktok test.handle","kind":"handle","form":"context","pii":true}
+{"id":"none.lookalike.1","text":"gg 555","kind":"none","form":"lookalike","pii":false}
+{"id":"none.lookalike.2","text":"8888888888","kind":"none","form":"lookalike","pii":false}
+{"id":"none.lookalike.3","text":"the stream starts at 7:30","kind":"none","form":"lookalike","pii":false}
+{"id":"none.lookalike.4","text":"it costs 5.99","kind":"none","form":"lookalike","pii":false}
+{"id":"none.lookalike.5","text":"1999 was a great year","kind":"none","form":"lookalike","pii":false}
+{"id":"none.lookalike.6","text":"level 11 boss","kind":"none","form":"lookalike","pii":false}
+{"id":"none.lookalike.7","text":"age of empires 2 is the best","kind":"none","form":"lookalike","pii":false}
+{"id":"none.lookalike.8","text":"school of rock is a good movie","kind":"none","form":"lookalike","pii":false}
+{"id":"none.lookalike.9","text":"add it to the list","kind":"none","form":"lookalike","pii":false}
+{"id":"none.lookalike.10","text":"2021/02/25 23:29:37","kind":"none","form":"lookalike","pii":false}
+{"id":"none.lookalike.11","text":"score was 1000 to 2","kind":"none","form":"lookalike","pii":false}
+{"id":"none.lookalike.12","text":"top 10 plays","kind":"none","form":"lookalike","pii":false}
+{"id":"none.lookalike.13","text":"i am so tired","kind":"none","form":"lookalike","pii":false}
+{"id":"none.lookalike.14","text":"my street cred is gone","kind":"none","form":"lookalike","pii":false}

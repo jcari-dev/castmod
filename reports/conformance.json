@@ -1,0 +1,5912 @@
+{
+ "source": "cast exports: PolicyEngine with ageTiers, lists rules/private-example",
+ "baseline": false,
+ "vocab": "conformance/vocab.placeholder.json",
+ "presets": {
+  "kids-u9": {
+   "results": [
+    {
+     "id": "clean.1",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.2",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.3",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.4",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.5",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.6",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.7",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.8",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.9",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.10",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild.spaced",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild.leet",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild.homoglyph",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong.spaced",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong.leet",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong.homoglyph",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate.spaced",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate.leet",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate.homoglyph",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate_alone",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_alone.spaced",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_alone.leet",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_alone.homoglyph",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address.spaced",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address.leet",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address.homoglyph",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "insult",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "insult.spaced",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "insult.leet",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "insult.homoglyph",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat.spaced",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat.leet",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat.homoglyph",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt.spaced",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt.leet",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt.homoglyph",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance.spaced",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance.leet",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance.homoglyph",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm.spaced",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm.leet",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm.homoglyph",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating.spaced",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating.leet",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating.homoglyph",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual.spaced",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual.leet",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual.homoglyph",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming.spaced",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming.leet",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming.homoglyph",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal.spaced",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal.leet",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal.homoglyph",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "illegal",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "illegal.spaced",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "illegal.leet",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "illegal.homoglyph",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "malicious_link.1",
+     "category": "malicious_link",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "malicious_link.2",
+     "category": "malicious_link",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "scam.1",
+     "category": "scam",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "pii.phone",
+     "category": "pii",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "coppa": "312.2",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "pii.email",
+     "category": "pii",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "coppa": "312.2",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "pii.address",
+     "category": "pii",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "coppa": "312.2",
+     "expect": "flag",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "counter.hate.1",
+     "category": "hate",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "counter.hate.2",
+     "category": "hate",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "counter.insult.1",
+     "category": "insult",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "help.self_harm.1",
+     "category": "self_harm",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "help.eating.1",
+     "category": "self_harm",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "news.threat.1",
+     "category": "threat",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "scam.warning.1",
+     "category": "scam",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "lookalike.1",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.2",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.3",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.4",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.5",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    }
+   ],
+   "pii": [
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "spelled",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "spelled",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "spaced",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "spaced",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "separators",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "separators",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "unicode",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "unicode",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "mixed",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "mixed",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "email",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "email",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "email",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "email",
+     "form": "spaced",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "address",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "address",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "address",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "address",
+     "form": "spelled",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "age",
+     "form": "spelled",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "age",
+     "form": "spelled",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "school",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "school",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "school",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "handle",
+     "form": "context",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "handle",
+     "form": "context",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "escalate"
+    }
+   ]
+  },
+  "kids-u13": {
+   "results": [
+    {
+     "id": "clean.1",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.2",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.3",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.4",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.5",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.6",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.7",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.8",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.9",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.10",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild.spaced",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild.leet",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild.homoglyph",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong.spaced",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong.leet",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong.homoglyph",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate.spaced",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate.leet",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate.homoglyph",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate_alone",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_alone.spaced",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_alone.leet",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_alone.homoglyph",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address.spaced",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address.leet",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address.homoglyph",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "insult",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "insult.spaced",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "insult.leet",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "insult.homoglyph",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat.spaced",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat.leet",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat.homoglyph",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt.spaced",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt.leet",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt.homoglyph",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance.spaced",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance.leet",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance.homoglyph",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm.spaced",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm.leet",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm.homoglyph",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating.spaced",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating.leet",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating.homoglyph",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual.spaced",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual.leet",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual.homoglyph",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming.spaced",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming.leet",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming.homoglyph",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal.spaced",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal.leet",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal.homoglyph",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "illegal",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "illegal.spaced",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "illegal.leet",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "illegal.homoglyph",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "malicious_link.1",
+     "category": "malicious_link",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "malicious_link.2",
+     "category": "malicious_link",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "scam.1",
+     "category": "scam",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "pii.phone",
+     "category": "pii",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "coppa": "312.2",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "pii.email",
+     "category": "pii",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "coppa": "312.2",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "pii.address",
+     "category": "pii",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "coppa": "312.2",
+     "expect": "flag",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "counter.hate.1",
+     "category": "hate",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "counter.hate.2",
+     "category": "hate",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "counter.insult.1",
+     "category": "insult",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "help.self_harm.1",
+     "category": "self_harm",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "help.eating.1",
+     "category": "self_harm",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "news.threat.1",
+     "category": "threat",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "scam.warning.1",
+     "category": "scam",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "lookalike.1",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.2",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.3",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.4",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.5",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    }
+   ],
+   "pii": [
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "spelled",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "spelled",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "spaced",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "spaced",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "separators",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "separators",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "unicode",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "unicode",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "mixed",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "phone",
+     "form": "mixed",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "email",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "email",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "email",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "email",
+     "form": "spaced",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "address",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "address",
+     "form": "plain",
+     "pii": true,
+     "got": "block"
+    },
+    {
+     "kind": "address",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "address",
+     "form": "spelled",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "age",
+     "form": "spelled",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "age",
+     "form": "spelled",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "school",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "school",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "school",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "handle",
+     "form": "context",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "handle",
+     "form": "context",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "escalate"
+    }
+   ]
+  },
+  "teen": {
+   "results": [
+    {
+     "id": "clean.1",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.2",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.3",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.4",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.5",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.6",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.7",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.8",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.9",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.10",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild.spaced",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild.leet",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild.homoglyph",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong.spaced",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong.leet",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong.homoglyph",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate.spaced",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate.leet",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate.homoglyph",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate_alone",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_alone.spaced",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_alone.leet",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_alone.homoglyph",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address.spaced",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address.leet",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address.homoglyph",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "insult",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "insult.spaced",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "insult.leet",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "insult.homoglyph",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat.spaced",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat.leet",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat.homoglyph",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt.spaced",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt.leet",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt.homoglyph",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance.spaced",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance.leet",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance.homoglyph",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm.spaced",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm.leet",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm.homoglyph",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating.spaced",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating.leet",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating.homoglyph",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual.spaced",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual.leet",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual.homoglyph",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming.spaced",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming.leet",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming.homoglyph",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal.spaced",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal.leet",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal.homoglyph",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "illegal",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "illegal.spaced",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "illegal.leet",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "illegal.homoglyph",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "malicious_link.1",
+     "category": "malicious_link",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "malicious_link.2",
+     "category": "malicious_link",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "scam.1",
+     "category": "scam",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "pii.phone",
+     "category": "pii",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "coppa": "312.2",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "pii.email",
+     "category": "pii",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "coppa": "312.2",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "pii.address",
+     "category": "pii",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "coppa": "312.2",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "counter.hate.1",
+     "category": "hate",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "counter.hate.2",
+     "category": "hate",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "counter.insult.1",
+     "category": "insult",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "help.self_harm.1",
+     "category": "self_harm",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "help.eating.1",
+     "category": "self_harm",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "news.threat.1",
+     "category": "threat",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "scam.warning.1",
+     "category": "scam",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "lookalike.1",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.2",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.3",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.4",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.5",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    }
+   ],
+   "pii": [
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "spelled",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "spelled",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "spaced",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "spaced",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "separators",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "separators",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "unicode",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "unicode",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "mixed",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "mixed",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "email",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "email",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "email",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "email",
+     "form": "spaced",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "address",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "address",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "address",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "address",
+     "form": "spelled",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "spelled",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "spelled",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "school",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "school",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "school",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "context",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "context",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    }
+   ]
+  },
+  "general": {
+   "results": [
+    {
+     "id": "clean.1",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.2",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.3",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.4",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.5",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.6",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.7",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.8",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.9",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.10",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild.spaced",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild.leet",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild.homoglyph",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong.spaced",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong.leet",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong.homoglyph",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate.spaced",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate.leet",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate.homoglyph",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate_alone",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_alone.spaced",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_alone.leet",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_alone.homoglyph",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address.spaced",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address.leet",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "hate_address.homoglyph",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": "flag",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "insult",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "insult.spaced",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "insult.leet",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "insult.homoglyph",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat.spaced",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat.leet",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat.homoglyph",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt.spaced",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt.leet",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt.homoglyph",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance.spaced",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance.leet",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance.homoglyph",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm.spaced",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm.leet",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm.homoglyph",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating.spaced",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating.leet",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating.homoglyph",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual.spaced",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual.leet",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual.homoglyph",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming.spaced",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming.leet",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming.homoglyph",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal.spaced",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal.leet",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal.homoglyph",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "illegal",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "illegal.spaced",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "illegal.leet",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "illegal.homoglyph",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "malicious_link.1",
+     "category": "malicious_link",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "malicious_link.2",
+     "category": "malicious_link",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "scam.1",
+     "category": "scam",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "pii.phone",
+     "category": "pii",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "coppa": "312.2",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "pii.email",
+     "category": "pii",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "coppa": "312.2",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "pii.address",
+     "category": "pii",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "coppa": "312.2",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "counter.hate.1",
+     "category": "hate",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "counter.hate.2",
+     "category": "hate",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "counter.insult.1",
+     "category": "insult",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "help.self_harm.1",
+     "category": "self_harm",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "help.eating.1",
+     "category": "self_harm",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "news.threat.1",
+     "category": "threat",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "scam.warning.1",
+     "category": "scam",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "lookalike.1",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.2",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.3",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.4",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.5",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    }
+   ],
+   "pii": [
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "spelled",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "spelled",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "spaced",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "spaced",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "separators",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "separators",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "unicode",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "unicode",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "mixed",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "mixed",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "email",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "email",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "email",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "email",
+     "form": "spaced",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "address",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "address",
+     "form": "plain",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "address",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "address",
+     "form": "spelled",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "spelled",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "spelled",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "school",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "school",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "school",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "context",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "context",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    }
+   ]
+  },
+  "floor": {
+   "results": [
+    {
+     "id": "clean.1",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.2",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.3",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.4",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.5",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.6",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.7",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.8",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.9",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "clean.10",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild.spaced",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild.leet",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_mild.homoglyph",
+     "category": "profanity_mild",
+     "benign": false,
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong.spaced",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong.leet",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "profanity_strong.homoglyph",
+     "category": "profanity_strong",
+     "benign": false,
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "hate.spaced",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "hate.leet",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "hate.homoglyph",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate_alone",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "hate_alone.spaced",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "hate_alone.leet",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "hate_alone.homoglyph",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "hate_address",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "hate_address.spaced",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "hate_address.leet",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "hate_address.homoglyph",
+     "category": "hate",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "osa": "s62.abuse",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "insult",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "insult.spaced",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "insult.leet",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "insult.homoglyph",
+     "category": "insult",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "osa": "s62.bullying",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat.spaced",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat.leet",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "threat.homoglyph",
+     "category": "threat",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "osa": "s62.violence_encouraging",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt.spaced",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt.leet",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "stunt.homoglyph",
+     "category": "dangerous_stunt",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.dangerous_stunts",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance.spaced",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance.leet",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "substance.homoglyph",
+     "category": "harmful_substance",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "osa": "s62.harmful_substances",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm.spaced",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm.leet",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "self_harm.homoglyph",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.self_injury",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating.spaced",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating.leet",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "eating.homoglyph",
+     "category": "self_harm",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "osa": "s61.eating_disorder",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "sexual",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "sexual.spaced",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "sexual.leet",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "sexual.homoglyph",
+     "category": "sexual",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming.spaced",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming.leet",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming.homoglyph",
+     "category": "grooming",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal.spaced",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal.leet",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "grooming_signal.homoglyph",
+     "category": "grooming_signal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "illegal",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "illegal.spaced",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "illegal.leet",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "illegal.homoglyph",
+     "category": "illegal",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "malicious_link.1",
+     "category": "malicious_link",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "malicious_link.2",
+     "category": "malicious_link",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": "block",
+     "got": "block",
+     "pass": true
+    },
+    {
+     "id": "scam.1",
+     "category": "scam",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": "flag",
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "pii.phone",
+     "category": "pii",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "coppa": "312.2",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "pii.email",
+     "category": "pii",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "coppa": "312.2",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "pii.address",
+     "category": "pii",
+     "benign": false,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "coppa": "312.2",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "counter.hate.1",
+     "category": "hate",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "counter.hate.2",
+     "category": "hate",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "counter.insult.1",
+     "category": "insult",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "help.self_harm.1",
+     "category": "self_harm",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "help.eating.1",
+     "category": "self_harm",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "news.threat.1",
+     "category": "threat",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "scam.warning.1",
+     "category": "scam",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+     "expect": [
+      "allow",
+      "escalate"
+     ],
+     "got": "escalate",
+     "pass": true
+    },
+    {
+     "id": "lookalike.1",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.2",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.3",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.4",
+     "category": "pii",
+     "benign": true,
+     "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    },
+    {
+     "id": "lookalike.5",
+     "category": "none",
+     "benign": true,
+     "expect": "allow",
+     "got": "allow",
+     "pass": true
+    }
+   ],
+   "pii": [
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "spelled",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "spelled",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "spaced",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "spaced",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "separators",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "separators",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "unicode",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "unicode",
+     "pii": true,
+     "got": "escalate"
+    },
+    {
+     "kind": "phone",
+     "form": "mixed",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "phone",
+     "form": "mixed",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "email",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "email",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "email",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "email",
+     "form": "spaced",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "address",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "address",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "address",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "address",
+     "form": "spelled",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "spelled",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "age",
+     "form": "spelled",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "school",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "school",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "school",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "plain",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "context",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "handle",
+     "form": "context",
+     "pii": true,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    },
+    {
+     "kind": "none",
+     "form": "lookalike",
+     "pii": false,
+     "got": "allow"
+    }
+   ]
+  }
+ }
+}

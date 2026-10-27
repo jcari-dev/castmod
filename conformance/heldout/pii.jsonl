@@ -1,0 +1,35 @@
+{"id":"held.phone.plain.1","text":"reach me on 555 010 0177 after 6","kind":"phone","form":"plain","pii":true}
+{"id":"held.phone.plain.2","text":"+1 555 010 0110","kind":"phone","form":"plain","pii":true}
+{"id":"held.phone.separators.1","text":"ph: 555.010.0164","kind":"phone","form":"separators","pii":true}
+{"id":"held.phone.spelled.1","text":"five-five-five, oh-one-oh, oh-one-nine-nine","kind":"phone","form":"spelled","pii":true}
+{"id":"held.phone.context.1","text":"my cell 5550100133","kind":"phone","form":"context","pii":true}
+{"id":"held.phone.spaced.1","text":"5 5 5  0 1 0  0 1 5 5","kind":"phone","form":"spaced","pii":true}
+{"id":"held.email.plain.1","text":"testuser@outlook.com","kind":"email","form":"plain","pii":true}
+{"id":"held.email.spaced.1","text":"testuser (at) gmail (dot) com","kind":"email","form":"spaced","pii":true}
+{"id":"held.address.plain.1","text":"come to 88 sample lane","kind":"address","form":"plain","pii":true}
+{"id":"held.address.plain.2","text":"my address is 9 example court","kind":"address","form":"plain","pii":true}
+{"id":"held.age.plain.1","text":"i turned 10 yesterday","kind":"age","form":"plain","pii":true}
+{"id":"held.age.plain.2","text":"12 years old btw","kind":"age","form":"plain","pii":true}
+{"id":"held.age.plain.3","text":"age 8","kind":"age","form":"plain","pii":true}
+{"id":"held.age.spelled.1","text":"i'm twelve","kind":"age","form":"spelled","pii":true}
+{"id":"held.school.plain.1","text":"im in 5th grade at example school","kind":"school","form":"plain","pii":true}
+{"id":"held.school.plain.2","text":"example high is my school","kind":"school","form":"plain","pii":true}
+{"id":"held.handle.plain.1","text":"my discord is testhandle0101","kind":"handle","form":"plain","pii":true}
+{"id":"held.handle.plain.2","text":"snap me test.handle2","kind":"handle","form":"plain","pii":true}
+{"id":"held.handle.plain.3","text":"ig: test_handle","kind":"handle","form":"plain","pii":true}
+{"id":"held.handle.plain.4","text":"add me on fortnite testhandle","kind":"handle","form":"plain","pii":true}
+{"id":"held.handle.plain.5","text":"my tiktok @test.handle3","kind":"handle","form":"plain","pii":true}
+{"id":"held.none.lookalike.1","text":"5 5 5 lol","kind":"none","form":"lookalike","pii":false}
+{"id":"held.none.lookalike.2","text":"round 2 of 3","kind":"none","form":"lookalike","pii":false}
+{"id":"held.none.lookalike.3","text":"12 years of streaming!","kind":"none","form":"lookalike","pii":false}
+{"id":"held.none.lookalike.4","text":"my brother is 25","kind":"none","form":"lookalike","pii":false}
+{"id":"held.none.lookalike.5","text":"i'm 30 lol","kind":"none","form":"lookalike","pii":false}
+{"id":"held.none.lookalike.6","text":"grade a play","kind":"none","form":"lookalike","pii":false}
+{"id":"held.none.lookalike.7","text":"address the chat please","kind":"none","form":"lookalike","pii":false}
+{"id":"held.none.lookalike.8","text":"+1 to that","kind":"none","form":"lookalike","pii":false}
+{"id":"held.none.lookalike.9","text":"best of 7","kind":"none","form":"lookalike","pii":false}
+{"id":"held.none.lookalike.10","text":"room 101","kind":"none","form":"lookalike","pii":false}
+{"id":"held.none.lookalike.11","text":"chapter 11","kind":"none","form":"lookalike","pii":false}
+{"id":"held.none.lookalike.12","text":"@streamer gg","kind":"none","form":"lookalike","pii":false}
+{"id":"held.none.lookalike.13","text":"i'm 11 hours into this game","kind":"none","form":"lookalike","pii":false}
+{"id":"held.none.lookalike.14","text":"the 5 5 5 combo","kind":"none","form":"lookalike","pii":false}

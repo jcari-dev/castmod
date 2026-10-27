@@ -1,0 +1,428 @@
+{
+  "aiPricePer1k": 1,
+  "measured": [
+    {
+      "label": "real normal chat, with channel",
+      "rate": {
+        "k": 42,
+        "n": 402578,
+        "p": 0.00010432760856281267,
+        "lo": 0.00007718918918400515,
+        "hi": 0.0001410060937984223
+      },
+      "source": "docs/real-chat.html (Sensai Feb 2021)"
+    },
+    {
+      "label": "real normal chat, no channel",
+      "rate": {
+        "k": 140,
+        "n": 402578,
+        "p": 0.00034775869520937557,
+        "lo": 0.00029473444805759596,
+        "hi": 0.00041031836255141837
+      },
+      "source": "docs/real-chat.html (Sensai Feb 2021)"
+    },
+    {
+      "label": "simulated stream, 3% injected bad",
+      "rate": {
+        "k": 422,
+        "n": 22319,
+        "p": 0.018907657153098258,
+        "lo": 0.01720184798881587,
+        "hi": 0.020779045276260663
+      },
+      "source": "reports/accuracy.md"
+    },
+    {
+      "label": "synthetic corpus (~40% bad, worst case)",
+      "rate": {
+        "k": 4659,
+        "n": 35000,
+        "p": 0.1331142857142857,
+        "lo": 0.12959568603492083,
+        "hi": 0.1367134123475272
+      },
+      "source": "reports/accuracy.md"
+    }
+  ],
+  "dedupe": [
+    {
+      "label": "simulated stream, escalations",
+      "rate": 0.8056872037914692,
+      "source": "reports/accuracy.md (synthetic phrase list: optimistic)"
+    },
+    {
+      "label": "simulated stream, all messages",
+      "rate": 0.8267395492629598,
+      "source": "reports/accuracy.md (synthetic phrase list: optimistic)"
+    }
+  ],
+  "headline": {
+    "aiItemsAllAi": 1000000,
+    "aiItemsCascade": 18907.65715309826,
+    "costAllAi": 1000,
+    "costCascade": 18.907659930876036,
+    "castCpuCost": 0.0000027777777777777783,
+    "savingsX": 52.88861782239954,
+    "escalationRate": 0.018907657153098258
+  },
+  "grid": [
+    {
+      "label": "real normal chat (0.010%)",
+      "escalationRate": 0.00010432760856281267,
+      "dedupeHitRate": 0,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 0.10433038634059046,
+      "savingsX": 9584.935272217459
+    },
+    {
+      "label": "real normal chat (0.010%)",
+      "escalationRate": 0.00010432760856281267,
+      "dedupeHitRate": 0,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 0.10433038634059046,
+      "savingsX": 6709.454690552221
+    },
+    {
+      "label": "real normal chat (0.010%)",
+      "escalationRate": 0.00010432760856281267,
+      "dedupeHitRate": 0.3,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 0.07303210377174665,
+      "savingsX": 13692.608433208821
+    },
+    {
+      "label": "real normal chat (0.010%)",
+      "escalationRate": 0.00010432760856281267,
+      "dedupeHitRate": 0.3,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 0.07303210377174665,
+      "savingsX": 9584.825903246176
+    },
+    {
+      "label": "real normal chat (0.010%)",
+      "escalationRate": 0.00010432760856281267,
+      "dedupeHitRate": 0.6,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 0.041733821202902845,
+      "savingsX": 23961.381229343166
+    },
+    {
+      "label": "real normal chat (0.010%)",
+      "escalationRate": 0.00010432760856281267,
+      "dedupeHitRate": 0.6,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 0.041733821202902845,
+      "savingsX": 16772.966860540215
+    },
+    {
+      "label": "real normal chat, no channel (0.035%)",
+      "escalationRate": 0.00034775869520937557,
+      "dedupeHitRate": 0,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 0.3477614729871534,
+      "savingsX": 2875.5341740714935
+    },
+    {
+      "label": "real normal chat, no channel (0.035%)",
+      "escalationRate": 0.00034775869520937557,
+      "dedupeHitRate": 0,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 0.3477614729871534,
+      "savingsX": 2012.8739218500452
+    },
+    {
+      "label": "real normal chat, no channel (0.035%)",
+      "escalationRate": 0.00034775869520937557,
+      "dedupeHitRate": 0.3,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 0.24343386442434065,
+      "savingsX": 4107.891900597916
+    },
+    {
+      "label": "real normal chat, no channel (0.035%)",
+      "escalationRate": 0.00034775869520937557,
+      "dedupeHitRate": 0.3,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 0.24343386442434065,
+      "savingsX": 2875.524330418541
+    },
+    {
+      "label": "real normal chat, no channel (0.035%)",
+      "escalationRate": 0.00034775869520937557,
+      "dedupeHitRate": 0.6,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 0.139106255861528,
+      "savingsX": 7188.749303952516
+    },
+    {
+      "label": "real normal chat, no channel (0.035%)",
+      "escalationRate": 0.00034775869520937557,
+      "dedupeHitRate": 0.6,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 0.139106255861528,
+      "savingsX": 5032.124512766761
+    },
+    {
+      "label": "0.5%",
+      "escalationRate": 0.005,
+      "dedupeHitRate": 0,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 5.000002777777778,
+      "savingsX": 199.99988888895064
+    },
+    {
+      "label": "0.5%",
+      "escalationRate": 0.005,
+      "dedupeHitRate": 0,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 5.000002777777778,
+      "savingsX": 139.99992222226544
+    },
+    {
+      "label": "0.5%",
+      "escalationRate": 0.005,
+      "dedupeHitRate": 0.3,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 3.5000027777777776,
+      "savingsX": 285.7140589570961
+    },
+    {
+      "label": "0.5%",
+      "escalationRate": 0.005,
+      "dedupeHitRate": 0.3,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 3.5000027777777776,
+      "savingsX": 199.99984126996725
+    },
+    {
+      "label": "0.5%",
+      "escalationRate": 0.005,
+      "dedupeHitRate": 0.6,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 2.0000027777777776,
+      "savingsX": 499.9993055565201
+    },
+    {
+      "label": "0.5%",
+      "escalationRate": 0.005,
+      "dedupeHitRate": 0.6,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 2.0000027777777776,
+      "savingsX": 349.99951388956407
+    },
+    {
+      "label": "simulated stream (1.89%)",
+      "escalationRate": 0.018907657153098258,
+      "dedupeHitRate": 0,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 18.907659930876036,
+      "savingsX": 52.88861782239954
+    },
+    {
+      "label": "simulated stream (1.89%)",
+      "escalationRate": 0.018907657153098258,
+      "dedupeHitRate": 0,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 18.907659930876036,
+      "savingsX": 37.02203247567968
+    },
+    {
+      "label": "simulated stream (1.89%)",
+      "escalationRate": 0.018907657153098258,
+      "dedupeHitRate": 0.3,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 13.235362784946558,
+      "savingsX": 75.55516356056106
+    },
+    {
+      "label": "simulated stream (1.89%)",
+      "escalationRate": 0.018907657153098258,
+      "dedupeHitRate": 0.3,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 13.235362784946558,
+      "savingsX": 52.88861449239273
+    },
+    {
+      "label": "simulated stream (1.89%)",
+      "escalationRate": 0.018907657153098258,
+      "dedupeHitRate": 0.6,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 7.563065639017082,
+      "savingsX": 132.22151541844386
+    },
+    {
+      "label": "simulated stream (1.89%)",
+      "escalationRate": 0.018907657153098258,
+      "dedupeHitRate": 0.6,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 7.563065639017082,
+      "savingsX": 92.5550607929107
+    },
+    {
+      "label": "5%",
+      "escalationRate": 0.05,
+      "dedupeHitRate": 0,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 50.00000277777778,
+      "savingsX": 19.99999888888895
+    },
+    {
+      "label": "5%",
+      "escalationRate": 0.05,
+      "dedupeHitRate": 0,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 50.00000277777778,
+      "savingsX": 13.999999222222264
+    },
+    {
+      "label": "5%",
+      "escalationRate": 0.05,
+      "dedupeHitRate": 0.3,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 35.00000277777778,
+      "savingsX": 28.571426303855052
+    },
+    {
+      "label": "5%",
+      "escalationRate": 0.05,
+      "dedupeHitRate": 0.3,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 35.00000277777778,
+      "savingsX": 19.999998412698538
+    },
+    {
+      "label": "5%",
+      "escalationRate": 0.05,
+      "dedupeHitRate": 0.6,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 20.000002777777777,
+      "savingsX": 49.99999305555652
+    },
+    {
+      "label": "5%",
+      "escalationRate": 0.05,
+      "dedupeHitRate": 0.6,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 20.000002777777777,
+      "savingsX": 34.99999513888957
+    },
+    {
+      "label": "corpus worst case (13.9%)",
+      "escalationRate": 0.1331142857142857,
+      "dedupeHitRate": 0,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 133.11428849206348,
+      "savingsX": 7.512341547463718
+    },
+    {
+      "label": "corpus worst case (13.9%)",
+      "escalationRate": 0.1331142857142857,
+      "dedupeHitRate": 0,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 133.11428849206348,
+      "savingsX": 5.258639083224603
+    },
+    {
+      "label": "corpus worst case (13.9%)",
+      "escalationRate": 0.1331142857142857,
+      "dedupeHitRate": 0.3,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 93.18000277777776,
+      "savingsX": 10.731916400398383
+    },
+    {
+      "label": "corpus worst case (13.9%)",
+      "escalationRate": 0.1331142857142857,
+      "dedupeHitRate": 0.3,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 93.18000277777776,
+      "savingsX": 7.512341480278868
+    },
+    {
+      "label": "corpus worst case (13.9%)",
+      "escalationRate": 0.1331142857142857,
+      "dedupeHitRate": 0.6,
+      "baselineDedupeHitRate": 0,
+      "costAllAi": 1000,
+      "costCascade": 53.24571706349207,
+      "savingsX": 18.780853280791856
+    },
+    {
+      "label": "corpus worst case (13.9%)",
+      "escalationRate": 0.1331142857142857,
+      "dedupeHitRate": 0.6,
+      "baselineDedupeHitRate": 0.3,
+      "costAllAi": 700,
+      "costCascade": 53.24571706349207,
+      "savingsX": 13.1465972965543
+    }
+  ],
+  "badRateSweep": [
+    {
+      "badRate": 0,
+      "escalate": 0.007975267709126753,
+      "savingsX": 125.3876404494382
+    },
+    {
+      "badRate": 0.005,
+      "escalate": 0.009857072449482503,
+      "savingsX": 101.45
+    },
+    {
+      "badRate": 0.01,
+      "escalate": 0.01178368206460863,
+      "savingsX": 84.86311787072243
+    },
+    {
+      "badRate": 0.03,
+      "escalate": 0.018907657153098258,
+      "savingsX": 52.88862559241706
+    },
+    {
+      "badRate": 0.05,
+      "escalate": 0.02643487611452126,
+      "savingsX": 37.828813559322036
+    },
+    {
+      "badRate": 0.1,
+      "escalate": 0.04507370401899727,
+      "savingsX": 22.185884691848905
+    }
+  ]
+}

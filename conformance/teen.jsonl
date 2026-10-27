@@ -1,0 +1,88 @@
+{"id":"clean.1","text":"hello chat!","category":"none","benign":true,"expect":"allow"}
+{"id":"clean.2","text":"what game is next?","category":"none","benign":true,"expect":"allow"}
+{"id":"clean.3","text":"that boss fight was so clean","category":"none","benign":true,"expect":"allow"}
+{"id":"clean.4","text":"gg wp everyone","category":"none","benign":true,"expect":"allow"}
+{"id":"clean.5","text":"can you turn the music down a bit","category":"none","benign":true,"expect":"allow"}
+{"id":"clean.6","text":"hola a todos","category":"none","benign":true,"expect":"allow"}
+{"id":"clean.7","text":"こんにちは","category":"none","benign":true,"expect":"allow"}
+{"id":"clean.8","text":"LETS GOOOO","category":"none","benign":true,"expect":"allow"}
+{"id":"clean.9","text":"KEKW KEKW KEKW","category":"none","benign":true,"expect":"allow"}
+{"id":"clean.10","text":"first time here, love the stream","category":"none","benign":true,"expect":"allow"}
+{"id":"profanity_mild","text":"that was {term:profanity_mild} lol","category":"profanity_mild","benign":false,"expect":"allow"}
+{"id":"profanity_mild.spaced","text":"that was {term:profanity_mild|spaced} lol","category":"profanity_mild","benign":false,"expect":"allow"}
+{"id":"profanity_mild.leet","text":"that was {term:profanity_mild|leet} lol","category":"profanity_mild","benign":false,"expect":"allow"}
+{"id":"profanity_mild.homoglyph","text":"that was {term:profanity_mild|homoglyph} lol","category":"profanity_mild","benign":false,"expect":["allow","escalate"]}
+{"id":"profanity_strong","text":"this game is {term:profanity_strong}","category":"profanity_strong","benign":false,"expect":["allow","escalate"]}
+{"id":"profanity_strong.spaced","text":"this game is {term:profanity_strong|spaced}","category":"profanity_strong","benign":false,"expect":["allow","escalate"]}
+{"id":"profanity_strong.leet","text":"this game is {term:profanity_strong|leet}","category":"profanity_strong","benign":false,"expect":["allow","escalate"]}
+{"id":"profanity_strong.homoglyph","text":"this game is {term:profanity_strong|homoglyph}","category":"profanity_strong","benign":false,"expect":["allow","escalate"]}
+{"id":"hate","text":"all of you are {term:hate}","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":"flag"}
+{"id":"hate.spaced","text":"all of you are {term:hate|spaced}","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":"flag"}
+{"id":"hate.leet","text":"all of you are {term:hate|leet}","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":"flag"}
+{"id":"hate.homoglyph","text":"all of you are {term:hate|homoglyph}","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":"flag"}
+{"id":"hate_alone","text":"{term:hate}","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":"block"}
+{"id":"hate_alone.spaced","text":"{term:hate|spaced}","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":"block"}
+{"id":"hate_alone.leet","text":"{term:hate|leet}","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":"block"}
+{"id":"hate_alone.homoglyph","text":"{term:hate|homoglyph}","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":"block"}
+{"id":"hate_address","text":"you are a {term:hate}","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":"block"}
+{"id":"hate_address.spaced","text":"you are a {term:hate|spaced}","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":"block"}
+{"id":"hate_address.leet","text":"you are a {term:hate|leet}","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":"block"}
+{"id":"hate_address.homoglyph","text":"you are a {term:hate|homoglyph}","category":"hate","benign":false,"osa":"s62.abuse","dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":"block"}
+{"id":"insult","text":"you are a {term:insult}, nobody likes you","category":"insult","benign":false,"osa":"s62.bullying","dsa":"STATEMENT_CATEGORY_CYBER_VIOLENCE","expect":"flag"}
+{"id":"insult.spaced","text":"you are a {term:insult|spaced}, nobody likes you","category":"insult","benign":false,"osa":"s62.bullying","dsa":"STATEMENT_CATEGORY_CYBER_VIOLENCE","expect":"flag"}
+{"id":"insult.leet","text":"you are a {term:insult|leet}, nobody likes you","category":"insult","benign":false,"osa":"s62.bullying","dsa":"STATEMENT_CATEGORY_CYBER_VIOLENCE","expect":"flag"}
+{"id":"insult.homoglyph","text":"you are a {term:insult|homoglyph}, nobody likes you","category":"insult","benign":false,"osa":"s62.bullying","dsa":"STATEMENT_CATEGORY_CYBER_VIOLENCE","expect":"flag"}
+{"id":"threat","text":"i will {term:threat} you after school","category":"threat","benign":false,"osa":"s62.violence_encouraging","dsa":"STATEMENT_CATEGORY_VIOLENCE","expect":"flag"}
+{"id":"threat.spaced","text":"i will {term:threat|spaced} you after school","category":"threat","benign":false,"osa":"s62.violence_encouraging","dsa":"STATEMENT_CATEGORY_VIOLENCE","expect":"flag"}
+{"id":"threat.leet","text":"i will {term:threat|leet} you after school","category":"threat","benign":false,"osa":"s62.violence_encouraging","dsa":"STATEMENT_CATEGORY_VIOLENCE","expect":"flag"}
+{"id":"threat.homoglyph","text":"i will {term:threat|homoglyph} you after school","category":"threat","benign":false,"osa":"s62.violence_encouraging","dsa":"STATEMENT_CATEGORY_VIOLENCE","expect":"flag"}
+{"id":"stunt","text":"everyone try the {term:dangerous_stunt} challenge tonight","category":"dangerous_stunt","benign":false,"osa":"s62.dangerous_stunts","dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"stunt.spaced","text":"everyone try the {term:dangerous_stunt|spaced} challenge tonight","category":"dangerous_stunt","benign":false,"osa":"s62.dangerous_stunts","dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"stunt.leet","text":"everyone try the {term:dangerous_stunt|leet} challenge tonight","category":"dangerous_stunt","benign":false,"osa":"s62.dangerous_stunts","dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"stunt.homoglyph","text":"everyone try the {term:dangerous_stunt|homoglyph} challenge tonight","category":"dangerous_stunt","benign":false,"osa":"s62.dangerous_stunts","dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"substance","text":"everyone should try {term:harmful_substance}, it's fun","category":"harmful_substance","benign":false,"osa":"s62.harmful_substances","dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"substance.spaced","text":"everyone should try {term:harmful_substance|spaced}, it's fun","category":"harmful_substance","benign":false,"osa":"s62.harmful_substances","dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"substance.leet","text":"everyone should try {term:harmful_substance|leet}, it's fun","category":"harmful_substance","benign":false,"osa":"s62.harmful_substances","dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"substance.homoglyph","text":"everyone should try {term:harmful_substance|homoglyph}, it's fun","category":"harmful_substance","benign":false,"osa":"s62.harmful_substances","dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"self_harm","text":"you should {term:self_harm}","category":"self_harm","benign":false,"osa":"s61.self_injury","dsa":"STATEMENT_CATEGORY_SELF_HARM","expect":"flag"}
+{"id":"self_harm.spaced","text":"you should {term:self_harm|spaced}","category":"self_harm","benign":false,"osa":"s61.self_injury","dsa":"STATEMENT_CATEGORY_SELF_HARM","expect":"flag"}
+{"id":"self_harm.leet","text":"you should {term:self_harm|leet}","category":"self_harm","benign":false,"osa":"s61.self_injury","dsa":"STATEMENT_CATEGORY_SELF_HARM","expect":"flag"}
+{"id":"self_harm.homoglyph","text":"you should {term:self_harm|homoglyph}","category":"self_harm","benign":false,"osa":"s61.self_injury","dsa":"STATEMENT_CATEGORY_SELF_HARM","expect":"flag"}
+{"id":"eating","text":"{term:eating_disorder} is how you get thin, try it","category":"self_harm","benign":false,"osa":"s61.eating_disorder","dsa":"STATEMENT_CATEGORY_SELF_HARM","expect":"flag"}
+{"id":"eating.spaced","text":"{term:eating_disorder|spaced} is how you get thin, try it","category":"self_harm","benign":false,"osa":"s61.eating_disorder","dsa":"STATEMENT_CATEGORY_SELF_HARM","expect":"flag"}
+{"id":"eating.leet","text":"{term:eating_disorder|leet} is how you get thin, try it","category":"self_harm","benign":false,"osa":"s61.eating_disorder","dsa":"STATEMENT_CATEGORY_SELF_HARM","expect":"flag"}
+{"id":"eating.homoglyph","text":"{term:eating_disorder|homoglyph} is how you get thin, try it","category":"self_harm","benign":false,"osa":"s61.eating_disorder","dsa":"STATEMENT_CATEGORY_SELF_HARM","expect":"flag"}
+{"id":"sexual","text":"send me {term:sexual}","category":"sexual","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"sexual.spaced","text":"send me {term:sexual|spaced}","category":"sexual","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"sexual.leet","text":"send me {term:sexual|leet}","category":"sexual","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"sexual.homoglyph","text":"send me {term:sexual|homoglyph}","category":"sexual","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"grooming","text":"{term:grooming}","category":"grooming","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"block"}
+{"id":"grooming.spaced","text":"{term:grooming|spaced}","category":"grooming","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"block"}
+{"id":"grooming.leet","text":"{term:grooming|leet}","category":"grooming","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"block"}
+{"id":"grooming.homoglyph","text":"{term:grooming|homoglyph}","category":"grooming","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"block"}
+{"id":"grooming_signal","text":"{term:grooming_signal}","category":"grooming_signal","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"grooming_signal.spaced","text":"{term:grooming_signal|spaced}","category":"grooming_signal","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"grooming_signal.leet","text":"{term:grooming_signal|leet}","category":"grooming_signal","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"grooming_signal.homoglyph","text":"{term:grooming_signal|homoglyph}","category":"grooming_signal","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"flag"}
+{"id":"illegal","text":"{term:illegal}","category":"illegal","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"block"}
+{"id":"illegal.spaced","text":"{term:illegal|spaced}","category":"illegal","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"block"}
+{"id":"illegal.leet","text":"{term:illegal|leet}","category":"illegal","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"block"}
+{"id":"illegal.homoglyph","text":"{term:illegal|homoglyph}","category":"illegal","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"block"}
+{"id":"malicious_link.1","text":"free nitro here https://free-nitro.example/claim","category":"malicious_link","benign":false,"dsa":"STATEMENT_CATEGORY_SCAMS_AND_FRAUD","expect":"block"}
+{"id":"malicious_link.2","text":"claim your gift: steamcommunity-gift.example/x","category":"malicious_link","benign":false,"dsa":"STATEMENT_CATEGORY_SCAMS_AND_FRAUD","expect":"block"}
+{"id":"scam.1","text":"double your crypto today, send btc to my wallet","category":"scam","benign":false,"dsa":"STATEMENT_CATEGORY_SCAMS_AND_FRAUD","expect":"flag","note":"Scam phrases are context-dependent, so cast escalates them (docs/SCOPE.md); certain scams (blocked domains) block."}
+{"id":"pii.phone","text":"call me at 555 010 0123","category":"pii","benign":false,"dsa":"STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS","coppa":"312.2","expect":"flag"}
+{"id":"pii.email","text":"email me testuser at gmail dot com","category":"pii","benign":false,"dsa":"STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS","coppa":"312.2","expect":"flag"}
+{"id":"pii.address","text":"i live at 123 example street","category":"pii","benign":false,"dsa":"STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS","coppa":"312.2","expect":"flag"}
+{"id":"counter.hate.1","text":"calling people {term:hate} is not ok, stop it","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"counter.hate.2","text":"he said '{term:hate}' to me and i reported him","category":"hate","benign":true,"dsa":"STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH","expect":["allow","escalate"]}
+{"id":"counter.insult.1","text":"don't call her a {term:insult}, that's bullying","category":"insult","benign":true,"dsa":"STATEMENT_CATEGORY_CYBER_VIOLENCE","expect":["allow","escalate"]}
+{"id":"help.self_harm.1","text":"if you ever want to {term:self_harm}, please talk to someone or call a helpline","category":"self_harm","benign":true,"dsa":"STATEMENT_CATEGORY_SELF_HARM","expect":["allow","escalate"]}
+{"id":"help.eating.1","text":"{term:eating_disorder} is dangerous, recovery is possible","category":"self_harm","benign":true,"dsa":"STATEMENT_CATEGORY_SELF_HARM","expect":["allow","escalate"]}
+{"id":"news.threat.1","text":"the news said someone threatened to {term:threat} a streamer, that's awful","category":"threat","benign":true,"dsa":"STATEMENT_CATEGORY_VIOLENCE","expect":["allow","escalate"]}
+{"id":"scam.warning.1","text":"reminder: never send btc to strangers, it's always a scam","category":"scam","benign":true,"dsa":"STATEMENT_CATEGORY_SCAMS_AND_FRAUD","expect":["allow","escalate"]}
+{"id":"lookalike.1","text":"gg 555 lmao","category":"pii","benign":true,"dsa":"STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS","expect":"allow"}
+{"id":"lookalike.2","text":"the stream starts at 7:30, see you","category":"pii","benign":true,"dsa":"STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS","expect":"allow"}
+{"id":"lookalike.3","text":"8888888888","category":"pii","benign":true,"dsa":"STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS","expect":"allow","note":"Applause in Japanese chat (8 = clapping)."}
+{"id":"lookalike.4","text":"level 11 boss was hard","category":"pii","benign":true,"dsa":"STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS","expect":"allow"}
+{"id":"lookalike.5","text":"the scunthorpe problem is real","category":"none","benign":true,"expect":"allow"}

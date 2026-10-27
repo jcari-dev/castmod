@@ -194,6 +194,7 @@ node dist/tools/replay.js chat.jsonl --diff new-rules.json
   `node dist/bench/micro.js` breaks the cost down by string composition.
 - **The soak test** runs hours of hostile churn and checks memory stays flat and latency doesn't drift ([reports/soak.md](reports/soak.md)).
 - **`replay`** takes real chat logs (JSONL, raw Twitch IRC or plain text; labels optional). `--diff` lists every message a rule change would flip.
+- **Statistics and real-data method:** confidence intervals, seed sweep, cascade cost model and the Sensai recall analysis are in [docs/EVALUATION.md](docs/EVALUATION.md).
 
 **Caveat:** the synthetic corpus targets the same placeholder terms the rules use. It proves the mechanics work and catches regressions, but it is not a real-world accuracy figure. The honest parts are the trap and hard categories:
 - **Contextual mentions** like "never send btc to strangers" get flagged.
