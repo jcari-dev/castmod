@@ -1,0 +1,42 @@
+{
+  "when": "2026-10-26T23:07:44.750Z",
+  "node": "v22.14.0",
+  "secs": 8,
+  "flags": [],
+  "results": [
+    {
+      "route": "tsv",
+      "batch": 1000,
+      "offered": 3600000,
+      "achieved": 1516867,
+      "p50": 2.196,
+      "p99": 3.886,
+      "p999": 4.44,
+      "max": 5.803,
+      "shedPct": 57.85,
+      "errors": 0,
+      "rssMB": 120.8,
+      "serverP99BucketMs": 1,
+      "serverCpuUsPerMsg": 0.659,
+      "serverCpuCores": 1,
+      "runs": 1
+    },
+    {
+      "route": "tsv",
+      "batch": 1000,
+      "offered": 500000,
+      "achieved": 500074,
+      "p50": 0.811,
+      "p99": 1.215,
+      "p999": 1.362,
+      "max": 1.865,
+      "shedPct": 0,
+      "errors": 0,
+      "rssMB": 118.1,
+      "serverP99BucketMs": 1,
+      "serverCpuUsPerMsg": 0.82,
+      "serverCpuCores": 0.41,
+      "runs": 1
+    }
+  ]
+}

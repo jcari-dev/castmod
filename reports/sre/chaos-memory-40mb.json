@@ -1,0 +1,17 @@
+{
+  "heapLimitMB": 40,
+  "secs": 30,
+  "messages": 69000,
+  "batchesOk": 47,
+  "batchesShed": 4,
+  "errors": 18,
+  "alive": false,
+  "exitCode": 134,
+  "peakRssMB": null,
+  "rssFirstHalfMaxMB": null,
+  "rssSecondHalfMaxMB": null,
+  "maxTrackedUsers": null,
+  "final": null,
+  "samples": [],
+  "crashLog": "{\"ts\":\"2026-10-26T22:42:32.552Z\",\"level\":\"info\",\"event\":\"listening\",\"role\":\"server\",\"url\":\"http://127.0.0.1:27443\",\"fingerprint\":\"cast-0.1.0/unicode-16.0-c0ce2445/b03cd0fee5cef8f1\",\"pid\":15640}\n\r\n<--- Last few GCs --->\r\n87[15640:000002830B645000]      252 ms: Mark-Compact 29.4 (60.3) -> 26.2 (60.4) MB, pooled: 0 MB, 2.04 / 0.00 ms  (+ 0.1 ms in 0 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 8 ms) (average mu = 0.916, current mu = 0.845[15640:000002830B645000]      315 ms: Mark-Compact 45.4 (67.2) -> 39.0 (73.8) MB, pooled: 0 MB, 8.54 / 0.00 ms  (+ 3.6 ms in 0 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 59 ms) (average mu = 0.855, current mu = 0.81\r\n\r\n<--- JS stacktrace --->\r\n\r\nFATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory\r\n----- Native stack trace -----\r\n\r\n 1: 00007FF7BAA420AD node::SetCppgcReference+17245\r\n 2: 00007FF7BA9AA4D8 v8::base::CPU::num_virtual_address_bits+92376\r\n 3: 00007FF7BB52A1B1 v8::Isolate::ReportExternalAllocationLimitReached+65\r\n 4: 00007FF7BB517096 v8::Function::Experimental_IsNopFunction+2790\r\n 5: 00007FF7BB366920 v8::internal::StrongRootAllocatorBase::StrongRootAllocatorBase+31392\r\n 6: 00007FF7BB3639BA v8::internal::StrongRootAllocatorBase::StrongRootAllocatorBase+19258\r\n 7: 00007FF7BB3C457E v8::Locker::IsLocked+6750\r\n 8: 00007FF7BB054524 v8::internal::Version::GetString+439044\r\n 9: 00007FF7BB5E556E v8::PropertyDescriptor::writable+725998\r\n10: 00007FF73B7B7208 \r\n"
+}

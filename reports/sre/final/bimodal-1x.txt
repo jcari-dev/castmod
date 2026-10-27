@@ -1,0 +1,6 @@
+run goodput 952548 shed% 47.06 p99 3.772 p999 4.513
+run goodput 829996 shed% 53.88 p99 4.718 p999 301.403
+run goodput 1724852 shed% 4.17 p99 2.665 p999 3.104
+run goodput 1442260 shed% 19.87 p99 4.18 p999 27.376
+run goodput 1700275 shed% 5.54 p99 2.886 p999 3.337
+run goodput 1680969 shed% 6.61 p99 2.955 p999 3.427

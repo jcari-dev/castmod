@@ -1,0 +1,32 @@
+{
+  "when": "2026-10-26T23:03:00.956Z",
+  "node": "v22.14.0",
+  "secs": 8,
+  "flags": [
+    "--shed-queue-ms",
+    "0",
+    "--shed-lag-ms",
+    "0",
+    "--max-inflight",
+    "100000"
+  ],
+  "results": [
+    {
+      "route": "tsv",
+      "batch": 1000,
+      "offered": 3600000,
+      "achieved": 1741112,
+      "p50": 4226.498,
+      "p99": 8462.159,
+      "p999": 8533.344,
+      "max": 8541.417,
+      "shedPct": 0,
+      "errors": 0,
+      "rssMB": 139.1,
+      "serverP99BucketMs": 2.5,
+      "serverCpuUsPerMsg": 0.571,
+      "serverCpuCores": 0.99,
+      "runs": 3
+    }
+  ]
+}

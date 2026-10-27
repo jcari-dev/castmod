@@ -1,0 +1,45 @@
+{
+  "when": "2026-10-26T23:21:16.431Z",
+  "node": "v22.14.0",
+  "secs": 6,
+  "flags": [
+    "--shed-queue-ms",
+    "2"
+  ],
+  "results": [
+    {
+      "route": "tsv",
+      "batch": 1000,
+      "offered": 1800000,
+      "achieved": 1126389,
+      "p50": 2.991,
+      "p99": 6.947,
+      "p999": 44.535,
+      "max": 86.471,
+      "shedPct": 37.39,
+      "errors": 0,
+      "rssMB": 117.1,
+      "serverP99BucketMs": 2.5,
+      "serverCpuUsPerMsg": 0.867,
+      "serverCpuCores": 0.98,
+      "runs": 2
+    },
+    {
+      "route": "tsv",
+      "batch": 1000,
+      "offered": 3600000,
+      "achieved": 730705,
+      "p50": 5.213,
+      "p99": 6.868,
+      "p999": 7.437,
+      "max": 9.233,
+      "shedPct": 79.69,
+      "errors": 0,
+      "rssMB": 120.4,
+      "serverP99BucketMs": 2.5,
+      "serverCpuUsPerMsg": 1.382,
+      "serverCpuCores": 1.01,
+      "runs": 2
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "when": "2026-10-26T22:58:08.193Z",
+  "node": "v22.14.0",
+  "secs": 8,
+  "flags": [],
+  "results": [
+    {
+      "route": "tsv",
+      "batch": 100,
+      "offered": 400000,
+      "achieved": 399982,
+      "p50": 0.235,
+      "p99": 0.505,
+      "p999": 0.781,
+      "max": 1.846,
+      "shedPct": 0,
+      "errors": 0,
+      "rssMB": 86.3,
+      "serverP99BucketMs": 0.25,
+      "serverCpuUsPerMsg": 1.846,
+      "serverCpuCores": 0.74,
+      "runs": 3
+    }
+  ]
+}

@@ -21,14 +21,33 @@ import { timingSafeEqual } from "node:crypto";
 import type { Cast } from "./engine.js";
 import type { ChatMessage } from "./types.js";
 import { parseBase, parseRecords, resultJson, WireError } from "./wire.js";
+import { Registry } from "./metrics.js";
+import { silentLogger, type Logger } from "./log.js";
 
 const MAX_LINE = 64 * 1024;
-const PARTIAL_MS = 10_000;
-const IDLE_MS = 30_000;
 
 export interface StreamOptions {
   token?: string;
   maxConnections?: number;
+  /** A partial line / record must complete within this many ms of its first byte. Default 10000. */
+  partialMs?: number;
+  /** Close a connection idle this long, ms. Default 30000. */
+  idleMs?: number;
+  /** Registry to add stream metrics to (share the HTTP server's). */
+  registry?: Registry;
+  log?: Logger;
+}
+
+/** The stream server plus its lifecycle handles. */
+export interface CastStreamServer extends Server {
+  readonly streamStats: { connections: number; opened: number; records: number; malformed: number; pauses: number; failed: number };
+  /**
+   * Graceful drain: stop accepting; every complete line already received has been answered
+   * (processing is synchronous per chunk), so open sockets are ended now and force-destroyed
+   * after graceMs if the peer does not close. A partial line in flight gets no answer; the
+   * client treats unanswered lines as escalate (docs/OPERATIONS.md).
+   */
+  drain(graceMs?: number): Promise<void>;
 }
 
 function toMessage(o: Record<string, unknown>): ChatMessage | null {
@@ -55,7 +74,21 @@ function toMessage(o: Record<string, unknown>): ChatMessage | null {
 
 const BYTE = { allow: "a", escalate: "e", block: "b" } as const;
 
-export function createStreamServer(cast: Cast, opts: StreamOptions = {}): Server {
+export function createStreamServer(cast: Cast, opts: StreamOptions = {}): CastStreamServer {
+  const partialMs = opts.partialMs ?? 10_000;
+  const idleMs = opts.idleMs ?? 30_000;
+  const log = opts.log ?? silentLogger;
+  const stats = { connections: 0, opened: 0, records: 0, malformed: 0, pauses: 0, failed: 0 };
+  const sockets = new Set<Socket>();
+  if (opts.registry) {
+    const r = opts.registry;
+    r.gauge("cast_stream_connections", "Open stream connections.", () => stats.connections);
+    r.counterFrom("cast_stream_connections_total", "Stream connections accepted.", () => stats.opened);
+    r.counterFrom("cast_stream_records_total", "Lines / records answered on streams.", () => stats.records);
+    r.counterFrom("cast_stream_malformed_total", "Malformed NDJSON lines (answered with an error line).", () => stats.malformed);
+    r.counterFrom("cast_stream_backpressure_pauses_total", "Times a stream stopped reading because the client was not draining.", () => stats.pauses);
+    r.counterFrom("cast_stream_failed_total", "Streams closed by a protocol error, oversize line or partial-line timeout.", () => stats.failed);
+  }
   const token = opts.token ? Buffer.from(opts.token) : null;
   const tokenOk = (t: unknown) => {
     if (token === null) return true;
@@ -65,9 +98,12 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): Server
   };
 
   const server = createServer((socket: Socket) => {
+    stats.connections++;
+    stats.opened++;
+    sockets.add(socket);
     socket.setNoDelay(true);
     socket.setKeepAlive(true, 30_000);
-    socket.setTimeout(IDLE_MS, () => socket.destroy());
+    socket.setTimeout(idleMs, () => socket.destroy());
     let mode: "unknown" | "ndjson" | "tsv" = "unknown";
     let authed = token === null;
     let pending: Buffer = Buffer.alloc(0);
@@ -77,14 +113,19 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): Server
     let partialTimer: ReturnType<typeof setTimeout> | null = null;
 
     const write = (out: string) => {
-      if (out.length === 0) return;
+      if (out.length === 0 || socket.destroyed) return; // client already gone: drop silently
       // Backpressure: stop reading until the client drains what we wrote.
       if (!socket.write(out)) {
+        stats.pauses++;
         socket.pause();
         socket.once("drain", () => socket.resume());
       }
     };
     const fail = (msg: string) => {
+      stats.failed++;
+      if (partialTimer !== null) clearTimeout(partialTimer);
+      partialTimer = null;
+      if (socket.destroyed) return;
       socket.end(mode === "tsv" ? `x${msg.replace(/\n/g, " ")}\n` : JSON.stringify({ error: msg }) + "\n");
       socket.destroy();
     };
@@ -129,12 +170,14 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): Server
           try {
             v = JSON.parse(lines[i]);
           } catch {
+            stats.malformed++;
             out += '{"error":"invalid JSON"}\n';
             continue;
           }
         }
         out += lineOut(v) + "\n";
       }
+      stats.records += lines.length;
       write(out);
     };
 
@@ -153,6 +196,7 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): Server
         // Parse records up to the next rebase line or the end; leave a partial record pending.
         const { messages, next } = parseRecords(buf, pos, base, false, rec, 84 /* stop at T */);
         rec += messages.length;
+        stats.records += messages.length;
         for (const m of messages) {
           const r = cast.check(m);
           out += r.verdict === "allow" ? "a" : `${BYTE[r.verdict]}${r.score}\t${r.reasons.join(",")}\n`;
@@ -165,6 +209,7 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): Server
     };
 
     socket.on("data", (chunk: Buffer) => {
+      if (socket.destroyed) return;
       let buf = pending.length ? Buffer.concat([pending, chunk]) : chunk;
       try {
         if (mode === "unknown") {
@@ -172,6 +217,7 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): Server
           if (nl === -1) {
             if (buf.length > MAX_LINE) return fail("first line too long");
             pending = buf;
+            if (partialTimer === null) partialTimer = setTimeout(() => fail("partial line timed out"), partialMs);
             return;
           }
           if (buf.toString("latin1", 0, nl).trim() === "cast1 tsv") {
@@ -190,16 +236,43 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): Server
         } else used = tsv(buf);
         pending = used >= buf.length ? Buffer.alloc(0) : Buffer.from(buf.subarray(used));
         if (pending.length > MAX_LINE + 1024) return fail(`line or record longer than ${MAX_LINE} bytes`);
-        // A partial line must complete in time (slow-loris protection).
-        if (partialTimer !== null) clearTimeout(partialTimer);
-        partialTimer = pending.length ? setTimeout(() => fail("partial line timed out"), PARTIAL_MS) : null;
+        // A partial line must complete within partialMs of its FIRST byte (slow-loris protection).
+        // The deadline restarts only when a line completed (used > 0): a client dripping one byte
+        // at a time into the same line cannot keep extending it.
+        if (pending.length === 0 || used > 0) {
+          if (partialTimer !== null) clearTimeout(partialTimer);
+          partialTimer = null;
+        }
+        if (pending.length > 0 && partialTimer === null) partialTimer = setTimeout(() => fail("partial line timed out"), partialMs);
       } catch (e) {
         fail(e instanceof WireError ? e.message : (e as Error).message);
       }
     });
-    socket.on("close", () => partialTimer !== null && clearTimeout(partialTimer));
+    socket.on("close", () => {
+      stats.connections--;
+      sockets.delete(socket);
+      if (partialTimer !== null) clearTimeout(partialTimer);
+    });
     socket.on("error", () => socket.destroy());
-  });
+  }) as CastStreamServer;
   server.maxConnections = opts.maxConnections ?? 256;
+  Object.assign(server, {
+    streamStats: stats,
+    drain(graceMs = 10_000) {
+      log("info", "stream_drain_start", { connections: stats.connections });
+      return new Promise<void>((resolve) => {
+        if (!server.listening) return resolve();
+        const force = setTimeout(() => {
+          for (const s of sockets) s.destroy();
+        }, graceMs);
+        force.unref();
+        server.close(() => {
+          clearTimeout(force);
+          resolve();
+        });
+        for (const s of sockets) s.end();
+      });
+    },
+  });
   return server;
 }

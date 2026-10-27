@@ -1,0 +1,28 @@
+{
+  "when": "2026-10-26T22:58:40.952Z",
+  "node": "v22.14.0",
+  "secs": 8,
+  "flags": [
+    "--shed-queue-ms",
+    "0"
+  ],
+  "results": [
+    {
+      "route": "tsv",
+      "batch": 100,
+      "offered": 400000,
+      "achieved": 399990,
+      "p50": 0.246,
+      "p99": 0.51,
+      "p999": 0.921,
+      "max": 2.914,
+      "shedPct": 0,
+      "errors": 0,
+      "rssMB": 93,
+      "serverP99BucketMs": 0.25,
+      "serverCpuUsPerMsg": 1.919,
+      "serverCpuCores": 0.77,
+      "runs": 3
+    }
+  ]
+}

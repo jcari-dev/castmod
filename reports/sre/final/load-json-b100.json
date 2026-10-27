@@ -1,0 +1,59 @@
+{
+  "when": "2026-10-26T23:15:18.131Z",
+  "node": "v22.14.0",
+  "secs": 8,
+  "flags": [],
+  "results": [
+    {
+      "route": "batch",
+      "batch": 100,
+      "offered": 10000,
+      "achieved": 10011,
+      "p50": 0.828,
+      "p99": 1.111,
+      "p999": 1.171,
+      "max": 1.171,
+      "shedPct": 0,
+      "errors": 0,
+      "rssMB": 68.8,
+      "serverP99BucketMs": 1,
+      "serverCpuUsPerMsg": 7.425,
+      "serverCpuCores": 0.07,
+      "runs": 3
+    },
+    {
+      "route": "batch",
+      "batch": 100,
+      "offered": 100000,
+      "achieved": 100005,
+      "p50": 0.464,
+      "p99": 0.677,
+      "p999": 0.95,
+      "max": 2.724,
+      "shedPct": 0,
+      "errors": 0,
+      "rssMB": 78.8,
+      "serverP99BucketMs": 0.5,
+      "serverCpuUsPerMsg": 4.14,
+      "serverCpuCores": 0.41,
+      "runs": 3
+    },
+    {
+      "route": "batch",
+      "batch": 100,
+      "offered": 200000,
+      "achieved": 200003,
+      "p50": 0.352,
+      "p99": 0.657,
+      "p999": 0.981,
+      "max": 2.099,
+      "shedPct": 0,
+      "errors": 0,
+      "rssMB": 86.9,
+      "serverP99BucketMs": 0.5,
+      "serverCpuUsPerMsg": 2.774,
+      "serverCpuCores": 0.55,
+      "runs": 3
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+FAIL  client truncated answer: verdicts allow,undefined,undefined
+FAIL  client 40k-message group: 40000 of 40000 answered shard.unavailable
+FAIL  tier0 hung provider: moderate() still pending after 3 s
+FAIL  http silent connection: still open after 7 s
+FAIL  stream drip-fed line: still open after 13 s

@@ -1,0 +1,10 @@
+{"route":"tsv","batch":100,"offered":400000,"achieved":399982,"p50":0.235,"p99":0.505,"p999":0.781,"max":1.846,"shedPct":0,"errors":0,"rssMB":86.3,"serverP99BucketMs":0.25,"serverCpuUsPerMsg":1.846,"serverCpuCores":0.74,"runs":3}
+{"route":"tsv","batch":100,"offered":400000,"achieved":399990,"p50":0.246,"p99":0.51,"p999":0.921,"max":2.914,"shedPct":0,"errors":0,"rssMB":93,"serverP99BucketMs":0.25,"serverCpuUsPerMsg":1.919,"serverCpuCores":0.77,"runs":3}
+{"route":"tsv","batch":1000,"offered":1000000,"achieved":999903,"p50":0.968,"p99":1.354,"p999":1.783,"max":5.843,"shedPct":0.01,"errors":0,"rssMB":114.6,"serverP99BucketMs":1,"serverCpuUsPerMsg":0.857,"serverCpuCores":0.86,"runs":3}
+{"route":"tsv","batch":1000,"offered":1500000,"achieved":1454644,"p50":1.067,"p99":2.681,"p999":3.147,"max":3.978,"shedPct":3.02,"errors":0,"rssMB":125.5,"serverP99BucketMs":1,"serverCpuUsPerMsg":0.683,"serverCpuCores":0.99,"runs":3}
+{"route":"tsv","batch":1000,"offered":3600000,"achieved":1375023,"p50":2.255,"p99":4.04,"p999":4.429,"max":4.955,"shedPct":61.8,"errors":0,"rssMB":125.3,"serverP99BucketMs":1,"serverCpuUsPerMsg":0.731,"serverCpuCores":1.01,"runs":3}
+{"route":"tsv","batch":1000,"offered":1000000,"achieved":999997,"p50":0.999,"p99":1.421,"p999":1.717,"max":2.543,"shedPct":0,"errors":0,"rssMB":119.7,"serverP99BucketMs":2.5,"serverCpuUsPerMsg":0.863,"serverCpuCores":0.86,"runs":3}
+{"route":"tsv","batch":1000,"offered":1500000,"achieved":1499936,"p50":1.614,"p99":15.513,"p999":17.83,"max":26.267,"shedPct":0,"errors":0,"rssMB":138.7,"serverP99BucketMs":2.5,"serverCpuUsPerMsg":0.646,"serverCpuCores":0.97,"runs":3}
+{"route":"tsv","batch":1000,"offered":3600000,"achieved":1455650,"p50":264.33,"p99":448.314,"p999":453.661,"max":454.89,"shedPct":59.35,"errors":0,"rssMB":139.3,"serverP99BucketMs":2.5,"serverCpuUsPerMsg":0.694,"serverCpuCores":1.01,"runs":3}
+{"route":"tsv","batch":1000,"offered":3600000,"achieved":1741112,"p50":4226.498,"p99":8462.159,"p999":8533.344,"max":8541.417,"shedPct":0,"errors":0,"rssMB":139.1,"serverP99BucketMs":2.5,"serverCpuUsPerMsg":0.571,"serverCpuCores":0.99,"runs":3}
+ABLDONE

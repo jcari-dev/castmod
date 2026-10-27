@@ -105,6 +105,7 @@ Presets: `new Cast({ ...presets.tiny, rules })`.
 | any language | `cast serve [--config c.json --watch]`: `/v1/check`, `/v1/batch`, `/v1/tsv` (fast path), `/v1/explain`, `/v1/raid`, `/healthz`, `/metrics` (Prometheus) |
 | all cores | `cast serve --shards N` plus `CastClient` (routes by channel with jump hash, parallel, in-order results) |
 | containers | `Dockerfile` (multi-stage, runs the tests while building, non-root, healthcheck) |
+| production | `docs/OPERATIONS.md`: failure-mode guarantees, load shedding and SLOs, drain/reload, `/metrics` and `/readyz`, capacity and cost model, systemd and Docker recipes, runbook |
 | shell pipelines | `cast stdin < chat.jsonl` (deterministic: uses the log's own timestamps) |
 
 The adapters are typed structurally, so castmod doesn't depend on discord.js or tmi.js.

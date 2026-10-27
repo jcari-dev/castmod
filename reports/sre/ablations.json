@@ -1,0 +1,66 @@
+{
+  "when": "2026-10-26T23:05:14.804Z",
+  "node": "v22.14.0",
+  "results": [
+    {
+      "mechanism": "tier0 circuit breaker",
+      "setting": "on (threshold 5)",
+      "escalations": 300,
+      "aiCalls": 8,
+      "p50ms": 0.1,
+      "p99ms": 316.9
+    },
+    {
+      "mechanism": "tier0 circuit breaker",
+      "setting": "off",
+      "escalations": 300,
+      "aiCalls": 93,
+      "p50ms": 252.5,
+      "p99ms": 361.9
+    },
+    {
+      "mechanism": "tier0 bounded queue",
+      "setting": "maxQueue 1000",
+      "burst": 50000,
+      "waiting": 1128,
+      "heapGrowthMB": -2.7
+    },
+    {
+      "mechanism": "tier0 bounded queue",
+      "setting": "unbounded",
+      "burst": 50000,
+      "waiting": 50000,
+      "heapGrowthMB": 60.8
+    },
+    {
+      "mechanism": "client short-circuit",
+      "setting": "on (cooldown 1000 ms)",
+      "batches": 33,
+      "p50ms": 0,
+      "p99ms": 315.6,
+      "requestsToDeadShard": 3
+    },
+    {
+      "mechanism": "client short-circuit",
+      "setting": "off",
+      "batches": 8,
+      "p50ms": 314.3,
+      "p99ms": 316.6,
+      "requestsToDeadShard": 8
+    },
+    {
+      "mechanism": "supervisor backoff",
+      "setting": "on (1000 ms .. 30 s)",
+      "seconds": 5,
+      "restarts": 2,
+      "restartsPerSecond": 0.4
+    },
+    {
+      "mechanism": "supervisor backoff",
+      "setting": "off (restart at once)",
+      "seconds": 5,
+      "restarts": 319,
+      "restartsPerSecond": 63.8
+    }
+  ]
+}

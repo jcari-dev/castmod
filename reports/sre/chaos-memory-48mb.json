@@ -1,0 +1,17 @@
+{
+  "heapLimitMB": 48,
+  "secs": 30,
+  "messages": 113000,
+  "batchesOk": 80,
+  "batchesShed": 13,
+  "errors": 20,
+  "alive": false,
+  "exitCode": 134,
+  "peakRssMB": null,
+  "rssFirstHalfMaxMB": null,
+  "rssSecondHalfMaxMB": null,
+  "maxTrackedUsers": null,
+  "final": null,
+  "samples": [],
+  "crashLog": "\",\"role\":\"server\",\"reason\":\"lag\",\"lag_ms\":101.97770000000003,\"heap_ratio\":0.35544053713480633}\n\r\n<--- Last few GCs --->\r\n90[9824:000001B758EF1000]      477 ms: Mark-Compact 37.2 (71.5) -> 32.8 (68.8) MB, pooled: 3 MB, 5.76 / 0.00 ms  (+ 0.2 ms in 0 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 12 ms) (average mu = 0.856, current mu = 0.688[9824:000001B758EF1000]      540 ms: Mark-Compact 53.8 (77.1) -> 45.2 (81.8) MB, pooled: 0 MB, 7.12 / 0.00 ms  (+ 3.3 ms in 0 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 55 ms) (average mu = 0.847, current mu = 0.840\r\n\r\n<--- JS stacktrace --->\r\n\r\nFATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory\r\n----- Native stack trace -----\r\n\r\n 1: 00007FF7BAA420AD node::SetCppgcReference+17245\r\n 2: 00007FF7BA9AA4D8 v8::base::CPU::num_virtual_address_bits+92376\r\n 3: 00007FF7BB52A1B1 v8::Isolate::ReportExternalAllocationLimitReached+65\r\n 4: 00007FF7BB517096 v8::Function::Experimental_IsNopFunction+2790\r\n 5: 00007FF7BB366920 v8::internal::StrongRootAllocatorBase::StrongRootAllocatorBase+31392\r\n 6: 00007FF7BB3639BA v8::internal::StrongRootAllocatorBase::StrongRootAllocatorBase+19258\r\n 7: 00007FF7BB379251 v8::Isolate::GetHeapProfiler+7825\r\n 8: 00007FF7BB379ACA v8::Isolate::GetHeapProfiler+9994\r\n 9: 00007FF7BB384B2D v8::Isolate::GetHeapProfiler+55149\r\n10: 00007FF7BB3988AA v8::Isolate::GetHeapProfiler+136426\r\n11: 00007FF7BB398B83 v8::Isolate::GetHeapProfiler+137155\r\n12: 00007FF7BB1302E3 v8::MemorySpan<std::basic_string_view<char,std::char_traits<char> > const >::end+127475\r\n13: 00007FF7BB1304A0 v8::MemorySpan<std::basic_string_view<char,std::char_traits<char> > const >::end+127920\r\n14: 00007FF7BB13D88F v8::MemorySpan<std::basic_string_view<char,std::char_traits<char> > const >::end+182175\r\n15: 00007FF7BB4E51A8 v8::SharedValueConveyor::SharedValueConveyor+365048\r\n16: 00007FF7BB5E54AE v8::PropertyDescriptor::writable+725806\r\n17: 00007FF73B7E5E72 \r\n"
+}

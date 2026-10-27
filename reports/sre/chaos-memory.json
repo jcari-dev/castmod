@@ -1,0 +1,415 @@
+{
+  "heapLimitMB": 96,
+  "secs": 40,
+  "messages": 26424000,
+  "batchesOk": 10431,
+  "batchesShed": 15993,
+  "errors": 0,
+  "alive": true,
+  "exitCode": null,
+  "peakRssMB": 195.5,
+  "rssFirstHalfMaxMB": 192.3,
+  "rssSecondHalfMaxMB": 195.5,
+  "maxTrackedUsers": 100000,
+  "final": {
+    "rssMB": 191.4,
+    "heapMB": 51.1,
+    "heapRatio": 0.348,
+    "users": 100000,
+    "channels": 6250,
+    "checks": 10431000,
+    "shedHeap": 0
+  },
+  "samples": [
+    {
+      "t": 1,
+      "rssMB": 166.7,
+      "heapMB": 51.7,
+      "heapRatio": 0.467,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 293000,
+      "shedHeap": 0
+    },
+    {
+      "t": 2,
+      "rssMB": 173.9,
+      "heapMB": 61.3,
+      "heapRatio": 0.367,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 571000,
+      "shedHeap": 0
+    },
+    {
+      "t": 3,
+      "rssMB": 173.5,
+      "heapMB": 63.5,
+      "heapRatio": 0.441,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 897000,
+      "shedHeap": 0
+    },
+    {
+      "t": 4,
+      "rssMB": 173.7,
+      "heapMB": 55.4,
+      "heapRatio": 0.458,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 1193000,
+      "shedHeap": 0
+    },
+    {
+      "t": 5,
+      "rssMB": 171.1,
+      "heapMB": 52.5,
+      "heapRatio": 0.44,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 1500000,
+      "shedHeap": 0
+    },
+    {
+      "t": 6,
+      "rssMB": 181.8,
+      "heapMB": 64.2,
+      "heapRatio": 0.411,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 1815000,
+      "shedHeap": 0
+    },
+    {
+      "t": 7,
+      "rssMB": 190,
+      "heapMB": 69.4,
+      "heapRatio": 0.456,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 2081000,
+      "shedHeap": 0
+    },
+    {
+      "t": 8,
+      "rssMB": 183.7,
+      "heapMB": 56.7,
+      "heapRatio": 0.381,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 2376000,
+      "shedHeap": 0
+    },
+    {
+      "t": 9,
+      "rssMB": 182.1,
+      "heapMB": 60.1,
+      "heapRatio": 0.404,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 2683000,
+      "shedHeap": 0
+    },
+    {
+      "t": 10,
+      "rssMB": 184.8,
+      "heapMB": 63.4,
+      "heapRatio": 0.415,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 2997000,
+      "shedHeap": 0
+    },
+    {
+      "t": 11,
+      "rssMB": 188.4,
+      "heapMB": 57.2,
+      "heapRatio": 0.511,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 3290000,
+      "shedHeap": 0
+    },
+    {
+      "t": 12,
+      "rssMB": 185.4,
+      "heapMB": 51,
+      "heapRatio": 0.329,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 3552000,
+      "shedHeap": 0
+    },
+    {
+      "t": 13,
+      "rssMB": 180.4,
+      "heapMB": 57.9,
+      "heapRatio": 0.392,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 3841000,
+      "shedHeap": 0
+    },
+    {
+      "t": 14,
+      "rssMB": 192.3,
+      "heapMB": 60.8,
+      "heapRatio": 0.396,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 4131000,
+      "shedHeap": 0
+    },
+    {
+      "t": 15,
+      "rssMB": 189.3,
+      "heapMB": 57.4,
+      "heapRatio": 0.371,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 4394000,
+      "shedHeap": 0
+    },
+    {
+      "t": 16,
+      "rssMB": 188,
+      "heapMB": 52.4,
+      "heapRatio": 0.457,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 4658000,
+      "shedHeap": 0
+    },
+    {
+      "t": 17,
+      "rssMB": 187.2,
+      "heapMB": 60.6,
+      "heapRatio": 0.404,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 4930000,
+      "shedHeap": 0
+    },
+    {
+      "t": 18,
+      "rssMB": 187.8,
+      "heapMB": 65.7,
+      "heapRatio": 0.418,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 5195000,
+      "shedHeap": 0
+    },
+    {
+      "t": 19,
+      "rssMB": 187,
+      "heapMB": 67.3,
+      "heapRatio": 0.436,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 5478000,
+      "shedHeap": 0
+    },
+    {
+      "t": 20,
+      "rssMB": 190.6,
+      "heapMB": 60.7,
+      "heapRatio": 0.498,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 5743000,
+      "shedHeap": 0
+    },
+    {
+      "t": 21,
+      "rssMB": 187.1,
+      "heapMB": 52.3,
+      "heapRatio": 0.356,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 5976000,
+      "shedHeap": 0
+    },
+    {
+      "t": 22,
+      "rssMB": 187.2,
+      "heapMB": 56.9,
+      "heapRatio": 0.395,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 6187000,
+      "shedHeap": 0
+    },
+    {
+      "t": 23,
+      "rssMB": 182.7,
+      "heapMB": 53.7,
+      "heapRatio": 0.366,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 6353000,
+      "shedHeap": 0
+    },
+    {
+      "t": 24,
+      "rssMB": 186.4,
+      "heapMB": 61.1,
+      "heapRatio": 0.41,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 6589000,
+      "shedHeap": 0
+    },
+    {
+      "t": 25,
+      "rssMB": 187.7,
+      "heapMB": 67.3,
+      "heapRatio": 0.45,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 6826000,
+      "shedHeap": 0
+    },
+    {
+      "t": 26,
+      "rssMB": 185.9,
+      "heapMB": 51,
+      "heapRatio": 0.53,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 7044000,
+      "shedHeap": 0
+    },
+    {
+      "t": 27,
+      "rssMB": 189.5,
+      "heapMB": 65.9,
+      "heapRatio": 0.443,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 7290000,
+      "shedHeap": 0
+    },
+    {
+      "t": 28,
+      "rssMB": 185.1,
+      "heapMB": 51,
+      "heapRatio": 0.507,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 7535000,
+      "shedHeap": 0
+    },
+    {
+      "t": 29,
+      "rssMB": 184.1,
+      "heapMB": 68.2,
+      "heapRatio": 0.439,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 7814000,
+      "shedHeap": 0
+    },
+    {
+      "t": 30,
+      "rssMB": 192.2,
+      "heapMB": 65.2,
+      "heapRatio": 0.453,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 8080000,
+      "shedHeap": 0
+    },
+    {
+      "t": 31,
+      "rssMB": 191.4,
+      "heapMB": 60.3,
+      "heapRatio": 0.397,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 8342000,
+      "shedHeap": 0
+    },
+    {
+      "t": 32,
+      "rssMB": 194.7,
+      "heapMB": 59.3,
+      "heapRatio": 0.542,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 8579000,
+      "shedHeap": 0
+    },
+    {
+      "t": 33,
+      "rssMB": 195.5,
+      "heapMB": 59.9,
+      "heapRatio": 0.524,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 8847000,
+      "shedHeap": 0
+    },
+    {
+      "t": 34,
+      "rssMB": 194,
+      "heapMB": 58,
+      "heapRatio": 0.382,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 9087000,
+      "shedHeap": 0
+    },
+    {
+      "t": 35,
+      "rssMB": 195.4,
+      "heapMB": 58.6,
+      "heapRatio": 0.406,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 9327000,
+      "shedHeap": 0
+    },
+    {
+      "t": 36,
+      "rssMB": 186.7,
+      "heapMB": 54,
+      "heapRatio": 0.368,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 9471000,
+      "shedHeap": 0
+    },
+    {
+      "t": 37,
+      "rssMB": 189.3,
+      "heapMB": 56.8,
+      "heapRatio": 0.381,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 9712000,
+      "shedHeap": 0
+    },
+    {
+      "t": 38,
+      "rssMB": 186.3,
+      "heapMB": 59.6,
+      "heapRatio": 0.514,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 9961000,
+      "shedHeap": 0
+    },
+    {
+      "t": 39,
+      "rssMB": 190.4,
+      "heapMB": 65.3,
+      "heapRatio": 0.432,
+      "users": 100000,
+      "channels": 6250,
+      "checks": 10210000,
+      "shedHeap": 0
+    }
+  ]
+}
