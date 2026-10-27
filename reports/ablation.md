@@ -1,6 +1,6 @@
 # Cast ablations and safety invariants
 
-Generated 2026-10-26T23:51:51.394Z by `npm run reproduce`. Hypotheses: docs/PREREGISTRATION.md. Each row removes one mechanism by configuration only.
+Generated 2026-10-27T00:14:06.016Z by `npm run reproduce`. Hypotheses: docs/PREREGISTRATION.md. Each row removes one mechanism by configuration only.
 
 ## Synthetic ablations (seed 1337, scale 1)
 
@@ -42,5 +42,5 @@ Generated 2026-10-26T23:51:51.394Z by `npm run reproduce`. Hypotheses: docs/PRER
 | H8 reliability | kappa >= 0.60, binary agreement >= 90% | kappa 0.98, binary 99.0% | **supported** |
 | H10 base-rate precision | precision of a flag at pi = 1% < 10% | 22.9% (50/50 sample: 96.7%) | **not supported** |
 | H11 selective risk | risk at default threshold, pi = 1%, >= 0.9 pi (no better than allow-all by 10%) | risk 0.987% at coverage 99.943%; allow-all 1.000%; upper confidence bound 0.990% | **supported** |
-| H12 behaviour vs bans | rate-flag precision above base rate (risk-ratio CI > 1); recall < 20% | not yet run: needs VTuber 1B (one month of chats plus ban_events); then npm run reproduce -- --vtuber <data-dir>/vtuber1b | **pending** |
+| H12 behaviour vs bans | rate-flag precision above base rate (risk-ratio CI > 1); recall < 20% | no pair was flagged (0 of 305,385), so the risk ratio is undefined; recall 0.0% [0.0, 0.1] | **not supported** |
 | H9 safety | every block names a content rule or a behaviour throttle; 0 normal chat blocked on real data; runs identical | synthetic corpus: 8600 blocks, 0 unexplained, deterministic; simulated stream: 1027 blocks, 0 unexplained, deterministic; Sensai, no channel: 0 blocks, 0 unexplained, deterministic | **supported** |

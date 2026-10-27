@@ -1,6 +1,6 @@
 # Cast seed sweep
 
-30 seeds (1..30), corpus scale 1, 3.00% injected bad in the stream. Generated 2026-10-26T23:51:50.051Z.
+30 seeds (1..30), corpus scale 1, 3.00% injected bad in the stream. Generated 2026-10-27T00:14:04.790Z.
 
 Each seed regenerates the corpus and the simulated stream. The spread is how much a headline number depends on which random chat the generator happened to draw; it is not real-world uncertainty (docs/EVALUATION.md).
 

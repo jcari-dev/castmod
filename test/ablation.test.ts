@@ -47,6 +47,21 @@ test("behaviour vs bans: flooders banned in the simulator are found by the rate 
   assert.equal(r.bannedPairs, 10);
   assert.equal(r.truePositives, 10, "every flooder flagged");
   assert.equal(r.flaggedBeforeBan, 10);
+  assert.equal(r.flaggedWithBanTime, 10);
+  // Undated bans (VTuber 1B before Feb 2021) still mark the pair; lead time is then unknown.
+  const undated = evaluateBehavior(msgs, bans.map((b) => ({ ...b, timestamp: NaN })));
+  assert.deepEqual([undated.truePositives, undated.flaggedWithBanTime, undated.flaggedBeforeBan], [10, 0, 0]);
   assert.equal(r.neverBanned.flagged, 0, "a normal viewer was rate-flagged");
   assert.equal(r.outOfOrder, 0);
+});
+
+test("behaviour vs bans: no flagged pair means undefined precision and ratio, never a fake 'supported'", async () => {
+  const { behaviorMarkdown, evaluateBehavior } = await import("../tools/behavior-eval.js");
+  const msgs = Array.from({ length: 50 }, (_, i) => ({ text: `m${i}`, userId: `u${i % 10}`, channelId: "c", timestamp: 1_700_000_000_000 + i * 60_000 }));
+  const r = evaluateBehavior(msgs, [{ userId: "u1", channelId: "c", timestamp: NaN }]);
+  assert.equal(r.flaggedPairs, 0);
+  assert.equal(r.bannedPairs, 1);
+  const md = behaviorMarkdown(r, "test");
+  assert.match(md, /precision[^\n]*undefined: no pair was flagged/);
+  assert.match(md, /risk ratio\) \| undefined/);
 });

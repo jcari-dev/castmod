@@ -37,6 +37,8 @@ Without `--data` it runs only the synthetic part. The round-2 hypotheses were wr
 | Removals a tier-0 filter could plausibly catch | about 5% from text alone, about 50% with per-user repeat data (section 5) | **real**, hand-labelled sample | `reports/real-sensai.md` |
 | The same ceiling on moderator deletions, blind replication | 18.0% [13.3, 23.9] from text; 53.5% [46.6, 60.3] with repeat | **real**, pre-registered H7 | `reports/real-sensai.md` |
 | Every block names a content rule or a behaviour throttle; runs are deterministic | 0 unexplained of 8,127 blocks | synthetic + real | `reports/ablation.md` (H9) |
+| Default rate limit on real users | 0 flags on 1,997,014 messages (52 YouTube streams); 0 of 1,936,800 from never-banned users (upper bound about 1.5 per million) | **real**, with user IDs | VTuber 1B, `reports/behavior-vtuber.md` (H12, §17) |
+| Tuned rate limit (burst 5, 1 per 2 s) vs real bans | flagged pairs 58× as likely to be banned [45.5, 74.7]; recall 1.1% | **real**, exploratory | same |
 
 Synthetic numbers show that cast does what its rules say, and that every disguise it claims to undo stays undone (the tests fail on a regression). They do not show how cast does on real chat. The same project wrote the rules and the generator, so a perfect synthetic score is partly the two agreeing with each other.
 
@@ -236,7 +238,7 @@ The plan was written down in [PREREGISTRATION.md](PREREGISTRATION.md) before the
 | H9 | Safety invariants hold | all hold | 8,600 corpus blocks all content rules; 1,027 stream blocks all behaviour throttles; 0 Sensai blocks; every run identical | supported |
 | H10 | Precision is low at the natural base rate | below 10% at π = 1% | 22.9% (2.9% at π = 0.1%, 60.7% at 5%) | **not supported** |
 | H11 | Coverage buys little risk reduction | risk ≥ 0.9·π | 0.987% at coverage 99.943%, against 1.000% for allow-all | supported |
-| H12 | The rate check predicts real bans | risk ratio above 1, recall below 20% | waiting for VTuber 1B; code tested on simulated flooders (10 of 10 found, 0 normal viewers flagged) | **pending** (blocked on download) |
+| H12 | The rate check predicts real bans | risk ratio above 1, recall below 20% | VTuber 1B, 52 streams, 1,997,014 messages, 2,735 of 305,385 user-stream pairs banned: the default rate limit flagged **no pair** (0 flags on 1,936,800 messages from never-banned users), so the ratio is undefined | **not supported** (the default limit never fires on YouTube chat; see §17) |
 | H13 | A held-out conformance set scores lower than the tuned set | kids-u13 pass rate drops at least 5 points; PII recall drops at least 10; look-alikes flagged at most 2 of 14 | pass rate 100% → 96.4% [87.9, 99.0] (−3.6); PII recall 100% → 66.7% [45.4, 82.8] (−33); look-alikes 0 of 14 | partly supported: the PII drop and look-alikes as predicted, the pass-rate drop smaller than predicted (disguise handling generalised) |
 | H14 | Held-out set 2 (written after set 1's miss classes were fixed) | kids-u13: PII recall ≤ 85%; disguised harmful cases flagged ≥ 90%; counter-speech blocked ≤ 1 of 6; look-alikes ≤ 1 of 8 | PII recall 35.3% [17.3, 58.7] (phone and email 6 of 6; address, age, school and handle 0 of 11); disguises 100% [83.9, 100]; counter-speech blocked **3 of 6**; look-alikes 1 of 8 | (a), (b) and (d) supported; (c) **not supported** |
 | H15 | The policy redesign after H14 (structural PII blocks, free-text PII escalates; a slur blocks only alone or in direct address) | kids-u13, held-out set 2: PII flag recall ≥ 80%; counter-speech blocked 0 of 6; look-alikes 0 of 8; disguises ≥ 90%. Main set 100% in every tier | main set 100% in every tier; counter-speech blocked 0 of 6; look-alikes 0 of 8; disguises 100%; PII flag recall **41.2% [21.6, 64.0]** (address, age, school and handle phrasings still pass unflagged: 10 of 17) | (b), (c), (d) and the main set supported; (a) **not supported** |
@@ -394,6 +396,33 @@ Moderator labels are noisy and local (Northcutt et al. 2021; Frénay & Verleysen
 - **"Hidden" labels authors, not messages.** The hand audit found 89.5% of hidden messages harmless.
 
 For these reasons the ceilings in §5 are reported per stratum, and content claims rest on "deleted". H7 also re-checked the ceiling blind.
+
+## 17. Behaviour checks on real users (VTuber 1B, H12)
+
+**Data.** Kaggle `uetchy/vtuber-livechat` (ODC-PDDL), downloaded as single files: `chats_2021-01.parquet`, `ban_events.parquet` and `deletion_events.parquet`. The chats have hashed user IDs, timestamps and stream IDs, but no message text.
+
+**Coverage.** January 15–25, 2021: 52 streams with at least 1,000 messages, 1,997,014 messages, 305,385 (user, stream) pairs. 2,735 of those pairs were banned in that stream, a base rate of 0.896% [0.863, 0.930].
+
+**Deviations,** recorded before running (see [PREREGISTRATION.md](PREREGISTRATION.md)):
+- ban events before February 2021 carry no time, so lead time is unavailable;
+- deletion events start after this window, so the natural removal rate π can't be measured here.
+
+**Pre-registered result (H12): not supported.** With the default rate limit (burst 8, refilling 1 per second), no user-stream pair was ever flagged. The busiest user sent 10 messages in a 10-second window, and YouTube's own throttling keeps chat below that limit. As a false-positive figure this is strong: 0 of 1,936,800 messages from never-banned users, a one-sided 95% upper bound of about 1.5 per million. As a detector on YouTube, the default limit does nothing.
+
+**Exploratory, not pre-registered: stricter limits** (`reports/behavior-vtuber.md`):
+
+| rate limit | pairs flagged | banned among flagged | risk ratio | recall of banned pairs | flags per 1M normal messages |
+|---|---|---|---|---|---|
+| burst 5, 1 per 2 s | 60 | 51.7% [39.3, 63.8] | 58.3 [45.5, 74.7] | 1.1% [0.8, 1.6] | 45 |
+| burst 3, 1 per 5 s | 651 | 16.1% [13.5, 19.2] | 18.7 [15.6, 22.4] | 3.8% [3.2, 4.6] | 1,692 |
+| burst 2, 1 per 10 s | 3,586 | 4.2% [3.6, 4.9] | 4.9 [4.1, 5.7] | 5.5% [4.7, 6.4] | 11,343 |
+
+**What it shows:**
+- **Speed is a strong signal when the limit is tuned to the platform.** At burst 5 / 1 per 2 s, a flagged pair is 58× as likely to be banned as an unflagged one.
+- **Speed explains few bans.** Even the strictest limit reaches only 5.5% recall, because most bans are for content, not speed.
+- **Stricter limits buy recall with false flags.** They catch more banned users, but flag far more normal ones.
+- **The default limit suits platforms without their own throttling.** Platforms like YouTube that throttle chat need a per-platform preset, roughly burst 5 / 1 per 2 s. That threshold was chosen after seeing this data, so it needs confirming on another month before it ships.
+- **Repeat and raid checks remain untested on real users,** because this dataset has no text.
 
 ## Next steps
 

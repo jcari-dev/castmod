@@ -17,6 +17,7 @@ import { fmtCI, ratioCI, wilson } from "./stats.js";
 export interface BanEvent {
   userId: string;
   channelId: string;
+  /** NaN when the source has no ban time (VTuber 1B before Feb 2021): the pair still counts as banned, lead time is unknown. */
   timestamp: number;
 }
 
@@ -33,8 +34,9 @@ export interface BehaviorResult {
   bannedPairs: number;
   flaggedPairs: number;
   truePositives: number;
-  /** Banned pairs whose first flag came before the ban. */
+  /** Banned pairs whose first flag came before the ban, out of flaggedWithBanTime (pairs with a known ban time). */
   flaggedBeforeBan: number;
+  flaggedWithBanTime: number;
   /** Messages and flagged messages from users never banned anywhere in the data. */
   neverBanned: { messages: number; flagged: number };
   outOfOrder: number;
@@ -50,7 +52,9 @@ export function evaluateBehavior(messages: Iterable<ChatMessage>, bans: BanEvent
   const bannedUsers = new Set<string>();
   for (const b of bans) {
     const k = key(b.userId, b.channelId);
-    banAt.set(k, Math.min(banAt.get(k) ?? Infinity, b.timestamp));
+    const prev = banAt.get(k);
+    // Keep the earliest known ban time; an undated ban only marks the pair as banned.
+    banAt.set(k, prev === undefined ? b.timestamp : Number.isNaN(prev) ? b.timestamp : Number.isNaN(b.timestamp) ? prev : Math.min(prev, b.timestamp));
     bannedUsers.add(b.userId);
   }
   let n = 0, flaggedMessages = 0, outOfOrder = 0, last = -Infinity;
@@ -73,17 +77,37 @@ export function evaluateBehavior(messages: Iterable<ChatMessage>, bans: BanEvent
     }
     if (!bannedUsers.has(m.userId)) (never.messages++, flagged && never.flagged++);
   }
-  let banned = 0, flaggedPairs = 0, tp = 0, before = 0;
+  let banned = 0, flaggedPairs = 0, tp = 0, before = 0, timed = 0;
   for (const [k, p] of pairs) {
     const ban = banAt.get(k);
     if (ban !== undefined) banned++;
     if (p.flagged) flaggedPairs++;
     if (ban !== undefined && p.flagged) {
       tp++;
-      if (p.firstFlag! < ban) before++;
+      if (!Number.isNaN(ban)) {
+        timed++;
+        if (p.firstFlag! < ban) before++;
+      }
     }
   }
-  return { messages: n, flaggedMessages, pairs: pairs.size, bannedPairs: banned, flaggedPairs, truePositives: tp, flaggedBeforeBan: before, neverBanned: never, outOfOrder };
+  return { messages: n, flaggedMessages, pairs: pairs.size, bannedPairs: banned, flaggedPairs, truePositives: tp, flaggedBeforeBan: before, flaggedWithBanTime: timed, neverBanned: never, outOfOrder };
+}
+
+/** Exploratory sweep (not pre-registered): stricter per-user rate limits than the default (burst 8, 1/s). */
+export const RATE_SWEEP: { label: string; rate: { burst: number; perSecond: number } }[] = [
+  { label: "default (burst 8, 1/s)", rate: { burst: 8, perSecond: 1 } },
+  { label: "burst 5, 1 per 2 s", rate: { burst: 5, perSecond: 0.5 } },
+  { label: "burst 3, 1 per 5 s", rate: { burst: 3, perSecond: 0.2 } },
+  { label: "burst 2, 1 per 10 s", rate: { burst: 2, perSecond: 0.1 } },
+];
+
+export function rateSweepMarkdown(rows: { label: string; r: BehaviorResult }[]): string {
+  const L = [``, `### Exploratory: stricter rate limits (not pre-registered)`, ``, `| rate limit | pairs flagged | precision (banned among flagged) | risk ratio vs not flagged | recall of banned pairs | flags per 1M messages, never-banned users |`, `|---|---|---|---|---|---|`];
+  for (const { label, r } of rows) {
+    const rr = ratioCI(r.truePositives, r.flaggedPairs, r.bannedPairs - r.truePositives, r.pairs - r.flaggedPairs);
+    L.push(`| ${label} | ${r.flaggedPairs.toLocaleString()} | ${r.flaggedPairs ? fmtCI(wilson(r.truePositives, r.flaggedPairs), 2) : "-"} | ${r.flaggedPairs ? `${rr.r.toFixed(2)} [${rr.lo.toFixed(2)}, ${rr.hi.toFixed(2)}]` : "-"} | ${fmtCI(wilson(r.truePositives, r.bannedPairs), 2)} | ${((r.neverBanned.flagged / Math.max(1, r.neverBanned.messages)) * 1e6).toFixed(0)} |`);
+  }
+  return L.join("\n") + "\n";
 }
 
 export function behaviorMarkdown(r: BehaviorResult, source: string, deletionRate?: { deletions: number; chats: number }): string {
@@ -100,10 +124,10 @@ export function behaviorMarkdown(r: BehaviorResult, source: string, deletionRate
     `| messages flagged | ${fmtCI(wilson(r.flaggedMessages, r.messages), 3)} |`,
     `| pairs flagged | ${fmtCI(wilson(r.flaggedPairs, r.pairs), 3)} |`,
     `| base rate of banned pairs | ${fmtCI(base, 3)} |`,
-    `| precision: flagged pairs later or already banned | ${fmtCI(precision, 2)} |`,
-    `| ban rate, flagged vs not flagged (risk ratio) | ${rr.r.toFixed(2)} [${rr.lo.toFixed(2)}, ${rr.hi.toFixed(2)}] |`,
+    `| precision: flagged pairs later or already banned | ${r.flaggedPairs ? fmtCI(precision, 2) : "undefined: no pair was flagged"} |`,
+    `| ban rate, flagged vs not flagged (risk ratio) | ${r.flaggedPairs ? `${rr.r.toFixed(2)} [${rr.lo.toFixed(2)}, ${rr.hi.toFixed(2)}]` : "undefined: no pair was flagged"} |`,
     `| recall: banned pairs flagged | ${fmtCI(wilson(r.truePositives, r.bannedPairs), 2)} |`,
-    `| lead time: flagged banned pairs flagged before the ban | ${fmtCI(wilson(r.flaggedBeforeBan, r.truePositives), 1)} |`,
+    `| lead time: flagged banned pairs flagged before the ban | ${r.flaggedWithBanTime ? fmtCI(wilson(r.flaggedBeforeBan, r.flaggedWithBanTime), 1) + ` (of ${r.flaggedWithBanTime} with a ban time)` : "not available: the source has no ban times for these pairs"} |`,
     `| flags per 1M messages from never-banned users | ${((r.neverBanned.flagged / Math.max(1, r.neverBanned.messages)) * 1e6).toFixed(0)} (${r.neverBanned.flagged} of ${r.neverBanned.messages.toLocaleString()}) |`,
   ];
   if (deletionRate) L.push(`| natural removal base rate: deletion events / chats | ${fmtCI(wilson(deletionRate.deletions, deletionRate.chats), 4)} |`);
@@ -138,6 +162,7 @@ export const toMessage = (o: Record<string, unknown>): ChatMessage | undefined =
   return { text: str(o.text) ?? "", userId, channelId, timestamp: ts };
 };
 export const toBan = (o: Record<string, unknown>): BanEvent | undefined => {
-  const m = toMessage(o);
-  return m ? { userId: m.userId!, channelId: m.channelId!, timestamp: m.timestamp! } : undefined;
+  const userId = str(o.userId), channelId = str(o.channelId);
+  if (!userId || !channelId) return undefined;
+  return { userId, channelId, timestamp: typeof o.timestamp === "number" ? o.timestamp : NaN };
 };

@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { defaultRules } from "../src/defaults.js";
 import type { CastConfig } from "../src/types.js";
 import { REAL_VARIANTS, realAblationMarkdown, runReal, runSyntheticAblations, safetyCheck, safetyMarkdown, syntheticAblationMarkdown, syntheticSafety, type RealCounts, type SafetyResult } from "./ablate-eval.js";
-import { behaviorMarkdown, evaluateBehavior, readJsonl, toBan, toMessage } from "./behavior-eval.js";
+import { behaviorMarkdown, evaluateBehavior, RATE_SWEEP, rateSweepMarkdown, readJsonl, toBan, toMessage } from "./behavior-eval.js";
 import { accuracyMarkdown, costMarkdown, costReport, runAccuracy, seedSweep, sweepMarkdown } from "./eval.js";
 import { ceiling, drawSample, readLabels, reliability, strata, unblind, weighted, writeBlindSheet, type Ceiling } from "./labelstudy.js";
 import { conformanceMarkdown, DEFAULT_LISTS, fixtureRows, resolvePresets, runPii, runPreset, type ConformanceReport } from "./conformance.js";
@@ -218,7 +218,9 @@ let behaviourMd = "";
     behaviourMd = behaviorMarkdown(r, `VTuber 1B (ODC-PDDL), ${summary ? `${summary.chosenVideos} videos sampled with seed ${summary.seed}` : "converted sample"}`, summary && summary.deletions ? { deletions: summary.deletions, chats: summary.chats } : undefined);
     const rr = ratioCI(r.truePositives, r.flaggedPairs, r.bannedPairs - r.truePositives, r.pairs - r.flaggedPairs);
     const recall = wilson(r.truePositives, r.bannedPairs);
-    outcomes.push({ id: "H12 behaviour vs bans", prediction: "rate-flag precision above base rate (risk-ratio CI > 1); recall < 20%", result: `risk ratio ${rr.r.toFixed(2)} [${rr.lo.toFixed(2)}, ${rr.hi.toFixed(2)}]; recall ${fmtCI(recall, 1)}`, verdict: rr.lo > 1 && recall.p < 0.2 ? "supported" : "not supported" });
+    const noFlags = r.flaggedPairs === 0;
+    outcomes.push({ id: "H12 behaviour vs bans", prediction: "rate-flag precision above base rate (risk-ratio CI > 1); recall < 20%", result: noFlags ? `no pair was flagged (0 of ${r.pairs.toLocaleString()}), so the risk ratio is undefined; recall ${fmtCI(recall, 1)}` : `risk ratio ${rr.r.toFixed(2)} [${rr.lo.toFixed(2)}, ${rr.hi.toFixed(2)}]; recall ${fmtCI(recall, 1)}`, verdict: !noFlags && rr.lo > 1 && recall.p < 0.2 ? "supported" : "not supported" });
+    behaviourMd += rateSweepMarkdown(RATE_SWEEP.map((x) => ({ label: x.label, r: evaluateBehavior(msgsV, bansV, { rules: defaultRules, rate: { ...x.rate, score: 40, cooldownMs: 10_000 } }) })));
   }
 }
 

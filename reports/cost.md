@@ -1,6 +1,6 @@
 # Cast cascade cost model
 
-Generated 2026-10-26T23:51:45.851Z by tools/eval.ts (model: tools/costmodel.ts). AI price $1 per 1,000 messages judged, **illustrative**: savings ratios do not depend on it, dollars scale linearly with it.
+Generated 2026-10-27T00:17:13.559Z by tools/eval.ts (model: tools/costmodel.ts). AI price $1 per 1,000 messages judged, **illustrative**: savings ratios do not depend on it, dollars scale linearly with it.
 
 ```
 AI items, all to AI  = M x (1 - hBase)

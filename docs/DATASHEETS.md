@@ -39,12 +39,13 @@ This is a reference page. For how the data is used, see [EVALUATION.md](EVALUATI
 | **Location** | `<data-dir>/sensai/`, outside the repo. It is never committed. Reports in the repo contain aggregates only. |
 | **Hand labels** | `sample-labels.txt` (400 rows, round 1), `labels-h7.txt` (200, blind), `labels-h8.txt` (100, blind re-label). Categories are W/S/X/C/B (EVALUATION §5). The files hold IDs and categories only, no text. |
 
-## 4. VTuber 1B (real, pending download)
+## 4. VTuber 1B (real)
 
 | | |
 |---|---|
-| **Source** | Kaggle `uetchy/vtuber-livechat`, ODC-PDDL. Not yet run: it needs one month of chats plus `ban_events` and `deletion_events` in `<data-dir>/vtuber1b/`. |
-| **Fields** (per the dataset's generator code, not yet seen in a file) | Chats: `timestamp`, hashed `authorChannelId`, `videoId`, `channelId`, `isMember`, `bodyLength`. **No message text.** Bans: `timestamp`, `authorChannelId`, `videoId`, `channelId`. Deletions: `timestamp`, `id`, `retracted`, `videoId`, `channelId`. The deletion `id` does not join to chats. |
+| **Source** | Kaggle `uetchy/vtuber-livechat`, ODC-PDDL. Downloaded as single files (no login needed): `chats_2021-01.parquet` (67 MB), `ban_events.parquet` (27 MB), `deletion_events.parquet` (239 MB), into `<data-dir>/vtuber1b/`. Never committed. |
+| **Fields** (checked in the files) | Chats: `timestamp`, hashed `authorChannelId`, `videoId`, `channelId`, `isMember`, `bodyLength`. **No message text.** Bans: `timestamp`, `authorChannelId`, `videoId`, `channelId`. Deletions: `timestamp`, `id`, `retracted`, `videoId`, `channelId`. The deletion `id` does not join to chats. |
+| **What January holds** | Only January 15–25, 2021: 1,998,144 messages on 55 streams, of which the 52 with at least 1,000 messages are analysed ([PREREGISTRATION.md](PREREGISTRATION.md), deviations for H12). Ban events on those streams have **no timestamps** (ban times start in February 2021). Deletion events start after this window. |
 | **Use** | The rate check against real bans (H12), and the natural removal base rate, measured as deletions divided by chats. Repeat, raid and content checks can't run, because there is no text. |
 | **Conversion** | `node tools/data/convert-vtuber.mjs <data-dir>/vtuber1b` samples 200 videos with at least 1,000 messages (seed 7). It writes `behavior.jsonl`, `bans.jsonl` and `summary.json`. If a column is missing, the converter exits with its name and the columns it found. |
 

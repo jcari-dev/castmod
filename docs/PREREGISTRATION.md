@@ -232,3 +232,15 @@ On the main set, every tier passes all cases.
 ```
 node dist/tools/conformance.js --set heldout3
 ```
+
+---
+
+# Deviations for H12, recorded Oct 26, 2026, after looking at the downloaded files and before running the analysis
+
+**Data downloaded:** from Kaggle `uetchy/vtuber-livechat` (ODC-PDDL), `chats_2021-01.parquet`, `ban_events.parquet` and `deletion_events.parquet`, as single files with no login needed.
+
+1. **Fewer videos than planned.** The January file covers only January 15–25, 2021: 1,998,144 messages on 55 videos. 52 of those have at least 1,000 messages, so the plan's "200 videos" became all 52.
+2. **No lead time.** All 5,208 ban events on those videos have no timestamp, because the dataset recorded ban times only from February 2021. A pair still counts as banned, but lead time (flag before ban) cannot be measured and is reported as not available.
+3. **No natural base rate.** The deletion events start after this window, with 0 on these videos, so the natural removal rate π cannot be measured from this month. The banned-pair base rate is reported instead.
+
+The H12 prediction and decision rule are unchanged: the risk ratio's interval must lie above 1, and recall must be below 20%.
