@@ -2,7 +2,10 @@
  * Soak test: hours of synthetic traffic through one engine, checking that memory stays flat
  * and latency doesn't drift: evidence that memory stays flat on a cheap box.
  *
- *   node --expose-gc dist/tools/soak.js [--minutes 10] [--out reports]
+ *   node --expose-gc dist/tools/soak.js [--minutes 10] [--out reports] [--preset tiny] [--pin CPU]
+ *
+ * --pin pins the whole process (JIT and GC threads included) to one logical CPU: a 1-vCPU box.
+ * Heap limits are node flags, e.g. --max-old-space-size=64 --max-semi-space-size=1 for tiny.
  *
  * Traffic is deliberately hostile to bounded state: millions of distinct users and tens of
  * thousands of channels (far beyond maxTrackedKeys), a long tail of never-repeated texts
@@ -14,6 +17,7 @@ import { join } from "node:path";
 import { defaultRules } from "../src/defaults.js";
 import { presets } from "../src/presets.js";
 import { Cast } from "../src/engine.js";
+import { pinSelf } from "../bench/env.js";
 import type { ChatMessage } from "../src/types.js";
 import { generateCorpus } from "./corpus.js";
 import { Rng } from "./rng.js";
@@ -123,6 +127,8 @@ if (process.argv[1]?.endsWith("soak.js")) {
   const minutes = Number(arg("--minutes") ?? 10);
   const out = arg("--out") ?? "reports";
   const preset = (arg("--preset") ?? "standard") as keyof typeof presets;
+  const pinned = arg("--pin") !== undefined ? pinSelf([Number(arg("--pin"))]) : undefined;
+  if (pinned) console.log(`pinned: ${pinned.pinned ? "CPU " + pinned.cpus.join(",") : pinned.how}`);
   console.log(`soak: ${minutes} min on ${cpus()[0]?.model?.trim()}, node ${process.version}`);
   const { samples, verdicts } = soak(minutes, (s) =>
     console.log(`${String(s.elapsedS).padStart(6)}s ${s.messages.toLocaleString().padStart(14)} msgs ${s.msgsPerSec.toLocaleString().padStart(11)}/s heap ${s.heapMB} MB rss ${s.rssMB} MB p99 ${(s.p99ns / 1000).toFixed(2)}µs users ${s.trackedUsers}`),
@@ -134,7 +140,7 @@ if (process.argv[1]?.endsWith("soak.js")) {
   const L = [
     `# Cast soak test`,
     ``,
-    `${minutes} minutes, ${last.messages.toLocaleString()} messages, ${cpus()[0]?.model?.trim()}, Node ${process.version}, flags: ${process.execArgv.join(" ") || "none"}. Single thread, preset "${preset}".`,
+    `${minutes} minutes, ${last.messages.toLocaleString()} messages, ${cpus()[0]?.model?.trim()}, Node ${process.version}, flags: ${process.execArgv.join(" ") || "none"}. Single thread, preset "${preset}"${pinned?.pinned ? `, pinned to CPU ${pinned.cpus.join(",")}` : ""}.`,
     `Traffic: 70% corpus lines, 25% never-repeated texts, 5% single words; users are 60% from 20k regulars + an endless stream of new accounts; 80% of traffic in 200 channels, the rest spread over 50k.`,
     ``,
     `| | value |`,

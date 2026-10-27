@@ -403,6 +403,17 @@ export class Cast {
    * A non-finite timestamp (JSON 1e400 parses to Infinity) would otherwise poison a user's state
    * forever (found in a code review).
    */
+  /**
+   * Writes the message time into behavior.clock (see Behavior.clock: a timestamp passed as an
+   * argument is boxed in a new HeapNumber per message). Two separate stores, not `c[0] = now(msg)`:
+   * merging the raw double with the clock() call result in one expression boxes it too.
+   */
+  private stampClock(b: Behavior, msg: ChatMessage): void {
+    const t = msg.timestamp;
+    if (typeof t === "number" && Number.isFinite(t)) b.clock[0] = t;
+    else b.clock[0] = this.clock();
+  }
+
   private now(msg: ChatMessage): number {
     const t = msg.timestamp;
     return typeof t === "number" && Number.isFinite(t) ? t : this.clock();
@@ -417,9 +428,12 @@ export class Cast {
       content = this.content(text);
       if (cacheable) {
         // Doorkeeper admission (TinyLFU): cache a text only the second time its normalized form
-        // is seen, so the long tail of one-off messages never evicts the hot set.
+        // is seen, so the long tail of one-off messages never evicts the hot set. While the cache
+        // has room nothing is evicted, so admit freely (TinyLFU filters only at eviction): two hot
+        // texts whose hashes share a doorkeeper slot otherwise overwrite each other there forever
+        // and are rescanned on every sighting (measured: 50 of 22,561 per pass of the stream sim).
         const slot = content.hash & DOOR_MASK;
-        if (this.door[slot] === content.hash) this.cache!.set(flat(text), content);
+        if (this.door[slot] === content.hash || this.cache!.size < this.cache!.capacity) this.cache!.set(flat(text), content);
         else this.door[slot] = content.hash;
       }
     } else this.stats.cacheHits++;
@@ -434,7 +448,10 @@ export class Cast {
 
     if (trusted) {
       features |= FEAT_TRUSTED;
-      this.behavior?.observeVolume(boundId(msg.channelId), this.now(msg), content.scripts);
+      if (this.behavior !== null) {
+        this.stampClock(this.behavior, msg);
+        this.behavior.observeVolume(boundId(msg.channelId), content.scripts);
+      }
     } else {
       if (content.unknownLink) {
         score += this.unknownLinkScore;
@@ -442,7 +459,8 @@ export class Cast {
       }
       // No user and no channel: behaviour has nothing to record or check (sound early exit).
       if (this.behavior !== null && (msg.userId !== undefined || msg.channelId !== undefined)) {
-        const sig = this.behavior.observe(this.userKey(msg), boundId(msg.channelId), content.hash, content.normLen, this.now(msg), msg.newUser, text.charCodeAt(0) === 33 /* ! */, content.scripts, content.foreignScript, content.foreignLetters);
+        this.stampClock(this.behavior, msg);
+        const sig = this.behavior.observe(this.userKey(msg), boundId(msg.channelId), content.hash, content.normLen, msg.newUser, text.charCodeAt(0) === 33 /* ! */, content.scripts, content.foreignScript, content.foreignLetters);
         if (sig !== 0) {
           score += this.applySignals(sig, reasons);
           if (sig & SIG_UNUSUAL_SCRIPT && this.anomaly.unusualScript === "escalate") forceEscalate = true;
@@ -765,7 +783,8 @@ export class Cast {
       if (this.behavior === null) step(14, "behaviour (rate / repeat / raid)", false, "rate and repeat both disabled in config");
       else if (!opts.observe) step(14, "behaviour (rate / repeat / raid)", false, "explain is side-effect free by default; pass { observe: true } to record and evaluate behaviour");
       else {
-        const sig = this.behavior.observe(this.userKey(msg), boundId(msg.channelId), content.hash, content.normLen, this.now(msg), msg.newUser, text.charCodeAt(0) === 33, content.scripts, content.foreignScript, content.foreignLetters);
+        this.stampClock(this.behavior, msg);
+        const sig = this.behavior.observe(this.userKey(msg), boundId(msg.channelId), content.hash, content.normLen, msg.newUser, text.charCodeAt(0) === 33, content.scripts, content.foreignScript, content.foreignLetters);
         score += this.applySignals(sig, reasons);
         if (sig & SIG_UNUSUAL_SCRIPT && this.anomaly.unusualScript === "escalate") forceEscalateExplain = true;
         if (sig & this.throttleMask) forceBlockExplain = true;

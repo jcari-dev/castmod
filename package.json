@@ -29,6 +29,7 @@
     "gen:unicode": "npm run build && node dist/tools/gen-unicode.js && npm run build",
     "test": "npm run build && node --expose-gc --test \"dist/test/*.test.js\"",
     "bench": "npm run build && node --expose-gc dist/bench/bench.js",
+    "bench:gate": "npm run build && node --expose-gc dist/bench/bench.js --quick --procs 6 --strict --only \"content|production|cache|adversarial\" && node dist/bench/gate.js",
     "bench:shards": "npm run build && node dist/bench/shards.js",
     "serve": "npm run build && node dist/src/cli.js serve"
   },

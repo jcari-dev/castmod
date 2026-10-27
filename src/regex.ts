@@ -348,6 +348,38 @@ const OP_ASSERT = 4;
 const OP_MATCH = 5;
 const MAX_STATES = 4096;
 
+// Lazy DFA (see CompiledRegex.test). Context bits for one closure: the empty-width facts at a
+// position. A closure at position p depends on the seed states and on these four bits only.
+const CX_BOL = 1; // p === 0
+const CX_EOL = 2; // p === n
+const CX_PREV_WORD = 4; // buf[p - 1] is a word character
+const CX_NEXT_WORD = 8; // buf[p] is a word character
+/** DFA state flags (part of the state's identity): at the start of input / previous char was a word char. */
+const DS_START = 1;
+const DS_PREV_WORD = 4; // same bit as CX_PREV_WORD on purpose
+/** Transition table entries: next state id x K (>= 0), or one of these. */
+const T_UNKNOWN = -1;
+const T_MATCH = -2;
+/** Byte budget for one regex's transition table; it bounds the number of cached DFA states. */
+const DFA_TABLE_BYTES = 128 * 1024;
+const DFA_MAX_STATES = 1024;
+/** Cache flushes allowed in one test() before giving up on the DFA for that input (RE2's rule). */
+const DFA_MAX_FLUSHES = 2;
+/**
+ * Give up on the DFA for the rest of an input once it has built more than DFA_FREE_STATES new
+ * states in this call AND more than one per DFA_MIN_CHARS_PER_STATE characters scanned: it is
+ * then not amortising (RE2 applies the same "too few bytes per state" rule). Building a state
+ * costs a few NFA steps, so this caps the DFA's overhead on hostile input at a small constant.
+ */
+const DFA_FREE_STATES = 64;
+const DFA_MIN_CHARS_PER_STATE = 8;
+/**
+ * Budget for the interned NFA state sets (Int32 entries, summed over DFA states). Each set is also
+ * held once as its intern key (2 bytes per entry), so sets cost <= 6 bytes x this per regex.
+ * Without it a 4096-state NFA could intern 1024 sets of 4096 entries: 16 MB for one regex.
+ */
+const DFA_SET_WORDS = 64 * 1024;
+
 export class CompiledRegex {
   private readonly op: Int32Array;
   private readonly arg: Int32Array; // char code, set index, assert kind
@@ -356,12 +388,40 @@ export class CompiledRegex {
   private readonly sets: CharSet[];
   private readonly start: number;
   private readonly n: number;
+  /**
+   * NFA size m (<= 4096). The worst-case work per input character is O(m): each position visits
+   * every state at most once (the mark array), so matching costs <= c x m x length. Measured c on
+   * an i9-13900K P-core: ~6 ns, e.g. (.{0,32}){0,32}x with m = 2082 costs ~12 us per character.
+   * Operators writing nested optional counters should check this number (docs/PERFORMANCE.md).
+   */
+  get stateCount(): number {
+    return this.n;
+  }
   // Simulation scratch (reused: no allocation per test()).
   private readonly cur: Int32Array;
   private readonly nxt: Int32Array;
   private readonly mark: Uint32Array;
   private readonly stack: Int32Array;
   private gen = 0;
+  // ---- lazy DFA ----
+  /** Character classes: chars in one class satisfy exactly the same predicates (see buildClasses). */
+  private readonly lowClass: Uint16Array; // c < 256
+  private readonly highStart: Int32Array; // c >= 256: sorted segment starts...
+  private readonly highClass: Uint16Array; // ...and each segment's class
+  private readonly classRep: Int32Array; // a representative char per class
+  private readonly classWord: Uint8Array; // class is word characters (for \b)
+  private readonly k: number; // number of classes
+  private readonly dMax: number;
+  private dSets: Int32Array[] = []; // per DFA state: sorted pending NFA states
+  private dFlags: number[] = [];
+  private dIndex = new Map<string, number>();
+  private readonly trans: Int32Array;
+  private readonly eolMatch: Int8Array; // per DFA state: match at end of input? -1 unknown
+  private flushes = 0;
+  private created = 0;
+  private setWords = 0;
+  /** Counters for tests and the performance doc. */
+  readonly dfaStats = { states: 0, flushes: 0, fallbacks: 0 };
   /** Prefilter literals (see extractLiterals), or null. */
   readonly literals: string[] | null;
   readonly source: string;
@@ -421,6 +481,17 @@ export class CompiledRegex {
     this.nxt = new Int32Array(this.n);
     this.mark = new Uint32Array(this.n);
     this.stack = new Int32Array(this.n * 2 + 2);
+    const cls = buildClasses(op, arg, sets);
+    this.lowClass = cls.low;
+    this.highStart = cls.highStart;
+    this.highClass = cls.highClass;
+    this.classRep = cls.rep;
+    this.classWord = cls.word;
+    this.k = cls.rep.length;
+    this.dMax = Math.max(16, Math.min(DFA_MAX_STATES, Math.floor(DFA_TABLE_BYTES / (4 * this.k))));
+    this.trans = new Int32Array(this.dMax * this.k).fill(T_UNKNOWN);
+    this.eolMatch = new Int8Array(this.dMax).fill(-1);
+    this.dfaReset();
   }
 
   /** Follow epsilon edges from s at position p; adds consuming states to list. Returns new length, or -1 on MATCH. */
@@ -453,14 +524,211 @@ export class CompiledRegex {
     return len;
   }
 
-  /** Unanchored search: does the pattern match anywhere in buf[0..n)? O(n x states), no allocation. */
+  /**
+   * Unanchored search: does the pattern match anywhere in buf[0..n)?
+   *
+   * A lazy DFA over the Thompson NFA (Thompson 1968; the on-the-fly subset construction RE2 uses,
+   * Cox 2010, https://swtch.com/~rsc/regexp/regexp3.html). The NFA simulation (nfaTest) recomputes
+   * the same state sets for every message; here each distinct set is computed once, interned as a
+   * DFA state, and its transitions are cached per character class, so the steady-state cost is one
+   * table load per character instead of a walk over every live NFA state.
+   *
+   * A DFA state is (pending NFA states before the epsilon closure at this position, "at start",
+   * "previous char was a word char"). Deferring the closure to the next step is what makes \b
+   * work: by then the next character's class is known, so every assertion can be decided. Results
+   * are identical to the NFA by construction (same sets, same closure); the differential tests
+   * check it against both the NFA and V8's RegExp.
+   *
+   * Guarantees: the cache is bounded (dMax states, DFA_TABLE_BYTES of transitions and
+   * DFA_SET_WORDS of interned sets per regex: <= 128 KB + 384 KB, plus the NFA itself) and
+   * flushed when full; after DFA_MAX_FLUSHES flushes in one call we fall back to the NFA, so an
+   * input crafted to explode the state set costs at most a constant factor more than the NFA:
+   * O(n x m) time for every pattern, never exponential. Steady state: no allocation.
+   */
   test(buf: ArrayLike<number>, n: number): boolean {
+    const trans = this.trans, low = this.lowClass, k = this.k;
+    this.flushes = 0;
+    this.created = 0;
+    let s = 0; // state 0 = start state, premultiplied by k
+    for (let p = 0; p < n; p++) {
+      const c = buf[p];
+      const cls = c < 256 ? low[c] : this.highClassOf(c);
+      let d = trans[s + cls];
+      if (d < 0) {
+        if (d === T_MATCH) return true;
+        d = this.step((s / k) | 0, cls);
+        if (d === T_MATCH) return true;
+        // Not amortising (cache thrashed, or too many new states for the input scanned): finish
+        // this input with the NFA, resuming at the current position (no work is redone).
+        if (d === T_UNKNOWN) return this.resume((s / k) | 0, buf, n, p);
+        if (this.created > DFA_FREE_STATES && this.created * DFA_MIN_CHARS_PER_STATE > p + 1) return this.resume((d / k) | 0, buf, n, p + 1);
+      }
+      s = d;
+    }
+    return this.endMatch((s / k) | 0);
+  }
+
+  /** Continue with the NFA from DFA state `state`, which is pending at position q. */
+  private resume(state: number, buf: ArrayLike<number>, n: number, q: number): boolean {
+    this.dfaStats.fallbacks++;
+    const flags = this.dFlags[state];
+    // Same context as the NFA's closure at q: BOL iff q === 0 (only the start state carries
+    // DS_START), previous char from the state, next char from the buffer.
+    const cx = (flags & DS_START ? CX_BOL : 0) | (flags & DS_PREV_WORD) | (q === n ? CX_EOL : isWordChar(buf[q]) ? CX_NEXT_WORD : 0);
+    const len = this.dfaClosure(state, cx); // into this.cur, exactly the NFA's list at q
+    if (len < 0) return true;
+    return q < n && this.nfaRun(buf, n, q, len);
+  }
+
+  /** Current DFA cache occupancy and its hard limits (for tests and docs). */
+  dfaCache(): { states: number; maxStates: number; setWords: number; maxSetWords: number; tableBytes: number; classes: number } {
+    return { states: this.dSets.length, maxStates: this.dMax, setWords: this.setWords, maxSetWords: DFA_SET_WORDS, tableBytes: this.trans.byteLength, classes: this.k };
+  }
+
+  private highClassOf(c: number): number {
+    const st = this.highStart;
+    let lo = 0, hi = st.length - 1; // st[0] === 256
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (st[mid] <= c) lo = mid;
+      else hi = mid - 1;
+    }
+    return this.highClass[lo];
+  }
+
+  private dfaReset(): void {
+    this.dSets = [];
+    this.setWords = 0;
+    this.dFlags = [];
+    this.dIndex = new Map();
+    this.trans.fill(T_UNKNOWN);
+    this.eolMatch.fill(-1);
+    this.intern(new Int32Array(0), DS_START); // state 0
+  }
+
+  /** Id of the DFA state (set, flags), creating it if new; -1 if the cache is full. */
+  private intern(set: Int32Array, flags: number): number {
+    let key = String.fromCharCode(flags);
+    for (let i = 0; i < set.length; i++) key += String.fromCharCode(set[i]);
+    const id = this.dIndex.get(key);
+    if (id !== undefined) return id;
+    if (this.dSets.length >= this.dMax || this.setWords + set.length > DFA_SET_WORDS) return -1;
+    this.setWords += set.length;
+    this.dIndex.set(key, this.dSets.length);
+    this.dSets.push(set);
+    this.dFlags.push(flags);
+    this.dfaStats.states++;
+    this.created++;
+    return this.dSets.length - 1;
+  }
+
+  /** Closure of the state's pending set plus the start state, under context cx. -1 on MATCH. */
+  private dfaClosure(state: number, cx: number): number {
+    this.gen = (this.gen + 1) >>> 0 || 1;
+    const set = this.dSets[state];
+    let len = 0;
+    for (let i = 0; i < set.length; i++) {
+      len = this.closureCx(this.cur, len, set[i], cx);
+      if (len < 0) return -1;
+    }
+    // Unanchored: a match may also start here.
+    return this.closureCx(this.cur, len, this.start, cx);
+  }
+
+  /** Computes and caches the transition of `state` on class `cls`: next id x k, T_MATCH, or T_UNKNOWN (give up). */
+  private step(state: number, cls: number): number {
+    const flags = this.dFlags[state];
+    const word = this.classWord[cls];
+    const cx = (flags & DS_START ? CX_BOL : 0) | (flags & DS_PREV_WORD) | (word ? CX_NEXT_WORD : 0);
+    const len = this.dfaClosure(state, cx);
+    const k = this.k;
+    if (len < 0) {
+      this.trans[state * k + cls] = T_MATCH;
+      return T_MATCH;
+    }
+    // Step every consuming state on the class representative; the targets (deduplicated, sorted)
+    // are the next state's pending set.
+    const c = this.classRep[cls];
+    const op = this.op, arg = this.arg, out = this.out, sets = this.sets, cur = this.cur, nxt = this.nxt, mark = this.mark;
+    this.gen = (this.gen + 1) >>> 0 || 1;
+    const gen = this.gen;
+    let m = 0;
+    for (let i = 0; i < len; i++) {
+      const x = cur[i];
+      const o = op[x];
+      const hit = o === OP_CHAR ? arg[x] === c : o === OP_ANY ? !isLineTerminator(c) : sets[arg[x]].has(c);
+      if (hit && mark[out[x]] !== gen) {
+        mark[out[x]] = gen;
+        nxt[m++] = out[x];
+      }
+    }
+    const next = nxt.slice(0, m).sort();
+    const nflags = word ? DS_PREV_WORD : 0;
+    let id = this.intern(next, nflags);
+    if (id === -1) {
+      // Full: flush everything (RE2-style) and continue from the state we are moving to.
+      if (++this.flushes > DFA_MAX_FLUSHES) return T_UNKNOWN;
+      this.dfaStats.flushes++;
+      this.dfaReset();
+      id = this.intern(next, nflags);
+      return id * k; // the old state's row is gone, so nothing to cache into
+    }
+    this.trans[state * k + cls] = id * k;
+    return id * k;
+  }
+
+  /** Does the state match at the end of input? (closure at p === n: EOL true, no next char). */
+  private endMatch(state: number): boolean {
+    const e = this.eolMatch[state];
+    if (e !== -1) return e === 1;
+    const flags = this.dFlags[state];
+    const cx = CX_EOL | (flags & DS_START ? CX_BOL : 0) | (flags & DS_PREV_WORD);
+    const r = this.dfaClosure(state, cx) < 0;
+    this.eolMatch[state] = r ? 1 : 0;
+    return r;
+  }
+
+  /** Epsilon closure under explicit context bits (the DFA's version of closure()). */
+  private closureCx(list: Int32Array, len: number, s: number, cx: number): number {
+    const op = this.op, mark = this.mark, stack = this.stack, gen = this.gen;
+    let sp = 0;
+    stack[sp++] = s;
+    while (sp > 0) {
+      const x = stack[--sp];
+      if (mark[x] === gen) continue;
+      mark[x] = gen;
+      switch (op[x]) {
+        case OP_MATCH: return -1;
+        case OP_SPLIT:
+          stack[sp++] = this.out2[x];
+          stack[sp++] = this.out[x];
+          break;
+        case OP_ASSERT: {
+          const a = this.arg[x];
+          const ok = a === A_BOL ? (cx & CX_BOL) !== 0 : a === A_EOL ? (cx & CX_EOL) !== 0 : (((cx & CX_PREV_WORD) !== 0) !== ((cx & CX_NEXT_WORD) !== 0)) === (a === A_WORD);
+          if (ok) stack[sp++] = this.out[x];
+          break;
+        }
+        default:
+          list[len++] = x;
+      }
+    }
+    return len;
+  }
+
+  /** The plain Thompson NFA simulation: O(n x states), no allocation. Fallback and reference. */
+  nfaTest(buf: ArrayLike<number>, n: number): boolean {
+    this.gen = (this.gen + 1) >>> 0 || 1;
+    const clen = this.closure(this.cur, 0, this.start, buf, 0, n);
+    if (clen < 0) return true;
+    return this.nfaRun(buf, n, 0, clen);
+  }
+
+  /** NFA simulation from position p0, with this.cur[0..clen) = the closure at p0. */
+  private nfaRun(buf: ArrayLike<number>, n: number, p0: number, clen: number): boolean {
     let cur = this.cur, nxt = this.nxt;
     const op = this.op, arg = this.arg, out = this.out, sets = this.sets;
-    this.gen = (this.gen + 1) >>> 0 || 1;
-    let clen = this.closure(cur, 0, this.start, buf, 0, n);
-    if (clen < 0) return true;
-    for (let p = 0; p < n; p++) {
+    for (let p = p0; p < n; p++) {
       const c = buf[p];
       this.gen = (this.gen + 1) >>> 0 || 1;
       let nlen = 0;
@@ -485,9 +753,69 @@ export class CompiledRegex {
   }
 
   /** Convenience for strings (tests, tools). */
-  testString(s: string): boolean {
+  testString(s: string, engine: "dfa" | "nfa" = "dfa"): boolean {
     const u = new Uint16Array(s.length);
     for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
-    return this.test(u, s.length);
+    return engine === "dfa" ? this.test(u, s.length) : this.nfaTest(u, s.length);
   }
+}
+
+/**
+ * Partition of the UTF-16 code units into classes such that two units in one class satisfy
+ * exactly the same predicates: every OP_CHAR code, every OP_SET, "not a line terminator" (OP_ANY)
+ * and "word character" (\b). Every predicate is a union of intervals, so cutting the code space at
+ * every interval end gives segments of identical behaviour; segments with the same signature then
+ * share a class. Typically a handful of classes, so a DFA row is small.
+ */
+function buildClasses(op: number[], arg: number[], sets: CharSet[]): { low: Uint16Array; highStart: Int32Array; highClass: Uint16Array; rep: Int32Array; word: Uint8Array } {
+  const cuts = new Set<number>([0, 256]);
+  const cut = (lo: number, hi: number) => {
+    cuts.add(lo);
+    cuts.add(hi + 1);
+  };
+  const chars = new Set<number>();
+  for (let i = 0; i < op.length; i++) if (op[i] === OP_CHAR) chars.add(arg[i]);
+  for (const c of chars) cut(c, c);
+  for (const st of sets) {
+    for (let c = 0; c < 128; c++) if (st.bits[c >> 5] & (1 << (c & 31))) cut(c, c);
+    for (let i = 0; i < st.ranges.length; i += 2) cut(st.ranges[i], st.ranges[i + 1]);
+  }
+  for (const c of [10, 13, 0x2028, 0x2029]) cut(c, c); // line terminators (OP_ANY)
+  cut(48, 57); cut(65, 90); cut(95, 95); cut(97, 122); // word characters (\b)
+  const starts = [...cuts].filter((c) => c <= 0xffff).sort((a, b) => a - b);
+  const charList = [...chars];
+  const signature = (c: number): string => {
+    let sig = isWordChar(c) ? "w" : "-";
+    sig += isLineTerminator(c) ? "n" : "-";
+    for (const x of charList) sig += x === c ? "1" : "0";
+    for (const st of sets) sig += st.has(c) ? "1" : "0";
+    return sig;
+  };
+  const classOfSig = new Map<string, number>();
+  const rep: number[] = [];
+  const word: number[] = [];
+  const segClass: number[] = [];
+  for (const st of starts) {
+    const sig = signature(st);
+    let id = classOfSig.get(sig);
+    if (id === undefined) {
+      id = rep.length;
+      classOfSig.set(sig, id);
+      rep.push(st);
+      word.push(isWordChar(st) ? 1 : 0);
+    }
+    segClass.push(id);
+  }
+  const low = new Uint16Array(256);
+  const hs: number[] = [];
+  const hc: number[] = [];
+  for (let i = 0; i < starts.length; i++) {
+    const end = i + 1 < starts.length ? starts[i + 1] : 0x10000;
+    for (let c = starts[i]; c < Math.min(end, 256); c++) low[c] = segClass[i];
+    if (starts[i] >= 256) {
+      hs.push(starts[i]);
+      hc.push(segClass[i]);
+    }
+  }
+  return { low, highStart: Int32Array.from(hs), highClass: Uint16Array.from(hc), rep: Int32Array.from(rep), word: Uint8Array.from(word) };
 }

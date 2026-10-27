@@ -88,5 +88,6 @@ test("determinism: injected clock replaces Date.now for messages without timesta
 test("stats count checks, cache hits and scans without affecting results", () => {
   const c = new Cast({ rules: defaultRules });
   for (let i = 0; i < 5; i++) c.check({ text: "same text" });
-  assert.deepEqual(c.stats, { checks: 5, cacheHits: 3, contentScans: 2 });
+  // The cache has room, so the first sighting is admitted (the doorkeeper only filters when full).
+  assert.deepEqual(c.stats, { checks: 5, cacheHits: 4, contentScans: 1 });
 });

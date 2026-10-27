@@ -13,6 +13,12 @@ export class AhoCorasick {
   readonly patternLen: Int32Array;
   /** Shortest non-empty pattern: a text shorter than this cannot match anything (early exit). */
   readonly minLen: number;
+  /**
+   * Most patterns ending at one state (one text position). scan() makes at most
+   * len x maxOutputs callbacks, so it is O(len) for a given rule set: e.g. 30 for the
+   * nested trap x{3}, x{4}, ..., x{32} on "xxxx...".
+   */
+  readonly maxOutputs: number;
   private readonly classOf: Uint16Array;
   private readonly k: number;
   private readonly delta: Int32Array;
@@ -114,6 +120,9 @@ export class AhoCorasick {
       total += outs[s].length;
     }
     this.outStart[states] = total;
+    let maxOut = 0;
+    for (let s = 0; s < states; s++) if (outs[s].length > maxOut) maxOut = outs[s].length;
+    this.maxOutputs = maxOut;
     this.outIds = new Int32Array(total);
     for (let s = 0, j = 0; s < states; s++) for (const id of outs[s]) this.outIds[j++] = id;
   }
