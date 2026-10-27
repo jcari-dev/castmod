@@ -24,6 +24,7 @@
 import { builtinPacks, defaultPackIds, namePack } from "./defaults.js";
 import { Cast } from "./engine.js";
 import type { Category } from "./labels.js";
+import type { MaskOptions } from "./mask.js";
 import { Normalizer } from "./normalize.js";
 import { FEAT_RATE, FEAT_REPEAT } from "./features.js";
 import { composePacks, severityRank, type PackManifestEntry, type PackOverride, type ResolvedLists, type RuleLabels, type RuleMeta, type RuleOverride, type RulePack } from "./packs.js";
@@ -517,6 +518,14 @@ export class PolicyEngine {
     // Rare path: recheck the content only (no behaviour state touched) to see why it blocked.
     const content = e.cast.checkText(msg.text);
     return withContext(e, msg.text, { ...content, verdict: "block", features: e.cast.lastFeatures }).verdict;
+  }
+
+  /**
+   * The message text with matches hidden, using the rules of the message's channel (and its
+   * strangers overlay). Same options as Cast.mask; content only, no behaviour state touched.
+   */
+  mask(msg: ChatMessage, opts?: MaskOptions, ctx?: CheckContext): string {
+    return this.engineFor(msg.channelId, relationOf(msg, ctx)).cast.mask(msg.text, opts);
   }
 
   noteRaid(channelId: string, timestamp?: number, graceMs?: number): void {

@@ -374,6 +374,15 @@ export class Normalizer {
   capped = false;
   private h = 0;
   private readonly bytes: Uint8Array;
+  /**
+   * runTracked() only (mask): the source range [from, to) of UTF-16 units each output unit came
+   * from. null until the first tracked run; the normal run() path never touches them.
+   */
+  normFrom: Int32Array | null = null;
+  normTo: Int32Array | null = null;
+  compactFrom: Int32Array | null = null;
+  compactTo: Int32Array | null = null;
+  private tracking = false;
 
   constructor(private readonly maxLen: number) {
     // Folding can expand text (ligatures, NFKD bombs); give it headroom and clamp writes.
@@ -432,6 +441,36 @@ export class Normalizer {
     this.scanString(src);
     if (len >= ART_MIN && this.letters * 4 < len && isArt(src)) this.anomaly |= A_ART;
     if (this.bidi) this.appendDisplay(src);
+  }
+
+  /**
+   * Like run(), but records where every output unit came from (normFrom/normTo, compactFrom/
+   * compactTo), for mapping matches back to the original text. Always takes the Unicode path
+   * (same output as the ASCII path, which the equivalence test checks) and skips the bidi display
+   * pass: display-order matches can't be mapped to stored positions, so callers check
+   * displayDiffers() and treat them separately. Cold path: mask() only.
+   */
+  runTracked(text: string): void {
+    if (this.normFrom === null) {
+      const L = this.norm.length;
+      this.normFrom = new Int32Array(L);
+      this.normTo = new Int32Array(L);
+      this.compactFrom = new Int32Array(L);
+      this.compactTo = new Int32Array(L);
+    }
+    const src = text.length > this.maxLen ? text.slice(0, this.maxLen) : text;
+    this.route = 1;
+    this.tracking = true;
+    try {
+      this.scanString(src);
+    } finally {
+      this.tracking = false;
+    }
+  }
+
+  /** The last text had a bidi or deletion control, so what viewers see differs from the stored order. */
+  displayDiffers(): boolean {
+    return this.bidi;
   }
 
   /**
@@ -563,9 +602,14 @@ export class Normalizer {
     let zalgo = false;
     let parenAt = -1 - KAOMOJI_SPAN; // index of the open bracket still open, if any
     let bidi = false;
+    // Origin tracking (runTracked only): one predictable branch per output unit on this path.
+    const T = this.tracking;
+    const nF = this.normFrom!, nT = this.normTo!, cF = this.compactFrom!, cT = this.compactTo!;
+    let cX = -1; // compact unit whose run crossed a word boundary (tracking only)
 
     let i = 0;
     for (; i < src.length && n < cap && m < cap; i++) {
+      const cs = i; // first source unit of this code point (i moves past a low surrogate below)
       const c = src.charCodeAt(i);
       if (c === 0x28 || c === 0xff08) parenAt = i;
       else if (c === 0x29 || c === 0xff09) parenAt = -1 - KAOMOJI_SPAN;
@@ -599,9 +643,17 @@ export class Normalizer {
                 key = cp;
               } else if (v === 2) {
                 flags |= 8 /* F_INVISIBLE */;
+                if (T) {
+                  if (n > 0 && nT[n - 1] === cs) nT[n - 1] = i + 1;
+                  if (m > 0 && cT[m - 1] === cs) cT[m - 1] = i + 1;
+                }
                 continue;
               } else if (v === 3) {
                 if (++markRun >= 3) zalgo = true;
+                if (T) {
+                  if (n > 0 && nT[n - 1] === cs) nT[n - 1] = i + 1;
+                  if (m > 0 && cT[m - 1] === cs) cT[m - 1] = i + 1;
+                }
                 continue;
               } else {
                 at = -v - 1;
@@ -611,6 +663,10 @@ export class Normalizer {
               }
             } else if (cp >= 0xe0000 && cp <= 0xe0fff) {
               flags |= 8 /* F_INVISIBLE: tags, variation selectors supplement */;
+              if (T) {
+                if (n > 0 && nT[n - 1] === cs) nT[n - 1] = i + 1;
+                if (m > 0 && cT[m - 1] === cs) cT[m - 1] = i + 1;
+              }
               continue;
             } else {
               u = 32; // planes 2+: CJK extensions and the like have no 16-bit unit; separator
@@ -633,9 +689,17 @@ export class Normalizer {
           } else if (v === 2) {
             flags |= 8 /* F_INVISIBLE */;
             if (isBidiControl(c)) bidi = true;
+            if (T) {
+              if (n > 0 && nT[n - 1] === cs) nT[n - 1] = i + 1;
+              if (m > 0 && cT[m - 1] === cs) cT[m - 1] = i + 1;
+            }
             continue; // invisible: not even a separator, so "fr\u200Bee" -> "free"
           } else if (v === 3) {
             if (++markRun >= 3) zalgo = true; // zalgo: marks stacked on one character
+            if (T) {
+              if (n > 0 && nT[n - 1] === cs) nT[n - 1] = i + 1;
+              if (m > 0 && cT[m - 1] === cs) cT[m - 1] = i + 1;
+            }
             continue; // combining mark
           } else {
             at = -v - 1;
@@ -697,11 +761,13 @@ export class Normalizer {
         }
 
         if (lo !== 0) {
+          if (T) (nF[n] = cs), (nT[n] = i + 1);
           norm[n++] = lo;
           h = Math.imul(h ^ lo, 0x01000193);
           prevWord = true;
         } else {
           if (n > 0 && norm[n - 1] !== 32) {
+            if (T) (nF[n] = cs), (nT[n] = cs);
             norm[n++] = 32;
             hSpace = h;
             h = Math.imul(h ^ 32, 0x01000193);
@@ -714,9 +780,20 @@ export class Normalizer {
 
         if (cp !== 0) {
           if (m === 0 || compact[m - 1] !== cp) {
+            if (T) (cF[m] = cs), (cT[m] = i + 1);
             compact[m] = cp;
             cflags[m++] = inTok ? 0 : 1 /* C_START */;
-          } else if (!inTok) cflags[m - 1] |= 1;
+          } else {
+            if (!inTok) cflags[m - 1] |= 1;
+            // A collapsed run. Within one word the unit grows to cover this character. A run that
+            // crosses words ("a.b badword") keeps two ends instead: compactTo stays at the end of
+            // the first word's part, compactFrom moves to the start of the last word's part, so a
+            // match starting or ending on this unit never spills into the neighbouring word.
+            if (T) {
+              if (!inTok) (cF[m - 1] = cs), (cX = m - 1);
+              else if (cX !== m - 1) cT[m - 1] = i + 1;
+            }
+          }
           inTok = true;
         } else if (inTok) {
           cflags[m - 1] |= 2 /* C_END */;

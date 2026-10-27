@@ -9,6 +9,7 @@ export type { ChannelPolicy, GlobalPolicy, LinkPolicy, CompiledPolicy, PolicyExp
 export { CATEGORIES, OSA_KINDS, DSA_CATEGORIES, LLAMA_GUARD_CATEGORIES, OPENAI_CATEGORIES } from "./labels.js";
 export type { Category } from "./labels.js";
 export { Normalizer } from "./normalize.js";
+export type { MaskKeep, MaskOptions } from "./mask.js";
 export { AhoCorasick } from "./aho.js";
 export * from "./features.js";
 export { presets, strictnessPresets, UNREACHABLE_SCORE, ageTiers } from "./presets.js";

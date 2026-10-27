@@ -373,7 +373,42 @@ policy.statementOfReasons(msg, result).automated_decision;
 - **`explain()`** shows every match and how the verdict was reached. In the kids tiers it's redacted.
 - **Show the notice and offer an appeal to a human moderator** for every block. [POLICY.md §6](POLICY.md#6-appeals-auditability-and-statements-of-reasons) explains how to handle the appeal.
 
-## 8. Test a pack before you ship it
+## 8. Show a message with the matched words hidden
+
+`mask(text, options)` returns the text with every match of a phrase or regex rule replaced. Use it to show a message to viewers while a person reviews it, or to hide words in names and titles.
+
+```js
+import { Cast } from "castmod";
+
+const cast = new Cast({ rules: [{ id: "abuse.placeholder", kind: "phrase", severity: "block", patterns: ["placeholderbadword"], forms: ["normalized", "compact"] }] });
+cast.mask("you are a placeholderbadword");
+// "you are a ******************"
+cast.mask("p.l.a.c.e.h.o.l.d.e.r.b.a.d.w.o.r.d!", { keep: "first" });
+// "p**********************************!"
+```
+
+How it works:
+- **Disguises are masked in place.** cast finds the match on its folded text, then maps it back to the original characters. Dotted, fullwidth, stretched and zero-width spellings are masked where they sit.
+- **Nothing outside a match changes.** Spaces inside a match stay. Invisible characters and accent marks inside a match are removed, so they can't leak the word.
+- **Only words are masked.** Shape rules (caps, floods, length), links and behaviour signals describe the whole message, so they never mask anything. A link rule blocks the message but leaves its text alone.
+- **Allow rules still apply.** An allow rule that matches cancels the rules it names, as it does in `check()`.
+- **Regex matches are masked by whole words.**
+
+Options:
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `char` | `"*"` | The replacement. Exactly one visible character (emoji are fine). |
+| `keep` | `"none"` | `"first"` keeps the first letter of each masked word (2+ letters); `"first-last"` also keeps the last (3+ letters). |
+| `rules` | every escalate or block rule | Mask only these rules: exact ids, or prefixes like `"cast.language.*"`. |
+
+Bad options throw a `ConfigError` that names the option and the value received. `PolicyEngine` has `mask(msg, options)` too, using the rules of the message's channel.
+
+Limits:
+- Text past `maxInputLength` isn't scanned, so it isn't masked.
+- If bidi controls hide a match that only shows in the order viewers see, the whole text is masked. The stored text has no clean span to mask in that case.
+
+## 9. Test a pack before you ship it
 
 1. Load it with `loadPackFile`. It validates the pack and names the bad field.
 2. Run `explain({ text })` on your positive cases and your near-misses.

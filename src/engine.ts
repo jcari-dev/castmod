@@ -10,6 +10,7 @@ import {
 import { A_ART, A_MIXED_SCRIPT, A_STYLED, A_WIDE, A_ZALGO, C_END, C_START, F_LINK, Normalizer, SPACE } from "./normalize.js";
 import type { AnomalyAction, CastConfig, ChatMessage, Form, RateConfig, RepeatConfig, CheckResult, ExplainMatch, ExplainResult, LadderStep, Rule, Severity, ShapeRule, Verdict } from "./types.js";
 import { asciiLower, ConfigError, validateConfig, validateRules } from "./validate.js";
+import { maskText, type MaskOptions } from "./mask.js";
 
 // Allow rules suppress the rules they name instead of subtracting points (explicit overrides).
 const DEFAULT_SCORE: Record<Severity, number> = { log: 0, allow: 0, escalate: 40, block: 100 };
@@ -469,6 +470,15 @@ export class Cast {
   surface(text: string): string {
     this.normalizer.run(text);
     return this.normalizer.normString();
+  }
+
+  /**
+   * The text with every phrase or regex match replaced by opts.char, mapped back through the
+   * normalizer so disguised spellings are masked where they sit. Shape, link and behaviour signals
+   * never mask. Pure: no cache, no behaviour state. Throws ConfigError for bad options.
+   */
+  mask(text: string, opts?: MaskOptions): string {
+    return maskText(this.c, this.normalizer, text, opts);
   }
 
   /** Content-only check of a text (no behaviour state touched). Useful for usernames, titles, bios. */
