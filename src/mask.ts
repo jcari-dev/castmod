@@ -13,7 +13,7 @@
  * No caches, no state between calls: the output is a pure function of the config and the text.
  */
 import type { AhoCorasick } from "./aho.js";
-import { C_END, C_START, foldEntry, SPACE, type Normalizer } from "./normalize.js";
+import { C_END, C_START, compactRunsAgree, foldEntry, SPACE, type Normalizer } from "./normalize.js";
 import type { CompiledRegex } from "./regex.js";
 import type { Severity } from "./types.js";
 import { ConfigError } from "./validate.js";
@@ -35,7 +35,7 @@ export interface MaskSource {
   readonly normAc: AhoCorasick | null;
   readonly normMeta: readonly { rule: number; wholeWord: boolean; gate: number; embed: number }[];
   readonly compactAc: AhoCorasick | null;
-  readonly compactMeta: readonly { rule: number; wholeWord: boolean; gate: number; embed: number }[];
+  readonly compactMeta: readonly { rule: number; wholeWord: boolean; gate: number; embed: number; runs?: Uint8Array }[];
   readonly regexes: readonly { rule: number; re: CompiledRegex }[];
 }
 
@@ -105,6 +105,8 @@ function collect(src: MaskSource, nz: Normalizer, hit: Uint8Array, spans: number
       const m = src.compactMeta[id];
       const start = end - ac.patternLen[id];
       const ok = !m.wholeWord || ((cf[start] & C_START) !== 0 && (cf[end - 1] & C_END) !== 0);
+      // Same letter-run rule as check(): what doesn't count as a match isn't masked either.
+      if (ok && !compactRunsAgree(m.runs, nz.compactRuns, start)) return;
       const rule = ok ? m.rule : m.embed;
       if (rule === -1) return;
       hit[rule] = 1;

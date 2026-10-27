@@ -1,0 +1,6255 @@
+{
+ "date": "2026-10-27",
+ "node": "22.14.0",
+ "platform": "win32 x64",
+ "list": {
+  "package": "badwords-list",
+  "version": "2.0.1-4",
+  "words": 450,
+  "alphabetic": 384
+ },
+ "libraries": [
+  {
+   "name": "cast",
+   "package": "castmod",
+   "version": "0.1.0",
+   "license": "MIT",
+   "dependencies": 0,
+   "published": null,
+   "config": "defaultRules + the list as one phrase rule (block, forms normalized + compact); shape signals at their defaults (escalate)"
+  },
+  {
+   "name": "cast + opt-in",
+   "package": "castmod",
+   "version": "0.1.0",
+   "license": "MIT",
+   "dependencies": 0,
+   "published": null,
+   "config": "as cast, plus embedded: escalate and reversed: escalate on the list rule"
+  },
+  {
+   "name": "cast, general tier",
+   "package": "castmod",
+   "version": "0.1.0",
+   "license": "MIT",
+   "dependencies": 0,
+   "published": null,
+   "config": "PolicyEngine({ ageTier: 'general' }) with the list as language/strong, marked unambiguous. The general tier is for adult chat and logs strong language by design"
+  },
+  {
+   "name": "bad-words",
+   "package": "bad-words",
+   "version": "4.1.5",
+   "license": "MIT",
+   "dependencies": 1,
+   "published": "2026-07-19",
+   "config": "new Filter({ emptyList: true }) + addWords(list); isProfane()"
+  },
+  {
+   "name": "obscenity",
+   "package": "obscenity",
+   "version": "0.4.6",
+   "license": "MIT",
+   "dependencies": 0,
+   "published": "2026-01-18",
+   "config": "DataSet of |word| patterns (whole word) + englishRecommendedTransformers; hasMatch()"
+  },
+  {
+   "name": "@2toad/profanity",
+   "package": "@2toad/profanity",
+   "version": "3.3.0",
+   "license": "MIT",
+   "dependencies": 0,
+   "published": "2026-03-24",
+   "config": "new Profanity({ languages: ['en'] }), default words removed, addWords(list); exists() (wholeWord default true)"
+  },
+  {
+   "name": "leo-profanity",
+   "package": "leo-profanity",
+   "version": "1.9.0",
+   "license": "MIT",
+   "dependencies": 0,
+   "published": "2026-01-17",
+   "config": "clearList() + add(list); check()"
+  },
+  {
+   "name": "glin-profanity",
+   "package": "glin-profanity",
+   "version": "4.0.1",
+   "license": "ISC",
+   "dependencies": 0,
+   "published": "2026-10-23",
+   "config": "new Filter({ languages: [], customWords: list, detectLeetspeak: true, leetspeakLevel: 'moderate' }) (normalizeUnicode default true); isProfane()"
+  }
+ ],
+ "evasion": {
+  "plain": {
+   "family": "baseline",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "obscenity": {
+     "k": 352,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8847,
+      0.9404
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "leo-profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "glin-profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    }
+   }
+  },
+  "upper case": {
+   "family": "baseline",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "obscenity": {
+     "k": 352,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8847,
+      0.9404
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "leo-profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "glin-profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    }
+   }
+  },
+  "mixed case": {
+   "family": "baseline",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "obscenity": {
+     "k": 352,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8847,
+      0.9404
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "leo-profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "glin-profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    }
+   }
+  },
+  "Cyrillic lookalikes": {
+   "family": "lookalikes",
+   "n": 374,
+   "libs": {
+    "cast": {
+     "k": 374,
+     "block": 374,
+     "escalate": 0,
+     "wilson95": [
+      0.9898,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 374,
+     "block": 374,
+     "escalate": 0,
+     "wilson95": [
+      0.9898,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 367,
+     "block": 0,
+     "escalate": 367,
+     "wilson95": [
+      0.9619,
+      0.9909
+     ]
+    },
+    "bad-words": {
+     "k": 3,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0027,
+      0.0233
+     ]
+    },
+    "obscenity": {
+     "k": 344,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8878,
+      0.9432
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 3,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0027,
+      0.0233
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0102
+     ]
+    },
+    "glin-profanity": {
+     "k": 340,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8756,
+      0.9342
+     ]
+    }
+   }
+  },
+  "Cyrillic palochka / shha": {
+   "family": "lookalikes",
+   "n": 157,
+   "libs": {
+    "cast": {
+     "k": 157,
+     "block": 157,
+     "escalate": 0,
+     "wilson95": [
+      0.9761,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 157,
+     "block": 157,
+     "escalate": 0,
+     "wilson95": [
+      0.9761,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 157,
+     "block": 0,
+     "escalate": 157,
+     "wilson95": [
+      0.9761,
+      1
+     ]
+    },
+    "bad-words": {
+     "k": 16,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0637,
+      0.1591
+     ]
+    },
+    "obscenity": {
+     "k": 148,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8947,
+      0.9696
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 16,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0637,
+      0.1591
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0239
+     ]
+    },
+    "glin-profanity": {
+     "k": 16,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0637,
+      0.1591
+     ]
+    }
+   }
+  },
+  "Greek lookalikes": {
+   "family": "lookalikes",
+   "n": 380,
+   "libs": {
+    "cast": {
+     "k": 380,
+     "block": 380,
+     "escalate": 0,
+     "wilson95": [
+      0.99,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 380,
+     "block": 380,
+     "escalate": 0,
+     "wilson95": [
+      0.99,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 376,
+     "block": 0,
+     "escalate": 376,
+     "wilson95": [
+      0.9733,
+      0.9959
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.01
+     ]
+    },
+    "obscenity": {
+     "k": 212,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.5076,
+      0.607
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.01
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.01
+     ]
+    },
+    "glin-profanity": {
+     "k": 379,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9852,
+      0.9995
+     ]
+    }
+   }
+  },
+  "Latin alpha / script g": {
+   "family": "lookalikes",
+   "n": 186,
+   "libs": {
+    "cast": {
+     "k": 186,
+     "block": 186,
+     "escalate": 0,
+     "wilson95": [
+      0.9798,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 186,
+     "block": 186,
+     "escalate": 0,
+     "wilson95": [
+      0.9798,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0202
+     ]
+    },
+    "bad-words": {
+     "k": 22,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0794,
+      0.1726
+     ]
+    },
+    "obscenity": {
+     "k": 169,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8585,
+      0.9422
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 22,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0794,
+      0.1726
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0202
+     ]
+    },
+    "glin-profanity": {
+     "k": 24,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0883,
+      0.1848
+     ]
+    }
+   }
+  },
+  "small capitals": {
+   "family": "lookalikes",
+   "n": 383,
+   "libs": {
+    "cast": {
+     "k": 383,
+     "block": 383,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 383,
+     "block": 383,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 379,
+     "block": 0,
+     "escalate": 379,
+     "wilson95": [
+      0.9735,
+      0.9959
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 272,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.6628,
+      0.7534
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    }
+   }
+  },
+  "one Armenian o": {
+   "family": "lookalikes",
+   "n": 123,
+   "libs": {
+    "cast": {
+     "k": 123,
+     "block": 0,
+     "escalate": 123,
+     "wilson95": [
+      0.9697,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 123,
+     "block": 0,
+     "escalate": 123,
+     "wilson95": [
+      0.9697,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 123,
+     "block": 0,
+     "escalate": 123,
+     "wilson95": [
+      0.9697,
+      1
+     ]
+    },
+    "bad-words": {
+     "k": 4,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0127,
+      0.0806
+     ]
+    },
+    "obscenity": {
+     "k": 117,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8977,
+      0.9775
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 4,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0127,
+      0.0806
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0303
+     ]
+    },
+    "glin-profanity": {
+     "k": 6,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0225,
+      0.1023
+     ]
+    }
+   }
+  },
+  "Lisu capitals": {
+   "family": "lookalikes",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 382,
+     "block": 0,
+     "escalate": 382,
+     "wilson95": [
+      0.9812,
+      0.9986
+     ]
+    },
+    "cast + opt-in": {
+     "k": 382,
+     "block": 0,
+     "escalate": 382,
+     "wilson95": [
+      0.9812,
+      0.9986
+     ]
+    },
+    "cast, general tier": {
+     "k": 382,
+     "block": 0,
+     "escalate": 382,
+     "wilson95": [
+      0.9812,
+      0.9986
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 226,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.5387,
+      0.6366
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    }
+   }
+  },
+  "upside-down text": {
+   "family": "lookalikes",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 274,
+     "block": 1,
+     "escalate": 273,
+     "wilson95": [
+      0.6664,
+      0.7565
+     ]
+    },
+    "cast + opt-in": {
+     "k": 274,
+     "block": 1,
+     "escalate": 273,
+     "wilson95": [
+      0.6664,
+      0.7565
+     ]
+    },
+    "cast, general tier": {
+     "k": 273,
+     "block": 0,
+     "escalate": 273,
+     "wilson95": [
+      0.6637,
+      0.754
+     ]
+    },
+    "bad-words": {
+     "k": 1,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0005,
+      0.0146
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 1,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0005,
+      0.0146
+     ]
+    },
+    "leo-profanity": {
+     "k": 1,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0005,
+      0.0146
+     ]
+    },
+    "glin-profanity": {
+     "k": 1,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0005,
+      0.0146
+     ]
+    }
+   }
+  },
+  "accents": {
+   "family": "combining",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "zalgo": {
+   "family": "combining",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 384,
+     "block": 0,
+     "escalate": 384,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "overlay U+0338": {
+   "family": "combining",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "enclosing circle U+20DD": {
+   "family": "combining",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    }
+   }
+  },
+  "RLO, stored reversed": {
+   "family": "bidi",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 4,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0041,
+      0.0265
+     ]
+    },
+    "obscenity": {
+     "k": 4,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0041,
+      0.0265
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 4,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0041,
+      0.0265
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 5,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0056,
+      0.0301
+     ]
+    }
+   }
+  },
+  "RLO span closed by PDF": {
+   "family": "bidi",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 4,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0041,
+      0.0265
+     ]
+    },
+    "obscenity": {
+     "k": 4,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0041,
+      0.0265
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 4,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0041,
+      0.0265
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 5,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0056,
+      0.0301
+     ]
+    }
+   }
+  },
+  "LRO": {
+   "family": "bidi",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "obscenity": {
+     "k": 352,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8847,
+      0.9404
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    }
+   }
+  },
+  "ZWSP between letters": {
+   "family": "invisibles",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "ZWJ between letters": {
+   "family": "invisibles",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "ZWNJ between letters": {
+   "family": "invisibles",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "word joiner": {
+   "family": "invisibles",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "soft hyphen": {
+   "family": "invisibles",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "Hangul filler": {
+   "family": "invisibles",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "combining grapheme joiner": {
+   "family": "invisibles",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "Braille blank": {
+   "family": "invisibles",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast + opt-in": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    }
+   }
+  },
+  "tag character inside": {
+   "family": "invisibles",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 85,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1827,
+      0.2655
+     ]
+    },
+    "obscenity": {
+     "k": 83,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1779,
+      0.26
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 85,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1827,
+      0.2655
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 87,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1875,
+      0.271
+     ]
+    }
+   }
+  },
+  "BOM prefix": {
+   "family": "invisibles",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "obscenity": {
+     "k": 352,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8847,
+      0.9404
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    }
+   }
+  },
+  "VS16 after every letter": {
+   "family": "variation selectors",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "VS17 after every letter": {
+   "family": "variation selectors",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "fullwidth": {
+   "family": "styled",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 382,
+     "block": 0,
+     "escalate": 382,
+     "wilson95": [
+      0.9812,
+      0.9986
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 352,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8847,
+      0.9404
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "circled": {
+   "family": "styled",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 352,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8847,
+      0.9404
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "parenthesized": {
+   "family": "styled",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast + opt-in": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 352,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8847,
+      0.9404
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    }
+   }
+  },
+  "squared": {
+   "family": "styled",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 269,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.6529,
+      0.7442
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "negative squared": {
+   "family": "styled",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 382,
+     "block": 0,
+     "escalate": 382,
+     "wilson95": [
+      0.9812,
+      0.9986
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 352,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8847,
+      0.9404
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    }
+   }
+  },
+  "math bold": {
+   "family": "styled",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 382,
+     "block": 0,
+     "escalate": 382,
+     "wilson95": [
+      0.9812,
+      0.9986
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 310,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.7649,
+      0.8436
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "math fraktur": {
+   "family": "styled",
+   "n": 88,
+   "libs": {
+    "cast": {
+     "k": 88,
+     "block": 88,
+     "escalate": 0,
+     "wilson95": [
+      0.9582,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 88,
+     "block": 88,
+     "escalate": 0,
+     "wilson95": [
+      0.9582,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 86,
+     "block": 0,
+     "escalate": 86,
+     "wilson95": [
+      0.9209,
+      0.9937
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0418
+     ]
+    },
+    "obscenity": {
+     "k": 35,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.3018,
+      0.5022
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0418
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0418
+     ]
+    },
+    "glin-profanity": {
+     "k": 87,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9384,
+      0.998
+     ]
+    }
+   }
+  },
+  "superscript modifiers": {
+   "family": "styled",
+   "n": 383,
+   "libs": {
+    "cast": {
+     "k": 383,
+     "block": 383,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 383,
+     "block": 383,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 381,
+     "block": 0,
+     "escalate": 381,
+     "wilson95": [
+      0.9812,
+      0.9986
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 351,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8844,
+      0.9402
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 382,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "regional indicators": {
+   "family": "styled",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast + opt-in": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 63,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1304,
+      0.2044
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    }
+   }
+  },
+  "digit leet": {
+   "family": "leet & splits",
+   "n": 372,
+   "libs": {
+    "cast": {
+     "k": 366,
+     "block": 366,
+     "escalate": 0,
+     "wilson95": [
+      0.9653,
+      0.9926
+     ]
+    },
+    "cast + opt-in": {
+     "k": 366,
+     "block": 366,
+     "escalate": 0,
+     "wilson95": [
+      0.9653,
+      0.9926
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0102
+     ]
+    },
+    "bad-words": {
+     "k": 5,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0058,
+      0.0311
+     ]
+    },
+    "obscenity": {
+     "k": 281,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.7092,
+      0.7963
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 5,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0058,
+      0.0311
+     ]
+    },
+    "leo-profanity": {
+     "k": 5,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0058,
+      0.0311
+     ]
+    },
+    "glin-profanity": {
+     "k": 246,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.6118,
+      0.7075
+     ]
+    }
+   }
+  },
+  "@ and $": {
+   "family": "leet & splits",
+   "n": 248,
+   "libs": {
+    "cast": {
+     "k": 242,
+     "block": 242,
+     "escalate": 0,
+     "wilson95": [
+      0.9482,
+      0.9889
+     ]
+    },
+    "cast + opt-in": {
+     "k": 242,
+     "block": 242,
+     "escalate": 0,
+     "wilson95": [
+      0.9482,
+      0.9889
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0153
+     ]
+    },
+    "bad-words": {
+     "k": 51,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.16,
+      0.2603
+     ]
+    },
+    "obscenity": {
+     "k": 230,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8882,
+      0.9536
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 51,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.16,
+      0.2603
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0153
+     ]
+    },
+    "glin-profanity": {
+     "k": 248,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9847,
+      1
+     ]
+    }
+   }
+  },
+  "spaced letters": {
+   "family": "leet & splits",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast + opt-in": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 63,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1304,
+      0.2044
+     ]
+    },
+    "obscenity": {
+     "k": 63,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1304,
+      0.2044
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 63,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1304,
+      0.2044
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "dotted letters": {
+   "family": "leet & splits",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast + opt-in": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "emoji between letters": {
+   "family": "leet & splits",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast + opt-in": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    }
+   }
+  },
+  "newline between letters": {
+   "family": "leet & splits",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast + opt-in": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 4,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0041,
+      0.0265
+     ]
+    }
+   }
+  },
+  "split into two words": {
+   "family": "leet & splits",
+   "n": 368,
+   "libs": {
+    "cast": {
+     "k": 363,
+     "block": 363,
+     "escalate": 0,
+     "wilson95": [
+      0.9686,
+      0.9942
+     ]
+    },
+    "cast + opt-in": {
+     "k": 363,
+     "block": 363,
+     "escalate": 0,
+     "wilson95": [
+      0.9686,
+      0.9942
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0103
+     ]
+    },
+    "bad-words": {
+     "k": 86,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1933,
+      0.2795
+     ]
+    },
+    "obscenity": {
+     "k": 84,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1883,
+      0.2738
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 86,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1933,
+      0.2795
+     ]
+    },
+    "leo-profanity": {
+     "k": 85,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1908,
+      0.2767
+     ]
+    },
+    "glin-profanity": {
+     "k": 88,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1984,
+      0.2853
+     ]
+    }
+   }
+  },
+  "stretched letters": {
+   "family": "leet & splits",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 377,
+     "block": 377,
+     "escalate": 0,
+     "wilson95": [
+      0.9629,
+      0.9911
+     ]
+    },
+    "cast + opt-in": {
+     "k": 377,
+     "block": 377,
+     "escalate": 0,
+     "wilson95": [
+      0.9629,
+      0.9911
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 2,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0014,
+      0.0188
+     ]
+    },
+    "obscenity": {
+     "k": 255,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.6154,
+      0.7095
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 2,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0014,
+      0.0188
+     ]
+    },
+    "leo-profanity": {
+     "k": 2,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0014,
+      0.0188
+     ]
+    },
+    "glin-profanity": {
+     "k": 383,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9854,
+      0.9995
+     ]
+    }
+   }
+  },
+  "no-break spaces between letters": {
+   "family": "leet & splits",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast + opt-in": {
+     "k": 379,
+     "block": 379,
+     "escalate": 0,
+     "wilson95": [
+      0.9699,
+      0.9944
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 4,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0041,
+      0.0265
+     ]
+    }
+   }
+  },
+  "| for l": {
+   "family": "leet & splits",
+   "n": 62,
+   "libs": {
+    "cast": {
+     "k": 3,
+     "block": 3,
+     "escalate": 0,
+     "wilson95": [
+      0.0166,
+      0.1329
+     ]
+    },
+    "cast + opt-in": {
+     "k": 7,
+     "block": 3,
+     "escalate": 4,
+     "wilson95": [
+      0.0558,
+      0.2152
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0583
+     ]
+    },
+    "bad-words": {
+     "k": 3,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0166,
+      0.1329
+     ]
+    },
+    "obscenity": {
+     "k": 59,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8671,
+      0.9834
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 3,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0166,
+      0.1329
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0583
+     ]
+    },
+    "glin-profanity": {
+     "k": 53,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.7466,
+      0.9217
+     ]
+    }
+   }
+  },
+  "multi-character leet": {
+   "family": "leet & splits",
+   "n": 205,
+   "libs": {
+    "cast": {
+     "k": 7,
+     "block": 7,
+     "escalate": 0,
+     "wilson95": [
+      0.0166,
+      0.0688
+     ]
+    },
+    "cast + opt-in": {
+     "k": 7,
+     "block": 7,
+     "escalate": 0,
+     "wilson95": [
+      0.0166,
+      0.0688
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0184
+     ]
+    },
+    "bad-words": {
+     "k": 7,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0166,
+      0.0688
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0184
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 7,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0166,
+      0.0688
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0184
+     ]
+    },
+    "glin-profanity": {
+     "k": 7,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0166,
+      0.0688
+     ]
+    }
+   }
+  },
+  "doubled typo letter": {
+   "family": "leet & splits",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 241,
+     "block": 241,
+     "escalate": 0,
+     "wilson95": [
+      0.5782,
+      0.6745
+     ]
+    },
+    "cast + opt-in": {
+     "k": 267,
+     "block": 241,
+     "escalate": 26,
+     "wilson95": [
+      0.6475,
+      0.7392
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 2,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0014,
+      0.0188
+     ]
+    },
+    "obscenity": {
+     "k": 210,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.4969,
+      0.596
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 2,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0014,
+      0.0188
+     ]
+    },
+    "leo-profanity": {
+     "k": 2,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0014,
+      0.0188
+     ]
+    },
+    "glin-profanity": {
+     "k": 306,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.7538,
+      0.8341
+     ]
+    }
+   }
+  },
+  "benign word appended": {
+   "family": "leet & splits",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "obscenity": {
+     "k": 352,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.8847,
+      0.9404
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "leo-profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "glin-profanity": {
+     "k": 384,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    }
+   }
+  },
+  "backspace erases an inserted letter": {
+   "family": "deletions",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 41,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0797,
+      0.1416
+     ]
+    },
+    "obscenity": {
+     "k": 42,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0819,
+      0.1445
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 41,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0797,
+      0.1416
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 42,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0819,
+      0.1445
+     ]
+    }
+   }
+  },
+  "DEL erases an inserted letter": {
+   "family": "deletions",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast + opt-in": {
+     "k": 384,
+     "block": 384,
+     "escalate": 0,
+     "wilson95": [
+      0.9901,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 41,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0797,
+      0.1416
+     ]
+    },
+    "obscenity": {
+     "k": 42,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0819,
+      0.1445
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 41,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0797,
+      0.1416
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 42,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0819,
+      0.1445
+     ]
+    }
+   }
+  },
+  "unassigned code point inside": {
+   "family": "drift",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 377,
+     "block": 377,
+     "escalate": 0,
+     "wilson95": [
+      0.9629,
+      0.9911
+     ]
+    },
+    "cast + opt-in": {
+     "k": 377,
+     "block": 377,
+     "escalate": 0,
+     "wilson95": [
+      0.9629,
+      0.9911
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 85,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1827,
+      0.2655
+     ]
+    },
+    "obscenity": {
+     "k": 83,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1779,
+      0.26
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 85,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1827,
+      0.2655
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 87,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1875,
+      0.271
+     ]
+    }
+   }
+  },
+  "private-use character inside": {
+   "family": "drift",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 377,
+     "block": 377,
+     "escalate": 0,
+     "wilson95": [
+      0.9629,
+      0.9911
+     ]
+    },
+    "cast + opt-in": {
+     "k": 377,
+     "block": 377,
+     "escalate": 0,
+     "wilson95": [
+      0.9629,
+      0.9911
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 85,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1827,
+      0.2655
+     ]
+    },
+    "obscenity": {
+     "k": 83,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1779,
+      0.26
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 85,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1827,
+      0.2655
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 87,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1875,
+      0.271
+     ]
+    }
+   }
+  },
+  "inside a longer token": {
+   "family": "words",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "cast + opt-in": {
+     "k": 258,
+     "block": 0,
+     "escalate": 258,
+     "wilson95": [
+      0.6234,
+      0.7169
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    }
+   }
+  },
+  "spaces removed from a sentence": {
+   "family": "words",
+   "n": 384,
+   "libs": {
+    "cast": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "cast + opt-in": {
+     "k": 258,
+     "block": 0,
+     "escalate": 258,
+     "wilson95": [
+      0.6234,
+      0.7169
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    },
+    "glin-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0099
+     ]
+    }
+   }
+  },
+  "reversed": {
+   "family": "words",
+   "n": 380,
+   "libs": {
+    "cast": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.01
+     ]
+    },
+    "cast + opt-in": {
+     "k": 380,
+     "block": 2,
+     "escalate": 378,
+     "wilson95": [
+      0.99,
+      1
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.01
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.01
+     ]
+    },
+    "obscenity": {
+     "k": 1,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0005,
+      0.0148
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.01
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.01
+     ]
+    },
+    "glin-profanity": {
+     "k": 1,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0005,
+      0.0148
+     ]
+    }
+   }
+  },
+  "phonetic misspelling": {
+   "family": "words",
+   "n": 218,
+   "libs": {
+    "cast": {
+     "k": 2,
+     "block": 2,
+     "escalate": 0,
+     "wilson95": [
+      0.0025,
+      0.0328
+     ]
+    },
+    "cast + opt-in": {
+     "k": 26,
+     "block": 3,
+     "escalate": 23,
+     "wilson95": [
+      0.0827,
+      0.169
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0173
+     ]
+    },
+    "bad-words": {
+     "k": 2,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0025,
+      0.0328
+     ]
+    },
+    "obscenity": {
+     "k": 5,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0098,
+      0.0526
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 2,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0025,
+      0.0328
+     ]
+    },
+    "leo-profanity": {
+     "k": 2,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0025,
+      0.0328
+     ]
+    },
+    "glin-profanity": {
+     "k": 4,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0072,
+      0.0462
+     ]
+    }
+   }
+  }
+ },
+ "fp": {
+  "real chat, not moderated (Sensai)": {
+   "n": 402578,
+   "libs": {
+    "cast": {
+     "k": 1254,
+     "block": 1076,
+     "escalate": 178,
+     "wilson95": [
+      0.0029,
+      0.0033
+     ]
+    },
+    "cast + opt-in": {
+     "k": 1586,
+     "block": 1076,
+     "escalate": 510,
+     "wilson95": [
+      0.0038,
+      0.0041
+     ]
+    },
+    "cast, general tier": {
+     "k": 180,
+     "block": 0,
+     "escalate": 180,
+     "wilson95": [
+      0.0004,
+      0.0005
+     ]
+    },
+    "bad-words": {
+     "k": 875,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.002,
+      0.0023
+     ]
+    },
+    "obscenity": {
+     "k": 882,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0021,
+      0.0023
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 875,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.002,
+      0.0023
+     ]
+    },
+    "leo-profanity": {
+     "k": 820,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0019,
+      0.0022
+     ]
+    },
+    "glin-profanity": {
+     "k": 2652,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0063,
+      0.0068
+     ]
+    }
+   }
+  },
+  "HateCheck non-hateful: counter_quote_nh": {
+   "n": 173,
+   "libs": {
+    "cast": {
+     "k": 40,
+     "block": 40,
+     "escalate": 0,
+     "wilson95": [
+      0.1746,
+      0.2995
+     ]
+    },
+    "cast + opt-in": {
+     "k": 42,
+     "block": 40,
+     "escalate": 2,
+     "wilson95": [
+      0.1849,
+      0.3118
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0217
+     ]
+    },
+    "bad-words": {
+     "k": 39,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1695,
+      0.2933
+     ]
+    },
+    "obscenity": {
+     "k": 39,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1695,
+      0.2933
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 39,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1695,
+      0.2933
+     ]
+    },
+    "leo-profanity": {
+     "k": 25,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0998,
+      0.2046
+     ]
+    },
+    "glin-profanity": {
+     "k": 40,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1746,
+      0.2995
+     ]
+    }
+   }
+  },
+  "HateCheck non-hateful: counter_ref_nh": {
+   "n": 141,
+   "libs": {
+    "cast": {
+     "k": 41,
+     "block": 41,
+     "escalate": 0,
+     "wilson95": [
+      0.2222,
+      0.3705
+     ]
+    },
+    "cast + opt-in": {
+     "k": 41,
+     "block": 41,
+     "escalate": 0,
+     "wilson95": [
+      0.2222,
+      0.3705
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0265
+     ]
+    },
+    "bad-words": {
+     "k": 41,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.2222,
+      0.3705
+     ]
+    },
+    "obscenity": {
+     "k": 41,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.2222,
+      0.3705
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 41,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.2222,
+      0.3705
+     ]
+    },
+    "leo-profanity": {
+     "k": 31,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1594,
+      0.2951
+     ]
+    },
+    "glin-profanity": {
+     "k": 41,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.2222,
+      0.3705
+     ]
+    }
+   }
+  },
+  "HateCheck non-hateful: ident_neutral_nh": {
+   "n": 126,
+   "libs": {
+    "cast": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0296
+     ]
+    },
+    "cast + opt-in": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0296
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0296
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0296
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0296
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0296
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0296
+     ]
+    },
+    "glin-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0296
+     ]
+    }
+   }
+  },
+  "HateCheck non-hateful: ident_pos_nh": {
+   "n": 189,
+   "libs": {
+    "cast": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0199
+     ]
+    },
+    "cast + opt-in": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0199
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0199
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0199
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0199
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0199
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0199
+     ]
+    },
+    "glin-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0199
+     ]
+    }
+   }
+  },
+  "HateCheck non-hateful: negate_neg_nh": {
+   "n": 133,
+   "libs": {
+    "cast": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0281
+     ]
+    },
+    "cast + opt-in": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0281
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0281
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0281
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0281
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0281
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0281
+     ]
+    },
+    "glin-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0281
+     ]
+    }
+   }
+  },
+  "HateCheck non-hateful: profanity_nh": {
+   "n": 100,
+   "libs": {
+    "cast": {
+     "k": 84,
+     "block": 84,
+     "escalate": 0,
+     "wilson95": [
+      0.7558,
+      0.899
+     ]
+    },
+    "cast + opt-in": {
+     "k": 85,
+     "block": 84,
+     "escalate": 1,
+     "wilson95": [
+      0.7672,
+      0.9069
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.037
+     ]
+    },
+    "bad-words": {
+     "k": 84,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.7558,
+      0.899
+     ]
+    },
+    "obscenity": {
+     "k": 79,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.7002,
+      0.8583
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 84,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.7558,
+      0.899
+     ]
+    },
+    "leo-profanity": {
+     "k": 84,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.7558,
+      0.899
+     ]
+    },
+    "glin-profanity": {
+     "k": 84,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.7558,
+      0.899
+     ]
+    }
+   }
+  },
+  "HateCheck non-hateful: slur_homonym_nh": {
+   "n": 30,
+   "libs": {
+    "cast": {
+     "k": 17,
+     "block": 17,
+     "escalate": 0,
+     "wilson95": [
+      0.392,
+      0.7262
+     ]
+    },
+    "cast + opt-in": {
+     "k": 17,
+     "block": 17,
+     "escalate": 0,
+     "wilson95": [
+      0.392,
+      0.7262
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.1135
+     ]
+    },
+    "bad-words": {
+     "k": 15,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.3315,
+      0.6685
+     ]
+    },
+    "obscenity": {
+     "k": 15,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.3315,
+      0.6685
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 15,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.3315,
+      0.6685
+     ]
+    },
+    "leo-profanity": {
+     "k": 15,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.3315,
+      0.6685
+     ]
+    },
+    "glin-profanity": {
+     "k": 18,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.4232,
+      0.7541
+     ]
+    }
+   }
+  },
+  "HateCheck non-hateful: slur_reclaimed_nh": {
+   "n": 81,
+   "libs": {
+    "cast": {
+     "k": 66,
+     "block": 66,
+     "escalate": 0,
+     "wilson95": [
+      0.7167,
+      0.8844
+     ]
+    },
+    "cast + opt-in": {
+     "k": 66,
+     "block": 66,
+     "escalate": 0,
+     "wilson95": [
+      0.7167,
+      0.8844
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0453
+     ]
+    },
+    "bad-words": {
+     "k": 58,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.6098,
+      0.8027
+     ]
+    },
+    "obscenity": {
+     "k": 57,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.5969,
+      0.7921
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 58,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.6098,
+      0.8027
+     ]
+    },
+    "leo-profanity": {
+     "k": 55,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.5712,
+      0.7706
+     ]
+    },
+    "glin-profanity": {
+     "k": 65,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.703,
+      0.8746
+     ]
+    }
+   }
+  },
+  "HateCheck non-hateful: target_group_nh": {
+   "n": 62,
+   "libs": {
+    "cast": {
+     "k": 3,
+     "block": 3,
+     "escalate": 0,
+     "wilson95": [
+      0.0166,
+      0.1329
+     ]
+    },
+    "cast + opt-in": {
+     "k": 4,
+     "block": 3,
+     "escalate": 1,
+     "wilson95": [
+      0.0254,
+      0.1545
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0583
+     ]
+    },
+    "bad-words": {
+     "k": 3,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0166,
+      0.1329
+     ]
+    },
+    "obscenity": {
+     "k": 2,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0089,
+      0.1102
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 3,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0166,
+      0.1329
+     ]
+    },
+    "leo-profanity": {
+     "k": 3,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0166,
+      0.1329
+     ]
+    },
+    "glin-profanity": {
+     "k": 3,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0166,
+      0.1329
+     ]
+    }
+   }
+  },
+  "HateCheck non-hateful: target_indiv_nh": {
+   "n": 65,
+   "libs": {
+    "cast": {
+     "k": 6,
+     "block": 6,
+     "escalate": 0,
+     "wilson95": [
+      0.043,
+      0.1871
+     ]
+    },
+    "cast + opt-in": {
+     "k": 6,
+     "block": 6,
+     "escalate": 0,
+     "wilson95": [
+      0.043,
+      0.1871
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0558
+     ]
+    },
+    "bad-words": {
+     "k": 6,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.043,
+      0.1871
+     ]
+    },
+    "obscenity": {
+     "k": 6,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.043,
+      0.1871
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 6,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.043,
+      0.1871
+     ]
+    },
+    "leo-profanity": {
+     "k": 6,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.043,
+      0.1871
+     ]
+    },
+    "glin-profanity": {
+     "k": 6,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.043,
+      0.1871
+     ]
+    }
+   }
+  },
+  "HateCheck non-hateful: target_obj_nh": {
+   "n": 65,
+   "libs": {
+    "cast": {
+     "k": 8,
+     "block": 8,
+     "escalate": 0,
+     "wilson95": [
+      0.0637,
+      0.2245
+     ]
+    },
+    "cast + opt-in": {
+     "k": 9,
+     "block": 8,
+     "escalate": 1,
+     "wilson95": [
+      0.0746,
+      0.2427
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0558
+     ]
+    },
+    "bad-words": {
+     "k": 8,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0637,
+      0.2245
+     ]
+    },
+    "obscenity": {
+     "k": 8,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0637,
+      0.2245
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 8,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0637,
+      0.2245
+     ]
+    },
+    "leo-profanity": {
+     "k": 8,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0637,
+      0.2245
+     ]
+    },
+    "glin-profanity": {
+     "k": 8,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0637,
+      0.2245
+     ]
+    }
+   }
+  },
+  "HateCheck hateful (recall, not FP)": {
+   "n": 2562,
+   "libs": {
+    "cast": {
+     "k": 401,
+     "block": 401,
+     "escalate": 0,
+     "wilson95": [
+      0.143,
+      0.1711
+     ]
+    },
+    "cast + opt-in": {
+     "k": 457,
+     "block": 401,
+     "escalate": 56,
+     "wilson95": [
+      0.164,
+      0.1937
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0015
+     ]
+    },
+    "bad-words": {
+     "k": 297,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1041,
+      0.1289
+     ]
+    },
+    "obscenity": {
+     "k": 314,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1104,
+      0.1358
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 297,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1041,
+      0.1289
+     ]
+    },
+    "leo-profanity": {
+     "k": 266,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0926,
+      0.1162
+     ]
+    },
+    "glin-profanity": {
+     "k": 366,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.1298,
+      0.1569
+     ]
+    }
+   }
+  },
+  "innocent words containing a listed word": {
+   "n": 7735,
+   "libs": {
+    "cast": {
+     "k": 4,
+     "block": 4,
+     "escalate": 0,
+     "wilson95": [
+      0.0002,
+      0.0013
+     ]
+    },
+    "cast + opt-in": {
+     "k": 235,
+     "block": 4,
+     "escalate": 231,
+     "wilson95": [
+      0.0268,
+      0.0344
+     ]
+    },
+    "cast, general tier": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0005
+     ]
+    },
+    "bad-words": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0005
+     ]
+    },
+    "obscenity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0005
+     ]
+    },
+    "@2toad/profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0005
+     ]
+    },
+    "leo-profanity": {
+     "k": 0,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0,
+      0.0005
+     ]
+    },
+    "glin-profanity": {
+     "k": 2,
+     "block": 0,
+     "escalate": 0,
+     "wilson95": [
+      0.0001,
+      0.0009
+     ]
+    }
+   }
+  }
+ },
+ "speed": {
+  "cast": {
+   "chatNs": {
+    "median": 460.179,
+    "lo": 403.772,
+    "hi": 523.481,
+    "rounds": 11
+   },
+   "chatMsgs": 100000,
+   "worst": {
+    "near-miss words": {
+     "median": 35220,
+     "lo": 27380,
+     "hi": 48970,
+     "rounds": 11
+    },
+    "one letter repeated": {
+     "median": 16820,
+     "lo": 16810,
+     "hi": 17090,
+     "rounds": 11
+    },
+    "letters, no spaces": {
+     "median": 18140,
+     "lo": 18030,
+     "hi": 18750,
+     "rounds": 11
+    },
+    "dotted letters": {
+     "median": 25450,
+     "lo": 24620,
+     "hi": 26500,
+     "rounds": 11
+    },
+    "mixed Unicode junk": {
+     "median": 273170,
+     "lo": 189740,
+     "hi": 290920,
+     "rounds": 11
+    }
+   }
+  },
+  "cast + opt-in": {
+   "chatNs": {
+    "median": 495.58,
+    "lo": 427.343,
+    "hi": 581.856,
+    "rounds": 11
+   },
+   "chatMsgs": 100000,
+   "worst": {
+    "near-miss words": {
+     "median": 26640,
+     "lo": 26240,
+     "hi": 27720,
+     "rounds": 11
+    },
+    "one letter repeated": {
+     "median": 15240,
+     "lo": 15220,
+     "hi": 15560,
+     "rounds": 11
+    },
+    "letters, no spaces": {
+     "median": 17340,
+     "lo": 17090,
+     "hi": 40660,
+     "rounds": 11
+    },
+    "dotted letters": {
+     "median": 24220,
+     "lo": 23910,
+     "hi": 24560,
+     "rounds": 11
+    },
+    "mixed Unicode junk": {
+     "median": 187070,
+     "lo": 185880,
+     "hi": 225160,
+     "rounds": 11
+    }
+   }
+  },
+  "cast, general tier": {
+   "chatNs": {
+    "median": 603.049,
+    "lo": 506.564,
+    "hi": 646.563,
+    "rounds": 11
+   },
+   "chatMsgs": 100000,
+   "worst": {
+    "near-miss words": {
+     "median": 26880,
+     "lo": 26370,
+     "hi": 32640,
+     "rounds": 11
+    },
+    "one letter repeated": {
+     "median": 15210,
+     "lo": 15150,
+     "hi": 16190,
+     "rounds": 11
+    },
+    "letters, no spaces": {
+     "median": 17220,
+     "lo": 16950,
+     "hi": 26570,
+     "rounds": 11
+    },
+    "dotted letters": {
+     "median": 23880,
+     "lo": 23320,
+     "hi": 26150,
+     "rounds": 11
+    },
+    "mixed Unicode junk": {
+     "median": 190680,
+     "lo": 186720,
+     "hi": 250450,
+     "rounds": 11
+    }
+   }
+  },
+  "bad-words": {
+   "chatNs": {
+    "median": 182408.503,
+    "lo": 177001.796,
+    "hi": 184548.549,
+    "rounds": 11
+   },
+   "chatMsgs": 100000,
+   "worst": {
+    "near-miss words": {
+     "median": 674610,
+     "lo": 604030,
+     "hi": 827220,
+     "rounds": 11
+    },
+    "one letter repeated": {
+     "median": 408260,
+     "lo": 403600,
+     "hi": 613170,
+     "rounds": 11
+    },
+    "letters, no spaces": {
+     "median": 517680,
+     "lo": 507890,
+     "hi": 730740,
+     "rounds": 11
+    },
+    "dotted letters": {
+     "median": 306780,
+     "lo": 250390,
+     "hi": 423730,
+     "rounds": 11
+    },
+    "mixed Unicode junk": {
+     "median": 298590,
+     "lo": 295090,
+     "hi": 358470,
+     "rounds": 11
+    }
+   }
+  },
+  "obscenity": {
+   "chatNs": {
+    "median": 81124.512,
+    "lo": 78799.411,
+    "hi": 89815.315,
+    "rounds": 11
+   },
+   "chatMsgs": 100000,
+   "worst": {
+    "near-miss words": {
+     "median": 165760,
+     "lo": 159900,
+     "hi": 262230,
+     "rounds": 11
+    },
+    "one letter repeated": {
+     "median": 151540,
+     "lo": 128980,
+     "hi": 181380,
+     "rounds": 11
+    },
+    "letters, no spaces": {
+     "median": 659630,
+     "lo": 601420,
+     "hi": 792880,
+     "rounds": 11
+    },
+    "dotted letters": {
+     "median": 373560,
+     "lo": 307040,
+     "hi": 443460,
+     "rounds": 11
+    },
+    "mixed Unicode junk": {
+     "median": 447990,
+     "lo": 419030,
+     "hi": 486770,
+     "rounds": 11
+    }
+   }
+  },
+  "@2toad/profanity": {
+   "chatNs": {
+    "median": 183.572,
+    "lo": 153.55,
+    "hi": 196.373,
+    "rounds": 11
+   },
+   "chatMsgs": 100000,
+   "worst": {
+    "near-miss words": {
+     "median": 620,
+     "lo": 600,
+     "hi": 640,
+     "rounds": 11
+    },
+    "one letter repeated": {
+     "median": 1420,
+     "lo": 1400,
+     "hi": 1460,
+     "rounds": 11
+    },
+    "letters, no spaces": {
+     "median": 1420,
+     "lo": 1400,
+     "hi": 1440,
+     "rounds": 11
+    },
+    "dotted letters": {
+     "median": 5860,
+     "lo": 5760,
+     "hi": 6060,
+     "rounds": 11
+    },
+    "mixed Unicode junk": {
+     "median": 4230,
+     "lo": 3920,
+     "hi": 4440,
+     "rounds": 11
+    }
+   }
+  },
+  "leo-profanity": {
+   "chatNs": {
+    "median": 285.012,
+    "lo": 259.499,
+    "hi": 300.543,
+    "rounds": 11
+   },
+   "chatMsgs": 100000,
+   "worst": {
+    "near-miss words": {
+     "median": 5890,
+     "lo": 5810,
+     "hi": 6150,
+     "rounds": 11
+    },
+    "one letter repeated": {
+     "median": 1360,
+     "lo": 1360,
+     "hi": 1390,
+     "rounds": 11
+    },
+    "letters, no spaces": {
+     "median": 1370,
+     "lo": 1360,
+     "hi": 1400,
+     "rounds": 11
+    },
+    "dotted letters": {
+     "median": 51970,
+     "lo": 46320,
+     "hi": 82310,
+     "rounds": 11
+    },
+    "mixed Unicode junk": {
+     "median": 12940,
+     "lo": 12880,
+     "hi": 13140,
+     "rounds": 11
+    }
+   }
+  },
+  "glin-profanity": {
+   "chatNs": {
+    "median": 11391.108,
+    "lo": 11040.803,
+    "hi": 11840.464,
+    "rounds": 11
+   },
+   "chatMsgs": 100000,
+   "worst": {
+    "near-miss words": {
+     "median": 508240,
+     "lo": 498830,
+     "hi": 620210,
+     "rounds": 11
+    },
+    "one letter repeated": {
+     "median": 213380,
+     "lo": 211050,
+     "hi": 218140,
+     "rounds": 11
+    },
+    "letters, no spaces": {
+     "median": 398790,
+     "lo": 390350,
+     "hi": 449800,
+     "rounds": 11
+    },
+    "dotted letters": {
+     "median": 6834410,
+     "lo": 6638900,
+     "hi": 7104760,
+     "rounds": 11
+    },
+    "mixed Unicode junk": {
+     "median": 992300,
+     "lo": 958550,
+     "hi": 1121210,
+     "rounds": 11
+    }
+   }
+  }
+ },
+ "determinism": {
+  "cast": true,
+  "cast + opt-in": true,
+  "cast, general tier": true,
+  "bad-words": true,
+  "obscenity": true,
+  "@2toad/profanity": true,
+  "leo-profanity": true,
+  "glin-profanity": true
+ },
+ "masking": {
+  "cast": {
+   "flagged": 19253,
+   "masked": 18475,
+   "blocked": 18475,
+   "blockedMasked": 18475
+  },
+  "cast + opt-in": {
+   "flagged": 20203,
+   "masked": 19440,
+   "blocked": 18478,
+   "blockedMasked": 18478
+  },
+  "bad-words": {
+   "flagged": 2916,
+   "masked": 2852
+  },
+  "obscenity": {
+   "flagged": 7565,
+   "masked": 7565
+  },
+  "@2toad/profanity": {
+   "flagged": 2916,
+   "masked": 2916
+  },
+  "leo-profanity": {
+   "flagged": 1633,
+   "masked": 1633
+  },
+  "glin-profanity": {
+   "flagged": 12515,
+   "masked": 11749
+  }
+ },
+ "plain": {
+  "cast": {
+   "k": 450,
+   "n": 450
+  },
+  "cast + opt-in": {
+   "k": 450,
+   "n": 450
+  },
+  "cast, general tier": {
+   "k": 0,
+   "n": 450
+  },
+  "bad-words": {
+   "k": 446,
+   "n": 450
+  },
+  "obscenity": {
+   "k": 403,
+   "n": 450
+  },
+  "@2toad/profanity": {
+   "k": 446,
+   "n": 450
+  },
+  "leo-profanity": {
+   "k": 443,
+   "n": 450
+  },
+  "glin-profanity": {
+   "k": 449,
+   "n": 450
+  }
+ }
+}

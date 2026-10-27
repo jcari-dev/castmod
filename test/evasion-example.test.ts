@@ -27,3 +27,12 @@ test("a pattern with a bidi or deletion control is a config error", async () => 
   const { Cast } = await import("../src/index.js");
   assert.throws(() => new Cast({ rules: [{ id: "t", kind: "phrase", severity: "block", patterns: [String.fromCharCode(0x202e) + "drowdab"] }] }), /rule "t": pattern .* contains a bidi or deletion control/);
 });
+
+test("a list with a few very short entries still loads: those match as whole words only", async () => {
+  const { Cast } = await import("../src/index.js");
+  const c = new Cast({ rules: [{ id: "l", kind: "phrase", severity: "block", patterns: ["placeholderbadword", "zq"], forms: ["normalized", "compact"] }], rate: false, repeat: false });
+  assert.equal(c.check({ text: "you zq" }).verdict, "block");
+  assert.equal(c.check({ text: "z q" }).verdict, "allow"); // no compact form for a 2-letter entry
+  assert.equal(c.check({ text: "p l a c e h o l d e r b a d w o r d" }).verdict, "block");
+  assert.throws(() => new Cast({ rules: [{ id: "l", kind: "phrase", severity: "block", patterns: ["zq"], forms: ["compact"] }] }), /too short for the compact form .* Add "normalized" to forms/);
+});

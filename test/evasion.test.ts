@@ -4,6 +4,7 @@ import { Cast, defaultRules } from "../src/index.js";
 import { displayOrder, Normalizer } from "../src/normalize.js";
 import { punycodeDecode, skeleton } from "../src/domains.js";
 import { domainToUnicode } from "node:url";
+import { readFileSync } from "node:fs";
 import { EVASIONS, OPT_IN_RULES, runEvasion } from "../tools/evasion.js";
 import { Rng } from "../tools/rng.js";
 
@@ -93,5 +94,35 @@ test("lookalike link checks only run for hosts no rule covers (exact matches kee
     const r = c.check({ text: t });
     assert.equal(r.verdict, "allow", t);
     assert.ok(!r.reasons.includes("link.homograph"), t);
+  }
+});
+
+test("compact matching keeps letter runs for short patterns: coot is not cot, bet is not beet", () => {
+  // Neutral stand-ins: a short pattern and an everyday word that differs only by a doubled letter.
+  const c = new Cast({ rules: [{ id: "w", kind: "phrase", severity: "block", patterns: ["cot", "beet"], forms: ["normalized", "compact"] }], rate: false, repeat: false });
+  for (const t of ["a coot on the lake", "lots of coots", "bet on it", "co ot"]) assert.equal(c.check({ text: t }).verdict, "allow", t);
+  // The terms themselves, spaced, dotted, leet and stretched 3+ times still match.
+  for (const t of ["cot", "c o t", "c.o.t", "b e e t", "b33t", "beeeeet", "c0t"]) assert.equal(c.check({ text: t }).verdict, "block", t);
+  // Long terms still match with one letter doubled (a typo or a disguise).
+  assert.equal(new Cast({ rules: defaultRules, rate: false, repeat: false }).check({ text: "placeholderbaddword" }).verdict, "block");
+  const why = c.explain({ text: "coot" }).matches.find((m) => m.stage === "compact");
+  assert.ok(why && !why.accepted && /doubled or single letter/.test(why.why));
+});
+
+test("mask() follows the same letter-run rule as check(): coot is not masked when the list has cot", () => {
+  // Neutral stand-ins for a short list word and an everyday word one doubled letter away.
+  const c = new Cast({ rules: [{ id: "w", kind: "phrase", severity: "block", patterns: ["cot", "beet"], forms: ["normalized", "compact"] }], rate: false, repeat: false });
+  assert.equal(c.mask("a coot on the lake"), "a coot on the lake");
+  assert.equal(c.mask("bet on it"), "bet on it");
+  assert.notEqual(c.mask("a cot here"), "a cot here");
+  assert.notEqual(c.mask("c o t"), "c o t");
+  assert.notEqual(c.mask("cooooot"), "cooooot");
+  // Property: on every golden input, mask() changes the text exactly when check() reports the rule.
+  const { rows } = JSON.parse(readFileSync("test/golden/verdicts.json", "utf8")) as { rows: { text: string }[] };
+  const r = new Rng(9);
+  const extra = Array.from({ length: 2000 }, () => ["cot", "coot", "c o t", "c0t", "beet", "bet", "b e e t", "cots"][r.int(8)] + " " + ["", "x", "lol", "co", "ot"][r.int(5)]);
+  for (const text of [...rows.map((x) => x.text), ...extra]) {
+    const fired = c.check({ text }).reasons.includes("w");
+    assert.equal(c.mask(text) !== text, fired, JSON.stringify(text));
   }
 });

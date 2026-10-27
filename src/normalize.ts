@@ -337,6 +337,22 @@ export function hostUnit(c: number): number {
   return u < 128 ? ASCII_NORM[u] || (u === 46 || u === 45 ? u : 0) : 0;
 }
 
+/**
+ * Do the letter runs of a compact match agree with the pattern's? Each unit must stand for as many
+ * source letters as in the pattern, unless the text stretches it to 3 or more ("coooot" still
+ * reads as "cot", "coot" does not). `pattern` is undefined for patterns that skip the check (long
+ * ones, where a doubled letter is a typo or a disguise). Used by check() and mask() alike, so
+ * masking covers exactly what matched.
+ */
+export function compactRunsAgree(pattern: Uint8Array | undefined, text: Uint8Array, start: number): boolean {
+  if (pattern === undefined) return true;
+  for (let k = 0; k < pattern.length; k++) {
+    const t = text[start + k];
+    if (t !== pattern[k] && t < 3) return false;
+  }
+  return true;
+}
+
 const ENC = new TextEncoder();
 /** Below this length a plain loop beats the native encodeInto call overhead (measured). */
 const ENCODE_MIN = 8;
@@ -345,6 +361,12 @@ export class Normalizer {
   readonly norm: Uint16Array;
   readonly compact: Uint16Array;
   readonly compactFlags: Uint8Array;
+  /**
+   * How many source letters each compact unit stands for (runs are collapsed, saturating at 255).
+   * The engine compares it with the pattern's runs, so "coot" does not match "cot" and "beet" does
+   * not match "bet", while a stretched letter ("fuuuuun", 3 or more) still matches.
+   */
+  readonly compactRuns: Uint8Array;
   normLen = 0;
   compactLen = 0;
   flags = 0;
@@ -389,6 +411,7 @@ export class Normalizer {
     this.norm = new Uint16Array(maxLen * 4 + 32);
     this.compact = new Uint16Array(maxLen * 4 + 32);
     this.compactFlags = new Uint8Array(maxLen * 4 + 32);
+    this.compactRuns = new Uint8Array(maxLen * 4 + 32);
     this.bytes = new Uint8Array(maxLen * 3 + 8);
   }
 
@@ -481,6 +504,7 @@ export class Normalizer {
     const norm = this.norm;
     const compact = this.compact;
     const cflags = this.compactFlags;
+    const runs = this.compactRuns;
     let inTok = false;
     let n = 0;
     let h = 0x811c9dc5; // FNV-1a of the normalized surface, fused into the scan
@@ -538,8 +562,12 @@ export class Normalizer {
       if (cp !== 0) {
         if (m === 0 || compact[m - 1] !== cp) {
           compact[m] = cp;
+          runs[m] = 1;
           cflags[m++] = inTok ? 0 : 1 /* C_START */;
-        } else if (!inTok) cflags[m - 1] |= 1;
+        } else {
+          if (runs[m - 1] !== 255) runs[m - 1]++;
+          if (!inTok) cflags[m - 1] |= 1;
+        }
         inTok = true;
       } else if (inTok) {
         cflags[m - 1] |= 2 /* C_END */;
@@ -571,6 +599,7 @@ export class Normalizer {
     const norm = this.norm;
     const compact = this.compact;
     const cflags = this.compactFlags;
+    const runs = this.compactRuns;
     const NORM = ASCII_NORM;
     const LEET = ASCII_LEET;
     const F = FOLD;
@@ -782,8 +811,10 @@ export class Normalizer {
           if (m === 0 || compact[m - 1] !== cp) {
             if (T) (cF[m] = cs), (cT[m] = i + 1);
             compact[m] = cp;
+            runs[m] = 1;
             cflags[m++] = inTok ? 0 : 1 /* C_START */;
           } else {
+            if (runs[m - 1] !== 255) runs[m - 1]++;
             if (!inTok) cflags[m - 1] |= 1;
             // A collapsed run. Within one word the unit grows to cover this character. A run that
             // crosses words ("a.b badword") keeps two ends instead: compactTo stays at the end of
@@ -849,11 +880,12 @@ export class Normalizer {
     const n1 = this.normLen;
     const m1 = this.compactLen;
     const L = norm.length;
-    if (this.scratch === null) this.scratch = new Uint16Array(L * 3);
+    if (this.scratch === null) this.scratch = new Uint16Array(L * 4);
     const sc = this.scratch;
     sc.set(norm.subarray(0, n1), 0);
     sc.set(compact.subarray(0, m1), L);
     sc.set(cf.subarray(0, m1), 2 * L);
+    sc.set(this.compactRuns.subarray(0, m1), 3 * L);
     const { flags, maxRun, letters, upper, scripts, anomaly, foreignScript, foreignLetters, capped } = this;
     this.scanString(shown);
     Object.assign(this, { flags, maxRun, letters, upper, scripts, anomaly, foreignScript, foreignLetters });
@@ -866,11 +898,13 @@ export class Normalizer {
     norm.copyWithin(nOff, 0, n2);
     compact.copyWithin(mOff, 0, m2);
     cf.copyWithin(mOff, 0, m2);
+    this.compactRuns.copyWithin(mOff, 0, m2);
     norm.set(sc.subarray(0, n1), 0);
     compact.set(sc.subarray(L, L + m1), 0);
     cf.set(sc.subarray(2 * L, 2 * L + m1), 0);
+    this.compactRuns.set(sc.subarray(3 * L, 3 * L + m1), 0);
     if (nOff > n1) (norm[n1] = 32), (norm[n1 + 1] = 10), (norm[n1 + 2] = 32);
-    if (mOff > m1) (compact[m1] = 10), (cf[m1] = 3 /* C_START | C_END */);
+    if (mOff > m1) (compact[m1] = 10), (cf[m1] = 3 /* C_START | C_END */), (this.compactRuns[m1] = 1);
     this.normLen = nOff + n2;
     this.compactLen = mOff + m2;
     let h = 0x811c9dc5;

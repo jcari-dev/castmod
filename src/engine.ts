@@ -7,7 +7,7 @@ import {
   describeFeatures, FEAT_CAPS, FEAT_NON_ASCII, FEAT_CHAR_RUN, FEAT_EMPTY, FEAT_LONG, FEAT_OBFUSCATED, FEAT_PHRASE_HIT,
   FEAT_MIXED_SCRIPT, FEAT_RAID, FEAT_RATE, FEAT_REGEX_RAN, FEAT_REPEAT, FEAT_STYLED, FEAT_TRUNCATED, FEAT_TRUSTED, FEAT_UNKNOWN_LINK, FEAT_ZALGO,
 } from "./features.js";
-import { A_ART, A_MIXED_SCRIPT, A_STYLED, A_WIDE, A_ZALGO, C_END, C_START, F_LINK, Normalizer, SPACE } from "./normalize.js";
+import { A_ART, A_MIXED_SCRIPT, A_STYLED, A_WIDE, A_ZALGO, C_END, C_START, compactRunsAgree, F_LINK, Normalizer, SPACE } from "./normalize.js";
 import type { AnomalyAction, CastConfig, ChatMessage, Form, RateConfig, RepeatConfig, CheckResult, ExplainMatch, ExplainResult, LadderStep, Rule, Severity, ShapeRule, Verdict } from "./types.js";
 import { asciiLower, ConfigError, validateConfig, validateRules } from "./validate.js";
 import { maskText, type MaskOptions } from "./mask.js";
@@ -19,6 +19,8 @@ const FLOOR_ESCALATE = 1;
 const FLOOR_BLOCK = 2;
 /** Shortest pattern (in surface units) an `embedded` option applies to: shorter terms hide inside ordinary words. */
 const EMBED_MIN = 6;
+/** Compact patterns up to this many units must keep their letter runs (see onCompact). */
+const RUNS_MAX = 5;
 /** Longer texts are almost never repeated verbatim; caching them would only cost memory. */
 const CACHE_MAX_KEY = 256;
 const DOOR_MASK = (1 << 16) - 1;
@@ -45,6 +47,8 @@ interface PatternMeta {
   gate: number;
   /** Shadow rule ("<id>@embedded") to fire when a whole-word check fails, i.e. the term sits inside a longer token. -1 = none. */
   embed: number;
+  /** Compact patterns: source letters per unit (Normalizer.compactRuns of the pattern). null elsewhere. */
+  runs?: Uint8Array;
 }
 
 /** Content verdict for a text. Pure function of the text, so it is cacheable. */
@@ -135,6 +139,7 @@ class Compiled {
           const rev = r.reversed !== undefined ? shadow("reversed", r.reversed) : -1;
           const forward = new Set<string>();
           const reversed: [Uint16Array, Form][] = [];
+          const reversedRuns: (Uint8Array | undefined)[] = [];
           for (const p of r.patterns) {
             // A bidi or deletion control in a pattern would compile both display orders into it.
             if (/[\u0008\u007f\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/.test(p))
@@ -150,11 +155,20 @@ class Compiled {
               if (rev !== -1) reversed.push([pat.slice().reverse(), "normalized"]);
               if (pat.length < this.normMin) this.normMin = pat.length;
             }
-            if (forms.includes("compact")) {
-              if (normalizer.compactLen < 3) throw new Error(`cast: rule "${r.id}" pattern "${p}" is too short for the compact form`);
+            // Under 3 compact units a pattern would match inside ordinary words once separators are
+            // gone, so it is matched on the normalized surface only (public lists have a few such
+            // entries; refusing the whole list for them made lists hard to load). Only a rule that
+            // has no normalized form left to fall back on is an error.
+            if (forms.includes("compact") && normalizer.compactLen < 3 && !forms.includes("normalized"))
+              throw new ConfigError(`rule "${r.id}": pattern ${JSON.stringify(p)} is too short for the compact form (under 3 letters after folding). Add "normalized" to forms, so it is matched as a whole word.`);
+            if (forms.includes("compact") && normalizer.compactLen >= 3) {
               const pat = normalizer.compact.slice(0, normalizer.compactLen);
               compactPats.push(pat);
-              this.compactMeta.push({ rule: compactRule, wholeWord, gate: -1, embed: pat.length >= EMBED_MIN ? embed : -1 });
+              // Short patterns only: there a doubled letter makes a different everyday word ("coot" vs
+              // "cot"); in a long term it is a typo or a disguise and should still match.
+              const runs = pat.length <= RUNS_MAX ? normalizer.compactRuns.slice(0, normalizer.compactLen) : undefined;
+              this.compactMeta.push({ rule: compactRule, wholeWord, gate: -1, embed: pat.length >= EMBED_MIN ? embed : -1, runs });
+              if (rev !== -1) reversedRuns.push(runs?.slice().reverse());
               if (pat.length >= EMBED_MIN) embedUsed = true;
               forward.add(`c${pat.join()}`);
               if (rev !== -1) reversed.push([pat.slice().reverse(), "compact"]);
@@ -163,10 +177,12 @@ class Compiled {
           if (embed !== -1 && !embedUsed)
             throw new ConfigError(`rule "${r.id}": embedded only applies to patterns of ${EMBED_MIN}+ characters (after normalization), and none of this rule's patterns is that long. Short terms hide inside ordinary words (the "Scunthorpe" problem), so cast won't look for them there. Remove embedded from this rule.`);
           // A reversed spelling that is itself one of the rule's patterns (a palindrome) adds nothing.
+          let ri = 0;
           for (const [pat, form] of reversed) {
+            const runs = form === "compact" ? reversedRuns[ri++] : undefined;
             if (forward.has(`${form === "normalized" ? "n" : "c"}${pat.join()}`)) continue;
             (form === "normalized" ? normPats : compactPats).push(pat);
-            (form === "normalized" ? this.normMeta : this.compactMeta).push({ rule: rev, wholeWord, gate: -1, embed: -1 });
+            (form === "normalized" ? this.normMeta : this.compactMeta).push({ rule: rev, wholeWord, gate: -1, embed: -1, runs });
           }
           break;
         }
@@ -363,11 +379,14 @@ export class Cast {
     const start = end - this.c.compactAc!.patternLen[id];
     const cf = this.normalizer.compactFlags;
     const ok = !m.wholeWord || ((cf[start] & C_START) !== 0 && (cf[end - 1] & C_END) !== 0);
-    if (this.trace !== null) this.traceHit("compact", m, start, end, ok);
+    // Letter runs must agree, unless the text stretches a letter (3+): "coot" is not "cot".
+    const runsOk = !ok || compactRunsAgree(m.runs, this.normalizer.compactRuns, start);
+    if (this.trace !== null) this.traceHit("compact", m, start, end, ok && runsOk, ok && !runsOk ? "rejected: a doubled or single letter differs from the pattern (\"coot\" is not \"cot\"); stretch a letter 3+ times to count" : undefined);
     if (!ok) {
       if (m.embed !== -1) this.fire(m.embed);
       return;
     }
+    if (!runsOk) return;
     this.compactStamp[m.rule] = this.epoch;
     this.fire(m.rule);
   };
@@ -623,7 +642,7 @@ export class Cast {
     }
   }
 
-  private traceHit(stage: "normalized" | "compact", m: PatternMeta, start: number, end: number, ok: boolean): void {
+  private traceHit(stage: "normalized" | "compact", m: PatternMeta, start: number, end: number, ok: boolean, whyOverride?: string): void {
     const t = this.trace!;
     t.rawHits++;
     const buf = stage === "normalized" ? this.normalizer.norm : this.normalizer.compact;
@@ -635,7 +654,9 @@ export class Cast {
       text: decodeSpan(buf, start, end),
       span: [start, end],
       accepted: ok,
-      why: ok
+      why: whyOverride !== undefined
+        ? whyOverride
+        : ok
         ? isGate
           ? "trigger literal found on the normalized surface; the regex is now allowed to run"
           : m.wholeWord

@@ -1,0 +1,3 @@
+node dist/bench/ab.js --base <build before the fix> --workloads mix,clean --procs 6 --pairs 9 (2026-10-26, compact run-length check vs the build before the fix)
+mix        A     204  B     216 ns/msg   B/A 1.011 [0.889, 1.150] 95% CI   -> no significant difference
+clean      A     861  B     750 ns/msg   B/A 0.874 [0.803, 0.950] 95% CI   (machine load up to 97%; read as no slowdown)
