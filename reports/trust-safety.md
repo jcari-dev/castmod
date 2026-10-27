@@ -61,8 +61,8 @@ Built for the default policy: tier rows show how far each tier moves from it, no
 | policy | decided alone | bad allowed | clean blocked | clean flagged |
 |---|---|---|---|---|
 | engine defaults | 86.69% | 0 | 0 | 0.72% |
-| kids-u9 | 88.61% | 0 | 725 | 0.96% |
-| kids-u13 | 88.61% | 0 | 725 | 0.96% |
+| kids-u9 | 87.44% | 0 | 725 | 2.82% |
+| kids-u13 | 87.44% | 0 | 725 | 2.82% |
 | teen | 86.69% | 0 | 0 | 0.72% |
 | general | 86.69% | 0 | 0 | 0.72% |
 | floor | 92.35% | 9077 | 0 | 0.24% |
@@ -74,8 +74,8 @@ Content only, channel-replay settings. Cells: escalated / blocked. With placehol
 | policy | deleted | hidden | normal |
 |---|---|---|---|
 | engine defaults | 2,219 / 0 | 3,030 / 0 | 82 / 0 |
-| kids-u9 | 2,616 / 1 | 4,116 / 2 | 448 / 0 |
-| kids-u13 | 2,616 / 1 | 4,116 / 2 | 448 / 0 |
+| kids-u9 | 2,648 / 1 | 5,450 / 2 | 964 / 0 |
+| kids-u13 | 2,648 / 1 | 5,450 / 2 | 964 / 0 |
 | teen | 2,219 / 0 | 3,030 / 0 | 82 / 0 |
 | general | 2,219 / 0 | 3,030 / 0 | 82 / 0 |
 | floor | 2,219 / 0 | 3,030 / 0 | 82 / 0 |

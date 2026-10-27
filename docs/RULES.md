@@ -231,7 +231,7 @@ A **pack** is a versioned JSON file of rules. The built-in packs live in `rules/
 | `cast.links` | on | `link.trusted` (allow), `link.shortener`, `link.blocked` |
 | `cast.shape` | on | `shape.char_flood`, `shape.caps`, `shape.wall_of_text` (score only); `shape.repeated_phrase` (escalate) |
 | `cast.pii` | on | `pii.phone`, `pii.phone_context`, `pii.ssn`, `pii.card`, `pii.email`, `pii.address` (escalate; the kids tiers block) |
-| `cast.coppa` | kids tiers | structural (block in kids tiers): `coppa.spelled_number`, `coppa.mixed_number`, `coppa.spaced_digits`, `coppa.email_spaced`; disclosures and soft cues (escalate): `coppa.age`, `coppa.grade`, `coppa.school`, `coppa.handle`, `coppa.address`, `coppa.platform_mention`, `coppa.first_person_number`; `coppa.counting` (allow) |
+| `cast.coppa` | kids tiers | structural (block in kids tiers): `coppa.spelled_number`, `coppa.mixed_number`, `coppa.spaced_digits`, `coppa.email_spaced`; disclosures and soft cues (escalate): `coppa.age`, `coppa.grade`, `coppa.school`, `coppa.handle`, `coppa.address`, `coppa.platform_mention`, `coppa.first_person_number`, `coppa.place_cue` (broad cues); `coppa.counting` (allow) |
 | `cast.promo` | kids tiers | `promo.self`, `promo.invite` |
 | `cast.names` | display names | `name.staff_claim` (used by `checkName`) |
 

@@ -157,17 +157,17 @@
   "tiers": {
    "kids-u9": {
     "samples": 35000,
-    "decided": 0.8861142857142857,
+    "decided": 0.8744285714285714,
     "missedBad": 0,
     "wrongBlock": 725,
-    "cleanFlaggedRate": 0.009590909090909091
+    "cleanFlaggedRate": 0.028181818181818183
    },
    "kids-u13": {
     "samples": 35000,
-    "decided": 0.8861142857142857,
+    "decided": 0.8744285714285714,
     "missedBad": 0,
     "wrongBlock": 725,
-    "cleanFlaggedRate": 0.009590909090909091
+    "cleanFlaggedRate": 0.028181818181818183
    },
    "teen": {
     "samples": 35000,
@@ -218,35 +218,35 @@
    },
    "kids-u9": {
     "deleted": {
-     "allow": 25220,
-     "escalate": 2616,
+     "allow": 25188,
+     "escalate": 2648,
      "block": 1
     },
     "hidden": {
-     "allow": 370623,
-     "escalate": 4116,
+     "allow": 369289,
+     "escalate": 5450,
      "block": 2
     },
     "normal": {
-     "allow": 402130,
-     "escalate": 448,
+     "allow": 401614,
+     "escalate": 964,
      "block": 0
     }
    },
    "kids-u13": {
     "deleted": {
-     "allow": 25220,
-     "escalate": 2616,
+     "allow": 25188,
+     "escalate": 2648,
      "block": 1
     },
     "hidden": {
-     "allow": 370623,
-     "escalate": 4116,
+     "allow": 369289,
+     "escalate": 5450,
      "block": 2
     },
     "normal": {
-     "allow": 402130,
-     "escalate": 448,
+     "allow": 401614,
+     "escalate": 964,
      "block": 0
     }
    },

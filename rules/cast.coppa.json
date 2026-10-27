@@ -1,7 +1,7 @@
 {
   "format": "cast-pack/1",
   "pack": "cast.coppa",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Child self-disclosure (age, school, handles, spelled-out numbers). Opt-in; the kids tiers enable and block it.",
   "namespaces": [
     "coppa"
@@ -150,27 +150,75 @@
         "tiktok",
         "kik",
         "whatsapp",
-        "telegram"
+        "telegram",
+        "roblox",
+        "minecraft",
+        "fortnite",
+        "xbox",
+        "playstation",
+        "psn",
+        "steam",
+        "nintendo",
+        "discord",
+        "gamertag",
+        "friend code",
+        "username",
+        "user name",
+        "ign",
+        "epic games"
       ],
       "category": "pii_disclosure",
       "labels": {
         "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
         "llamaGuard": "S7"
       },
-      "note": "Soft cue: naming a messaging platform in a kids channel. Escalates (a person or the AI decides); SC, IG and TT are too ambiguous in chat to list."
+      "note": "Broad cue: naming a messaging, game or console network, or an account word (gamertag, friend code, username), in a kids channel. Escalates, so a person or the AI decides. SC, IG and TT are too ambiguous in chat to list."
     },
     {
       "id": "coppa.first_person_number",
       "kind": "regex",
       "severity": "escalate",
       "gate": "always",
-      "pattern": "\\b(i am|im|i m|iam|my)( [a-z]+){0,2} ([5-9]|1[0-7]|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)\\b",
+      "pattern": "\\b(i|im|i m|iam|my|me|mine|we|our)( [a-z]+){0,4} (\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\\b|^(only|just|almost|nearly|turning|turned) (\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\\b",
       "category": "pii_disclosure",
       "labels": {
         "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
         "llamaGuard": "S7"
       },
-      "note": "Soft cue: first person near a number from 5 to 17 (a possible age or grade). Escalates."
+      "note": "Broad cue: first person within a few words of any number, or a message starting with only / just / turning / turned and a number. Escalates (i'm 3 hours into this game escalates too: the cost of not depending on phrasings)."
+    },
+    {
+      "id": "coppa.place_cue",
+      "kind": "phrase",
+      "severity": "escalate",
+      "patterns": [
+        "i live",
+        "i stay",
+        "my house",
+        "my home",
+        "my street",
+        "my town",
+        "my city",
+        "my village",
+        "my address",
+        "near me",
+        "my school",
+        "my class",
+        "my teacher",
+        "my grade",
+        "elementary",
+        "middle school",
+        "high school",
+        "primary school",
+        "junior high",
+        "go to school"
+      ],
+      "category": "pii_disclosure",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "Broad cue: where-I-live and school words in a kids channel. Escalates."
     },
     {
       "id": "coppa.counting",

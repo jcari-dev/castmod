@@ -155,7 +155,7 @@ No body rates chat filters by age. Ratings cover whole works, and they say they 
 | grooming_signal | block | block | escalate | escalate | escalate |
 | illegal | block | block | block | block | block |
 | pii (structural: phone, email, SSN- and card-shaped numbers, digit runs, spelled numbers) | block | block | escalate | · escalate | off |
-| pii_disclosure (age, grade, school, handle, address phrasings; platform names; first person near 5–17) | escalate | escalate | n/a | n/a | n/a |
+| pii_disclosure (age, grade, school, handle, address phrasings; broad cues: platform, game and console names, account words, where-I-live and school words, first person near any number) | escalate | escalate | n/a | n/a | n/a |
 | scam phrases | · escalate | · escalate | · escalate | · escalate | · escalate |
 | malicious_link | block | block | block | block | block |
 | link_shortener | block | block | · | · | off |
@@ -199,7 +199,7 @@ Notes on the mapping:
     - counter-speech quoting a tier-1 term was blocked;
     - dangerous stunts had no category;
     - COPPA PII recall was 62%.
-- **Measured:** on real normal chat the kids tiers block **0 of 402,578** messages and escalate 445.
+- **Measured:** on real normal chat the kids tiers block **0 of 402,578** messages and escalate 964 (0.24%).
   - Earlier versions blocked up to 37: child ages, handle offers, and a vote poll ("1 | 2 | 3 | 4 …"). Disclosures now escalate, and spaced counting runs are allowed.
   - Drafts also blocked these real messages, and the fixes are pinned in tests:
     - applause ("8 8 8 8 8 8 8");
@@ -219,7 +219,11 @@ Notes on the mapping:
   - SSN- and card-shaped numbers.
 - **They escalate free-text disclosures,** so a person or the AI decides instead of a pattern claiming recall it can't have:
   - ages, grades, schools, social handles and addresses written in words;
-  - soft cues: platform names, and first person near a number from 5 to 17.
+  - broad cues, chosen by class rather than by phrasing:
+    - messaging, game and console network names, and account words (gamertag, friend code, username);
+    - where-I-live and school words;
+    - first person within a few words of any number, or a message starting with only, turning or turned and a number.
+  - These cues escalate innocent messages too ("i'm 3 hours into this game"). On real chat they raise kids-tier escalations from 445 to 964 of 402,578 (0.24%), with 0 blocks. That is the price of recall that doesn't depend on exact phrasings.
   - Age and school aren't on 312.2's list of personal information; flagging them is a policy choice for kids audiences.
 - **Held-out recall** (the conformance suite's held-out sets):
   - Structural forms generalise: phone and email were 8/8 on held-out set 1 and 6/6 on set 2.
@@ -349,7 +353,7 @@ The data is Sensai YouTube live chat from February 2021 (ODC-PDDL): 27,837 messa
 | policy | deleted | hidden | normal |
 |---|---|---|---|
 | engine defaults, `standard`, `teen`, `general`, `floor` | 2,219 / 0 | 3,030 / 0 | 82 / 0 |
-| `kids-u9`, `kids-u13` | 2,614 / 1 | 4,081 / 2 | 445 / 0 |
+| `kids-u9`, `kids-u13` | 2,648 / 1 | 5,450 / 2 | 964 / 0 |
 
 **There are 0 blocks on real chat outside the kids tiers.** The kids tiers block 3 removed messages and 0 normal ones on real chat, all through `coppa.spaced_digits` (structural). Free-text disclosures escalate. For comparison, an earlier build escalated 45 deleted and 42 normal messages.
 
@@ -376,6 +380,11 @@ This section follows [Runeson & Höst 2009](https://doi.org/10.1007/s10664-008-9
     - 1 of 8 look-alikes was flagged.
 
     The design response is the inverted default (P9) and escalating free-text disclosures. This is a change of design, not more phrase rules; set 2 stays blind for the next run.
+  - Held-out set 2 on that design:
+    - 0 counter-speech blocks, 0 look-alike flags, disguises 100%;
+    - free-text PII flag recall only 41.2% [21.6, 64.0], because the soft cues were again phrase-like.
+
+    The broad, class-level cues above are the response. On set 2 they reach 88.2% [65.7, 96.7] PII flag recall, but set 2 was no longer blind for those classes. On the fresh held-out set 3 they reach 80.0% [62.7, 90.5] ([CONFORMANCE.md](CONFORMANCE.md)).
   - There is no held-out split by time or channel yet.
 - **External.**
   - The real data is one month of mostly Japanese VTuber chat, with no user ids.
