@@ -89,7 +89,14 @@ interface Pending {
 class AiTimeout extends Error {}
 class AiUnavailable extends Error {}
 
+/**
+ * cast in front of an AI moderator. Use `moderate(msg)` where you would call `cast.check(msg)`:
+ * allow / block come straight from cast, only escalations are sent to `opts.ai`.
+ *   const tier0 = new Tier0(cast, { ai: openAiModerator({ apiKey }), budgetPerMinute: 60 });
+ *   const r = await tier0.moderate(msg); // r.decidedBy: "cast" | "ai" | "ai-cached" | "over-budget" | "ai-error"
+ */
 export class Tier0 {
+  /** What the cascade saved: decidedByCast / messages is the share decided without AI. */
   readonly stats = { messages: 0, decidedByCast: 0, sentToAi: 0, aiCalls: 0, aiDeduped: 0, overBudget: 0, aiErrors: 0 };
   /** Resilience state and counters (kept apart from stats so existing dashboards keep their shape). */
   readonly health = { timeouts: 0, queueFull: 0, circuitRejected: 0, circuitOpens: 0, circuit: "closed" as "closed" | "open" | "half-open", queued: 0, inFlightCalls: 0 };

@@ -1,4 +1,5 @@
 {
+  "$schema": "../docs/config.schema.json",
   "thresholds": { "escalate": 30, "block": 80 },
   "unknownLinkScore": 15,
   "rate": { "burst": 8, "perSecond": 1, "score": 40, "cooldownMs": 10000 },

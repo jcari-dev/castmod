@@ -1,0 +1,34 @@
+# Repository labels. Apply with any label-sync tool, or create them by hand.
+- name: false positive
+  color: "d93f0b"
+  description: A harmless message was blocked or escalated
+- name: missed message
+  color: "b60205"
+  description: A message a rule names got through (not a disguise; those go to SECURITY.md)
+- name: rules and presets
+  color: "5319e7"
+  description: Rule kinds, placeholder packs, presets, defaults
+- name: verdict change
+  color: "fbca04"
+  description: Changes verdicts for the same input; needs a TRANSPARENCY.md changelog entry
+- name: docs
+  color: "0075ca"
+  description: Documentation and examples
+- name: integrations
+  color: "1d76db"
+  description: Discord, Twitch, YouTube, HTTP and other adapters
+- name: performance
+  color: "0e8a16"
+  description: Speed, memory, benchmarks
+- name: unicode
+  color: "c5def5"
+  description: Folding, lookalikes, scripts
+- name: question
+  color: "d876e3"
+  description: How do I, or why does cast
+- name: needs triage
+  color: "ededed"
+  description: Not reviewed yet
+- name: good first issue
+  color: "7057ff"
+  description: Small and well defined

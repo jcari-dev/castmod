@@ -10,14 +10,21 @@
     "./adapters/discord": "./dist/src/adapters/discord.js",
     "./adapters/twitch": "./dist/src/adapters/twitch.js",
     "./adapters/youtube": "./dist/src/adapters/youtube.js",
-    "./http": "./dist/src/http.js"
+    "./http": "./dist/src/http.js",
+    "./web": "./dist/src/web.js"
   },
   "bin": {
     "cast": "dist/src/cli.js"
   },
   "files": [
     "dist/src",
-    "README.md"
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "AGENTS.md",
+    "llms.txt",
+    "docs/llms-full.txt",
+    "docs/config.schema.json"
   ],
   "engines": {
     "node": ">=20"
@@ -29,6 +36,7 @@
     "evidence:policy": "npm run build && node dist/tools/policy-evidence.js",
     "build:playground": "npm run build && node dist/tools/build-playground.js",
     "gen:unicode": "npm run build && node dist/tools/gen-unicode.js && npm run build",
+    "check": "node tools/check.mjs",
     "test": "npm run build && node --expose-gc --test \"dist/test/*.test.js\"",
     "bench": "npm run build && node --expose-gc dist/bench/bench.js",
     "bench:gate": "npm run build && node --expose-gc dist/bench/bench.js --quick --procs 6 --strict --only \"content|production|cache|adversarial\" && node dist/bench/gate.js",
@@ -36,6 +44,7 @@
     "serve": "npm run build && node dist/src/cli.js serve"
   },
   "license": "MIT",
+  "author": "Jorge Caridad and the cast contributors",
   "devDependencies": {
     "@types/node": "^22.10.0",
     "typescript": "^5.7.2"

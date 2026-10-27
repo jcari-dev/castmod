@@ -1,0 +1,24 @@
+name: Docs problem
+description: Something in the docs is wrong, unclear, missing, or a code sample doesn't work.
+title: "Docs: "
+labels: ["docs"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: docs/GETTING_STARTED.md, Step 4
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong
+      description: What you expected, what you got, and the output if a sample failed.
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node version and OS
+      placeholder: Node 22.14, Windows 11

@@ -1,0 +1,227 @@
+{
+  "_note": "liveChatMessages.list responses (part=snippet,authorDetails) in the shape from the YouTube Data API v3 docs; ids made up. Abuse terms are placeholders.",
+  "liveChatId": "Cg0KC2V4YW1wbGVWaWRlbxIA",
+  "pages": [
+    {
+      "kind": "youtube#liveChatMessageListResponse",
+      "etag": "page-GO8Bpage2",
+      "pollingIntervalMillis": 3000,
+      "pageInfo": {
+        "totalResults": 3,
+        "resultsPerPage": 3
+      },
+      "nextPageToken": "GO8Bpage2",
+      "items": [
+        {
+          "kind": "youtube#liveChatMessage",
+          "etag": "etag1",
+          "id": "LCC.example001",
+          "snippet": {
+            "type": "textMessageEvent",
+            "liveChatId": "Cg0KC2V4YW1wbGVWaWRlbxIA",
+            "authorChannelId": "UCalice000000000000001",
+            "publishedAt": "2026-01-01T00:00:01.500Z",
+            "hasDisplayContent": true,
+            "displayMessage": "こんにちは！ hello from Tokyo",
+            "textMessageDetails": {
+              "messageText": "こんにちは！ hello from Tokyo"
+            }
+          },
+          "authorDetails": {
+            "channelId": "UCalice000000000000001",
+            "channelUrl": "http://www.youtube.com/channel/UCalice000000000000001",
+            "displayName": "Alice",
+            "profileImageUrl": "https://yt3.ggpht.com/example",
+            "isVerified": false,
+            "isChatOwner": false,
+            "isChatSponsor": false,
+            "isChatModerator": false
+          }
+        },
+        {
+          "kind": "youtube#liveChatMessage",
+          "etag": "etag2",
+          "id": "LCC.example002",
+          "snippet": {
+            "type": "textMessageEvent",
+            "liveChatId": "Cg0KC2V4YW1wbGVWaWRlbxIA",
+            "authorChannelId": "UCpromo000000000000002",
+            "publishedAt": "2026-01-01T00:00:03.000000+00:00",
+            "hasDisplayContent": true,
+            "displayMessage": "FR33 F0LL0WERS at my channel",
+            "textMessageDetails": {
+              "messageText": "FR33 F0LL0WERS at my channel"
+            }
+          },
+          "authorDetails": {
+            "channelId": "UCpromo000000000000002",
+            "channelUrl": "http://www.youtube.com/channel/UCpromo000000000000002",
+            "displayName": "promo guy",
+            "profileImageUrl": "https://yt3.ggpht.com/example",
+            "isVerified": false,
+            "isChatOwner": false,
+            "isChatSponsor": false,
+            "isChatModerator": false
+          }
+        },
+        {
+          "kind": "youtube#liveChatMessage",
+          "etag": "etag3",
+          "id": "LCC.example003",
+          "snippet": {
+            "type": "textMessageEvent",
+            "liveChatId": "Cg0KC2V4YW1wbGVWaWRlbxIA",
+            "authorChannelId": "UCtroll000000000000003",
+            "publishedAt": "2026-01-01T00:00:04.500Z",
+            "hasDisplayContent": true,
+            "displayMessage": "p l a c e h o l d e r b a d w o r d",
+            "textMessageDetails": {
+              "messageText": "p l a c e h o l d e r b a d w o r d"
+            }
+          },
+          "authorDetails": {
+            "channelId": "UCtroll000000000000003",
+            "channelUrl": "http://www.youtube.com/channel/UCtroll000000000000003",
+            "displayName": "troll",
+            "profileImageUrl": "https://yt3.ggpht.com/example",
+            "isVerified": false,
+            "isChatOwner": false,
+            "isChatSponsor": false,
+            "isChatModerator": false
+          }
+        }
+      ]
+    },
+    {
+      "kind": "youtube#liveChatMessageListResponse",
+      "etag": "page-GO8Bpage3",
+      "pollingIntervalMillis": 3000,
+      "pageInfo": {
+        "totalResults": 4,
+        "resultsPerPage": 4
+      },
+      "nextPageToken": "GO8Bpage3",
+      "items": [
+        {
+          "kind": "youtube#liveChatMessage",
+          "etag": "etag4",
+          "id": "LCC.example004",
+          "snippet": {
+            "type": "textMessageEvent",
+            "liveChatId": "Cg0KC2V4YW1wbGVWaWRlbxIA",
+            "authorChannelId": "UCowner000000000000004",
+            "publishedAt": "2026-01-01T00:00:06.000000+00:00",
+            "hasDisplayContent": true,
+            "displayMessage": "welcome everyone!",
+            "textMessageDetails": {
+              "messageText": "welcome everyone!"
+            }
+          },
+          "authorDetails": {
+            "channelId": "UCowner000000000000004",
+            "channelUrl": "http://www.youtube.com/channel/UCowner000000000000004",
+            "displayName": "DemoChannel",
+            "profileImageUrl": "https://yt3.ggpht.com/example",
+            "isVerified": false,
+            "isChatOwner": true,
+            "isChatSponsor": false,
+            "isChatModerator": false
+          }
+        },
+        {
+          "kind": "youtube#liveChatMessage",
+          "etag": "etag5",
+          "id": "LCC.example005",
+          "snippet": {
+            "type": "superChatEvent",
+            "liveChatId": "Cg0KC2V4YW1wbGVWaWRlbxIA",
+            "authorChannelId": "UCfan00000000000000005",
+            "publishedAt": "2026-01-01T00:00:07.500Z",
+            "hasDisplayContent": true,
+            "displayMessage": "placeholderbadword in a super chat comment",
+            "superChatDetails": {
+              "amountMicros": "5000000",
+              "currency": "USD",
+              "amountDisplayString": "$5.00",
+              "userComment": "placeholderbadword in a super chat comment",
+              "tier": 2
+            }
+          },
+          "authorDetails": {
+            "channelId": "UCfan00000000000000005",
+            "channelUrl": "http://www.youtube.com/channel/UCfan00000000000000005",
+            "displayName": "fan",
+            "profileImageUrl": "https://yt3.ggpht.com/example",
+            "isVerified": false,
+            "isChatOwner": false,
+            "isChatSponsor": false,
+            "isChatModerator": false
+          }
+        },
+        {
+          "kind": "youtube#liveChatMessage",
+          "etag": "etag6",
+          "id": "LCC.example006",
+          "snippet": {
+            "type": "textMessageEvent",
+            "liveChatId": "Cg0KC2V4YW1wbGVWaWRlbxIA",
+            "authorChannelId": "UCmod00000000000000006",
+            "publishedAt": "2026-01-01T00:00:09.000000+00:00",
+            "hasDisplayContent": true,
+            "displayMessage": "never send btc to strangers",
+            "textMessageDetails": {
+              "messageText": "never send btc to strangers"
+            }
+          },
+          "authorDetails": {
+            "channelId": "UCmod00000000000000006",
+            "channelUrl": "http://www.youtube.com/channel/UCmod00000000000000006",
+            "displayName": "mod",
+            "profileImageUrl": "https://yt3.ggpht.com/example",
+            "isVerified": false,
+            "isChatOwner": false,
+            "isChatSponsor": false,
+            "isChatModerator": true
+          }
+        },
+        {
+          "kind": "youtube#liveChatMessage",
+          "etag": "etag7",
+          "id": "LCC.example007",
+          "snippet": {
+            "type": "textMessageEvent",
+            "liveChatId": "Cg0KC2V4YW1wbGVWaWRlbxIA",
+            "authorChannelId": "UCbot00000000000000007",
+            "publishedAt": "2026-01-01T00:00:10.500Z",
+            "hasDisplayContent": true,
+            "displayMessage": "claim your gift https://free-nitro.example/x",
+            "textMessageDetails": {
+              "messageText": "claim your gift https://free-nitro.example/x"
+            }
+          },
+          "authorDetails": {
+            "channelId": "UCbot00000000000000007",
+            "channelUrl": "http://www.youtube.com/channel/UCbot00000000000000007",
+            "displayName": "nitro bot",
+            "profileImageUrl": "https://yt3.ggpht.com/example",
+            "isVerified": false,
+            "isChatOwner": false,
+            "isChatSponsor": false,
+            "isChatModerator": false
+          }
+        }
+      ]
+    },
+    {
+      "kind": "youtube#liveChatMessageListResponse",
+      "etag": "page-GO8Bpage4",
+      "pollingIntervalMillis": 5000,
+      "pageInfo": {
+        "totalResults": 0,
+        "resultsPerPage": 0
+      },
+      "nextPageToken": "GO8Bpage4",
+      "items": []
+    }
+  ]
+}

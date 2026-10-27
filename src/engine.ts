@@ -10,6 +10,7 @@ import {
 import { A_ART, A_MIXED_SCRIPT, A_STYLED, A_WIDE, A_ZALGO, C_END, C_START, compactRunsAgree, F_LINK, Normalizer, SPACE } from "./normalize.js";
 import type { AnomalyAction, CastConfig, ChatMessage, Form, RateConfig, RepeatConfig, CheckResult, ExplainMatch, ExplainResult, LadderStep, Rule, Severity, ShapeRule, Verdict } from "./types.js";
 import { asciiLower, ConfigError, validateConfig, validateRules } from "./validate.js";
+import { defaultRules } from "./defaults.js";
 import { maskText, type MaskOptions } from "./mask.js";
 
 // Allow rules suppress the rules they name instead of subtracting points (explicit overrides).
@@ -405,7 +406,9 @@ export class Cast {
   lastScore = 0;
   lastFeatures = 0;
 
-  constructor(config: CastConfig) {
+  /** Every field is optional: `new Cast()` uses defaultRules (placeholder abuse terms) and the standard preset. */
+  constructor(config: Partial<CastConfig> = {}) {
+    if (config !== null && typeof config === "object" && config.rules === undefined) config = { ...config, rules: defaultRules };
     validateConfig(config);
     this.maxInput = config.maxInputLength ?? 4096;
     this.overlongEscalate = (config.overlong ?? "escalate") === "escalate";
@@ -479,6 +482,7 @@ export class Cast {
     this.behavior?.noteRaid(boundId(channelId)!, t, Number.isFinite(graceMs) ? graceMs : 60_000);
   }
 
+  /** check() over an array, in order (exactly a loop: order matters for behaviour state). */
   checkBatch(msgs: ChatMessage[]): CheckResult[] {
     const out = new Array<CheckResult>(msgs.length);
     for (let i = 0; i < msgs.length; i++) out[i] = this.check(msgs[i]);
@@ -1031,6 +1035,7 @@ function shapeWhy(r: ShapeRule, nz: Normalizer, len: number, reps: number): stri
   return parts.join("; ");
 }
 
-export function createCast(config: CastConfig): Cast {
+/** `new Cast(config)` as a factory; `createCast()` alone gives a working engine. Throws ConfigError on an invalid config. */
+export function createCast(config: Partial<CastConfig> = {}): Cast {
   return new Cast(config);
 }

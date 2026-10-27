@@ -28,9 +28,14 @@ export interface DiscordOptions {
 }
 
 /**
- * client.on("messageCreate") hook.
+ * Moderates every new guild message (client.on("messageCreate")). Bot messages and empty content
+ * (embeds, attachments only) are skipped. Needs the MessageContent intent.
+ *
  *   import { Client, GatewayIntentBits } from "discord.js";
  *   attachDiscord(client, cast, { timeoutMs: 60_000 });
+ *
+ * Edits are not re-checked: listen to "messageUpdate" and call cast.check yourself if you need that.
+ * Deterministic: Discord's createdTimestamp is the message time.
  */
 export function attachDiscord(client: DiscordClientLike, cast: Cast, opts: DiscordOptions = {}): void {
   const del = opts.deleteBlocked ?? true;

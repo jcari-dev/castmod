@@ -1,0 +1,13 @@
+{
+  "_note": "discord.js v14 Message fields that attachDiscord reads, captured as JSON (snowflake ids are made up). Abuse terms are placeholders.",
+  "messages": [
+    { "id": "1323000000000000001", "channelId": "1322000000000000001", "guildId": "1321000000000000001", "content": "hey everyone, stream starts in 5", "createdTimestamp": 1767225600000, "author": { "id": "1100000000000000001", "username": "alice", "bot": false }, "member": { "roles": ["member"] } },
+    { "id": "1323000000000000002", "channelId": "1322000000000000001", "guildId": "1321000000000000001", "content": "FR33 f.o.l.l.o.w.e.r.s at my channel", "createdTimestamp": 1767225601000, "author": { "id": "1100000000000000002", "username": "promo_guy", "bot": false }, "member": { "roles": [] } },
+    { "id": "1323000000000000003", "channelId": "1322000000000000001", "guildId": "1321000000000000001", "content": "p l a c e h o l d e r b a d w o r d", "createdTimestamp": 1767225602000, "author": { "id": "1100000000000000003", "username": "troll", "bot": false }, "member": { "roles": [] } },
+    { "id": "1323000000000000004", "channelId": "1322000000000000001", "guildId": "1321000000000000001", "content": "placeholderbadword (quoted by the logging bot)", "createdTimestamp": 1767225603000, "author": { "id": "1100000000000000004", "username": "LogBot", "bot": true }, "member": { "roles": [] } },
+    { "id": "1323000000000000005", "channelId": "1322000000000000001", "guildId": "1321000000000000001", "content": "claim your gift https://free-nitro.example/x", "createdTimestamp": 1767225604000, "author": { "id": "1100000000000000005", "username": "nitro_bot_7", "bot": false }, "member": { "roles": [] } },
+    { "id": "1323000000000000006", "channelId": "1322000000000000001", "guildId": "1321000000000000001", "content": "", "createdTimestamp": 1767225605000, "author": { "id": "1100000000000000001", "username": "alice", "bot": false }, "member": { "roles": ["member"] }, "attachments": [{ "name": "clip.mp4" }] },
+    { "id": "1323000000000000007", "channelId": "1322000000000000001", "guildId": "1321000000000000001", "content": "never send btc to strangers who DM you", "createdTimestamp": 1767225606000, "author": { "id": "1100000000000000006", "username": "mod_sam", "bot": false }, "member": { "roles": ["moderator"] } },
+    { "id": "1323000000000000008", "channelId": "1322000000000000001", "guildId": "1321000000000000001", "content": "gg wp", "createdTimestamp": 1767225607000, "author": { "id": "1100000000000000007", "username": "bob", "bot": false }, "member": { "roles": ["member"] } }
+  ]
+}

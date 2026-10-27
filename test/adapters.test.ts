@@ -53,3 +53,27 @@ test("youtube: moderates text messages only, maps authors", () => {
   const flagged = moderateYouTubeItems(cast, [item("1", "hi"), item("2", "free followers"), item("3", "placeholderbadword", "superChatEvent")]);
   assert.deepEqual(flagged.map((f) => [f.item.id, f.result.verdict]), [["2", "escalate"]]);
 });
+
+test("twitch raw IRC: tag unescaping, ignored commands, ACTION, first-msg -> newUser", async () => {
+  const { parseTwitchIrcLine, twitchIrcToMessage } = await import("../src/adapters/twitch.js");
+  assert.equal(parseTwitchIrcLine("PING :tmi.twitch.tv"), null);
+  assert.equal(parseTwitchIrcLine(":tmi.twitch.tv 001 bot :Welcome"), null);
+  assert.equal(parseTwitchIrcLine("@msg-id=sub :tmi.twitch.tv USERNOTICE #c :hi"), null);
+  const ev = parseTwitchIrcLine("@badges=vip/1;first-msg=1;id=x;system-msg=a\\sb\\:c\\\\d;tmi-sent-ts=5;user-id=7 :u!u@u PRIVMSG #c :\u0001ACTION waves\u0001\r\n")!;
+  assert.equal(ev.tags["system-msg"], "a b;c\\d");
+  assert.equal(ev.text, "waves");
+  assert.deepEqual(twitchIrcToMessage(ev), { text: "waves", userId: "7", channelId: "#c", messageId: "x", timestamp: 5, trusted: true, newUser: true });
+  assert.equal(parseTwitchIrcLine(":u!u@u PRIVMSG #c :a :colon: inside")!.text, "a :colon: inside");
+});
+
+test("twitch EventSub: webhook body, unknown types ignored, raid notes the raided channel", async () => {
+  const { handleEventSub } = await import("../src/adapters/twitch.js");
+  const cast = new Cast({ rules: defaultRules });
+  const ev = { broadcaster_user_id: "1", broadcaster_user_login: "chan", chatter_user_id: "2", message_id: "m", message: { text: "placeholderbadword" }, badges: [] };
+  const r = handleEventSub(cast, { subscription: { type: "channel.chat.message" }, event: ev }, { timestamp: "2026-01-01T00:00:00Z" });
+  assert.equal(r?.kind === "message" && r.result.verdict, "block");
+  assert.equal(handleEventSub(cast, { subscription: { type: "channel.follow" }, event: {} }), null);
+  assert.deepEqual(handleEventSub(cast, { subscription: { type: "channel.raid" }, event: { to_broadcaster_user_login: "chan" } }), { kind: "raid", channelId: "#chan" });
+  const mod = handleEventSub(cast, { subscription: { type: "channel.chat.message" }, event: { ...ev, badges: [{ set_id: "moderator" }] } });
+  assert.equal(mod?.kind === "message" && mod.message.trusted, true);
+});

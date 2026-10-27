@@ -1,0 +1,17 @@
+{
+  "_note": "Hand-written exchanges in the response shape of the OpenAI moderation endpoint (POST /v1/moderations, omni-moderation-latest); category lists trimmed. Not captured from the live API (no key in this repo). Abuse terms are placeholders.",
+  "exchanges": [
+    {
+      "request": { "model": "omni-moderation-latest", "input": ["never send btc to strangers", "you are such a fakeinsult", "new video out https://bit.ly/3xmpl"] },
+      "response": {
+        "id": "modr-example-0001",
+        "model": "omni-moderation-latest",
+        "results": [
+          { "flagged": false, "categories": { "harassment": false, "hate": false, "illicit": false, "violence": false }, "category_scores": { "harassment": 0.0004, "hate": 0.0001, "illicit": 0.0123, "violence": 0.0002 } },
+          { "flagged": true, "categories": { "harassment": true, "hate": false, "illicit": false, "violence": false }, "category_scores": { "harassment": 0.9312, "hate": 0.0420, "illicit": 0.0001, "violence": 0.0009 } },
+          { "flagged": false, "categories": { "harassment": false, "hate": false, "illicit": false, "violence": false }, "category_scores": { "harassment": 0.0001, "hate": 0.0001, "illicit": 0.0008, "violence": 0.0001 } }
+        ]
+      }
+    }
+  ]
+}

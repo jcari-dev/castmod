@@ -1,0 +1,19 @@
+name: Question
+description: How do I...? Why does cast...?
+title: "Question: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: The FAQ (docs/FAQ.md) and the integration guide (docs/INTEGRATIONS.md) answer the common ones.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you tried
+      description: Code or config, with placeholder words only.

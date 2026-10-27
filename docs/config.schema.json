@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "cast config",
+  "description": "Configuration for new Cast(config) and `cast serve --config`. Every field is optional; without `rules` the built-in placeholder defaultRules are used. Kept in sync with src/types.ts and src/validate.ts by test/config-schema.test.ts. Cross-field checks the schema cannot express (unique rule ids, overrides naming existing rules, escalate < block, regex syntax, domains appearing in one rule only) are enforced by the engine at load time with a ConfigError. `clock` is code, not JSON, so it is not in the schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "rules": { "type": "array", "maxItems": 10000, "items": { "$ref": "#/$defs/rule" }, "description": "The rule set. Default: defaultRules (placeholder abuse terms)." },
+    "thresholds": {
+      "type": "object", "additionalProperties": false, "required": ["escalate", "block"],
+      "properties": {
+        "escalate": { "type": "integer", "exclusiveMinimum": 0, "description": "Score at which a message escalates. Default 30." },
+        "block": { "type": "integer", "exclusiveMinimum": 0, "description": "Score at which a message blocks. Must be greater than escalate. Default 80." }
+      }
+    },
+    "unknownLinkScore": { "type": "integer", "description": "Score for a link to a domain no rule mentions. Default 15." },
+    "rate": {
+      "description": "Per-user token bucket, or false to disable. Default { burst: 8, perSecond: 1, score: 40, cooldownMs: 10000 }.",
+      "anyOf": [
+        { "const": false },
+        {
+          "type": "object", "additionalProperties": false, "required": ["burst", "perSecond", "score"],
+          "properties": {
+            "burst": { "type": "integer", "exclusiveMinimum": 0 },
+            "perSecond": { "type": "number", "exclusiveMinimum": 0 },
+            "score": { "type": "integer" },
+            "cooldownMs": { "type": "integer", "minimum": 0 },
+            "action": { "enum": ["block", "escalate"] }
+          }
+        }
+      ]
+    },
+    "repeat": {
+      "description": "Duplicate and raid detection, or false to disable. Default { userMax: 3, channelMax: 20, raidShare: 0.05, newUserMessages: 3, windowMs: 30000, score: 45, raidScore: 40 }.",
+      "anyOf": [
+        { "const": false },
+        {
+          "type": "object", "additionalProperties": false, "required": ["userMax", "channelMax", "windowMs", "score"],
+          "properties": {
+            "userMax": { "type": "integer", "exclusiveMinimum": 0 },
+            "channelMax": { "type": "number", "exclusiveMinimum": 0 },
+            "raidShare": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+            "newUserMessages": { "type": "integer", "exclusiveMinimum": 0 },
+            "windowMs": { "type": "integer", "exclusiveMinimum": 0 },
+            "score": { "type": "integer" },
+            "raidScore": { "type": "integer" },
+            "minLen": { "type": "integer", "minimum": 0 },
+            "action": { "enum": ["block", "escalate"] }
+          }
+        }
+      ]
+    },
+    "anomaly": {
+      "type": "object", "additionalProperties": false,
+      "description": "Weird-shape signals. They can escalate, never block.",
+      "properties": {
+        "mixedScript": { "$ref": "#/$defs/anomalyAction" },
+        "styled": { "$ref": "#/$defs/anomalyAction" },
+        "zalgo": { "$ref": "#/$defs/anomalyAction" },
+        "unusualScript": { "$ref": "#/$defs/anomalyAction" },
+        "unusualShare": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+        "minForeignLetters": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "cacheSize": { "type": "integer", "minimum": 0, "description": "Verdict cache entries; 0 disables. Default 16384. Never changes a result." },
+    "maxInputLength": { "type": "integer", "minimum": 1, "description": "UTF-16 units scanned. Default 4096." },
+    "overlong": { "enum": ["escalate", "scan-prefix"], "description": "What to do with text longer than maxInputLength. Default escalate." },
+    "maxAutomatonBytes": { "type": "integer", "minimum": 1, "description": "Memory budget per phrase automaton. Default 64 MB." },
+    "userScope": { "enum": ["global", "channel"], "description": "Behaviour state per user (global) or per channel+user (use with --shards). Default global." },
+    "maxTrackedKeys": { "type": "integer", "minimum": 1, "description": "Tracked users/channels before eviction. Default 100000." }
+  },
+  "$defs": {
+    "anomalyAction": { "enum": ["escalate", "log", "off"] },
+    "nonEmptyStrings": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" } },
+    "rule": {
+      "type": "object",
+      "required": ["id", "kind", "severity"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["phrase", "regex", "domain", "shape"] },
+        "severity": { "enum": ["log", "allow", "escalate", "block"], "description": "log adds score only; allow suppresses the rules named in overrides." },
+        "score": { "type": "integer", "minimum": -10000, "maximum": 10000 },
+        "overrides": { "$ref": "#/$defs/nonEmptyStrings", "description": "Allow rules only: rule ids, prefix.* or * this rule may suppress. A wildcard never suppresses a block rule." },
+        "demotes": { "$ref": "#/$defs/nonEmptyStrings", "description": "log or escalate rules only: block rules (exact ids) this rule turns into escalate when both fire, for counter-speech and quotation markers. Demotion never allows." }
+      },
+      "allOf": [
+        { "if": { "required": ["overrides"] }, "then": { "properties": { "severity": { "const": "allow" } } } },
+        { "if": { "required": ["demotes"] }, "then": { "properties": { "severity": { "enum": ["log", "escalate"] } } } },
+        {
+          "if": { "properties": { "kind": { "const": "phrase" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["patterns"],
+            "properties": {
+              "id": true, "kind": true, "severity": true, "score": true, "overrides": true, "demotes": true,
+              "patterns": { "$ref": "#/$defs/nonEmptyStrings" },
+              "forms": { "type": "array", "minItems": 1, "items": { "enum": ["normalized", "compact"] } },
+              "wholeWord": { "type": "boolean" },
+              "compactSeverity": { "enum": ["escalate", "block"] },
+              "embedded": { "enum": ["escalate", "block"], "description": "Severity when a pattern of 6+ units occurs inside a longer token. Fires <id>@embedded. Usually escalate." },
+              "reversed": { "enum": ["escalate", "block"], "description": "Severity when the phrase is spelled backwards. Fires <id>@reversed. Usually escalate." }
+            },
+            "allOf": [
+              { "if": { "properties": { "severity": { "const": "allow" } } }, "then": { "required": ["overrides"], "not": { "required": ["compactSeverity"] } } },
+              { "if": { "required": ["compactSeverity"] }, "then": { "required": ["forms"], "properties": { "forms": { "contains": { "const": "compact" } } } } }
+            ]
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "regex" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["pattern"],
+            "properties": {
+              "id": true, "kind": true, "severity": true, "score": true, "overrides": true, "demotes": true,
+              "pattern": { "type": "string", "minLength": 1, "maxLength": 1024, "description": "cast's linear-time regex syntax over the normalized surface (no lookaround or backreferences)." },
+              "gate": { "enum": ["auto", "always", "warm", "digits"] },
+              "minDigits": { "type": "integer", "minimum": 1, "maximum": 64, "description": "gate digits only: the fewest ASCII digits any match contains." }
+            },
+            "allOf": [
+              { "if": { "properties": { "severity": { "const": "allow" } } }, "then": { "required": ["overrides"] } },
+              { "if": { "properties": { "gate": { "const": "digits" } }, "required": ["gate"] }, "then": { "required": ["minDigits"] }, "else": { "not": { "required": ["minDigits"] } } }
+            ]
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "domain" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["domains"],
+            "properties": {
+              "id": true, "kind": true, "severity": true, "score": true, "overrides": true, "demotes": true,
+              "domains": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "^\\.*[A-Za-z0-9.-]+$" } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "shape" } } },
+          "then": {
+            "additionalProperties": false,
+            "properties": {
+              "id": true, "kind": true, "severity": true, "score": true, "overrides": true, "demotes": true,
+              "maxRepeatedRun": { "type": "integer", "exclusiveMinimum": 0 },
+              "maxCapsRatio": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+              "maxLength": { "type": "integer", "exclusiveMinimum": 0 },
+              "maxPhraseRepeats": { "type": "integer", "exclusiveMinimum": 0, "description": "Copy-paste walls: more than this many whole repetitions of one phrase." }
+            },
+            "anyOf": [{ "required": ["maxRepeatedRun"] }, { "required": ["maxCapsRatio"] }, { "required": ["maxLength"] }, { "required": ["maxPhraseRepeats"] }]
+          }
+        }
+      ]
+    }
+  }
+}

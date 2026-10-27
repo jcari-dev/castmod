@@ -19,7 +19,12 @@ export interface YouTubeChatItem {
   };
 }
 
-/** Moderates one page of items from liveChatMessages.list. Pure; does no network calls. */
+/**
+ * Moderates one page of items from liveChatMessages.list and returns only the flagged ones
+ * (escalate or block). Pure: no network calls. Only `textMessageEvent` items are checked
+ * (Super Chats, memberships and system events are skipped). Moderators and the owner are trusted.
+ * The channel id is the `liveChatId`; `publishedAt` is the timestamp, so replays are deterministic.
+ */
 export function moderateYouTubeItems(cast: Cast, items: YouTubeChatItem[]): { item: YouTubeChatItem; result: CheckResult }[] {
   const flagged: { item: YouTubeChatItem; result: CheckResult }[] = [];
   for (const item of items) {
@@ -42,32 +47,45 @@ export function moderateYouTubeItems(cast: Cast, items: YouTubeChatItem[]): { it
 
 export interface YouTubePollOptions {
   liveChatId: string;
-  /** OAuth access token with youtube.force-ssl scope (needed to delete). */
+  /** OAuth access token with the youtube.force-ssl scope (needed to delete). */
   accessToken: string;
+  /** Called for every flagged message (escalate or block). */
   onFlag?(result: CheckResult, item: YouTubeChatItem): void;
+  /** Delete blocked messages. Default true. */
   deleteBlocked?: boolean;
+  /** Stops the loop. */
   signal?: AbortSignal;
+  /** fetch implementation. Default: global fetch. Inject one for tests or proxies. */
+  fetch?: typeof fetch;
+  /** Wait between polls. Default: setTimeout. Inject one for tests. */
+  sleep?(ms: number): Promise<void>;
 }
 
 const API = "https://www.googleapis.com/youtube/v3/liveChat/messages";
 
-/** Polls a live chat, honouring the API's pollingIntervalMillis, until the signal aborts. */
+/**
+ * Polls a live chat until the signal aborts, honouring the API's `pollingIntervalMillis`
+ * (at least 1 s between polls). Throws on an HTTP error, e.g. when the chat has ended.
+ */
 export async function pollYouTubeLiveChat(cast: Cast, opts: YouTubePollOptions): Promise<void> {
+  const http = opts.fetch ?? fetch;
+  const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const headers = { Authorization: `Bearer ${opts.accessToken}` };
   const del = opts.deleteBlocked ?? true;
   let pageToken = "";
   while (!opts.signal?.aborted) {
-    const url = `${API}?part=snippet,authorDetails&maxResults=2000&liveChatId=${encodeURIComponent(opts.liveChatId)}${pageToken ? `&pageToken=${pageToken}` : ""}`;
-    const res = await fetch(url, { headers, signal: opts.signal });
+    const url = `${API}?part=snippet,authorDetails&maxResults=2000&liveChatId=${encodeURIComponent(opts.liveChatId)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`;
+    const res = await http(url, { headers, signal: opts.signal });
     if (!res.ok) throw new Error(`youtube liveChat list failed: ${res.status} ${await res.text()}`);
-    const body = (await res.json()) as { items: YouTubeChatItem[]; nextPageToken: string; pollingIntervalMillis: number };
-    for (const { item, result } of moderateYouTubeItems(cast, body.items)) {
+    const body = (await res.json()) as { items?: YouTubeChatItem[]; nextPageToken?: string; pollingIntervalMillis?: number };
+    for (const { item, result } of moderateYouTubeItems(cast, body.items ?? [])) {
       opts.onFlag?.(result, item);
       if (del && result.verdict === "block") {
-        fetch(`${API}?id=${encodeURIComponent(item.id)}`, { method: "DELETE", headers }).catch(() => {});
+        http(`${API}?id=${encodeURIComponent(item.id)}`, { method: "DELETE", headers }).catch(() => {});
       }
     }
-    pageToken = body.nextPageToken;
-    await new Promise((r) => setTimeout(r, Math.max(1000, body.pollingIntervalMillis)));
+    pageToken = body.nextPageToken ?? pageToken;
+    if (opts.signal?.aborted) break;
+    await sleep(Math.max(1000, body.pollingIntervalMillis ?? 5000));
   }
 }

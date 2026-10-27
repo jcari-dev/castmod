@@ -1,0 +1,43 @@
+name: A harmless message got flagged
+description: cast blocked or escalated a message that should have been allowed.
+title: "Flagged by mistake: "
+labels: ["false positive", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please use placeholder words (for example `placeholderbadword`) instead of real slurs, and remove personal data.
+        If the message shows a way to get abuse past cast, report it privately instead (see SECURITY.md).
+  - type: textarea
+    id: message
+    attributes:
+      label: Message
+      description: The exact text, or the closest version without personal data.
+      placeholder: "the fakeinsult island level is hard"
+    validations:
+      required: true
+  - type: dropdown
+    id: verdict
+    attributes:
+      label: Verdict cast gave
+      options: ["block", "escalate"]
+    validations:
+      required: true
+  - type: textarea
+    id: explain
+    attributes:
+      label: Output of cast.explain
+      description: "Run `npx cast explain \"<text>\"` or `cast.explain({ text })` and paste the result. It shows which rule fired."
+      render: json
+  - type: input
+    id: fingerprint
+    attributes:
+      label: Fingerprint
+      description: "`cast.fingerprint` or `GET /healthz`. It pins the version, Unicode tables and config."
+  - type: textarea
+    id: context
+    attributes:
+      label: Why it should be allowed
+      description: Language, community, what the message means.
+    validations:
+      required: true

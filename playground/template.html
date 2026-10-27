@@ -1,4 +1,9 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cast Playground</title>
+<meta name="description" content="The real cast moderation engine running in your browser, offline.">
 
 <style>
 /* Layout: broadcast control console. A tester desk on the left, a live chat monitor on the right,
@@ -81,21 +86,48 @@ select { font: 14px var(--body); padding: 9px 10px; border-radius: 8px; border: 
 .row .t { overflow-wrap: anywhere }
 .row .why { grid-column: 3; color: var(--muted); font: 11px var(--mono) }
 .note { color: var(--muted); font-size: 12.5px; margin: 0 }
-footer { color: var(--muted); font-size: 13px }
+footer { color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 18px }
+a { color: var(--accent) }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap }
+.links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; align-items: center }
+button.theme { font: 500 12px/1 var(--mono); color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 7px 12px; cursor: pointer }
+.legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+@media (max-width: 700px) { .legend { grid-template-columns: minmax(0, 1fr) } }
+.legend div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; display: grid; gap: 2px }
+.legend b { font: 700 13px/1 var(--display); text-transform: uppercase; letter-spacing: .06em }
+.legend .a b { color: var(--allow) } .legend .e b { color: var(--esc) } .legend .b b { color: var(--block) }
+.legend span { color: var(--muted) }
+.means { margin: 0; font-size: 14px }
+.chips .group { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); align-self: center; margin-right: 2px }
+.own { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+.own input { flex: 1 1 180px; min-width: 0; font: 15px var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px }
+.own input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.own .msg { font-size: 12.5px; color: var(--muted); flex-basis: 100% }
+pre.code { margin: 0; font: 12.5px/1.5 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; white-space: pre }
+details > summary { cursor: pointer; font: 500 11px/1.6 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted) }
+details[open] > summary { margin-bottom: 8px }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important } }
 </style>
 
 <div class="wrap">
   <header>
+    <div class="top">
+      <div class="strip" id="strip"><span>engine <b id="fp">loading</b></span><span>runs offline</span></div>
+      <button class="theme" type="button" id="theme">theme: auto</button>
+    </div>
     <h1>cast <span class="tag">tier-0</span> moderation</h1>
-    <p class="lede">The real cast engine, running in your browser. It decides the obvious chat messages in microseconds and hands only the ambiguous ones to an AI. Type a message, or run a simulated live stream through it.</p>
-    <div class="strip" id="strip"><span>engine <b id="fp">loading</b></span></div>
+    <p class="lede">Type a chat message and see what cast decides, in microseconds, right here in your browser. No server, no AI. Try a disguise like <b>p l a c e h o l d e r b a d w o r d</b>, ban a word of your own, or play a busy live stream.</p>
+    <div class="legend" aria-label="What the verdicts mean">
+      <div class="a"><b>allow</b><span>Clean. It's posted, and no AI is called. That's most of chat.</span></div>
+      <div class="e"><b>escalate</b><span>Risky, but the meaning depends on context. Your AI tier or a moderator decides.</span></div>
+      <div class="b"><b>block</b><span>A rule you wrote fired: a banned term (even disguised), a blocked link, a flood. Delete it.</span></div>
+    </div>
   </header>
 
   <div class="grid">
     <section class="panel" aria-labelledby="t1">
       <h2 id="t1">Message tester</h2>
-      <p class="hint">Every check is traced: which steps of the cost ladder ran, which were skipped, and why.</p>
+      <p class="hint">Type anything. The verdict updates as you type, with the reason and what cast saw after undoing disguises.</p>
       <div>
         <label class="small" for="msg">Message</label>
         <textarea id="msg" spellcheck="false">FR33 f.o.l.l.o.w.e.r.s at my channel</textarea>
@@ -105,17 +137,30 @@ footer { color: var(--muted); font-size: 13px }
         <span class="pill allow" id="pill">allow</span>
         <div class="kv"><span>score <b id="score">0</b></span><span>time <b id="time">-</b></span><span>route <b id="route">-</b></span></div>
       </div>
-      <p class="decision" id="decision"></p>
+      <p class="means" id="means"></p>
       <div class="tags" id="reasons"></div>
-      <div class="tags" id="features"></div>
       <div class="surfaces">
         <div><span>normalized</span><code id="norm"></code></div>
         <div><span>compact</span><code id="comp"></code></div>
       </div>
       <div>
-        <label class="small">Cost ladder</label>
-        <ol class="ladder" id="ladder"></ol>
+        <label class="small" for="own">Try your own banned word</label>
+        <div class="own">
+          <input id="own" placeholder="e.g. badword" autocomplete="off" spellcheck="false">
+          <button class="ghost" id="own-add" type="button">Ban it</button>
+          <span class="msg" id="own-msg">The built-in abuse terms are placeholders (placeholderbadword, fakeslurone). Ban a word of your own, then try disguising it: spaces, dots, leet, fullwidth.</span>
+        </div>
       </div>
+      <details>
+        <summary>In your code</summary>
+        <pre class="code" id="code"></pre>
+      </details>
+      <details>
+        <summary>Engine trace: decision, feature bits and cost ladder</summary>
+        <p class="decision" id="decision"></p>
+        <div class="tags" id="features" style="margin: 8px 0"></div>
+        <ol class="ladder" id="ladder"></ol>
+      </details>
     </section>
 
     <section class="panel" aria-labelledby="t2">
@@ -139,7 +184,10 @@ footer { color: var(--muted); font-size: 13px }
       <p class="note">Abuse terms are placeholders (placeholderbadword, fakeslurone). Timings are measured in this tab with performance.now, so they include browser overhead; the repo's benchmarks measure the engine alone.</p>
     </section>
   </div>
-  <footer>Deterministic: the same messages in the same order always give the same verdicts. Zero dependencies, about 190 KB including the frozen Unicode tables.</footer>
+  <footer>
+    <span>Deterministic: the same messages in the same order always give the same verdicts. Zero dependencies, about 200 KB including the frozen Unicode tables.</span>
+    <span class="links"><a href="../docs/GETTING_STARTED.md">Get started</a><a href="../docs/INTEGRATIONS.md">Integrations</a><a href="../docs/FAQ.md">FAQ</a><a href="../docs/index.html">All docs</a></span>
+  </footer>
 </div>
 
 <script>
@@ -160,30 +208,76 @@ const castLib = __req("src/browser");
 (() => {
   const { Cast, defaultRules, simulateStream } = castLib;
   const $ = (id) => document.getElementById(id);
-  const tester = new Cast({ rules: defaultRules });
+  let tester = new Cast({ rules: defaultRules });
   $("fp").textContent = tester.fingerprint.split("/")[0] + " · " + defaultRules.length + " rules";
 
-  const SAMPLES = [
-    ["clean", "gg that clutch was insane"],
-    ["leet + dots", "FR33 f.o.l.l.o.w.e.r.s at my channel"],
-    ["spaced", "p l a c e h o l d e r b a d w o r d"],
-    ["lookalike", "you plаcеholdеrbаdword"],
-    ["fullwidth", "ｐｌａｃｅｈｏｌｄｅｒｂａｄｗｏｒｄ"],
-    ["invisible", "placeholder​bad⁠word"],
-    ["mixed script", "log in to pαypal now"],
-    ["styled", "𝐟𝐫𝐞𝐞 𝐬𝐭𝐮𝐟𝐟 𝐡𝐞𝐫𝐞"],
-    ["zalgo", "z̷̢͎a̵̡l̴̢g̸̡o̶̢ is here"],
-    ["context", "never send btc to strangers"],
-    ["bad link", "free nitro https://gift.free-nitro.example/claim"],
-    ["lookalike link", "claim at spam-dоmain.example"],
-    ["not a word", "free subscription box arrived"],
+  // Theme: auto -> light -> dark, remembered per browser when storage is available.
+  (() => {
+    const root = document.documentElement, btn = $("theme"), order = ["auto", "light", "dark"];
+    let mode = "auto";
+    try { mode = localStorage.getItem("cast-playground-theme") || "auto"; } catch {}
+    const apply = () => { if (mode === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", mode); btn.textContent = "theme: " + mode; };
+    btn.addEventListener("click", () => { mode = order[(order.indexOf(mode) + 1) % 3]; try { localStorage.setItem("cast-playground-theme", mode); } catch {} apply(); });
+    apply();
+  })();
+
+  const SAMPLE_GROUPS = [
+    ["normal", [["clean", "gg that clutch was insane"], ["hype", "LETS GOOOOOOOOOOOOO"], ["not a word", "free subscription box arrived"]]],
+    ["disguised", [
+      ["leet + dots", "FR33 f.o.l.l.o.w.e.r.s at my channel"],
+      ["spaced", "p l a c e h o l d e r b a d w o r d"],
+      ["lookalike", "you plаcеholdеrbаdword"],
+      ["fullwidth", "ｐｌａｃｅｈｏｌｄｅｒｂａｄｗｏｒｄ"],
+      ["invisible", "placeholder​bad⁠word"],
+    ]],
+    ["weird shape", [["mixed script", "log in to pαypal now"], ["styled", "𝐟𝐫𝐞𝐞 𝐬𝐭𝐮𝐟𝐟 𝐡𝐞𝐫𝐞"], ["zalgo", "z̷̢͎a̵̡l̴̢g̸̡o̶̢ is here"]]],
+    ["context", [["scam warning", "never send btc to strangers"], ["shortener", "new video https://bit.ly/3xmpl"]]],
+    ["links", [["bad link", "free nitro https://gift.free-nitro.example/claim"], ["lookalike link", "claim at spam-dоmain.example"], ["trusted link", "clip: https://clips.twitch.tv/FunnyClip"]]],
   ];
-  for (const [label, text] of SAMPLES) {
-    const b = document.createElement("button");
-    b.className = "chip"; b.type = "button"; b.textContent = label;
-    b.addEventListener("click", () => { $("msg").value = text; run(); });
-    $("samples").append(b);
+  const SAMPLES = SAMPLE_GROUPS.flatMap(([, list]) => list);
+  for (const [group, list] of SAMPLE_GROUPS) {
+    const g = document.createElement("span");
+    g.className = "group"; g.textContent = group;
+    $("samples").append(g);
+    for (const [label, text] of list) {
+      const b = document.createElement("button");
+      b.className = "chip"; b.type = "button"; b.textContent = label; b.title = text;
+      b.addEventListener("click", () => { $("msg").value = text; run(); });
+      $("samples").append(b);
+    }
   }
+
+  const MEANS = {
+    allow: "Allowed: posted as normal, and no AI call is spent.",
+    escalate: "Escalated: in production this goes to your AI tier (Tier0) or a mod queue, because the meaning depends on context.",
+    block: "Blocked: a deterministic rule fired. Your bot deletes the message, with no AI needed.",
+  };
+
+  // "Try your own banned word": rebuild the tester with one extra block rule on both surfaces.
+  let ownWords = [];
+  function rebuild() {
+    const rules = ownWords.length
+      ? [...defaultRules, { id: "yours.banned", kind: "phrase", severity: "block", forms: ["normalized", "compact"], patterns: ownWords }]
+      : defaultRules;
+    tester = new Cast({ rules });
+  }
+  $("own-add").addEventListener("click", () => {
+    const w = $("own").value.trim();
+    if (!w) return;
+    const before = ownWords;
+    ownWords = [...new Set([...ownWords, w])];
+    try { rebuild(); } catch (err) {
+      ownWords = before; rebuild();
+      $("own-msg").textContent = "Not accepted: " + err.message;
+      return;
+    }
+    const spaced = w.split("").join(" ");
+    $("own-msg").textContent = "Banned: " + ownWords.join(", ") + ". Now try disguising it, like \"" + spaced + "\".";
+    $("own").value = "";
+    $("msg").value = spaced;
+    run();
+  });
+  $("own").addEventListener("keydown", (e) => { if (e.key === "Enter") $("own-add").click(); });
 
   function tags(el, list, cls) {
     el.replaceChildren(...list.map((t) => { const s = document.createElement("span"); s.className = cls; s.textContent = t; return s; }));
@@ -202,6 +296,15 @@ const castLib = __req("src/browser");
     $("time").textContent = us < 1 ? us.toFixed(2) + " µs" : us.toFixed(1) + " µs";
     $("route").textContent = e.route;
     $("decision").textContent = e.decision;
+    $("means").textContent = MEANS[e.verdict];
+    const shown = { verdict: e.verdict, score: e.score, reasons: e.reasons, features: e.features };
+    $("code").textContent =
+      'import { Cast, defaultRules } from "castmod";\n' +
+      (ownWords.length
+        ? "const cast = new Cast({ rules: [...defaultRules,\n  { id: \"yours.banned\", kind: \"phrase\", severity: \"block\", forms: [\"normalized\", \"compact\"], patterns: " + JSON.stringify(ownWords) + " }] });\n\n"
+        : "const cast = new Cast({ rules: defaultRules });\n\n") +
+      "cast.check({ text: " + JSON.stringify(text) + ", userId, channelId, timestamp });\n" +
+      "// " + JSON.stringify(shown);
     tags($("reasons"), e.reasons, "tag-r");
     tags($("features"), e.featureNames, "tag-f");
     $("norm").textContent = JSON.stringify(e.surfaces.normalized);
@@ -218,7 +321,7 @@ const castLib = __req("src/browser");
   run();
 
   // ---------------- live stream ----------------
-  const BAD = SAMPLES.filter(([l]) => !["clean", "context", "not a word"].includes(l)).map(([, t]) => t);
+  const BAD = SAMPLES.filter(([l]) => !["clean", "hype", "not a word", "scam warning", "shortener", "trusted link"].includes(l)).map(([, t]) => t);
   const stream = simulateStream(7).map((m, i) => (!m.event && (i * 2654435761) % 100 < 3 ? { ...m, text: BAD[i % BAD.length] } : m));
   let live, idx, counts, castMs, playing = false, raf = 0, simClock = 0, wall = 0;
   function reset() {

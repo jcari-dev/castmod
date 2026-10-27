@@ -1,0 +1,30 @@
+name: Rule, pack or preset request
+description: Suggest a new rule kind, a placeholder pack, a preset setting or a change to defaults.
+title: "Request: "
+labels: ["rules and presets"]
+body:
+  - type: markdown
+    attributes:
+      value: The repository ships placeholder terms only. Real word lists stay in each operator's private config, so requests for real lists can't be accepted.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you're trying to moderate
+      description: The pattern of messages, with placeholder words.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed rule or setting
+      render: json
+  - type: dropdown
+    id: verdict
+    attributes:
+      label: Expected verdict
+      options: ["block (a fact, regardless of context)", "escalate (depends on context)", "log only"]
+  - type: textarea
+    id: false-positives
+    attributes:
+      label: Harmless messages it must not flag
+      description: Counter-speech, quotes, game terms, other languages.
