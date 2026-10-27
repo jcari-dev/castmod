@@ -1,0 +1,3 @@
+#! unambiguous
+# Example private list (grooming/explicit). PLACEHOLDERS ONLY: real lists live outside the repo.
+fakegroomingphrase

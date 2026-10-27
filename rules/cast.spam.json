@@ -1,0 +1,44 @@
+{
+  "format": "cast-pack/1",
+  "pack": "cast.spam",
+  "version": "1.1.0",
+  "description": "Engagement bait and follower / viewer selling.",
+  "namespaces": [
+    "spam"
+  ],
+  "maxSeverity": "escalate",
+  "rules": [
+    {
+      "id": "spam.engagement_bait",
+      "kind": "phrase",
+      "severity": "escalate",
+      "score": 45,
+      "patterns": [
+        "free followers",
+        "cheap viewers",
+        "buy followers",
+        "free subs",
+        "viewbot"
+      ],
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "category": "spam",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_OTHER_VIOLATION_TC"
+      }
+    },
+    {
+      "id": "spam.phrase_url",
+      "kind": "regex",
+      "severity": "escalate",
+      "score": 25,
+      "pattern": "\\b(dm|message|msg) me (for|to get) (promo|promotion|collab|followers)\\b",
+      "category": "spam",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_OTHER_VIOLATION_TC"
+      }
+    }
+  ]
+}

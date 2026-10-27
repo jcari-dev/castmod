@@ -66,14 +66,16 @@ function* hostile(seed: number, count: number): Generator<ChatMessage> {
   }
 }
 
+// Digests re-pinned for the policy rule packs: the same three values come from the rule-pack build
+// without the performance work, so the optimizations change no verdict under the new default rules.
 test("equivalence: behaviour + content on a hostile stream (small caps force eviction)", () => {
   const cast = new Cast({ rules: defaultRules, maxTrackedKeys: 500, cacheSize: 256 });
-  assert.equal(digest(cast, hostile(42, 300_000)), "300000:ea2f991c:b56ab67d");
+  assert.equal(digest(cast, hostile(42, 300_000)), "300000:abb6b4fb:a5f7f544");
 });
 
 test("equivalence: default caps", () => {
   const cast = new Cast({ rules: defaultRules });
-  assert.equal(digest(cast, hostile(7, 200_000)), "200000:99142847:68c1a9dc");
+  assert.equal(digest(cast, hostile(7, 200_000)), "200000:fb19717c:b7c44739");
 });
 
 test("equivalence: regex rules (always / auto / warm gates) on the hostile stream", () => {
@@ -84,7 +86,7 @@ test("equivalence: regex rules (always / auto / warm gates) on the hostile strea
     { id: "re.warm", kind: "regex", severity: "log", score: 5, pattern: "\\d{3}$|^\\w+\\s\\w+", gate: "warm" },
   ];
   const cast = new Cast({ rules, cacheSize: 0 });
-  assert.equal(digest(cast, hostile(3, 100_000)), "100000:59f949ba:19a63167");
+  assert.equal(digest(cast, hostile(3, 100_000)), "100000:b99e8895:efccc26");
 });
 
 test("equivalence: the streams exercise every behaviour path", () => {

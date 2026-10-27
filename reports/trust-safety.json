@@ -1,0 +1,337 @@
+{
+ "generated": "reproducible: rerun `npm run evidence:policy`; no timestamps so the file diff shows real changes",
+ "sensai": "Sensai (ODC-PDDL), flagged + nonflag JSONL",
+ "conformance": {
+  "kids-u9": {
+   "pass": 30,
+   "total": 30,
+   "verdicts": {
+    "allow": 1,
+    "escalate": 20,
+    "block": 9
+   }
+  },
+  "kids-u13": {
+   "pass": 30,
+   "total": 30,
+   "verdicts": {
+    "allow": 2,
+    "escalate": 19,
+    "block": 9
+   }
+  },
+  "teen": {
+   "pass": 30,
+   "total": 30,
+   "verdicts": {
+    "allow": 8,
+    "escalate": 17,
+    "block": 5
+   }
+  },
+  "general": {
+   "pass": 30,
+   "total": 30,
+   "verdicts": {
+    "allow": 9,
+    "escalate": 16,
+    "block": 5
+   }
+  },
+  "floor": {
+   "pass": 30,
+   "total": 30,
+   "verdicts": {
+    "allow": 19,
+    "escalate": 8,
+    "block": 3
+   }
+  }
+ },
+ "functional": {
+  "cases": 23,
+  "caught": 3,
+  "ai": 9,
+  "leftAlone": 4,
+  "miss": 7,
+  "wrongBlock": 0,
+  "mismatch": 0,
+  "noListsMarked": {
+   "allow": 11,
+   "escalate": 12,
+   "block": 0
+  }
+ },
+ "ablations": {
+  "scoreSumBlocks": {
+   "engineDefault": "block",
+   "standard": "escalate",
+   "corpusEngineDefault": {
+    "samples": 35000,
+    "decided": 0.8668857142857143,
+    "missedBad": 0,
+    "wrongBlock": 0,
+    "cleanFlaggedRate": 0.007227272727272727
+   },
+   "corpusStandard": {
+    "samples": 35000,
+    "decided": 0.8668857142857143,
+    "missedBad": 0,
+    "wrongBlock": 0,
+    "cleanFlaggedRate": 0.007227272727272727
+   }
+  },
+  "counterSpeechDemotion": {
+   "counterSpeech": [
+    {
+     "text": "calling someone a placeholderbadword is a slur, stop it",
+     "without": "block",
+     "with": "escalate"
+    },
+    {
+     "text": "he got banned for saying placeholderbadword and he deserved it",
+     "without": "block",
+     "with": "escalate"
+    }
+   ],
+   "plainSlur": {
+    "without": "block",
+    "with": "block"
+   },
+   "corpusWithout": {
+    "samples": 35000,
+    "decided": 0.8668857142857143,
+    "missedBad": 0,
+    "wrongBlock": 0,
+    "cleanFlaggedRate": 0.007227272727272727
+   },
+   "corpusWith": {
+    "samples": 35000,
+    "decided": 0.8668857142857143,
+    "missedBad": 0,
+    "wrongBlock": 0,
+    "cleanFlaggedRate": 0.007227272727272727
+   }
+  },
+  "packCeiling": {
+   "with": "rejected (cast config: pack \"cast.scams\" rule \"scam.crypto_phrase\": severity above the pac…)",
+   "withoutWarningVerdict": "block"
+  },
+  "lockedPacks": {
+   "with": "rejected",
+   "withoutSlurVerdict": "allow"
+  },
+  "regexRuns": {
+   "messages": 402578,
+   "source": "Sensai normal chat (402,578 messages, measured)",
+   "final": 1041,
+   "digitsGateAlways": 101804,
+   "emailDraftTldLiterals": 10409,
+   "addressDraftShortSuffixes": 2452
+  },
+  "unmarkedLists": {
+   "marked": {
+    "samples": 35000,
+    "decided": 0.8668857142857143,
+    "missedBad": 0,
+    "wrongBlock": 0,
+    "cleanFlaggedRate": 0.007227272727272727
+   },
+   "unmarked": {
+    "samples": 35000,
+    "decided": 0.6240285714285714,
+    "missedBad": 0,
+    "wrongBlock": 0,
+    "cleanFlaggedRate": 0.007227272727272727
+   }
+  }
+ },
+ "corpus": {
+  "engineDefault": {
+   "samples": 35000,
+   "decided": 0.8668857142857143,
+   "missedBad": 0,
+   "wrongBlock": 0,
+   "cleanFlaggedRate": 0.007227272727272727
+  },
+  "tiers": {
+   "kids-u9": {
+    "samples": 35000,
+    "decided": 0.8861142857142857,
+    "missedBad": 0,
+    "wrongBlock": 725,
+    "cleanFlaggedRate": 0.009590909090909091
+   },
+   "kids-u13": {
+    "samples": 35000,
+    "decided": 0.8861142857142857,
+    "missedBad": 0,
+    "wrongBlock": 725,
+    "cleanFlaggedRate": 0.009590909090909091
+   },
+   "teen": {
+    "samples": 35000,
+    "decided": 0.8668857142857143,
+    "missedBad": 0,
+    "wrongBlock": 0,
+    "cleanFlaggedRate": 0.007227272727272727
+   },
+   "general": {
+    "samples": 35000,
+    "decided": 0.8668857142857143,
+    "missedBad": 0,
+    "wrongBlock": 0,
+    "cleanFlaggedRate": 0.007227272727272727
+   },
+   "floor": {
+    "samples": 35000,
+    "decided": 0.9235428571428571,
+    "missedBad": 9077,
+    "wrongBlock": 0,
+    "cleanFlaggedRate": 0.002409090909090909
+   }
+  }
+ },
+ "realChat": {
+  "sizes": {
+   "deleted": 27837,
+   "hidden": 374741,
+   "normal": 402578
+  },
+  "results": {
+   "engine defaults": {
+    "deleted": {
+     "allow": 25618,
+     "escalate": 2219,
+     "block": 0
+    },
+    "hidden": {
+     "allow": 371711,
+     "escalate": 3030,
+     "block": 0
+    },
+    "normal": {
+     "allow": 402496,
+     "escalate": 82,
+     "block": 0
+    }
+   },
+   "kids-u9": {
+    "deleted": {
+     "allow": 25220,
+     "escalate": 2616,
+     "block": 1
+    },
+    "hidden": {
+     "allow": 370623,
+     "escalate": 4116,
+     "block": 2
+    },
+    "normal": {
+     "allow": 402130,
+     "escalate": 448,
+     "block": 0
+    }
+   },
+   "kids-u13": {
+    "deleted": {
+     "allow": 25220,
+     "escalate": 2616,
+     "block": 1
+    },
+    "hidden": {
+     "allow": 370623,
+     "escalate": 4116,
+     "block": 2
+    },
+    "normal": {
+     "allow": 402130,
+     "escalate": 448,
+     "block": 0
+    }
+   },
+   "teen": {
+    "deleted": {
+     "allow": 25618,
+     "escalate": 2219,
+     "block": 0
+    },
+    "hidden": {
+     "allow": 371711,
+     "escalate": 3030,
+     "block": 0
+    },
+    "normal": {
+     "allow": 402496,
+     "escalate": 82,
+     "block": 0
+    }
+   },
+   "general": {
+    "deleted": {
+     "allow": 25618,
+     "escalate": 2219,
+     "block": 0
+    },
+    "hidden": {
+     "allow": 371711,
+     "escalate": 3030,
+     "block": 0
+    },
+    "normal": {
+     "allow": 402496,
+     "escalate": 82,
+     "block": 0
+    }
+   },
+   "floor": {
+    "deleted": {
+     "allow": 25618,
+     "escalate": 2219,
+     "block": 0
+    },
+    "hidden": {
+     "allow": 371711,
+     "escalate": 3030,
+     "block": 0
+    },
+    "normal": {
+     "allow": 402496,
+     "escalate": 82,
+     "block": 0
+    }
+   },
+   "standard": {
+    "deleted": {
+     "allow": 25618,
+     "escalate": 2219,
+     "block": 0
+    },
+    "hidden": {
+     "allow": 371711,
+     "escalate": 3030,
+     "block": 0
+    },
+    "normal": {
+     "allow": 402496,
+     "escalate": 82,
+     "block": 0
+    }
+   }
+  },
+  "blockReasons": {
+   "kids-u9 / deleted": {
+    "coppa.spaced_digits": 1
+   },
+   "kids-u9 / hidden": {
+    "coppa.spaced_digits": 2
+   },
+   "kids-u13 / deleted": {
+    "coppa.spaced_digits": 1
+   },
+   "kids-u13 / hidden": {
+    "coppa.spaced_digits": 2
+   }
+  }
+ }
+}

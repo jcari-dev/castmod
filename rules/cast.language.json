@@ -1,0 +1,50 @@
+{
+  "format": "cast-pack/1",
+  "pack": "cast.language",
+  "version": "1.0.0",
+  "description": "Profanity bands for age tiers: mild and strong (private lists). No effect until a tier or category override acts on them.",
+  "namespaces": [
+    "language"
+  ],
+  "maxSeverity": "block",
+  "rules": [
+    {
+      "id": "language.placeholder_mild",
+      "kind": "phrase",
+      "severity": "log",
+      "score": 0,
+      "patterns": [
+        "fakemildswear"
+      ],
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "list": "language/mild",
+      "category": "profanity_mild",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_OTHER_VIOLATION_TC"
+      },
+      "note": "Words a PG or ESRB E10+ band allows in moderation."
+    },
+    {
+      "id": "language.placeholder_strong",
+      "kind": "phrase",
+      "severity": "log",
+      "score": 0,
+      "patterns": [
+        "fakestrongswear"
+      ],
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "list": "language/strong",
+      "category": "profanity_strong",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_OTHER_VIOLATION_TC"
+      },
+      "note": "Strong language: limited in a PG-13 or ESRB T band, absent from kids bands."
+    }
+  ]
+}

@@ -33,6 +33,8 @@ interface CRule {
   targets: number[];
   /** For a compactSeverity shadow rule: index of the rule it shadows (it yields if that one fired). -1 otherwise. */
   shadowOf: number;
+  /** Block rules (and their shadows) this rule demotes to escalate when both fire. */
+  demotes: number[];
 }
 
 interface PatternMeta {
@@ -77,7 +79,22 @@ class Compiled {
   readonly normMeta: PatternMeta[] = [];
   readonly compactAc: AhoCorasick | null;
   readonly compactMeta: PatternMeta[] = [];
-  readonly regexes: { rule: number; re: CompiledRegex; gate: "auto" | "always" | "warm"; literals: string[] }[] = [];
+  readonly regexes: { rule: number; re: CompiledRegex; gate: "auto" | "always" | "warm" | "digits"; literals: string[]; minDigits: number }[] = [];
+  /** Largest / smallest minDigits of any "digits"-gated regex (0 = none): the digit count stops at max. */
+  maxDigits = 0;
+  minDigits = 0;
+  /**
+   * Early exit for the normalized scan: the shortest phrase pattern, or for a regex gate literal the
+   * regex's shortest match (a 3-char literal "bc1" of a 28-char pattern must not make every 3-char
+   * message scan the DFA). A shorter surface can fire nothing, so skipping the scan is sound.
+   */
+  normMin = Infinity;
+  /** Shortest surface on which any digits-gated regex could match (max of its minDigits and match length). */
+  digitLen = 0;
+  /** Smallest maxPhraseRepeats of any shape rule: phraseRepeats() only needs to find more than this. */
+  minPhraseRepeats = Infinity;
+  /** Regexes gated "always" or "warm": the regex tier can't be skipped on gate evidence alone. */
+  ungated = 0;
   readonly domains = new Map<string, number>();
   readonly shapes: { rule: number; r: ShapeRule }[] = [];
   private readonly extra: CRule[] = [];
@@ -91,7 +108,7 @@ class Compiled {
       if (ids.has(r.id)) throw new Error(`cast: duplicate rule id "${r.id}"`);
       ids.add(r.id);
       const idx = this.rules.length;
-      this.rules.push({ id: r.id, severity: r.severity, score: r.severity === "allow" ? 0 : r.score ?? DEFAULT_SCORE[r.severity], targets: [], shadowOf: -1 });
+      this.rules.push({ id: r.id, severity: r.severity, score: r.severity === "allow" ? 0 : r.score ?? DEFAULT_SCORE[r.severity], targets: [], shadowOf: -1, demotes: [] });
 
       switch (r.kind) {
         case "phrase": {
@@ -101,7 +118,7 @@ class Compiled {
           const shadow = (suffix: string, severity: "escalate" | "block"): number => {
             if (severity !== "escalate" && severity !== "block")
               throw new ConfigError(`rule "${r.id}": ${suffix} must be "escalate" or "block" (got ${JSON.stringify(severity)}). Use "escalate" unless you have checked the false positives: see docs/EVASION.md`);
-            this.extra.push({ id: `${r.id}@${suffix}`, severity, score: r.score ?? DEFAULT_SCORE[severity], targets: [], shadowOf: idx });
+            this.extra.push({ id: `${r.id}@${suffix}`, severity, score: r.score ?? DEFAULT_SCORE[severity], targets: [], shadowOf: idx, demotes: [] });
             return this.extra.length - 1 + rules.length;
           };
           let compactRule = idx;
@@ -130,6 +147,7 @@ class Compiled {
               if (pat.length >= EMBED_MIN) embedUsed = true;
               forward.add(`n${pat.join()}`);
               if (rev !== -1) reversed.push([pat.slice().reverse(), "normalized"]);
+              if (pat.length < this.normMin) this.normMin = pat.length;
             }
             if (forms.includes("compact")) {
               if (normalizer.compactLen < 3) throw new Error(`cast: rule "${r.id}" pattern "${p}" is too short for the compact form`);
@@ -167,10 +185,18 @@ class Compiled {
               literals.push(lit);
               normPats.push(Uint16Array.from(lit, (ch) => ch.charCodeAt(0)));
               this.normMeta.push({ rule: idx, wholeWord: false, gate: g, embed: -1 });
+              const need = Math.max(lit.length, re.minLength);
+              if (need < this.normMin) this.normMin = need;
             }
             if (literals.length === 0) throw new Error(`cast config: rule "${r.id}": /${r.pattern}/ can never match the normalized surface (lowercase words separated by single spaces)`);
           }
-          this.regexes.push({ rule: idx, re, gate, literals });
+          const minDigits = gate === "digits" ? r.minDigits! : 0;
+          if (minDigits > this.maxDigits) this.maxDigits = minDigits;
+          if (minDigits > 0 && (this.minDigits === 0 || minDigits < this.minDigits)) this.minDigits = minDigits;
+          const len = Math.max(minDigits, re.minLength);
+          if (minDigits > 0 && (this.digitLen === 0 || len < this.digitLen)) this.digitLen = len;
+          if (gate === "always" || gate === "warm") this.ungated++;
+          this.regexes.push({ rule: idx, re, gate, literals, minDigits });
           break;
         }
         case "domain":
@@ -178,6 +204,7 @@ class Compiled {
           break;
         case "shape":
           this.shapes.push({ rule: idx, r });
+          if (r.maxPhraseRepeats !== undefined && r.maxPhraseRepeats < this.minPhraseRepeats) this.minPhraseRepeats = r.maxPhraseRepeats;
           break;
       }
     }
@@ -199,9 +226,61 @@ class Compiled {
       }
       this.rules[i].targets = [...t].sort((a, b) => a - b);
     });
+    // Demotions: exact ids only; naming a rule also covers its block-severity compact shadow.
+    rules.forEach((r, i) => {
+      if (!r.demotes) return;
+      const t: number[] = [];
+      this.rules.forEach((x, j) => {
+        const base = x.shadowOf === -1 ? x.id : this.rules[x.shadowOf].id;
+        if (x.severity === "block" && r.demotes!.includes(base)) t.push(j);
+      });
+      this.rules[i].demotes = t;
+    });
     this.normAc = normPats.length ? new AhoCorasick(normPats, maxAutomatonBytes) : null;
     this.compactAc = compactPats.length ? new AhoCorasick(compactPats, maxAutomatonBytes) : null;
   }
+}
+
+/**
+ * Phrase walls ("SKOOMASKOOMASKOOMA...", "HI YOUTUBE HI YOUTUBE ..."): the normalized surface is
+ * whole repetitions of one unit. Units shorter than 3 are laughter or char floods ("草草草",
+ * "hahaha"), which shape.char_flood already covers, so they count as 0. Surfaces under 40 units
+ * are not checked. Thresholds measured on the Sensai replay (docs/POLICY.md).
+ */
+const PHRASE_MIN_SURFACE = 40;
+const PHRASE_MIN_UNIT = 3;
+let failBuf = new Int32Array(0);
+
+/**
+ * Whole repetitions of buf[0..n)'s smallest period (KMP failure function, O(n)); 0 if the unit is
+ * < 3 or there are fewer than minReps. Early exit (sound): if the whole surface has a period
+ * p <= maxP, every prefix longer than p has it too, so f[i] >= i + 1 - maxP from i = maxP on; the
+ * first prefix that falls short proves there is no such period. Ordinary text stops near n / minReps.
+ */
+function phraseRepeats(buf: Uint16Array, n: number, minReps: number): number {
+  if (failBuf.length < n) failBuf = new Int32Array(Math.max(n, 1024));
+  const f = failBuf;
+  const maxP = Math.floor((n + 1) / minReps);
+  if (maxP < PHRASE_MIN_UNIT) return 0;
+  f[0] = 0;
+  let k = 0;
+  for (let i = 1; i < n; i++) {
+    while (k > 0 && buf[i] !== buf[k]) k = f[k - 1];
+    if (buf[i] === buf[k]) k++;
+    f[i] = k;
+    if (i >= maxP && k < i + 1 - maxP) return 0;
+  }
+  const p = n - f[n - 1];
+  // +1: the last copy usually lacks its trailing separator ("hi youtube hi youtube").
+  return p < PHRASE_MIN_UNIT ? 0 : Math.floor((n + 1) / p);
+}
+
+/** ASCII digits in buf[0..n), counting stops at cap (the largest minDigits any rule needs). */
+function countDigits(buf: Uint16Array, n: number, cap: number): number {
+  if (n < cap) cap = n;
+  let k = 0;
+  for (let i = 0; i < n && k < cap; i++) if (buf[i] - 48 >>> 0 < 10) k++;
+  return k;
 }
 
 function decodeSpan(buf: Uint16Array, start: number, end: number): string {
@@ -245,7 +324,10 @@ export class Cast {
   private compactStamp = new Uint32Array(0);
   private gateStamp = new Uint32Array(0);
   private suppressStamp = new Uint32Array(0);
+  private demoteStamp = new Uint32Array(0);
   private epoch = 0;
+  /** Auto-gate literals found in the current message (0 = no auto-gated regex can run). */
+  private gateHits = 0;
   private fired: number[] = [];
   private trace: Trace | null = null;
 
@@ -268,6 +350,7 @@ export class Cast {
     }
     if (m.gate !== -1) {
       this.gateStamp[m.gate] = this.epoch;
+      this.gateHits++;
       return;
     }
     this.normStamp[m.rule] = this.epoch;
@@ -345,6 +428,7 @@ export class Cast {
     this.normStamp = new Uint32Array(n);
     this.compactStamp = new Uint32Array(n);
     this.suppressStamp = new Uint32Array(n);
+    this.demoteStamp = new Uint32Array(n);
     this.gateStamp = new Uint32Array(next.regexes.length);
     // Cached results belong to the old rules: clear them on reload.
     this.cache?.clear();
@@ -563,6 +647,7 @@ export class Cast {
     this.stats.contentScans++;
     this.epoch = (this.epoch + 1) >>> 0 || 1;
     this.fired.length = 0;
+    this.gateHits = 0;
     let features = nz.flags; // FEAT bits 0-3 == normalizer flags
 
     // Both phrase surfaces in one interleaved pass (normalized with word boundaries; compact
@@ -570,7 +655,7 @@ export class Cast {
     // DFA load chains overlap in the CPU pipeline, so this costs little more than one scan.
     // Early exit (sound): a surface shorter than the automaton's shortest pattern cannot match,
     // so "W", "gg", "o7", "LUL" never enter the DFA loops at all.
-    const scanNorm = c.normAc !== null && nz.normLen >= c.normAc.minLen;
+    const scanNorm = c.normAc !== null && nz.normLen >= c.normMin;
     const scanCompact = c.compactAc !== null && nz.compactLen >= c.compactAc.minLen;
     if (scanNorm && scanCompact) {
       AhoCorasick.scanPair(c.normAc!, nz.norm, nz.normLen, this.onNorm, c.compactAc!, nz.compact, nz.compactLen, this.onCompact);
@@ -588,15 +673,18 @@ export class Cast {
     const truncated = text.length > this.maxInput || nz.capped;
     if (truncated) features |= FEAT_TRUNCATED;
     if (nz.normLen === 0) features |= FEAT_EMPTY;
+    let reps = -1; // whole repetitions of the surface's period, computed on first use (shorter surfaces: 0)
     for (let i = 0; i < c.shapes.length; i++) {
       const { rule, r } = c.shapes[i];
+      if (r.maxPhraseRepeats !== undefined && reps === -1) reps = nz.normLen >= PHRASE_MIN_SURFACE ? phraseRepeats(nz.norm, nz.normLen, c.minPhraseRepeats + 1) : 0;
       if (
         (r.maxRepeatedRun !== undefined && nz.maxRun > r.maxRepeatedRun) ||
         (r.maxCapsRatio !== undefined && nz.letters >= 12 && nz.upper / nz.letters > r.maxCapsRatio) ||
-        (r.maxLength !== undefined && text.length > r.maxLength)
+        (r.maxLength !== undefined && text.length > r.maxLength) ||
+        (r.maxPhraseRepeats !== undefined && reps > r.maxPhraseRepeats)
       ) {
         this.fire(rule);
-        if (this.trace !== null) this.trace.matches.push({ rule: c.rules[rule].id, stage: "shape", accepted: true, why: shapeWhy(r, nz, text.length) });
+        if (this.trace !== null) this.trace.matches.push({ rule: c.rules[rule].id, stage: "shape", accepted: true, why: shapeWhy(r, nz, text.length, reps) });
       }
     }
 
@@ -626,17 +714,25 @@ export class Cast {
     // Regex: the expensive tier, linear-time engine on the normalized buffer (no string built).
     // "auto": only when one of its required literals was found (sound); "always"; "warm": only
     // if something already looked suspicious.
-    if (c.regexes.length) {
+    // Sound skip: with no always/warm regex, no auto gate opened and too few digits for any digits
+    // gate, no regex can run, so the per-regex loop is skipped (measured: it cost more than the
+    // regexes themselves on real chat, where 0.04% of messages have 9+ digits).
+    const digits = c.minDigits > 0 && nz.normLen >= c.digitLen ? countDigits(nz.norm, nz.normLen, c.maxDigits) : 0;
+    if (c.regexes.length && (c.ungated > 0 || this.gateHits > 0 || (c.minDigits > 0 && digits >= c.minDigits) || this.trace !== null)) {
       const warm = this.fired.length > 0 || nz.flags !== 0;
       for (let g = 0; g < c.regexes.length; g++) {
-        const { rule, re, gate, literals } = c.regexes[g];
-        const run = gate === "always" || (gate === "auto" ? this.gateStamp[g] === this.epoch : warm);
+        const { rule, re, gate, literals, minDigits } = c.regexes[g];
+        // A surface shorter than the shortest possible match can't match (sound length skip).
+        const short = nz.normLen < re.minLength;
+        const run = !short && (gate === "always" || (gate === "auto" ? this.gateStamp[g] === this.epoch : gate === "digits" ? digits >= minDigits : warm));
         if (this.trace !== null)
           this.trace.regex.push({
             rule: c.rules[rule].id,
             ran: run,
-            why: gate === "always" ? 'gate "always": runs on every message'
+            why: short ? `surface is ${nz.normLen} units, shorter than the shortest possible match (${re.minLength}), so it cannot match`
+              : gate === "always" ? 'gate "always": runs on every message'
               : gate === "auto" ? (run ? "a required literal was found (auto gate)" : `none of its required literals occur (${literals.map((l) => JSON.stringify(l)).join(", ")}), so it cannot match`)
+              : gate === "digits" ? (run ? `gate "digits": ${minDigits}+ digits present` : `gate "digits": fewer than ${minDigits} digits, so it cannot match`)
               : run ? 'gate "warm": another signal already fired' : 'gate "warm": nothing suspicious, skipped',
           });
         if (!run) continue;
@@ -666,6 +762,18 @@ export class Cast {
           }
         }
       }
+      // Demotion (counter-speech): a fired, unsuppressed marker turns the block rules it names into
+      // escalate. Never into allow: the AI tier sees every demoted message.
+      for (const i of this.fired) {
+        const r = c.rules[i];
+        if (r.demotes.length === 0 || this.suppressStamp[i] === this.epoch) continue;
+        for (const t of r.demotes) {
+          if (this.stamp[t] === this.epoch && this.suppressStamp[t] !== this.epoch && this.demoteStamp[t] !== this.epoch) {
+            this.demoteStamp[t] = this.epoch;
+            reasons.push(`${r.id}~${c.rules[t].id}`);
+          }
+        }
+      }
       for (const i of this.fired) {
         const r = c.rules[i];
         if (this.suppressStamp[i] === this.epoch) continue;
@@ -674,8 +782,13 @@ export class Cast {
           if (r.targets.length === 0) reasons.push(r.id); // allow-listed domain: say why the link was not "unknown"
           continue;
         }
-        score += r.score;
         reasons.push(r.id);
+        if (this.demoteStamp[i] === this.epoch) {
+          score += Math.min(r.score, DEFAULT_SCORE.escalate);
+          if (floor === FLOOR_NONE) floor = FLOOR_ESCALATE;
+          continue;
+        }
+        score += r.score;
         if (r.severity === "block") floor = FLOOR_BLOCK;
         else if (r.severity === "escalate" && floor === FLOOR_NONE) floor = FLOOR_ESCALATE;
       }
@@ -760,7 +873,7 @@ export class Cast {
         : "shorter than 8 units: a plain loop beats the encodeInto call overhead");
     step(3, "normalized surface", true, `"${surfaces.normalized}"`);
     step(4, "compact surface", true, `"${surfaces.compact}" (leet folded, separators removed, runs collapsed)`);
-    step(5, "Aho-Corasick: normalized", c.normAc !== null && nz.normLen >= c.normAc.minLen, c.normAc === null ? "no normalized-form patterns or triggers in the rule set" : nz.normLen < c.normAc.minLen ? `early exit: ${nz.normLen} units is shorter than the shortest pattern (${c.normAc.minLen}), nothing can match` : `one DFA pass over ${nz.normLen} units`);
+    step(5, "Aho-Corasick: normalized", c.normAc !== null && nz.normLen >= c.normMin, c.normAc === null ? "no normalized-form patterns or triggers in the rule set" : nz.normLen < c.normMin ? `early exit: ${nz.normLen} units is shorter than the shortest pattern or gated regex match (${c.normMin}), nothing can match` : `one DFA pass over ${nz.normLen} units`);
     step(6, "Aho-Corasick: compact", c.compactAc !== null && nz.compactLen >= c.compactAc.minLen, c.compactAc === null ? "no compact-form patterns in the rule set" : nz.compactLen < c.compactAc.minLen ? `early exit: ${nz.compactLen} units is shorter than the shortest pattern (${c.compactAc.minLen})` : `interleaved with level 5, ${nz.compactLen} units`);
     const rejected = trace.matches.filter((m) => !m.accepted).length;
     step(7, "word-boundary verification", trace.rawHits > 0, trace.rawHits === 0 ? "no automaton hits to verify" : `${trace.rawHits} raw hits, ${rejected} rejected by boundaries`);
@@ -808,7 +921,7 @@ export class Cast {
       : verdict !== resolved ? "escalate: the message's main script is rare in this channel (unusual_script); the AI tier decides" :
       content.floor === FLOOR_BLOCK ? `block: a block-severity rule fired (${reasons.filter((r) => c.rules.find((x) => x.id === r)?.severity === "block").join(", ")})`
         : score >= this.block ? `block: score ${score} >= block threshold ${this.block}`
-        : content.floor === FLOOR_ESCALATE ? `escalate: ${reasons.includes("input.truncated") ? "input longer than maxInputLength (overlong: escalate)" : "an escalate-severity rule fired and no allow rule suppressed it"}${capNote}`
+        : content.floor === FLOOR_ESCALATE ? `escalate: ${reasons.includes("input.truncated") ? "input longer than maxInputLength (overlong: escalate)" : reasons.some((r) => r.includes("~")) ? `a block rule was demoted to escalate by a counter-speech marker (${reasons.filter((r) => r.includes("~")).join(", ")})` : "an escalate-severity rule fired and no allow rule suppressed it"}${capNote}`
         : score >= this.escalate ? `escalate: score ${score} >= escalate threshold ${this.escalate}${capNote}`
         : `allow: score ${score} < escalate threshold ${this.escalate} and no floor${reasons.some((r) => r.includes(">")) ? " (suppressed by an allow rule: " + reasons.filter((r) => r.includes(">")).join(", ") + ")" : ""}`;
     step(15, "verdict resolver", true, decision);
@@ -878,8 +991,9 @@ function fingerprint(semantic: object): string {
   return `cast-${VERSION}/unicode-${UNICODE_VERSION}-${TABLES_SHA256.slice(0, 8)}/${hex(a)}${hex(b)}`;
 }
 
-function shapeWhy(r: ShapeRule, nz: Normalizer, len: number): string {
+function shapeWhy(r: ShapeRule, nz: Normalizer, len: number, reps: number): string {
   const parts: string[] = [];
+  if (r.maxPhraseRepeats !== undefined && reps > r.maxPhraseRepeats) parts.push(`the surface is ${reps} repetitions of one phrase > ${r.maxPhraseRepeats}`);
   if (r.maxRepeatedRun !== undefined && nz.maxRun > r.maxRepeatedRun) parts.push(`longest run ${nz.maxRun} > ${r.maxRepeatedRun}`);
   if (r.maxCapsRatio !== undefined && nz.letters >= 12 && nz.upper / nz.letters > r.maxCapsRatio) parts.push(`caps ratio ${(nz.upper / nz.letters).toFixed(2)} > ${r.maxCapsRatio}`);
   if (r.maxLength !== undefined && len > r.maxLength) parts.push(`length ${len} > ${r.maxLength}`);

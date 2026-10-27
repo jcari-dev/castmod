@@ -1,0 +1,56 @@
+{
+  "format": "cast-pack/1",
+  "pack": "cast.shape",
+  "version": "1.2.0",
+  "description": "Shape signals: score-only floods / caps / length (hype alone stays under the escalate threshold) and copy-paste walls (escalate).",
+  "namespaces": [
+    "shape"
+  ],
+  "maxSeverity": "escalate",
+  "rules": [
+    {
+      "id": "shape.char_flood",
+      "kind": "shape",
+      "severity": "log",
+      "score": 15,
+      "maxRepeatedRun": 12,
+      "category": "shape",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_OTHER_VIOLATION_TC"
+      }
+    },
+    {
+      "id": "shape.caps",
+      "kind": "shape",
+      "severity": "log",
+      "score": 10,
+      "maxCapsRatio": 0.85,
+      "category": "shape",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_OTHER_VIOLATION_TC"
+      }
+    },
+    {
+      "id": "shape.wall_of_text",
+      "kind": "shape",
+      "severity": "log",
+      "score": 20,
+      "maxLength": 500,
+      "category": "shape",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_OTHER_VIOLATION_TC"
+      }
+    },
+    {
+      "id": "shape.repeated_phrase",
+      "kind": "shape",
+      "severity": "escalate",
+      "maxPhraseRepeats": 4,
+      "category": "shape",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_OTHER_VIOLATION_TC"
+      },
+      "note": "Copy-paste walls: 5+ repetitions of one 3+ unit phrase on a 40+ unit surface. Sensai replay: 7.6% of moderator deletions, 0.008% of normal chat (chants like 'SORAN SORAN ...', which the AI tier can wave through)."
+    }
+  ]
+}

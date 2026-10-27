@@ -1,0 +1,38 @@
+{
+  "format": "cast-pack/1",
+  "pack": "cast.names",
+  "version": "1.1.0",
+  "description": "Platform-staff claims in display names (impersonation). Channel protected names are added by the policy.",
+  "namespaces": [
+    "name"
+  ],
+  "maxSeverity": "escalate",
+  "rules": [
+    {
+      "id": "name.staff_claim",
+      "kind": "phrase",
+      "severity": "escalate",
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "wholeWord": false,
+      "patterns": [
+        "twitch support",
+        "twitch staff",
+        "twitch admin",
+        "youtube support",
+        "youtube staff",
+        "youtube team",
+        "discord staff",
+        "discord support",
+        "official moderator",
+        "official support"
+      ],
+      "category": "impersonation",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD"
+      }
+    }
+  ]
+}

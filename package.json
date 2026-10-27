@@ -25,6 +25,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "eval": "npm run build && node dist/tools/eval.js",
+    "evidence:policy": "npm run build && node dist/tools/policy-evidence.js",
     "build:playground": "npm run build && node dist/tools/build-playground.js",
     "gen:unicode": "npm run build && node dist/tools/gen-unicode.js && npm run build",
     "test": "npm run build && node --expose-gc --test \"dist/test/*.test.js\"",

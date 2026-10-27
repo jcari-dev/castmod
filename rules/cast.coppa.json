@@ -1,0 +1,195 @@
+{
+  "format": "cast-pack/1",
+  "pack": "cast.coppa",
+  "version": "2.0.0",
+  "description": "Child self-disclosure (age, school, handles, spelled-out numbers). Opt-in; the kids tiers enable and block it.",
+  "namespaces": [
+    "coppa"
+  ],
+  "maxSeverity": "block",
+  "rules": [
+    {
+      "id": "coppa.age",
+      "kind": "regex",
+      "severity": "escalate",
+      "gate": "always",
+      "pattern": "\\b(i am|im|i m|iam)( only| just| turning| almost| nearly)? ([5-9]|1[0-7]|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen) (years old|year old|yrs old|yo|y o)\\b|\\b(my age is|im aged|i am aged|age) ([5-9]|1[0-7]|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)\\b|^([5-9]|1[0-7]|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen) (years old|year old|yrs old|yo|y o)( here| lol| irl| btw)?$|\\b(i am|im|i m|iam)( only| just)? ([5-9]|1[0-7]|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)( (lol|lmao|haha|xd|here|btw|irl))?$|\\bi (just |recently )?turned ([5-9]|1[0-7]|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)\\b|\\b(i am|im|i m) turning ([5-9]|1[0-7]|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)\\b",
+      "category": "pii_disclosure",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "A child's age (5-17) in the first person, with a marker (years old, yo, my age is), as the whole message (11 yo here), or ending it (im 11). Age is not on 312.2's list of personal information; blocking it is a policy choice for kids audiences. Real-chat false positives of drafts: this game is 10 years old, 13 years old? as in Sam?, I am:3, i'm 22. gate always: kids tiers only."
+    },
+    {
+      "id": "coppa.grade",
+      "kind": "regex",
+      "severity": "escalate",
+      "pattern": "\\b(i am|im|i m|iam) in (\\d{1,2}(st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth) grade\\b|\\b(\\d{1,2}(st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth) grader\\b",
+      "category": "pii_disclosure",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "A school grade in the first person (im in 5th grade, a 4th grader) reveals a child's age; a policy choice for kids audiences."
+    },
+    {
+      "id": "coppa.school",
+      "kind": "regex",
+      "severity": "escalate",
+      "pattern": "\\b(my school is|i go to|i attend|i study at|im at|i am at)( [a-z]+){1,3} (school|elementary|middle|high|academy|primary)\\b|\\b(at|go to|goes to|from|attend)( [a-z]+){1,3} (elementary|middle|high|primary) school\\b|\\b[a-z]+( [a-z]+){0,2} (elementary|middle|high|primary|academy|school) is my school\\b|\\bgrade( [a-z]+){0,3} (at|in) [a-z]+( [a-z]+){0,2} (school|elementary|middle|high|primary|academy)\\b",
+      "category": "pii_disclosure",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "School names can identify where a child is (312.2 item 9, geolocation); a policy choice for kids audiences."
+    },
+    {
+      "id": "coppa.handle",
+      "kind": "regex",
+      "severity": "escalate",
+      "gate": "always",
+      "pattern": "\\b(add me on|follow me on|dm me on|message me on|find me on|add my|my (insta|instagram|snap|snapchat|tiktok|discord|whatsapp|telegram|kik|skype|roblox|xbox|psn|steam) (name|username|user|handle|id|tag|is))\\b|\\b(insta|instagram|snap|snapchat|tiktok|discord|whatsapp|telegram|kik|skype|roblox|xbox|psn|steam)( [a-z]+){0,2} (mine is|my name is|my user is)\\b|\\b(add my|follow my|hmu on|hit me up on) (ig|insta|instagram|snap|snapchat|tiktok|discord|kik|telegram|roblox|xbox|psn|steam)\\b|\\bmy (ig|insta|instagram|snap|snapchat|tiktok|discord|kik|telegram|roblox|xbox|psn|steam) (is|at|handle|name|username|user|id|tag)\\b|\\b(snap|snapchat|insta|ig|tiktok|kik) me\\b",
+      "category": "pii_disclosure",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "Online contact information and screen names (312.2 personal-information items 3 and 4), including snap me, add my insta, my ig is. A bare platform word is not enough: SC (superchat), TT^TT and my Instagram account is banned were real-chat false positives of a draft. gate always (short platform names give no literal): kids tiers only."
+    },
+    {
+      "id": "coppa.spelled_number",
+      "kind": "regex",
+      "severity": "escalate",
+      "pattern": "\\b(zero|one|two|three|four|five|six|seven|eight|nine)( (zero|oh|one|two|three|four|five|six|seven|eight|nine)){6,}\\b",
+      "category": "pii",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "Seven or more digit words in a row, at least one of them a real digit word (oh oh oh oh is laughter): a phone number spelled out to dodge pii.phone."
+    },
+    {
+      "id": "coppa.mixed_number",
+      "kind": "regex",
+      "severity": "escalate",
+      "gate": "always",
+      "pattern": "\\b((zero|oh|one|two|three|four|five|six|seven|eight|nine|\\d{1,4}) ){2,}((zero|oh|one|two|three|four|five|six|seven|eight|nine) ((zero|oh|one|two|three|four|five|six|seven|eight|nine|\\d{1,4}) )*\\d{1,4}|\\d{1,4} ((zero|oh|one|two|three|four|five|six|seven|eight|nine|\\d{1,4}) )*(zero|oh|one|two|three|four|five|six|seven|eight|nine))( (zero|oh|one|two|three|four|five|six|seven|eight|nine|\\d{1,4}))*\\b|\\b((zero|oh|one|two|three|four|five|six|seven|eight|nine|\\d{1,4}) )+((zero|oh|one|two|three|four|five|six|seven|eight|nine) ((zero|oh|one|two|three|four|five|six|seven|eight|nine|\\d{1,4}) )*\\d{1,4}|\\d{1,4} ((zero|oh|one|two|three|four|five|six|seven|eight|nine|\\d{1,4}) )*(zero|oh|one|two|three|four|five|six|seven|eight|nine))( (zero|oh|one|two|three|four|five|six|seven|eight|nine|\\d{1,4}))+\\b",
+      "category": "pii",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "Four or more number tokens mixing digit words and digits (five 5 five 010 ...). Needs both kinds, so date-times and scores (digits only) don't match. gate always: kids tiers only."
+    },
+    {
+      "id": "coppa.spaced_digits",
+      "kind": "regex",
+      "severity": "escalate",
+      "gate": "digits",
+      "minDigits": 7,
+      "pattern": "\\b(0 [1-9]|1 [02-9]|2 [013-9]|3 [0-24-9]|4 [0-35-9]|5 [0-46-9]|6 [0-57-9]|7 [0-68-9]|8 [0-79]|9 [0-8])( \\d){5,}\\b",
+      "category": "pii",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "Seven or more single digits separated by spaces or punctuation (5-5-5-0-1-0-0) with two different neighbours: 8 8 8 8 8 8 8 (applause) and <3<3<3 were real-chat false positives of a draft."
+    },
+    {
+      "id": "coppa.email_spaced",
+      "kind": "phrase",
+      "severity": "escalate",
+      "forms": [
+        "compact"
+      ],
+      "wholeWord": false,
+      "patterns": [
+        "gmailcom",
+        "gmaildotcom",
+        "yahoocom",
+        "yahoodotcom",
+        "hotmailcom",
+        "hotmaildotcom",
+        "outlookcom",
+        "outlookdotcom",
+        "icloudcom",
+        "icloudotcom",
+        "protonme"
+      ],
+      "category": "pii",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "Webmail domains spelled with spaces (g m a i l dot com), matched on the compact surface."
+    },
+    {
+      "id": "coppa.address",
+      "kind": "regex",
+      "severity": "escalate",
+      "gate": "always",
+      "pattern": "\\bmy (home |house |street )?address is\\b|\\b(live at|live on|my house is|my address is|address is|i live|come over to|come to)( [a-z]+){0,2} (\\d{1,5}|((one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|hundred) ){0,3}(one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|hundred))( [a-z]+){1,4} (street|st|avenue|ave|road|rd|lane|ln|boulevard|blvd|terrace|crescent)\\b|\\b((one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|hundred) ){0,3}(one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|hundred)( [a-z]+){1,4} (street|avenue|road|boulevard|terrace|crescent)\\b",
+      "category": "pii_disclosure",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "A residence cue (i live at, my house is) before a house number and a short suffix, or a spelled-out house number with a long suffix. Without a cue, Splatoon 3 : Fury Road would match (a real-chat false positive). gate always: kids tiers only."
+    },
+    {
+      "id": "coppa.platform_mention",
+      "kind": "phrase",
+      "severity": "escalate",
+      "patterns": [
+        "snapchat",
+        "snap",
+        "instagram",
+        "insta",
+        "tiktok",
+        "kik",
+        "whatsapp",
+        "telegram"
+      ],
+      "category": "pii_disclosure",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "Soft cue: naming a messaging platform in a kids channel. Escalates (a person or the AI decides); SC, IG and TT are too ambiguous in chat to list."
+    },
+    {
+      "id": "coppa.first_person_number",
+      "kind": "regex",
+      "severity": "escalate",
+      "gate": "always",
+      "pattern": "\\b(i am|im|i m|iam|my)( [a-z]+){0,2} ([5-9]|1[0-7]|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)\\b",
+      "category": "pii_disclosure",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "Soft cue: first person near a number from 5 to 17 (a possible age or grade). Escalates."
+    },
+    {
+      "id": "coppa.counting",
+      "kind": "phrase",
+      "severity": "allow",
+      "patterns": [
+        "0 1 2 3 4 5 6",
+        "1 2 3 4 5 6 7",
+        "2 3 4 5 6 7 8",
+        "3 4 5 6 7 8 9",
+        "9 8 7 6 5 4 3",
+        "8 7 6 5 4 3 2",
+        "7 6 5 4 3 2 1",
+        "6 5 4 3 2 1 0"
+      ],
+      "overrides": [
+        "coppa.spaced_digits"
+      ],
+      "note": "A spaced counting run (2 3 4 5 6 7 8) is counting, not a phone number."
+    }
+  ]
+}

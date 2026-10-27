@@ -1,0 +1,16 @@
+{
+  "packs": ["builtin:cast.harassment", "builtin:cast.spam", "builtin:cast.scams", "builtin:cast.links", "builtin:cast.shape", "builtin:cast.pii", "builtin:cast.promo"],
+  "privateLists": { "dir": "private-example", "missing": "error" },
+  "enabled": ["cast.harassment", "cast.spam", "cast.scams", "cast.links", "cast.shape", "cast.pii"],
+  "locked": ["cast.harassment", "cast.links"],
+  "strictness": "standard",
+  "overrides": {
+    "cast.links": { "rules": { "link.trusted": { "addDomains": ["kick.com"] } } }
+  },
+  "config": { "userScope": "channel" },
+  "channels": {
+    "speedrun_es": { "languages": "multilingual", "emoteHeavy": true, "links": { "allow": ["speedrun.com"] } },
+    "kids_art": { "strictness": "strict", "links": { "unknown": "escalate" }, "packs": { "cast.promo": { "enabled": true } } },
+    "creator_lounge": { "strictness": "relaxed", "protectedNames": ["CreatorLounge"], "packs": { "cast.pii": { "rules": { "pii.email": { "enabled": false } } } } }
+  }
+}

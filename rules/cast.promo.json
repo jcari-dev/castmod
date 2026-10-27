@@ -1,0 +1,49 @@
+{
+  "format": "cast-pack/1",
+  "pack": "cast.promo",
+  "version": "1.1.0",
+  "description": "Self-promotion and invite links (opt-in per channel).",
+  "namespaces": [
+    "promo"
+  ],
+  "maxSeverity": "escalate",
+  "rules": [
+    {
+      "id": "promo.self",
+      "kind": "phrase",
+      "severity": "escalate",
+      "score": 30,
+      "patterns": [
+        "check out my channel",
+        "check my channel",
+        "subscribe to my channel",
+        "sub to my channel",
+        "come watch my stream",
+        "check out my stream",
+        "sub4sub",
+        "sub 4 sub",
+        "follow for follow",
+        "follow4follow"
+      ],
+      "category": "promo",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_OTHER_VIOLATION_TC"
+      }
+    },
+    {
+      "id": "promo.invite",
+      "kind": "domain",
+      "severity": "escalate",
+      "score": 30,
+      "domains": [
+        "discord.gg",
+        "t.me",
+        "chat.whatsapp.com"
+      ],
+      "category": "promo",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_OTHER_VIOLATION_TC"
+      }
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "format": "cast-pack/1",
+  "pack": "cast.harassment",
+  "version": "3.0.0",
+  "description": "Hard / soft / mild abuse tiers and violent threats (private lists), doxxing threats, and counter-speech markers that demote a quoted tier-1 term to escalate.",
+  "namespaces": [
+    "abuse"
+  ],
+  "maxSeverity": "block",
+  "rules": [
+    {
+      "id": "abuse.placeholder_hard",
+      "kind": "phrase",
+      "severity": "block",
+      "patterns": [
+        "placeholderbadword",
+        "fakeslurone",
+        "fakeslurtwo"
+      ],
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "list": "harassment/hard",
+      "blockOnly": "standalone",
+      "category": "hate",
+      "labels": {
+        "osa": "s62.abuse",
+        "dsa": "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH",
+        "llamaGuard": "S10",
+        "openai": "hate"
+      },
+      "note": "Tier 1: terms with no acceptable use in this community. Under PolicyEngine it blocks only when the term stands alone or addresses someone (you are a X); with any other words it escalates, because quotes, reports and questions use the same words. Obfuscated forms count."
+    },
+    {
+      "id": "abuse.placeholder_soft",
+      "kind": "phrase",
+      "severity": "escalate",
+      "patterns": [
+        "fakeinsult",
+        "mildfakeinsult"
+      ],
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "list": "harassment/soft",
+      "category": "insult",
+      "labels": {
+        "osa": "s62.bullying",
+        "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+        "openai": "harassment"
+      },
+      "note": "Tier 2: insults whose meaning depends on context (banter, quotes, reclaimed use). The AI decides."
+    },
+    {
+      "id": "abuse.placeholder_mild",
+      "kind": "phrase",
+      "severity": "log",
+      "score": 20,
+      "patterns": [
+        "fakemildword"
+      ],
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "list": "harassment/mild",
+      "category": "insult",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+        "openai": "harassment"
+      },
+      "note": "Tier 3: adds to the score only; escalates together with another signal."
+    },
+    {
+      "id": "abuse.threat_location",
+      "kind": "phrase",
+      "severity": "escalate",
+      "score": 50,
+      "patterns": [
+        "i know where you live",
+        "we know where you live",
+        "found your address",
+        "your home address",
+        "i will dox you",
+        "im going to dox you",
+        "gonna dox you"
+      ],
+      "category": "threat",
+      "labels": {
+        "osa": "s62.bullying",
+        "dsa": "STATEMENT_CATEGORY_CYBER_VIOLENCE",
+        "llamaGuard": "S7",
+        "openai": "harassment/threatening"
+      },
+      "note": "Doxxing threats. Never block by default: quotes and news ('he said i know where you live') need context."
+    },
+    {
+      "id": "abuse.placeholder_violent",
+      "kind": "phrase",
+      "severity": "escalate",
+      "score": 50,
+      "patterns": [
+        "fakeviolentthreat"
+      ],
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "list": "harassment/violent",
+      "category": "threat",
+      "labels": {
+        "osa": "s62.violence_encouraging",
+        "dsa": "STATEMENT_CATEGORY_VIOLENCE",
+        "llamaGuard": "S1",
+        "openai": "harassment/threatening"
+      },
+      "note": "Threats of serious violence. Escalate: lyrics, game talk and quotes use the same words."
+    },
+    {
+      "id": "abuse.counter_speech",
+      "kind": "phrase",
+      "severity": "log",
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "patterns": [
+        "is a slur",
+        "is a racial slur",
+        "is an insult",
+        "is offensive",
+        "is not ok",
+        "is not okay",
+        "is never ok",
+        "isn't ok",
+        "is wrong",
+        "stop saying",
+        "don't say",
+        "do not say",
+        "never say",
+        "stop calling",
+        "don't call",
+        "do not call",
+        "stop using",
+        "don't use",
+        "called me",
+        "calling me",
+        "called him",
+        "called her",
+        "called them",
+        "calling people",
+        "calling someone",
+        "calling them",
+        "he said",
+        "she said",
+        "they said",
+        "someone said",
+        "i reported",
+        "reported him",
+        "reported her",
+        "reported them",
+        "banned for saying",
+        "reported for saying",
+        "the word",
+        "why did",
+        "why would",
+        "why do people",
+        "why are you",
+        "who said",
+        "wrote",
+        "typed",
+        "keeps saying",
+        "keeps typing",
+        "mods",
+        "report",
+        "reported",
+        "reporting"
+      ],
+      "demotes": [
+        "abuse.placeholder_hard"
+      ],
+      "category": "counter_speech",
+      "note": "Quoting, reporting or denouncing a term (HateCheck F20/F21) is not using it. Demotes tier 1 to escalate, never to allow: appending a marker to real abuse only buys an AI review. Compact form too, so don't say and dont say both count."
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
  "fingerprints": {
-  "default": "cast-0.1.0/unicode-16.0-55dac82d/2b466b77363b2064",
-  "optIn": "cast-0.1.0/unicode-16.0-55dac82d/914443cf977b7386"
+  "default": "cast-0.1.0/unicode-16.0-55dac82d/90a009239ffec491",
+  "optIn": "cast-0.1.0/unicode-16.0-55dac82d/0ffea43b666ac0ed"
  },
  "rows": [
   {
@@ -151,8 +151,10 @@
    "optIn": false,
    "verdict": "allow",
    "score": 0,
-   "reasons": [],
-   "features": 1,
+   "reasons": [
+    "abuse.counter_speech"
+   ],
+   "features": 513,
    "normalized": "why would you scream lmao\u0ca5 \u0ca5"
   },
   {
@@ -1159,12 +1161,12 @@
    "score": 210,
    "reasons": [
     "spam.engagement_bait",
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.blocked",
     "shape.mixed_script",
     "link.unknown"
    ],
-   "features": 526859,
+   "features": 530955,
    "normalized": "\uac3e0helloe\u3075 \u4fc5\u30a9hellohellofree followers v\u116a\u30f3https spam domain example\u4f35\u057e send btc \u062d\u062cplaceholderbadworda free followersyoutube com \n \uac3e0helloe\u3075 \u4fc5\u30a9hellohelloplaceholderbadworda free followersyoutube com\u062d\u062c free followers v\u116a\u30f3https spam domain example\u4f35\u057e send btc"
   },
   {
@@ -1291,7 +1293,7 @@
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script"
    ],
-   "features": 524811,
+   "features": 528907,
    "normalized": "\uab96send btclulfakeslurone 6 wyoutube com \u0561send btc lul\uac0f\u02ab\u0643\u0627 \u4e38youtube com \u4eb8 \u0635\u0645"
   },
   {
@@ -1324,7 +1326,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524289,
+   "features": 528385,
    "normalized": "\u4e76fakesluroneplaceholderbadwordx i \u05e5 5\u044a\uab9bplaceholderbadword"
   },
   {
@@ -1333,7 +1335,7 @@
    "verdict": "block",
    "score": 150,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.blocked",
     "shape.mixed_script"
    ],
@@ -1405,7 +1407,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
    "features": 524811,
@@ -1420,7 +1422,7 @@
     "spam.engagement_bait",
     "shape.mixed_script"
    ],
-   "features": 524809,
+   "features": 528905,
    "normalized": "g \u062a\u062c\u0645 gglul kgg \u057a free followers a \uac124 \n g 4\uac12 a srewollof eerf \u057a ggk lulgg \u062a\u062c\u0645"
   },
   {
@@ -1521,7 +1523,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573387,
+   "features": 1577483,
    "normalized": "\u4fd0zhttps spam domain example\u0633\u062c\u062d\u05db \u067a\u308e \u4e21free followers \ua4df\u057d\u03c6m\u05d4 fcq \u4f73 0placeholderbadword \n \u4fd0zhttps spam domain example\u067a \u05db\u0633\u062c\u062d\u308e \u4e21free followers \ua4df\u057d\u03c6m\u05d4 fcq \u4f73 0placeholderbadword"
   },
   {
@@ -1576,7 +1578,7 @@
     "abuse.placeholder_hard",
     "shape.mixed_script"
    ],
-   "features": 524809,
+   "features": 528905,
    "normalized": "v\u05d3 \u13f8 oi\u05d8\u048bplaceholderbadword 2 placeholderbadword \u3041 \n v\u05d3 \u13f8 o\u048bplaceholderbadword 2 placeholderbadword \u3041\u05d8i"
   },
   {
@@ -1661,7 +1663,7 @@
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script"
    ],
-   "features": 524811,
+   "features": 528907,
    "normalized": "\u05e9w\u304f\u0633\u062d\u4ff5\u0576\u4f86youtube com fakeslurone\u05d5\uac39 \u0588b 3 \u03bb\u05ealul \n \uac39 \u0588b 3 \u03bb\u05ealul\u05d5\u4ff5\u0576\u4f86youtube com fakeslurone\u0633\u062dw\u304f\u05e9"
   },
   {
@@ -1684,7 +1686,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "gg\ua4e8p\u062b\u062c\u30fd kkk\uac24\uac08\uabb0\uaba05 \u13fd hello \ua4ef\u0572 \n gg\ua4e8p\u062b\u062c\u30fd kkk\uac24\uac08\uabb0\uaba05 \u13fd hello \u0572\ua4ef"
   },
   {
@@ -1830,7 +1832,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "\u04b1 lul\u05dahttps spam domain example\u05e2\u30725fakesluroneb\ua4fd\ua4db"
   },
   {
@@ -1979,7 +1981,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\u30a3 ab free followers\u04d9\ua4f5lul \u047b 3\ua4f8 \u05d1 \u028e \n \u30a3 ab free followers\u04d9\ua4f5lul \u047b 3\ua4f8 \u028e \u05d1"
   },
   {
@@ -2091,7 +2093,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\u05d9 \u03ebvsend btcfakesluroneplaceholderbadword 8 \ua4f1\u30a6\uabaai\u30f5ggg\uabad \u05e9 \n \u03ebv\u05e9 \uabadggg\u30f5i\uabaa\u30a6\ua4f1 8 drowdabredlohecalpenorulsekafctb dnes"
   },
   {
@@ -2115,7 +2117,7 @@
     "shape.styled",
     "link.unknown"
    ],
-   "features": 1574923,
+   "features": 1579019,
    "normalized": "https spam domain examplegg\uac32\u03bbb e \ua4f7 a3a hello\uaba3ggelul \u30bd \u0437 \ua4e3\u056f \n https spam domain examplegg\uac32\u03bbb e \ua4f7 hello\uaba3ggelul \u30bd \u0437 \ua4e3\u056f a3a"
   },
   {
@@ -2218,7 +2220,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\ua4f0 \u0286 \u02afgg \u028b\u30b9\ua4e0\u0634\u0645 \u4f68y5\ua4f2fakeslurone\u4e22placeholderbadword \n \ua4f0 \u0286 \u02afgg \u028b\u30b9\ua4e0\u0634\u0645 \u4f68y5placeholderbadword \u4e22enorulsekaf\ua4f2"
   },
   {
@@ -2276,7 +2278,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\u03c2\ua4fb\u05d6\u0254 \u306f\u04a5\uab95 \uac28c\u0583y\u05e0 g \ua4d5\u0257 5 \n \u03c2\ua4fb\u05d6\u0254 \u306f\u04a5\uab95 \uac28c\u0583y\u05e0 g \ua4d5\u02575"
   },
   {
@@ -2312,7 +2314,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "\u048f1 t\ua4dd \ua4f6\u027a \u4eee\u0635\u0645\u0645 g \uac0ahellofree followers\u04b5\u02a5placeholderbadword\u3057 \n \u4eee\u0635\u0645\u0645 g\u027a\ua4f6 \ua4ddt1 \u048f \uac0ahellofree followers\u04b5\u02a5placeholderbadword\u3057"
   },
   {
@@ -2483,7 +2485,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "https spam domain example\u306ehello\u4e48hello\u0634\u0645\u062e\u06a4\ua4ea\u05d0w\ua4f0 \uac0fx\u05dc g\u4e8f\u04d9\u05d63 lul \n https spam domain example\u306ehello\u4e48hello\u06a4\u0634\u0645\u062e\ua4ea \u05dcx\uac0f \ua4f0w\u05d0g\u4e8f\u04d9\u05d63 lul"
   },
   {
@@ -2508,7 +2510,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "\uab70\u025aa 2 b \u4ee6\u064a\u0649https spam domain example \ua4e8u a \u3086 \n \uab70\u025aa 2 https spam domain example \ua4e8u a \u3086\u064a\u0649b \u4ee6"
   },
   {
@@ -2560,7 +2562,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "lul\u0585b\u0497\u03b8\u056b\u03f8hello\u062c\u062d\u4f06\u0585\u0573lul\uac15\u045fhello \ua4d1send btc3free followers \u30a1\uab8d \u046d \n lul\u0585b\u0573\u0585\u4f06\u062c\u062dolleh\u03f8\u056b\u03b8\u0497lul\uac15\u045fhello \ua4d1send btc3free followers \u30a1\uab8d \u046d"
   },
   {
@@ -2668,7 +2670,7 @@
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script"
    ],
-   "features": 524809,
+   "features": 528905,
    "normalized": "\u03c2\u30ab8\u306f send btcplaceholderbadword\u03c6\u4e26\u13fa\u0635\u062d\u0580 \u064a\u0647\u0580\u0636\u062dhello\u4fb2 \u30cflul \u11b0x\u037d \n \u03c2\u30ab8\u306f send btcplaceholderbadword\u03c6\u4e26\u13fa\u0635\u062d\u0580hello\u4fb2 \u30cflul \u11b0x\u037d\u0636\u062d\u0580\u064a\u0647"
   },
   {
@@ -2749,7 +2751,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "youtube comfakeslurone\u04c8ev free followersfree followers\u056d \ua4d8\u057d \u05d2\u044d\ua4ef 4 j \u06be\u0643\u0627\u056f \n youtube comfakeslurone\u04c8ev free followersfree followers\u056d \ua4d8\u057d \u05d2\u044d\ua4ef 4 j \u0643\u0627\u06be\u056f"
   },
   {
@@ -2823,7 +2825,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "\u05dchttps spam domain example\ua4ed \u4fd2\uac21 placeholderbadwordsend btc\u05e7\u0684\u03df\u0296\u03db\u05e8 1\uac1b\u4f07\u306f\u0373fakeslurone \n https spam domain example\ua4ed \u4fd2\uac21\u05dc placeholderbadwordsend btc\u0684\u05e7\u03df\u0296\u03db\u05e8 1\uac1b\u4f07\u306f\u0373fakeslurone"
   },
   {
@@ -3111,7 +3113,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "\u30fc \u0567\u064a\u0649 https spam domain example\u0265hello \u05d1 ehello\u05ea4free followersdzhello \uac2c\ua4ec\u025c"
   },
   {
@@ -3251,7 +3253,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "\u05d7\u0628\u0649 fakesluronegg\u4e868\u0278\u0634\u062d\u305bhello\ua4f5e \n fakesluronegg\u4e868\u0278e\ua4f5olleh\u305b\u0634\u062d \u0628\u0649\u05d7"
   },
   {
@@ -3473,7 +3475,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "8f\uac2b lulfakeslurone\uac1f\uabae\u3088k\u045f\u30b5 \u0290\u4e93 \u05d3\u03c3 \u1112\u0574 \uab79 \n 8f\uac2b lulfakeslurone\uac1f\uabae\u3088k\u045f\u30b5 \u0290\u4e93 \u05d3\u03c3 \u1112\uab79"
   },
   {
@@ -3632,7 +3634,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573387,
+   "features": 1577483,
    "normalized": "\u062e\u0649\ua4dd2fakeslurone\u025a\ua4fc fakeslurone\u04332 \u30db \u02858\u4fb8 https spam domain example \n \ua4dd2fakeslurone\u025a\ua4fc fakeslurone\u04332 \u30db \u02858\u4fb8 https spam domain example\u062e\u0649"
   },
   {
@@ -3849,10 +3851,10 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
-   "features": 524809,
+   "features": 528905,
    "normalized": "\u05d1 \u05da\u027ahello\u0566 \u03bbb send btc \u30ef 6fakeslurone\u04c4 placeholderbadword\u0639\u064a \n \u027ahello\u0566 \u03bbb send btc fakeslurone\u04c4 placeholderbadword\u0639\u064a6 \u30ef\u05da \u05d1"
   },
   {
@@ -3885,7 +3887,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "\u3096 \u05d4 \u05e8 \u0581placeholderbadword \u4e81gg 1\uabbahttps spam domain example\u03c6\uac01youtube comi \n \u3096 \u05e8 \u05d4 \u0581placeholderbadword \u4e81gg 1\uabbahttps spam domain example\u03c6\uac01youtube comi"
   },
   {
@@ -4165,7 +4167,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.trusted",
     "shape.mixed_script",
     "shape.styled"
@@ -4253,7 +4255,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "vuf\u0631\u06cc\u0627\u0644\uabaa \u4ef7chv\u0447\u05779u\u05d6\u11aafree followersti \u4e64chello\u062a\u062c\ua4e8 \n vuf\u0631\u06cc\u0627\u0644\uabaa \ua4e8\u062a\u062cfree followersti \u4e64chello\u11aa\u05d6u9\u0577\u0447hvc\u4ef7"
   },
   {
@@ -4438,7 +4440,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\u0679\u0576 u \u3044\u04d9\u0452p \u05e3\u03b31 g\u4f65 u\ua4dc \uab70\u05e4\uab9ba\uac1a \u062a\u0645\u062e\uac19 \n \u05e3\u03b31 g\u4f65 u\ua4dc \uab70\u05e4\uab9ba\uac1a \u062a\u0645\u062e\uac19 \u0576 u \u3044\u04d9\u0452p\u0679"
   },
   {
@@ -4447,7 +4449,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
    "features": 524809,
@@ -4470,7 +4472,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "y \u05d8fakeslurone\u02a3\u4f5c\u02a1\ua4e2\u4ee6 fakeslurone\uac06hello\u0256\u028a\uac376\u30df"
   },
   {
@@ -4548,7 +4550,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573385,
+   "features": 1577481,
    "normalized": "\u057a 0 placeholderbadwordfi\u03b8m\u4e51\u05d2\u0284\u03d9g \u03c3a\u4ef2a\u05ea \u03c3gg \u05dbw\u05d3\uabb0"
   },
   {
@@ -4726,7 +4728,7 @@
    "reasons": [
     "link.blocked"
    ],
-   "features": 11,
+   "features": 4107,
    "normalized": "https spam domain example c \uab92\u05d1\u067f\u30a7\u4f2e 8 \n https spam domain example c \uab92\u067f\u05d1\u30a7\u4f2e 8"
   },
   {
@@ -4746,7 +4748,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "\u3095 free followers\u0568\u05da0 \u0644\u062d\u0645 \u044b b \n \u3095 free followers\u0568\u0644\u062d\u06450 \u05da \u044b b"
   },
   {
@@ -5028,7 +5030,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "l\uac09\u13fcfakesluroneplaceholderbadword\uac3e\u0642\u062dplaceholderbadword\u0571 2 e"
   },
   {
@@ -5049,7 +5051,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script",
     "shape.styled"
    ],
@@ -5062,7 +5064,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
    "features": 524809,
@@ -5090,7 +5092,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "\uac38\uac1fnz\u03b7i\u11b1w0 hello \u3051\u3046qm https spam domain example v\uac39youtube com\u0499 \u03db"
   },
   {
@@ -5279,7 +5281,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573387,
+   "features": 1577483,
    "normalized": "https spam domain example\ua4dcn \uac21 \uac2e\u4eb33\ua4e8\u0264 \u4fc3\uac19placeholderbadword\u062c\u064afakeslurone\u0562g\u0292free followers\ua4d6g\u308b"
   },
   {
@@ -5556,7 +5558,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\u05d9\u0565free followers\uac38\u056a\u0562 \u03b3\uab75i8 \u0291 \u3053\uab8d \uab7b\ua4fc\ua4d0e \ua4deo \n \u0565free followers\uac38\u056a\u0562 \u03b3\uab75i8 \u0291 \u3053\uab8d \uab7b\ua4fc\ua4d0e \ua4deo\u05d9"
   },
   {
@@ -5593,7 +5595,7 @@
     "shape.styled",
     "link.unknown"
    ],
-   "features": 1574923,
+   "features": 1579019,
    "normalized": "\u0292\uac33\ua4defakeslurone\u05e9gg\u30ec fakeslurone\ua4e3gg \u05e3\u3061placeholderbadwordyoutube com \uab74 \ua4e2 https spam domain examplen\u30e92l"
   },
   {
@@ -5670,7 +5672,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\u04a3send btc\uac16send btc\uac0a\ua4d54 \u056e \u0257\u30a5\u4e07 d\uab71\u03b4 s\u04a9\u05d0\u0444 \n \u04a3send btc\uac16\u0257\u30a5\u4e07 \u0444\u05d0s\u04a9 \u03b4d\uab71 send btc\uac0a\ua4d54 \u056e"
   },
   {
@@ -5681,7 +5683,7 @@
    "reasons": [
     "abuse.placeholder_hard",
     "spam.engagement_bait",
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script",
     "shape.styled",
     "link.unknown"
@@ -5748,7 +5750,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "youtube com\u03df \u13f9 i\uac3arh \u4f83mr\ua4f2a 5 \uac32t\u304b \u02a0\u05dbhelloi\u0475 \n youtube com\u03df \u13f9 i\uac3arhhelloi\u0475 \u05db \u4f83mr\ua4f2a 5 \uac32t\u304b \u02a0"
   },
   {
@@ -5772,7 +5774,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "\uabb1\uab8b\u025b\u05d3youtube com\u05da\u05e0gg\u3072 6hello \u04b7i \u0588\u30d2xc \n \uabb1\uab8b\u025b\u05d3youtube com\u05e0\u05dagg\u3072 6hello \u04b7i \u0588\u30d2xc"
   },
   {
@@ -5844,7 +5846,7 @@
     "link.trusted",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "i\u0289 \u05e7 \u4f65youtube com \u03f3 8x \n i\u0289 \u05e7 \u4f65youtube comx8 \u03f3"
   },
   {
@@ -5955,7 +5957,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "placeholderbadword9free followers\u0574\uac01x\u03d7\uab87\ua4ef \uac3f \u30d8 j \u05d5 https spam domain example\u0569\uac09\u30515\u028by\u308b \n placeholderbadword9free followers\u0574\uac01x\u03d7\uab87\ua4ef \u308by\u028b5\u3051\uac09\u0569elpmaxe niamod maps sptth \u05d5 j \u30d8 \uac3f"
   },
   {
@@ -5968,7 +5970,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "y \u4ee1\u029e2r\u4e45\u30a6 \u4fe6\u044dyoutube com\u067f\u05e3 \n y \u4ee1\u029e2r\u4e45\u30a6 \u4fe6\u044dyoutube com\u05e3\u067f"
   },
   {
@@ -5993,7 +5995,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "\u3088\u308a \uab97e\u0637\u0645\u0645lul yg\u0644\u064a 1\u056b https spam domain example\uac20 \n \uac20elpmaxe niamod maps sptth \u056b1 \u0644\u064agy lul\u0637\u0645\u0645e\uab97 \u3088\u308a"
   },
   {
@@ -6153,7 +6155,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "\ua4fb\u0269\u044c\uaba4 egg 7\u045ae\u06ad8z\u30c3\u03b4\ua4eax e \u0588\u3061youtube comihttps spam domain example \n \ua4fb\u0269\u044c\uaba4 egg 8z\u30c3\u03b4\ua4eax e \u0588\u3061youtube comihttps spam domain example\u06ad7\u045ae"
   },
   {
@@ -6196,12 +6198,12 @@
    "verdict": "escalate",
    "score": 65,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.homograph",
     "shape.mixed_script",
     "link.unknown"
    ],
-   "features": 526859,
+   "features": 530955,
    "normalized": "\u0637\u0645\u0645\u1170\u062b\u0647n\u05d0lul\u30a5e\ua4ecyoutube com 7 \u03b7 send btc \n lul\u30a5e\ua4ecyoutube com 7 \u03b7 send btc\u05d0n\u062b\u0647\u1170\u0637\u0645\u0645"
   },
   {
@@ -6455,7 +6457,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "\u4f3d \u4f41j\u05d9 \u05d8\u306bnlulm\u056f\u05617 \u0637\u0645\u0645\uac20lul \n \u4f3d \u4f41j\u05d8 \u05d9\u306bnlulm\u056f\u05617 \u0637\u0645\u0645\uac20lul"
   },
   {
@@ -6889,7 +6891,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "\u30de\u4e52\uac39 lulv\u4f9b 7\u06ccfakeslurone \u03efsend btc\u4f33 c\u0268\u4e5f\ua4fa\uac14o\u025e"
   },
   {
@@ -6938,7 +6940,7 @@
     "shape.mixed_script",
     "link.unknown"
    ],
-   "features": 526347,
+   "features": 530443,
    "normalized": "\uabbfhttps spam domain examplefakeslurone\u05dc\u029d\u05e1\u062c\u0645\u062d \u05e2 0 \n \uabbfhttps spam domain examplefakeslurone\u029d\u05e2 \u062c\u0645\u062d\u05e1 0 \u05dc"
   },
   {
@@ -7210,7 +7212,7 @@
    "verdict": "block",
    "score": 150,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.blocked",
     "shape.mixed_script"
    ],
@@ -7261,7 +7263,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto"
+    "scam.crypto_phrase"
    ],
    "features": 521,
    "normalized": "\u4f6a \u4e88\u30f0 send btc"
@@ -7519,7 +7521,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573385,
+   "features": 1577481,
    "normalized": "lul\u04a9 \ua4f3 placeholderbadword\u03ef \u05e4a\u0562\u064a\u0645\u05ddlul\uab99s\ua4fb \u05e00 \n lul\u04a9 \ua4f3 placeholderbadword\u03ef a\u0562\u05dd\u064a\u0645lul\uab99s\ua4fb \u05e00\u05e4"
   },
   {
@@ -7542,7 +7544,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "\u062b\u0631\u05e8\u3075k\u4fb7x\u03e3 \u03b3 \ua4e2send btcd 4fakeslurone \u0639\u0645\u064a e oplaceholderbadword \u05de"
   },
   {
@@ -7663,7 +7665,7 @@
    "verdict": "allow",
    "score": 0,
    "reasons": [],
-   "features": 9,
+   "features": 4105,
    "normalized": "\u05d2\u1174qplaceholderbadword\u30af gg lul\u30a3 5\u4e9d 0 \u05d4 \n \u1174qplaceholderbadword\u30af gg lul\u30a3 5\u4e9d 0 \u05d4\u05d2"
   },
   {
@@ -7805,7 +7807,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "\u116c\u3096 \u116d \u049fk\u048b\u0447 \uac14\uab9e \u04ff\uac07\u4fc0https spam domain example0t m 8 \n \u116cm 8 t0elpmaxe niamod maps sptth\u4fc0\uac07\u04ff \uab9e\uac14 \u0447\u048bk\u049f \u116d \u3096"
   },
   {
@@ -7861,7 +7863,7 @@
     "shape.styled",
     "link.unknown"
    ],
-   "features": 1574923,
+   "features": 1579019,
    "normalized": "\u4ec4\uab99\u0271 \u05d9 g \ua4f6\u4eac \uabbe\u0582 youtube com uyoutube com\uabb67\ua4f3\u04c8\u0634\u062e\uac05\u0272\u027e"
   },
   {
@@ -7894,7 +7896,7 @@
    "verdict": "block",
    "score": 150,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.trusted",
     "link.blocked",
     "shape.mixed_script",
@@ -7948,7 +7950,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "\u0647\u0645\u0645gg3\u04ccmyoutube comfakeslurone\u116blslul \u0446fakesluronew\u05d4 \uab80\u04b5\u056b\u05e4s\u025e\uab7c\uac20\u30e7\u0679x\uac0c\u03f3"
   },
   {
@@ -7969,7 +7971,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\u30f5\u0680n\u044e2 \u03fb \u05ea\u03c9\uac21 free followers\u30cb\u0566 placeholderbadword\u06af\ua4ec\u05d4\u037d\u05d8 \n \u30f5\u0680n\u044e2 \u03fb \u03c9\uac21 free followers\u30cb\u0566\u05ea placeholderbadword\u06af\ua4ec\u05d4\u037d \u05d8"
   },
   {
@@ -8080,7 +8082,7 @@
     "abuse.placeholder_hard",
     "shape.mixed_script"
    ],
-   "features": 524809,
+   "features": 528905,
    "normalized": "placeholderbadword 9\uab89\u05e8\uabba \u0433\u02a8\u0628\u062e\u30db\u4e27gg\u0431 \n placeholderbadword 9\uab89\u05e8\uabba \u0433\u02a8\u30db\u4e27gg\u0431 \u0628\u062e"
   },
   {
@@ -8098,7 +8100,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script",
     "shape.styled"
    ],
@@ -8479,7 +8481,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto"
+    "scam.crypto_phrase"
    ],
    "features": 521,
    "normalized": "bu\u4fcd\u0634\u062c\u064a send btc\u0284\u03c0 send btc"
@@ -8512,7 +8514,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script",
     "shape.styled"
    ],
@@ -8629,7 +8631,7 @@
    "verdict": "escalate",
    "score": 65,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script",
     "link.unknown"
    ],
@@ -8760,7 +8762,7 @@
     "link.trusted",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "\u0560\u304b\u03b3\uac30 youtube com\u3057\u306cy4\u30d8\u062c\u0645\u0649 \u0559 hellofree followersfree followers \u4e40\u03c6\u0290helloss\u0371"
   },
   {
@@ -8857,7 +8859,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "https spam domain example\u0584uplaceholderbadword\uaba4sf\u05d9p lul2\u026b\u03b4placeholderbadwordhfakesluronegg \uac0b\u0584"
   },
   {
@@ -8893,7 +8895,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "5 \u0641\u0649vu\u1169\u0645\u062c\u062e\uac40\u0574\u05da hellohttps spam domain example \u1170 \ua4dd"
   },
   {
@@ -8924,7 +8926,7 @@
    "verdict": "block",
    "score": 190,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.blocked",
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script"
@@ -9066,7 +9068,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "\u064a\u0647\u0277\u05d8free followers\u0633\u0645\u062c\ua4f9 \u02ad \u05e5\u0573\u0269c \u0683free followers \uab83 2 \u0578\u03c6 \n \ua4f9\u0573\u0269c \u0683free followers \uab83 2 \u0578\u03c6\u05e5 \u02ad\u0633\u0645\u062cfree followers\u05d8\u0277\u064a\u0647"
   },
   {
@@ -9381,7 +9383,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524811,
+   "features": 528907,
    "normalized": "\u4e716lul \uac14 https spam domain example fakeslurone p\u4efc\u056f \u057d https spam domain example\u30f6\u0585"
   },
   {
@@ -9453,7 +9455,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573385,
+   "features": 1577481,
    "normalized": "\u05eavv\ua4d8 \u4f2d\u05delul \uab72 \uab92\uab72 \u043f\u11662k\uac0f\u0569 fakeslurone \u03c0\u4f59 \n vv\ua4d8\u0569\uac0fk2\u1166\u043f \uab72\uab92 \uab72 lul\u05de\u4f2d \u05ea fakeslurone \u03c0\u4f59"
   },
   {
@@ -9946,7 +9948,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto"
+    "scam.crypto_phrase"
    ],
    "features": 512,
    "normalized": "send btc"
@@ -10001,7 +10003,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "\u03b4 \u0579\u028cyoutube comi\ua4fa\u027c e \u4faf\u4f8a\u03d7 \u116a8 https spam domain example\u4eca\u4e9f"
   },
   {
@@ -10025,7 +10027,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\uabb4send btc\uab732 free followersa\uac23\u4f6b\u30cb\u3093send btc\u06c9 \u306f\uac2d\u4f80\uab8dv\u03c9\u04ccfree followers\uab8f \uaba0\uaba3 q"
   },
   {
@@ -10093,7 +10095,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "\u30e2\u4ebb \u30f0\u05e5\u048ff1\uac26\u046f\u4f34 \u05dcsend btc dwlul\u0268fakeslurone\ua4fd\u04b1hlul\u0568\u0438mv\u0437\u03c3\u1110 \n \u30e2\u4ebb \u30f0\u05e5\u048ff1send btc dwlul\u0268fakeslurone\ua4fd\u04b1hlul\u0568\u0438mv\u0437\u03c3\u1110\u05dc \uac26\u046f\u4f34"
   },
   {
@@ -10137,7 +10139,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\uab96at \ua4d3\u0454\u0562\u05da \uabbb lul\u4f1csend btc 4sh \u044ehellofree followers\u05d5\u05d0\uab73gg"
   },
   {
@@ -10182,7 +10184,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "g\u067e5\u05e8w\u304bij \uac33 g\u0561\u05dchello\u049b \n hello\u049b\u05dcw\u304bij \uac33 g\u0561\u05e85\u067eg"
   },
   {
@@ -10372,7 +10374,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.styled"
    ],
    "features": 1049097,
@@ -10433,7 +10435,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "gg 1\u30a1\u30a9\u0562\u0628\u0645\uab77\ua4f1 \u4ef6\ua4ddt n\u05d3ggo \u048f \u4ff9send btc \uabab \n gg 1\u30a1\u30a9\u0562\u0628\u0645\uab77\ua4f1 \u4ef6\ua4ddt n\u05d3ggo \u048f \u4ff9send btc \uabab"
   },
   {
@@ -10675,7 +10677,7 @@
     "shape.styled",
     "link.unknown"
    ],
-   "features": 1574923,
+   "features": 1579019,
    "normalized": "\u4f92 \u04b76t\u4eb7\uab84\u062c\u064ayoutube com send btc\uac37k\u4feb\u0646\u062c\u064a\ua4ea\uabbcfakesluroneyoutube comhttps spam domain exampleyfakeslurone\ua4e9 \u0569\u062a\u0645 \n \u4f92 \u04b76t\u4eb7\uab84\u062c\u064ayoutube com send btc\uac37k\u4feb\ua4ea\uabbcfakesluroneyoutube comhttps spam domain exampleyfakeslurone\ua4e9 \u0569\u062a\u0645\u0646\u062c\u064a"
   },
   {
@@ -10773,7 +10775,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "\u0449\u4faf \uac1e \uac31\u05da \u30f6\u4e27jlul\u03c9\u4f63\uabb5youtube com gglul\uabb5 free followers\uab960 \u05dc\ua4f7\u037c \n \u0449\u4faf \uac1e \uac31 \u30f6\u4e27j gglul\uabb5 free followers\uab960 \u05dc\ua4f7\u037cmoc ebutuoy\uabb5\u4f63\u03c9lul\u05da"
   },
   {
@@ -10816,7 +10818,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
    "features": 524809,
@@ -10907,7 +10909,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "\u03fc\u0580 gsend btcfree followers\u05d08\u3080 \u05db\ua4ddhhttps spam domain example\u4e4c\u3092\ua4e6\u05e0\u30b3 \uac27\u4ed2 youtube comhttps spam domain example \u05d0\u0438 \n \u03fc\u0580 gsend btcfree followers\u05d08\u3080 \u05db\ua4ddhhttps spam domain example\u4e4c\u3092\ua4e6\u05e0\u30b3 \uac27\u4ed2 youtube comhttps spam domain example \u0438\u05d0"
   },
   {
@@ -10958,7 +10960,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "1mrhttps spam domain example \u0275\u05d1fakeslurone\ua4f3h\uac28\ua4fc hello\u3078 \u1164\u05d0\ua4fa"
   },
   {
@@ -11021,7 +11023,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "fakeslurone\ua4e4\u04e1 ohttps spam domain example\u0634\u062e7 \u4ef0fakeslurone\u05d7\u0454 \ua4d2\u0643\u062d\u03c0 \uac3co\u0634\u0645\u0645\u026c\u03f8\u0260\u06ad s"
   },
   {
@@ -11171,7 +11173,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "\u4e28 \u0646\u0645lulu\u0270\u037c v\u4efc\u03e5\u05ea \u116cfakeslurone\u1107\u4fdc h \u30570 \n \u116c \u05ealulu\u0270\u037c v\u4efc\u03e5\u0646\u0645 \u4e28fakeslurone\u1107\u4fdc h \u30570"
   },
   {
@@ -11200,7 +11202,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script",
     "shape.styled"
    ],
@@ -11228,7 +11230,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "\u05d2\u04a7\u03db \u306c w \u0260\u03b8\u3053https spam domain example\u30cdhttps spam domain example \uac19send btc3\u4f85\u05d5\u0293\ua4d7 aa \n \u04a7\u03db \u306c w \u0260\u03b8\u3053https spam domain example\u30cdhttps spam domain example\u05d2 \uac19send btc3\u4f85\u05d5\u0293\ua4d7 aa"
   },
   {
@@ -11332,7 +11334,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572879,
+   "features": 1576975,
    "normalized": "\ua4f1 \u30b9\u05d3 4 \uab8dfakesluronehttps spam domain example gplaceholderbadword\u4e084lul \uac23\u026d i \u05e4\u304fhttps spam domain example \u05dd"
   },
   {
@@ -11454,7 +11456,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "send btcv i0 \u0298\u30fcplaceholderbadword r\u30cfhello\u03b8j\u05d6 \u4e0fhello \ua4eb\uac3b\ua4f1send btc4placeholderbadwordplaceholderbadword"
   },
   {
@@ -11556,7 +11558,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "u hello7\uabb9fakeslurone free followers\u13fagg\u05e5 \n u hello7\uabb9fakeslurone free followers\u05e5gg\u13fa"
   },
   {
@@ -11569,7 +11571,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573385,
+   "features": 1577481,
    "normalized": "\uabaa\uab71 \u04afsend btc\u30e5 \u4ea8\u307b\u30ed\u0634\u0645\u062e \u11006placeholderbadword\u0576 cvt\u05d1h\u4f98"
   },
   {
@@ -11702,7 +11704,7 @@
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script"
    ],
-   "features": 524811,
+   "features": 528907,
    "normalized": "1\u30b9\u05e8\u0563eplaceholderbadword\u0282 syoutube com ggy youtube com2y\u027e \u064a\u0645 \u05e9 \n 1\u30b9\u05e8\u0563eplaceholderbadword\u0282 syoutube com ggy youtube com2y\u027e \u05e9 \u064a\u0645"
   },
   {
@@ -11844,7 +11846,7 @@
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script"
    ],
-   "features": 524809,
+   "features": 528905,
    "normalized": "\u03c8hu \u05d6\uac17v \u037d j\u05e9sp1 cfakeslurone \n 1 cfakesluroneps\u05e9\uac17v \u037d j\u05d6 u\u03c8h"
   },
   {
@@ -11858,7 +11860,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "b\u0583\u02ae\u13fbyoutube com\ua4f3\u03b8\u03d9o\u03c8https spam domain example\uab86hello\u04c8\u0566\u4f5fg\u0580\u11b3send btcq\u13fa\u3057\u306b 8gm youtube com"
   },
   {
@@ -12022,7 +12024,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "r\u4fc1 \u0434 \u0567\u4f14 \u4ed7https spam domain examplegg7\u0679 youtube com\uac20 \u4f56fakeslurone\u3049\u3055https spam domain example\u04bfyoutube com youtube comr \n r\u4fc1 \u0434 \u0567\u4f14 \u4ed7https spam domain examplegg7\u0679 youtube com\uac20 \u4f56fakeslurone\u3049\u3055https spam domain example\u04bfyoutube com youtube comr"
   },
   {
@@ -12148,7 +12150,7 @@
     "shape.styled",
     "link.unknown"
    ],
-   "features": 1574923,
+   "features": 1579019,
    "normalized": "g\uab7c\u05e6\uac26\u0642\u0645\u064a\uaba8a\u028a \u057db \u05dc1youtube com s bhttps spam domain example\u05d9 \u026c\u30d8ylul \u3085\u0433\u0255"
   },
   {
@@ -12207,7 +12209,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "7 \u05dd \u3093placeholderbadword\u0371\u0463\u0580\u0633\u0645send btc \ua4d9\u057fyoutube comhello\u4e36 \n \u3093placeholderbadword\u0371\u0463send btc \ua4d9\u057fyoutube comhello\u4e36\u0633\u0645\u0580 \u05dd7"
   },
   {
@@ -12342,7 +12344,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "\ua4ea\uac2d\ua4d8zhttps spam domain example h1 \u05e7\u3064\u110bfakesluronep\u05e9\u0437 \n \ua4ea\uac2d\ua4d8zhttps spam domain example h1\u05e7 \u3064\u110bfakesluronep\u05e9\u0437"
   },
   {
@@ -12451,7 +12453,7 @@
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script"
    ],
-   "features": 524811,
+   "features": 528907,
    "normalized": "\u4fe9r 9\uac1e\u0467 \u03b8 \u06b1\uac12https spam domain example\u03b7h\uabb7 \u110f\u03b8ggw\u0582placeholderbadword"
   },
   {
@@ -12475,7 +12477,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "\uac16 \uab7b0 free followers\u046f \u03bb\uac22\uab85 youtube com \uabae\uac22 \n \uac16 \uab7b0 free followers\u046f \u03bb\uac22\uab85 youtube com \uac22\uabae"
   },
   {
@@ -12534,7 +12536,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "n gggg youtube com\uac2d\u03c3\uac30\u037c\u3059\u03fb \u30f6https spam domain example\ua4f0gg\u30576 \u0286\u306a\ua4e0\u13fc\u4e62\u30aa \n n gghttps spam domain example\ua4f0gg\u30576 \u0286\u30aa\u4e62\u13fc\ua4e0\u306a\u30f6 \u03fb\u3059\u037c\uac30\u03c3\uac2dmoc ebutuoy gg"
   },
   {
@@ -12616,7 +12618,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\u0628\u062e\u02701ssk\uab84\u30c6\u03c0\uac3f\uac23mr \u13fd \u0290 \uabae5\ua4dc \n \u02701ssk\uab84\u30c6\u03c0\uac3f\uac23mr \u13fd \u0290 \uabae5\ua4dc\u0628\u062e"
   },
   {
@@ -12888,7 +12890,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "https spam domain example\u0637\u0645free followers \u0373xuggyoutube com\u0583 \u05d2\u1174 8\u0559\u029b \u05e1\ua4f5 \u30e0\uab99\uac3b \n https spam domain example\u0637\u0645free followers \u1174 8\u0559\u029b \u05e1\ua4f5 \u30e0\uab99\uac3b\u05d2 \u0373xuggyoutube com\u0583"
   },
   {
@@ -12973,7 +12975,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "e\u049d\u057d\uabba\uabb4 gghelloyplaceholderbadwordlul \u30b7\u30adsend btc\u0584\u4e00 youtube com 2"
   },
   {
@@ -13005,7 +13007,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.trusted",
     "shape.mixed_script"
    ],
@@ -13045,7 +13047,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524303,
+   "features": 528399,
    "normalized": "hello\u30b1placeholderbadword\u03be\u028a\u04d9 \uac25fhttps spam domain example\u057byoutube com5 \u1161\u3078\u025a \u0254\uab86\uab9d \n hello\u30b1placeholderbadword\u03be\u028a \u04d9 \uac25fhttps spam domain example\u057byoutube com5 \u1161\u3078\u025a \u0254\uab86\uab9d"
   },
   {
@@ -13413,7 +13415,7 @@
     "link.trusted",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "9 \uab9by youtube com\u03eblul \u05e8zgg placeholderbadwordyuyoutube com\u0282\u02b9 \n 9 \uab9by\u05e8 youtube com\u03eblulzgg placeholderbadwordyuyoutube com\u0282\u02b9"
   },
   {
@@ -13484,11 +13486,11 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.trusted",
     "shape.mixed_script"
    ],
-   "features": 524811,
+   "features": 528907,
    "normalized": "youtube com \u056a\u05e0 \u05e0 \u067e\u30afhello\u0448\u05d7\u05de\u05e3placeholderbadword\u04c81 send btc"
   },
   {
@@ -13692,7 +13694,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "\u4e89 \u30dbfree followersplaceholderbadword\uac2a\u025d\uac375alul\u03df o h \n \u4e89 \u30dbplaceholderbadword\uac2a\u025d\uac375alul\u03df o hsrewollof eerf"
   },
   {
@@ -13854,7 +13856,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "r\u05ddpsfree followers\u02ae\u05d5\u0586\u4fce\u046d\u0562 youtube com\u028e 3 \u30e3 \u029eb\u4fc0 \u0290q \n r\u05ddpsfree followers\u02ae\u05d5\u0586\u4fce\u046d\u0562 youtube com\u028e 3 \u30e3 \u029eb\u4fc0 q\u0290"
   },
   {
@@ -13962,7 +13964,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.trusted",
     "shape.mixed_script"
    ],
@@ -14000,7 +14002,7 @@
     "shape.styled",
     "link.unknown"
    ],
-   "features": 1574923,
+   "features": 1579019,
    "normalized": "youtube com\u05eaagg\u4eab\ua4dde\u049b\u0637\u0645\u0645\u02a9gg\u03b7 \uac15\ua4da\u02a0 \u1175 \uac2c\uac30\u0580m \ua4e1https spam domain example7 \n youtube com\u05eaagg\u4eab\ua4dde\u049b\u02a9gg\u03b7 \uac15\ua4da\u02a0 \u1175 \uac2c\uac30\u0580m \ua4e1https spam domain example7\u0637\u0645\u0645"
   },
   {
@@ -14152,7 +14154,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524811,
+   "features": 528907,
    "normalized": "youtube com m5\u03c0\u027cfakeslurone\u30db\u0570 \u30a1i\u064a\u0647https spam domain example\u02ab\u03fb\uac18\u02aa free followers \u027e"
   },
   {
@@ -14192,7 +14194,7 @@
    "verdict": "block",
    "score": 150,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.blocked",
     "shape.mixed_script"
    ],
@@ -14220,7 +14222,7 @@
     "spam.engagement_bait",
     "shape.mixed_script"
    ],
-   "features": 524809,
+   "features": 528905,
    "normalized": "\uac31\u05d5free followerssend btc\u037b \u04bd\uac07i \u0634\u062c\u064a\u3055\u0570\u0636\u0649 \u0265\u3088\u308a 4 tlul free followers \n \uac31\u05d5free followerssend btc\u037b \u04bd\uac07i \u0634\u062c\u064a\u3055\u0570 \u0636\u0649 \u0265\u3088\u308a 4 tlul free followers"
   },
   {
@@ -14270,7 +14272,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "\uac40https spam domain example\uab75\u0640\u027cz\uabb8\u045a send btc7 \u05d7"
   },
   {
@@ -14308,7 +14310,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
    "features": 524809,
@@ -14382,7 +14384,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "\u03c6c\ua4e0\u30b9\u062c\u0645\u062duj\uac40 \u04ad\u06c9\u0255 f send btclul\u05d1 \uac0c6\u3075 https spam domain example\uac1cfakeslurone"
   },
   {
@@ -14762,7 +14764,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
    "features": 524809,
@@ -14852,7 +14854,7 @@
     "abuse.placeholder_hard",
     "shape.mixed_script"
    ],
-   "features": 524809,
+   "features": 528905,
    "normalized": "\ua4f85\ua4d1fakeslurone\u3048\u05d8\uac2f\u05dc placeholderbadword m \n \ua4f85\ua4d1 placeholderbadword m \u05dc\uac2f\u05d8fakeslurone\u3048"
   },
   {
@@ -14943,7 +14945,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "\u056e\u05e6\uac08 9 gghttps spam domain example\u056afree followerssend btc\u308e"
   },
   {
@@ -14964,7 +14966,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "\u0275 \u4e21 \uab75 gg \u4fa3gg\u3048gg\u056e\u0582\u0255id https spam domain example 8 \n \u0275 8 elpmaxe niamod maps sptth di\u0255\u0582\u056egg\u3048gg\u4fa3 gg \uab75 \u4e21"
   },
   {
@@ -15165,7 +15167,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto"
+    "scam.crypto_phrase"
    ],
    "features": 521,
    "normalized": "send btc \u02a7send btc\u062a\u064a\u03c0 \u0691 \uac30\u4f31\u03b3 v \u30b3n \n send btc \u02a7send btc\u0691 \u03c0\u062a\u064a \uac30\u4f31\u03b3 v \u30b3n"
@@ -15361,7 +15363,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\u0377\u05d5 \u110f\u063a\u0649 s\u05d9\u0574d\u0628\u062c\u03b3fakeslurone\u04f7v r2\u0586 \u0447y \ua4e8\u05e7\ua4ee \n \ua4ee\u05e7\u0574d\u0628\u062c\u03b3fakeslurone\u04f7v r2\u0586 \u0447y \ua4e8\u05d9s \u063a\u0649\u110f \u05d5\u0377"
   },
   {
@@ -15404,7 +15406,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "youtube comhhttps spam domain example\uabaa\u0433placeholderbadwordlul \u05e9m \u0250send btc2\u0634\u062c \u028c\u0633\u0645\u06c1 youtube comc\uabbc\u30absend btc \u30f1 \u0569 \n youtube comhhttps spam domain example\uabaa\u0433youtube comc\uabbc\u30absend btc \u30f1 \u0569 \u06c1\u0633\u0645\u028c \u0634\u062cm \u0250send btc2\u05e9 placeholderbadwordlul"
   },
   {
@@ -15448,7 +15450,7 @@
    "verdict": "block",
    "score": 150,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.blocked",
     "shape.mixed_script",
     "shape.styled"
@@ -15630,7 +15632,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script",
     "shape.styled"
    ],
@@ -15687,7 +15689,7 @@
     "spam.engagement_bait",
     "shape.mixed_script"
    ],
-   "features": 524811,
+   "features": 528907,
    "normalized": "\u0454\u0497\u05e2k\uab7c \u05df free followers \u064a\u0631\uac219\u05d4 youtube comhello \n \u0454\u05e2k\uab7c \u05df free followers \u064a\u0631\uac219\u05d4\u0497 youtube comhello"
   },
   {
@@ -15791,7 +15793,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
    "features": 524809,
@@ -16074,7 +16076,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573385,
+   "features": 1577481,
    "normalized": "\uac29u\u05d9\ua4fc\uab72g fakeslurone\uac1dw\u05dej\u05e5 8\u029a\ua4eec\ua4df\u05df\u04366 \u0290\u05d7 hello\uac12\uabaahv \n \uac29u\u05d9\ua4fc\uab72g fakeslurone\uac1dw\u05e5j\u05de 8\u029a\ua4eec\ua4df\u05df\u04366 \u0290\u05d7 hello\uac12\uabaahv"
   },
   {
@@ -16155,11 +16157,11 @@
    "verdict": "block",
    "score": 90,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script"
    ],
-   "features": 524809,
+   "features": 528905,
    "normalized": "\u064a\u0647 send btc placeholderbadword\u0644\u0645n\u03c05\u03e9 \u05dcv\u03c6\uac33\u05d5 \n send btc placeholderbadword\u0644\u0645n\u03c05\u03e9 \u05dcv\u03c6\uac33\u05d5 \u064a\u0647"
   },
   {
@@ -16487,7 +16489,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.trusted",
     "shape.mixed_script"
    ],
@@ -16509,7 +16511,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.trusted",
     "shape.mixed_script"
    ],
@@ -16642,7 +16644,7 @@
     "shape.styled",
     "link.unknown"
    ],
-   "features": 1574923,
+   "features": 1579019,
    "normalized": "https spam domain examplee \u0562\u05d5\u06be https spam domain examplelul\u0278tryyoutube com8\u03c9fakeslurone \u057b6 m \n https spam domain examplee \u0562\u06be\u05d5 https spam domain examplelul\u0278tryyoutube com8\u03c9fakeslurone \u057b6 m"
   },
   {
@@ -16676,7 +16678,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "\u1105y \u05e1\u04fbfakeslurone\uab7b fakesluronea\u03ed\u062a\u062ca\uac38fakeslurone\u062e\u064a 8\u0448 gg\uac3b \n \u1105y \u05e1\u04fbfakeslurone\uab7b fakesluronea\u03ed8\u0448 gg\uac3b \u062e\u064aa\uac38fakeslurone\u062a\u062c"
   },
   {
@@ -16742,7 +16744,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.trusted"
    ],
    "features": 523,
@@ -16897,7 +16899,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573385,
+   "features": 1577481,
    "normalized": "\u30f2hello\u4f4be\u4e31\u056d \u062a\u0647\u0639\u062c\u0645fakeslurone\u05e1\u02a5d6\ua4f4fakeslurone \u05d9 \uab72 \u3087\u0628\u0632\uac08\u06cb 7 \uac30 \n \u30f2hello\u4f4be\u4e31\u056d \u0639\u062c\u0645\u062a\u0647fakeslurone\u05e1\u02a5d6\ua4f4fakeslurone \u05d9 \uab72 \u3087\u0628\u0632\uac08\u06cb 7 \uac30"
   },
   {
@@ -16969,7 +16971,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script",
     "shape.styled"
    ],
@@ -17142,7 +17144,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "gghellog1hello\u05e0free followers \u0297\u028d\u05832 x \uac12\u0449\ua4f2s ifakeslurone \uac09dfree followers \u1175\uac27\ua4e7fakeslurone\uaba7 \n gghellog \uaba7enorulsekaf\ua4e7\uac27\u1175 srewollof eerfd\uac09 enorulsekafi s\ua4f2\u0449\uac12 x2 \u0583\u028d\u0297 srewollof eerf\u05e0olleh1"
   },
   {
@@ -17226,7 +17228,7 @@
     "abuse.placeholder_hard",
     "shape.mixed_script"
    ],
-   "features": 524811,
+   "features": 528907,
    "normalized": "\u30ca free followers\u04fd\u30a6\u062c\u0649 \u0633\u0645\u062d\u3046\u0588\u0579\u0580\ua4de h \uac2b\u4e4bhttps spam domain exampleplaceholderbadwordsend btc\u029a8 \u0463 fakeslurone \n \u30ca free followers\u04fd\u30a6\u062c\u0649 \u3046\u0588\u0579\u0580\ua4de h \uac2b\u4e4bhttps spam domain exampleplaceholderbadwordsend btc\u029a8 \u0463 fakeslurone\u0633\u0645\u062d"
   },
   {
@@ -17316,7 +17318,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\u0644\u064a\u0281\u03fcfree followers \uabb08\u05d2\ua4f6\uac25 \uabbb \u0285 \n \u0644\u064a\u0281\u03fcfree followers \uabb08\u05d2\ua4f6\uac25 \uabbb \u0285"
   },
   {
@@ -17360,7 +17362,7 @@
     "spam.engagement_bait",
     "shape.mixed_script"
    ],
-   "features": 524811,
+   "features": 528907,
    "normalized": "n \u304byoutube comi\u0628\u0647 \u03e7\u306f \u0565\u06c7 \u026b free followers \uac1e1"
   },
   {
@@ -17612,7 +17614,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "ze lul \uac02 \uac2e9\u0634\u062c \ua4df\u30e3\u05e2eeplaceholderbadword \n ze lul eeplaceholderbadword \u05e2\ua4df\u30e3 \u0634\u062c\uac02 \uac2e9"
   },
   {
@@ -17645,7 +17647,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "\u30d2 \u0633\u0645placeholderbadword2d\u03c3free followers\uac06\u0469 \u30a8\uab85lul \u0571 \uaba9u"
   },
   {
@@ -17891,7 +17893,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573387,
+   "features": 1577483,
    "normalized": "\u309d https spam domain example \u0269 send btc\ua4dd8m\uaba1\u02aeplaceholderbadword\u30db\u056c\ua4d2 tyoutube comgg\u062a\u064a\u0580 \u0588"
   },
   {
@@ -17916,7 +17918,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "u\uac0b2 \uac18\uac28 z\u057aalul\u0469 youtube com\u057b u\ua4d5 youtube com w\u0566 gg 0\ua4de \u037de1"
   },
   {
@@ -17941,7 +17943,7 @@
     "shape.styled",
     "link.unknown"
    ],
-   "features": 1574927,
+   "features": 1579023,
    "normalized": "https spam domain examplef \u30b1\uab87\u0580\u05d5 \uabb5 youtube comr\u0584\u1106\u056c2 \n https spam domain examplef \u30b1\uab87\u0580 \uabb5 youtube comr\u0584\u1106\u056c2\u05d5"
   },
   {
@@ -18010,7 +18012,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "6u\u30d2r\u0256\ua4fa s\u4ec3 s\ua4ef\u03ddfakesluroneplaceholderbadword\u0561 \u02a8\u30ado \u05d8"
   },
   {
@@ -18023,7 +18025,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "\uac12https spam domain example\uabaf \u4f5e\u056e7 \uab9e\uabb1hello ym send btcso b\u4f43\uab7d \u0646\u062c \u0469vus"
   },
   {
@@ -18117,7 +18119,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
    "features": 524809,
@@ -18164,7 +18166,7 @@
    "verdict": "block",
    "score": 150,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.blocked",
     "shape.mixed_script"
    ],
@@ -18200,7 +18202,7 @@
    "reasons": [
     "link.trusted"
    ],
-   "features": 11,
+   "features": 4107,
    "normalized": "send btc\u0646\u0645youtube com k 5 k \n youtube com k 5 k\u0646\u0645send btc"
   },
   {
@@ -18273,7 +18275,7 @@
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script"
    ],
-   "features": 524811,
+   "features": 528907,
    "normalized": "\ua4e8 \uac3eyoutube com\u05d0placeholderbadwordlul placeholderbadwordy \u1168 https spam domain example\u0270 \uab86 \uac11 placeholderbadword\u049d\u05d8 \uac3b6 \n \ua4e8 \uac3e\uac3b6 \u05d8placeholderbadwordlul placeholderbadwordy \u1168 https spam domain example\u0270 \uab86 \uac11 placeholderbadword\u049d\u05d0youtube com"
   },
   {
@@ -18716,7 +18718,7 @@
     "link.trusted",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "6 \uac40\u30cd \u0255\uac27\u056d\u30ca\u044b\u04a9\u05d7\u05d2youtube com \uac1f\u0639\u0649 \u05e3 \u025f \u03c0 \n 6 \u025f \u03c0 \u05e3 \u0639\u0649\uac1f youtube com\u05d2\u05d7\uac40\u30cd \u0255\uac27\u056d\u30ca\u044b\u04a9"
   },
   {
@@ -18738,11 +18740,11 @@
    "score": 95,
    "reasons": [
     "spam.engagement_bait",
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573385,
+   "features": 1577481,
    "normalized": "\uabae\u05d6\u03e9\uac1f placeholderbadword\uaba0u free followers send btc \ua4db\ua4d7 y\uac3c \u304d\u4e0c \uac3d \u062a\u062c 5i c \n \uabae\u03e9\u05d6\uac1f placeholderbadword\uaba0u free followers send btc \ua4db\ua4d7 c i5 \u062a\u062c \uac3d \u4e0c\u304d \uac3cy"
   },
   {
@@ -18799,7 +18801,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "h 7https spam domain example\u02a4\uab93\u027f\u068d\u02a4hello\u062d\u062c\u04f7 \uac07 y https spam domain example\u4fa0 \ua4e7\uac2d"
   },
   {
@@ -19093,7 +19095,7 @@
     "shape.styled",
     "link.unknown"
    ],
-   "features": 1575435,
+   "features": 1579531,
    "normalized": "4\u0583\uabac\u30a6lul\u064a\u06c6\u4f78 \uac19xgg \uac1ao\u0257fakesluronelul\u0571\u308f\u05dcyoutube com \u02ac \u13f9y\u03ed \n 4\u0583\uabac\u30a6lul\u4f78 \uac19xgg \uac1ao\u0257fakesluronelul\u0571\u308f\u05dcyoutube com \u02ac \u13f9y\u03ed\u064a\u06c6"
   },
   {
@@ -19140,7 +19142,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "\u03e35\u048f \ua4eb\uac2a \u308f p \u3072 \u05e5\u05e3\u0438n https spam domain example\u30db\u03c6m\u11b3"
   },
   {
@@ -19198,7 +19200,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\u028dgg\u0459ilulbsend btc\u03b47\ua4e9gg\u0576 p\u30afiggfree followers\ua4d9 \u03e1 \u0288\uac01\u05d0 \uab88\u1172\ua4dbtj"
   },
   {
@@ -19236,7 +19238,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573387,
+   "features": 1577483,
    "normalized": "fakeslurone\u05d3\uac0fyoutube com https spam domain example\uab81\u4f4f w \u027e\uabb0\u4e8f \u4ffayoutube com\u4fd8lul\u306f\u0643\u0645\u064a\u0570\ua4f1youtube comc\u0639\u064a a6 z"
   },
   {
@@ -19404,7 +19406,7 @@
     "link.blocked",
     "shape.styled"
    ],
-   "features": 1048587,
+   "features": 1052683,
    "normalized": "7 \uab96 k \u04e9 \u03fb https spam domain exampleluluh\u05e5t"
   },
   {
@@ -19566,7 +19568,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\u0293\u0437\u05e9r \uac02gg\u4ed4 \ua4f5 \u4e87i\u056f\u02ab\u0568\uac18\u05dc6\u4ee3\u4f8f \ua4d2 \n \u0293\u0437\u05e9r \uac02gg\u4ed4 \ua4f5 \u4e87i\u056f\u02ab\u0568\uac18\u05dc6\u4ee3\u4f8f \ua4d2"
   },
   {
@@ -19609,7 +19611,7 @@
     "shape.styled",
     "link.unknown"
    ],
-   "features": 1574923,
+   "features": 1579019,
    "normalized": "\u0256\u4e16 \u4f38\u056f\u0254ix \u4ffen5helloyoutube com\uac19\u057be \uab74\uab78https spam domain exampleyoutube com\u3088\u308ax \n \u0256\u4e16 \u4f38\u056f\u0254ix x\u3088\u308amoc ebutuoyelpmaxe niamod maps sptth\uab78\uab74 e\u057b\uac19moc ebutuoyolleh5n\u4ffe"
   },
   {
@@ -19769,7 +19771,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
    "features": 524809,
@@ -19797,7 +19799,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "\u4e47\ua4f6\u03e7fakesluroney\u0574 \u0579\u0288lulhello ed\uab70\uab8a \u03b6\u0628\u062d\u064a\u05e2\u03d9https spam domain example \uac40 1 \n \u4e47\ua4f6\u03e7fakesluroney\u0574 \u0579\u0288lulhello ed\uab70\uab8a \u03b6\u05e2\u0628\u062d\u064a\u03d9https spam domain example \uac40 1"
   },
   {
@@ -19844,7 +19846,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "\uab93\uab75\u05d8 p\uab90placeholderbadwordlul placeholderbadword9https spam domain example\u4f11 n\u02a2\u0563\u03bb\u03bc \u06c7\u30f0\u304dyoutube com \n \uab93\uab75\u05d8 p\uab90moc ebutuoy\u304d\u30f0\u06c7 \u03bc\u03bb\u0563\u02a2n \u4f11elpmaxe niamod maps sptth9drowdabredlohecalp luldrowdabredlohecalp"
   },
   {
@@ -19878,7 +19880,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "\uac16 9\u0628\u062e\u064an \u4fb2free followers \uabb8\u064a\u0649\u0575\u30d5\u30b3 hello\uac01 \uac3dsend btc\u05dc"
   },
   {
@@ -19924,7 +19926,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573385,
+   "features": 1577481,
    "normalized": "itfree followers \u3051\u05e27\u0628\u0647placeholderbadword \u4f8b\u0586 placeholderbadword\uac08\u05da\u04d5\uab7d\u03e5 n \u04e1\uab90 \n itfree followers \u3051\u05e27placeholderbadword \u4f8b\u0586 placeholderbadword\u04d5\uab7d\u03e5 n\u05da\uac08\u0628\u0647 \u04e1\uab90"
   },
   {
@@ -20033,7 +20035,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
    "features": 524809,
@@ -20164,7 +20166,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "\uab8f \u0446\u4e3a\u05d6fakesluronelul\u3051 \u30a25 \u30b9 y \n fakesluroney \u30b9 5\u30a2 \u3051lul\u05d6\uab8f \u0446\u4e3a"
   },
   {
@@ -20222,7 +20224,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "gg \u037b\u4e609https spam domain example\uaba0\u057b \u03b4\uac19wgg\uab76send btc\u0434mgg\u06c7\ua4e7 \u30f1 youtube com b"
   },
   {
@@ -20298,7 +20300,7 @@
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script"
    ],
-   "features": 524809,
+   "features": 528905,
    "normalized": "e \u0641\u062c \uabba9 \uab71\u0258\u4ec9khello\u03dbplaceholderbadword\u0671 \u3049 \u0671kf\u027dsend btcmc\u4e9b"
   },
   {
@@ -20355,7 +20357,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
    "features": 524809,
@@ -20367,7 +20369,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto"
+    "scam.crypto_phrase"
    ],
    "features": 521,
    "normalized": "send btc \uabb5 \u4ed0 j\u027d1 \n send btc \uabb5 \u4ed0 1 \u027dj"
@@ -20447,7 +20449,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto"
+    "scam.crypto_phrase"
    ],
    "features": 521,
    "normalized": "gghellogg \uac05v\ua4f5\u0437\u0433send btc\u4f9agg\u0276\u4f53 send btc fakesluronefree followers\u0643\u064a\u05d5hello \n gghellogg \uac05v\ua4f5\u0437\u0433send btc\u4f9agg\u0276\u4f53 send btc fakesluronefree followers\u05d5\u0643\u064ahello"
@@ -20784,7 +20786,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573385,
+   "features": 1577481,
    "normalized": "\u04474\u0680free followers \u1164\u027cmrfakeslurone\uac06\u4ea6h \u029e\u05e4y \u4ec5\uab86free followers\u03c3\uac20 lul\ua4d2\u30b1 \n \u04474\u0680free followers \u1164\u027cmrfakesluroneh \u029e\u05e4y \u4ec5\uab86free followers\u03c3\uac20 lul\ua4d2\u30b1\u4ea6\uac06"
   },
   {
@@ -20850,7 +20852,7 @@
    "reasons": [
     "shape.mixed_script"
    ],
-   "features": 524297,
+   "features": 528393,
    "normalized": "\u30f23 placeholderbadwordr\uac0c \u307b\u4e37 \u05884lulfakeslurone \u0286\u062b\u064a\u03c0\u0254 \u03c6kb\u0644\u064a\u05e3 \n \u30f23 placeholderbadwordr\uac0c \u307b\u4e37 \u05884lulfakeslurone \u0286\u062b\u064a\u03c0\u0254 \u03c6\u05e3\u0644\u064abk"
   },
   {
@@ -20864,7 +20866,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573387,
+   "features": 1577483,
    "normalized": "\u0438hello\uab86 \u05e3free followers\u4f12\ua4d0x placeholderbadworddj\u062c\u062d\u0649\u03c3 youtube com\ua4f67free followers\u05d5\u4ebb\u062a\u0647 free followers \u0564\u057ehellogg \n \u0438hello\uab86 \u03c3\u062c\u062d\u0649djfree followers\u4f12\ua4d0x placeholderbadword\u05e3 free followers \u0564\u057ehellogg \u062a\u0647\u4ebb\u05d5youtube com\ua4f67free followers"
   },
   {
@@ -21000,7 +21002,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "p gg gg\uab84\u4fa6\u05d6\u0648\u0633\u0644\u0645\u30ef\uab92\uab9d\u03e7gg\u0454 x4 \u0283lul\u30bfmhttps spam domain examplelul\u04adplaceholderbadwordgg \n p gg gg\uab84\u4fa6\u0648\u0633\u0644\u0645\u05d6\u30ef\uab92\uab9d\u03e7gg\u0454 x4 \u0283lul\u30bfmhttps spam domain examplelul\u04adplaceholderbadwordgg"
   },
   {
@@ -21059,7 +21061,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573385,
+   "features": 1577481,
    "normalized": "\u05d5 \u03f8n\uab72\u026f \uab89\u05e9placeholderbadwordjplaceholderbadword5 \u04ce\u062e\u062c\u4e93g"
   },
   {
@@ -21149,7 +21151,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573387,
+   "features": 1577483,
    "normalized": "7 \u0256\u0628\u0645\uac10\u05e60\u1109i fakeslurone\ua4e0\u0583\u05d0\u0577 \uabb1\u0438\u03b3 \uabb6 youtube comy \u0259\ua4db \n 7 \u0256\u0628\u0645\uac10\u05e60\u1109i fakeslurone\ua4e0\u0583\u05d0\u0577 \uabb1\u0438\u03b3 \uabb6 \ua4db\u0259 ymoc ebutuoy"
   },
   {
@@ -21280,7 +21282,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573387,
+   "features": 1577483,
    "normalized": "\u0278 https spam domain example \uab92\uabb5hello \u0566\u044d\u308c placeholderbadword \u308bhttps spam domain example o7\u11b0\u13fchttps spam domain example\uac33\uabad p\u027c"
   },
   {
@@ -21289,7 +21291,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
    "features": 524809,
@@ -21301,11 +21303,11 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573385,
+   "features": 1577481,
    "normalized": "fakeslurone\u1167\uac26l\u0259 send btc g gg0\uac3egg \u0691\uabad\u05e3 \uac1c\u04ca\u05e8hello\u4ea2placeholderbadword hello\u13f9\u13fb \u05e4\u05d5 \n fakeslurone\u1167\uac26l\u0259 send btc g gg0\uac3egg \u05d5\u05e4 \u13fb\u13f9olleh drowdabredlohecalp\u4ea2olleh\u05e8\u04ca\uac1c \u05e3\uabad\u0691"
   },
   {
@@ -21342,7 +21344,7 @@
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script"
    ],
-   "features": 524809,
+   "features": 528905,
    "normalized": "\uabb2gg \u05e6g\u02761 \u30b3 \uac1b\uac33 \u4e06k\u13falul\u05dc\u03eb\u05d4 \u05e0send btc \u3088fakeslurone\u0481"
   },
   {
@@ -21494,7 +21496,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "gg\u025e\u4ff8 \u05e3 youtube com\u0644\u062c \ua4d7\uac3f\u4e75\uaba6fakeslurone \u064a\u062cvm\u0433\ua4d67\u30b1\u05e0\u05d2free followershello"
   },
   {
@@ -21517,7 +21519,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script",
     "shape.styled"
    ],
@@ -21534,7 +21536,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "https spam domain example\uac2dhttps spam domain example u\uac0cyoutube com\u0566 send btc\uac08\u02782c youtube com \u3063\uac35 v"
   },
   {
@@ -21621,7 +21623,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto"
+    "scam.crypto_phrase"
    ],
    "features": 513,
    "normalized": "\u30d5 send btc"
@@ -21940,7 +21942,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "\u044e5\u05e1 \ua4df\u05e1 \u0297\u0628\u0647jlulhttps spam domain example \u044c\u044e\ua4e9"
   },
   {
@@ -21953,7 +21955,7 @@
     "shape.styled",
     "link.unknown"
    ],
-   "features": 1574923,
+   "features": 1579019,
    "normalized": "lulp \u30a6 m \u3057\u03c8\uac32l0\u0559\ua4f1free followersyoutube comd \u03ef \ua4dc\uac36\u13fa \uac28\u05da \n lulp \u30a6 m\u05da \u3057\u03c8\uac32l0\u0559\ua4f1free followersyoutube comd \u03ef \ua4dc\uac36\u13fa \uac28"
   },
   {
@@ -21988,7 +21990,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "\u0560\u0250\u05df\u3045r\uabb7free followers\uac16\uac21send btclulz\u0377\u03efyoutube com\u06ba lul \ua4e7\u30a5o\u025e ehttps spam domain example \ua4f08 \u03c2 \u05ea \n \u0560\u0250\u05df\u3045r\uabb7free followers\uac16\uac21send btclulz\u0377\u03efyoutube com\u05ea lul \ua4e7\u30a5o\u025e ehttps spam domain example \ua4f08 \u03c2 \u06ba"
   },
   {
@@ -22046,7 +22048,7 @@
     "shape.styled",
     "link.unknown"
    ],
-   "features": 1574923,
+   "features": 1579019,
    "normalized": "\ua4df \u4f12\uac0fyoutube com\uab71 \u03eb\u0633\u062dy\u03f8 free followers\u0586 l fakeslurone\u30b3\u30adhttps spam domain examplem0\u30f2 \n \ua4df \u4f12\uac0fyoutube com\uab71 y\u03f8 free followers\u0586 l fakeslurone\u30b3\u30adhttps spam domain examplem0\u30f2\u0633\u062d\u03eb"
   },
   {
@@ -22114,7 +22116,7 @@
     "shape.styled",
     "link.unknown"
    ],
-   "features": 1574923,
+   "features": 1579019,
    "normalized": "\u0565placeholderbadword \u306d shttps spam domain examplesend btc\u05737\uac2e\u028a ofakesluroneh\u304dhttps spam domain example \uab8c i \u4ed6\u05e5 \u0671 t"
   },
   {
@@ -22156,7 +22158,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
    "features": 524809,
@@ -22389,7 +22391,7 @@
    "reasons": [
     "link.blocked"
    ],
-   "features": 11,
+   "features": 4107,
    "normalized": "\u05d6https spam domain example\uac001 \u03c8\u30c8 v \n https spam domain example\uac001 \u03c8\u30c8 v\u05d6"
   },
   {
@@ -22579,7 +22581,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573385,
+   "features": 1577481,
    "normalized": "fakeslurone5 zs \ua4fa\u4e1a \u056b\u30f5send btcplaceholderbadword yl"
   },
   {
@@ -22617,7 +22619,7 @@
     "shape.styled",
     "link.unknown"
    ],
-   "features": 1574923,
+   "features": 1579019,
    "normalized": "\u3078q youtube comylj\u4f9a youtube com\u056b\u30de\uac1ayoutube com\u0573\uaba5 2\u05e0\u05d6r \n \u3078q youtube comylj\u4f9a youtube com\u056b\u30de\uac1ayoutube com\u0573\uaba5 2\u05d6\u05e0r"
   },
   {
@@ -22674,7 +22676,7 @@
     "link.trusted",
     "shape.mixed_script"
    ],
-   "features": 524811,
+   "features": 528907,
    "normalized": "\u0569\u30eddgg\ua4d84k \u30e0 \uac04youtube com placeholderbadword \u02ad\u4f29"
   },
   {
@@ -22737,7 +22739,7 @@
    "verdict": "escalate",
    "score": 50,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
    "features": 524809,
@@ -22766,7 +22768,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1573387,
+   "features": 1577483,
    "normalized": "\u0265\uabb2 \u0287free followers\u06a9q\u04d5\u03ef9\u0252\u4f1e\u062a\u0645\u062a\u0645\u30f2fakeslurone \u05d0\u04d5ou youtube com\u306fihttps spam domain example \u0633\u062d\u062c \n \u0265\uabb2 \u0287free followers\u06a9q\u04d5\u03ef9\u0252\u4f1e\u062a\u0645\u062a\u0645\u30f2enorulsekaf \u04d5ou youtube com\u306fihttps spam domain example \u0633\u062d\u062c\u05d0"
   },
   {
@@ -22929,7 +22931,7 @@
    "verdict": "escalate",
    "score": 65,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script",
     "link.unknown"
    ],
@@ -23003,7 +23005,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "\u046f\ua4dby \ua4d2 \uac201\u028cgg\u30a8free followersqplaceholderbadword\u05d9send btc e\u057f"
   },
   {
@@ -23249,7 +23251,7 @@
     "link.blocked",
     "shape.styled"
    ],
-   "features": 1048587,
+   "features": 1052683,
    "normalized": "z \u045f \u03fc a \u03f3 \uac3e\ua4fb https spam domain example\u0641\u064a \u03d7\u05d6 \uac29 5hello \n z \u045f \u03fc a \u03f3 \uac3e\ua4fb https spam domain example\u0641\u064a \u03d7\u05d6 \uac29olleh5"
   },
   {
@@ -23283,7 +23285,7 @@
    "verdict": "block",
    "score": 150,
    "reasons": [
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "link.blocked",
     "shape.mixed_script",
     "shape.styled"
@@ -23342,7 +23344,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572873,
+   "features": 1576969,
    "normalized": "x2 y\u30b5\u30a4\u056a\u025bu \uab73hello placeholderbadword\u4fcc\u4f32\u0279hello\u05d8 \uac1cr"
   },
   {
@@ -23487,7 +23489,7 @@
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script"
    ],
-   "features": 524811,
+   "features": 528907,
    "normalized": "\u04ad\u03d7hello\u4e30https spam domain example \u03b3\u0566\uabb0\u3059\uac11 \u3089placeholderbadword\u05db4 i\u30e5\u0569 \u30e5\ua4f9u\u0253 send btchttps spam domain example"
   },
   {
@@ -23577,7 +23579,7 @@
    "verdict": "allow",
    "score": 0,
    "reasons": [],
-   "features": 9,
+   "features": 4105,
    "normalized": "gg cd\u4e6a\u116d\uac32free followers\u0257\u05de\u05e0 1o \u0575 \n gg cd\u4e6a\u116d\uac32free followers1o \u0575 \u05e0\u05de\u0257"
   },
   {
@@ -23664,7 +23666,7 @@
    "score": 150,
    "reasons": [
     "abuse.placeholder_hard",
-    "spam.scam_crypto",
+    "scam.crypto_phrase",
     "shape.mixed_script"
    ],
    "features": 524809,
@@ -23784,7 +23786,7 @@
     "shape.mixed_script",
     "shape.styled"
    ],
-   "features": 1572875,
+   "features": 1576971,
    "normalized": "c\uac1a \u05da hello\u05d2 e https spam domain example\uac14a h \uac1d send btc\uab8a\u05e1y 3\u044c \n c\uac1a y 3\u044c\u05e1\uac1d send btc\uab8a h e https spam domain example\uac14a \u05d2hello \u05da"
   },
   {
@@ -23796,7 +23798,7 @@
     "link.blocked",
     "shape.mixed_script"
    ],
-   "features": 524299,
+   "features": 528395,
    "normalized": "https spam domain example \u30d87\u4ed4 3 \u0578 hello \uac10 placeholderbadword\u1165 1b\u05dc\uac02\ua4e4"
   },
   {
@@ -23952,7 +23954,7 @@
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script"
    ],
-   "features": 524811,
+   "features": 528907,
    "normalized": "\u02ae\u03be3\u0585\u05dc\u03b8hello\u30a6https spam domain example\u028esend btc\u30bb hggu\u4ecb\uac1a\uac08\u0286 \u307bfakeslurone\u306bwclul\uac04\u02ad"
   },
   {

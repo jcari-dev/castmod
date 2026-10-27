@@ -1,0 +1,91 @@
+{
+  "format": "cast-pack/1",
+  "pack": "cast.pii",
+  "version": "1.1.0",
+  "description": "Phone numbers, emails, street addresses, SSN- and card-shaped numbers. Escalate by default; the kids tiers block.",
+  "namespaces": [
+    "pii"
+  ],
+  "maxSeverity": "block",
+  "rules": [
+    {
+      "id": "pii.phone",
+      "kind": "regex",
+      "severity": "escalate",
+      "gate": "digits",
+      "minDigits": 10,
+      "pattern": "\\b(1 )?[2-9]\\d\\d \\d{3} \\d{4}\\b|\\b\\d{2,3} \\d{2,4} \\d{3,4} \\d{4}\\b|\\b\\d{2,3} \\d{4} \\d{6}\\b|(^|[a-z] )0[1-9]( \\d\\d){4}\\b|\\b0\\d{2,4} \\d{3,4} \\d{4}\\b",
+      "category": "pii",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "Grouped numbers only (NANP 3-3-4, international groupings ending in 4 digits, French 0x xx xx xx xx at the start or after a word (a date-time like 2021/02/25 23:29:37 is not a number), trunk-prefix 0xx xxxx xxxx); every branch has 10+ digits. Ending in 4 keeps thousands-grouped money out ('900,000,000,000' was a real-chat false positive). Bare digit runs are chat (8888 = applause, 555 = laughter), see pii.phone_context."
+    },
+    {
+      "id": "pii.phone_context",
+      "kind": "regex",
+      "severity": "escalate",
+      "gate": "digits",
+      "minDigits": 10,
+      "pattern": "\\b(call|text|phone|number|whatsapp|cell|tel)( [a-z]+){0,3} 1?\\d{10}\\b",
+      "category": "pii",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "An ungrouped 10-digit number right after a phone word."
+    },
+    {
+      "id": "pii.ssn",
+      "kind": "regex",
+      "severity": "escalate",
+      "gate": "digits",
+      "minDigits": 9,
+      "pattern": "\\b\\d{3} \\d{2} \\d{4}\\b",
+      "category": "pii",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      }
+    },
+    {
+      "id": "pii.card",
+      "kind": "regex",
+      "severity": "escalate",
+      "gate": "digits",
+      "minDigits": 15,
+      "pattern": "\\b\\d{4} \\d{4} \\d{4} \\d{4}\\b|\\b\\d{4} \\d{6} \\d{5}\\b",
+      "category": "pii",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "Grouped 16-digit (4-4-4-4) and Amex (4-6-5) layouts. Ungrouped runs are not matched (see pii.phone)."
+    },
+    {
+      "id": "pii.email",
+      "kind": "regex",
+      "severity": "escalate",
+      "pattern": "\\b[a-z0-9]+ (at )?(gmail com|gmail dot com|googlemail com|yahoo com|yahoo dot com|hotmail com|hotmail dot com|outlook com|outlook dot com|icloud com|proton me|protonmail com|yandex ru|aol com|mail ru)\\b",
+      "category": "pii",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "Webmail providers only: '@' and '.' are separators on the normalized surface, so other domains show up as links instead. Provider and TLD are one literal (7+ chars) so the gate stays rare and the automaton keeps its early exit."
+    },
+    {
+      "id": "pii.address",
+      "kind": "regex",
+      "severity": "escalate",
+      "pattern": "\\b\\d{2,5}( [a-z]+){1,3} (street|avenue|boulevard|terrace|highway|parkway)\\b",
+      "category": "pii",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS",
+        "llamaGuard": "S7"
+      },
+      "note": "House number (2+ digits: 'Splatoon 3 Fury Road' was a real-chat false positive) + street name + suffix. Suffixes shorter than 6 letters (road, st, ave, rd) are not covered: as gate literals they occur inside common words (have, broad) and end the automaton's early exit."
+    }
+  ]
+}

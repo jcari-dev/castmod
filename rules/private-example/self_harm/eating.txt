@@ -1,0 +1,2 @@
+# Example private list (self_harm/eating). PLACEHOLDERS ONLY: real lists live outside the repo.
+fakeeatingterm

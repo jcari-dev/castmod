@@ -81,6 +81,13 @@ interface RuleBase {
    * block-severity rule; block rules must be named exactly (explicit overrides only).
    */
   overrides?: string[];
+  /**
+   * log / escalate rules only: block rules (exact ids) this rule turns into escalate when both fire.
+   * For counter-speech and quotation markers ("is a slur", "stop saying"): a quoted or denounced
+   * term goes to the AI instead of being blocked. Demotion never allows, so appending a marker to
+   * real abuse only buys an AI review (docs/POLICY.md).
+   */
+  demotes?: string[];
 }
 
 /** Literal phrases, matched with Aho-Corasick. */
@@ -124,11 +131,16 @@ export interface PhraseRule extends RuleBase {
  *  - "always": run on every message.
  *  - "warm": run only when something else already looked suspicious (another rule fired, or
  *    links / non-ASCII / leet symbols / invisible characters). Can change results; opt-in.
+ *  - "digits": run only when the normalized surface has at least minDigits ASCII digits. For
+ *    number-shaped patterns (phone numbers, ids) that have no literal to gate on. Sound when every
+ *    match of the pattern contains minDigits digits; that is the rule author's claim (test it).
  */
 export interface RegexRule extends RuleBase {
   kind: "regex";
   pattern: string;
-  gate?: "auto" | "always" | "warm";
+  gate?: "auto" | "always" | "warm" | "digits";
+  /** gate "digits" only: the fewest ASCII digits any match contains. */
+  minDigits?: number;
 }
 
 /** Block or flag links by domain (suffix match: "example.com" covers "a.example.com"). */
@@ -145,6 +157,11 @@ export interface ShapeRule extends RuleBase {
   maxCapsRatio?: number;
   /** Fires when the message is longer than this (UTF-16 units). */
   maxLength?: number;
+  /**
+   * Fires when the normalized surface (40+ units) is more than this many whole repetitions of one
+   * phrase of 3+ units: copy-paste walls. Character floods are maxRepeatedRun's job.
+   */
+  maxPhraseRepeats?: number;
 }
 
 export type Rule = PhraseRule | RegexRule | DomainRule | ShapeRule;

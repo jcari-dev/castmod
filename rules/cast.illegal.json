@@ -1,0 +1,31 @@
+{
+  "format": "cast-pack/1",
+  "pack": "cast.illegal",
+  "version": "1.0.0",
+  "description": "Clearly illegal content terms (private list). Blocks in every tier.",
+  "namespaces": [
+    "illegal"
+  ],
+  "maxSeverity": "block",
+  "rules": [
+    {
+      "id": "illegal.placeholder_csea",
+      "kind": "phrase",
+      "severity": "block",
+      "patterns": [
+        "fakeillegalterm"
+      ],
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "list": "illegal/csea",
+      "category": "illegal",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+        "llamaGuard": "S4",
+        "openai": "sexual/minors"
+      }
+    }
+  ]
+}

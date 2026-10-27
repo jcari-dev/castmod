@@ -1,0 +1,6 @@
+#! unambiguous
+# Known-malicious hosts from your threat feed (block). Example domains only.
+spam-domain.example
+free-nitro.example
+steamcommunity-gift.example
+phish-login.example

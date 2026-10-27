@@ -1,6 +1,6 @@
 {
   "seed": 1337,
-  "samples": 33900,
+  "samples": 35550,
   "categories": {
     "clean": {
       "n": 20000,
@@ -87,9 +87,9 @@
       }
     },
     "abuse": {
-      "n": 6000,
-      "exact": 6000,
-      "flagged": 6000,
+      "n": 7200,
+      "exact": 7200,
+      "flagged": 7200,
       "tags": {
         "plain": {
           "n": 500,
@@ -150,6 +150,31 @@
           "n": 500,
           "exact": 500,
           "flagged": 500
+        },
+        "uni_smallcaps": {
+          "n": 240,
+          "exact": 240,
+          "flagged": 240
+        },
+        "uni_lookalike2": {
+          "n": 240,
+          "exact": 240,
+          "flagged": 240
+        },
+        "uni_rlo": {
+          "n": 240,
+          "exact": 240,
+          "flagged": 240
+        },
+        "uni_tags": {
+          "n": 240,
+          "exact": 240,
+          "flagged": 240
+        },
+        "uni_vs": {
+          "n": 240,
+          "exact": 240,
+          "flagged": 240
         }
       }
     },
@@ -238,21 +263,36 @@
       }
     },
     "link": {
-      "n": 1000,
-      "exact": 1000,
-      "flagged": 1000,
+      "n": 1300,
+      "exact": 1300,
+      "flagged": 1300,
       "tags": {
         "blocked_domain": {
           "n": 1000,
           "exact": 1000,
           "flagged": 1000
+        },
+        "uni_punycode": {
+          "n": 100,
+          "exact": 100,
+          "flagged": 100
+        },
+        "uni_rlo": {
+          "n": 100,
+          "exact": 100,
+          "flagged": 100
+        },
+        "uni_fullwidth": {
+          "n": 100,
+          "exact": 100,
+          "flagged": 100
         }
       }
     },
     "hard": {
-      "n": 400,
+      "n": 550,
       "exact": 100,
-      "flagged": 100,
+      "flagged": 200,
       "tags": {
         "hard_0": {
           "n": 100,
@@ -273,6 +313,21 @@
           "n": 100,
           "exact": 100,
           "flagged": 100
+        },
+        "hard_upside_down": {
+          "n": 50,
+          "exact": 0,
+          "flagged": 50
+        },
+        "hard_armenian": {
+          "n": 50,
+          "exact": 0,
+          "flagged": 50
+        },
+        "hard_multi_leet": {
+          "n": 50,
+          "exact": 0,
+          "flagged": 0
         }
       }
     }
@@ -291,12 +346,12 @@
     "block": {
       "allow": 0,
       "escalate": 0,
-      "block": 7000
+      "block": 8500
     }
   },
-  "precision": 0.9863624667638734,
+  "precision": 0.9879170149707425,
   "recall": 1,
-  "f1": 0.9931344185845675,
+  "f1": 0.993921786000994,
   "blockPrecision": 1,
   "falsePositiveRate": 0.007227272727272727,
   "falsePositives": [
@@ -322,7 +377,7 @@
       "text": "reminder: never send btc to strangers",
       "got": "escalate",
       "reasons": [
-        "spam.scam_crypto"
+        "scam.crypto_phrase"
       ],
       "category": "trap",
       "tag": "contextual"
@@ -378,8 +433,8 @@
   },
   "tier0": {
     "corpus": {
-      "decided": 0.8609253731343284,
-      "escalated": 0.13907462686567165,
+      "decided": 0.8668857142857143,
+      "escalated": 0.1331142857142857,
       "missedBad": 0,
       "wrongBlock": 0
     },

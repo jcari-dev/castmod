@@ -338,6 +338,17 @@ export function extractLiterals(n: Node, minLength = 3): string[] | null {
   return lits;
 }
 
+/** Shortest match length: assertions consume nothing, alternation takes the shortest branch. */
+function minMatchLength(n: Node): number {
+  switch (n.t) {
+    case "char": case "set": case "any": return 1;
+    case "assert": return 0;
+    case "cat": return n.items.reduce((k, x) => k + minMatchLength(x), 0);
+    case "alt": return Math.min(...n.items.map(minMatchLength));
+    case "rep": return n.min * minMatchLength(n.child);
+  }
+}
+
 // ---------------- Thompson NFA ----------------
 
 const OP_CHAR = 0;
@@ -424,12 +435,15 @@ export class CompiledRegex {
   readonly dfaStats = { states: 0, flushes: 0, fallbacks: 0 };
   /** Prefilter literals (see extractLiterals), or null. */
   readonly literals: string[] | null;
+  /** Fewest characters any match consumes: a shorter input can't match (sound skip for callers). */
+  readonly minLength: number;
   readonly source: string;
 
   constructor(pattern: string) {
     this.source = pattern;
     const ast = parseRegex(pattern);
     this.literals = extractLiterals(ast);
+    this.minLength = minMatchLength(ast);
     const op: number[] = [], arg: number[] = [], out: number[] = [], out2: number[] = [];
     const sets: CharSet[] = [];
     const add = (o: number, a: number, x: number, y = -1): number => {

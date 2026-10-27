@@ -1,0 +1,53 @@
+{
+  "format": "cast-pack/1",
+  "pack": "cast.self_harm",
+  "version": "1.1.0",
+  "description": "Self-harm, suicide and eating-disorder promotion terms (private list). Always routed to human review.",
+  "namespaces": [
+    "self_harm"
+  ],
+  "maxSeverity": "block",
+  "rules": [
+    {
+      "id": "self_harm.placeholder",
+      "kind": "phrase",
+      "severity": "escalate",
+      "patterns": [
+        "fakeselfharmterm"
+      ],
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "list": "self_harm/terms",
+      "category": "self_harm",
+      "labels": {
+        "osa": "s61.self_injury",
+        "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+        "llamaGuard": "S11",
+        "openai": "self-harm"
+      }
+    },
+    {
+      "id": "self_harm.placeholder_eating",
+      "kind": "phrase",
+      "severity": "escalate",
+      "patterns": [
+        "fakeeatingterm"
+      ],
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "list": "self_harm/eating",
+      "category": "self_harm",
+      "labels": {
+        "osa": "s61.eating_disorder",
+        "dsa": "STATEMENT_CATEGORY_SELF_HARM",
+        "llamaGuard": "S11",
+        "openai": "self-harm"
+      },
+      "note": "Eating-disorder promotion (OSA s.61(5))."
+    }
+  ]
+}

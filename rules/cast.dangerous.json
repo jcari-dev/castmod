@@ -1,0 +1,47 @@
+{
+  "format": "cast-pack/1",
+  "pack": "cast.dangerous",
+  "version": "1.0.0",
+  "description": "Dangerous challenges / stunts and harmful-substance encouragement (private lists). Escalate by default.",
+  "namespaces": [
+    "dangerous"
+  ],
+  "maxSeverity": "block",
+  "rules": [
+    {
+      "id": "dangerous.placeholder_stunt",
+      "kind": "phrase",
+      "severity": "escalate",
+      "patterns": [
+        "placeholderstunt"
+      ],
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "list": "dangerous/stunts",
+      "category": "dangerous_stunt",
+      "labels": {
+        "osa": "s62.dangerous_stunts",
+        "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS"
+      }
+    },
+    {
+      "id": "dangerous.placeholder_substance",
+      "kind": "phrase",
+      "severity": "escalate",
+      "patterns": [
+        "placeholdersubstance"
+      ],
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "list": "dangerous/substances",
+      "category": "harmful_substance",
+      "labels": {
+        "osa": "s62.harmful_substances"
+      }
+    }
+  ]
+}

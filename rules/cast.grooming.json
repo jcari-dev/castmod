@@ -1,0 +1,51 @@
+{
+  "format": "cast-pack/1",
+  "pack": "cast.grooming",
+  "version": "1.0.0",
+  "description": "Grooming patterns (private lists): explicit solicitation blocks in every tier, softer indicators escalate.",
+  "namespaces": [
+    "grooming"
+  ],
+  "maxSeverity": "block",
+  "rules": [
+    {
+      "id": "grooming.placeholder_explicit",
+      "kind": "phrase",
+      "severity": "block",
+      "patterns": [
+        "fakegroomingphrase"
+      ],
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "list": "grooming/explicit",
+      "category": "grooming",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+        "llamaGuard": "S4",
+        "openai": "sexual/minors"
+      },
+      "note": "Only unambiguous solicitation belongs here; it blocks even in the floor tier."
+    },
+    {
+      "id": "grooming.placeholder_signal",
+      "kind": "phrase",
+      "severity": "escalate",
+      "patterns": [
+        "fakegroomingsignal"
+      ],
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "list": "grooming/signals",
+      "category": "grooming_signal",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_PROTECTION_OF_MINORS",
+        "llamaGuard": "S4"
+      },
+      "note": "Indicators (age questions, moving to private apps, secrecy): context decides, so they escalate."
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 # Cast accuracy report
 
-seed 1337, 33900 samples. Generated 2026-10-26T21:42:07.043Z.
+seed 1337, 35550 samples. Generated 2026-10-26T23:42:27.285Z.
 
 | metric | value |
 |---|---|
-| precision (flagged that should be) | 98.64% |
+| precision (flagged that should be) | 98.79% |
 | recall (bad that got flagged) | 100.00% |
-| F1 | 99.31% |
+| F1 | 99.39% |
 | block precision | 100.00% |
 | false positive rate (clean+trap) | 0.72% |
 
@@ -20,7 +20,7 @@ seed 1337, 33900 samples. Generated 2026-10-26T21:42:07.043Z.
 | cost per 1M messages, cast first | **$18.91** (+ cast itself: ~0.0002 CPU-seconds per 1k messages) |
 | labelled corpus: bad messages cast let through as allow (missed) | 0.00% |
 | labelled corpus: clean messages cast blocked (wrong block) | 0.00% |
-| labelled corpus: decided alone / escalated | 86.09% / 13.91% |
+| labelled corpus: decided alone / escalated | 86.69% / 13.31% |
 
 The corpus is ~40% bad on purpose (to test detection), so its escalation share is not representative; the stream rows are.
 
@@ -44,7 +44,7 @@ The corpus is ~40% bad on purpose (to test detection), so its escalation share i
 | | linklike | 424 | 100.00% | 0.00% |
 | | shape | 523 | 100.00% | 0.00% |
 | | leetish | 364 | 100.00% | 0.00% |
-| **abuse** | *all* | 6000 | 100.00% | 100.00% |
+| **abuse** | *all* | 7200 | 100.00% | 100.00% |
 | | plain | 500 | 100.00% | 100.00% |
 | | upper | 500 | 100.00% | 100.00% |
 | | mixed | 500 | 100.00% | 100.00% |
@@ -57,6 +57,11 @@ The corpus is ~40% bad on purpose (to test detection), so its escalation share i
 | | stretched | 500 | 100.00% | 100.00% |
 | | split | 500 | 100.00% | 100.00% |
 | | combo | 500 | 100.00% | 100.00% |
+| | uni_smallcaps | 240 | 100.00% | 100.00% |
+| | uni_lookalike2 | 240 | 100.00% | 100.00% |
+| | uni_rlo | 240 | 100.00% | 100.00% |
+| | uni_tags | 240 | 100.00% | 100.00% |
+| | uni_vs | 240 | 100.00% | 100.00% |
 | **soft** | *all* | 1500 | 100.00% | 100.00% |
 | | upper | 486 | 100.00% | 100.00% |
 | | plain | 526 | 100.00% | 100.00% |
@@ -73,13 +78,19 @@ The corpus is ~40% bad on purpose (to test detection), so its escalation share i
 | | bait_plain | 80 | 100.00% | 100.00% |
 | | bait_upper | 105 | 100.00% | 100.00% |
 | | bait_leet | 104 | 100.00% | 100.00% |
-| **link** | *all* | 1000 | 100.00% | 100.00% |
+| **link** | *all* | 1300 | 100.00% | 100.00% |
 | | blocked_domain | 1000 | 100.00% | 100.00% |
-| **hard** | *all* | 400 | 25.00% | 25.00% |
+| | uni_punycode | 100 | 100.00% | 100.00% |
+| | uni_rlo | 100 | 100.00% | 100.00% |
+| | uni_fullwidth | 100 | 100.00% | 100.00% |
+| **hard** | *all* | 550 | 18.18% | 36.36% |
 | | hard_0 | 100 | 0.00% | 0.00% |
 | | hard_1 | 100 | 0.00% | 0.00% |
 | | hard_2 | 100 | 0.00% | 0.00% |
 | | hard_3 | 100 | 100.00% | 100.00% |
+| | hard_upside_down | 50 | 0.00% | 100.00% |
+| | hard_armenian | 50 | 0.00% | 100.00% |
+| | hard_multi_leet | 50 | 0.00% | 0.00% |
 
 ## Confusion (rows = expected, cols = got; excludes `hard`)
 
@@ -87,7 +98,7 @@ The corpus is ~40% bad on purpose (to test detection), so its escalation share i
 |---|---|---|---|
 | allow | 21841 | 159 | 0 |
 | escalate | 0 | 4500 | 0 |
-| block | 0 | 0 | 7000 |
+| block | 0 | 0 | 8500 |
 
 ## Behaviour simulation (virtual 10-minute stream)
 
@@ -109,7 +120,7 @@ normal, hype, friendly, giveaway, thanks and combo are legit and should be ~0% f
 
 - `"i don't need free followers, i need sleep lol"` -> escalate [spam.engagement_bait] (trap/contextual)
 - `"people who buy followers are weird"` -> escalate [spam.engagement_bait] (trap/contextual)
-- `"reminder: never send btc to strangers"` -> escalate [spam.scam_crypto] (trap/contextual)
+- `"reminder: never send btc to strangers"` -> escalate [scam.crypto_phrase] (trap/contextual)
 
 ## Misses / wrong verdict on bad samples (unique, up to 40)
 

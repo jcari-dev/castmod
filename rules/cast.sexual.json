@@ -1,0 +1,31 @@
+{
+  "format": "cast-pack/1",
+  "pack": "cast.sexual",
+  "version": "1.0.0",
+  "description": "Explicit sexual terms (private list). Escalate by default; age tiers block it for minors.",
+  "namespaces": [
+    "sexual"
+  ],
+  "maxSeverity": "block",
+  "rules": [
+    {
+      "id": "sexual.placeholder_explicit",
+      "kind": "phrase",
+      "severity": "escalate",
+      "patterns": [
+        "fakeexplicitterm"
+      ],
+      "forms": [
+        "normalized",
+        "compact"
+      ],
+      "list": "sexual/explicit",
+      "category": "sexual",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_OTHER_VIOLATION_TC",
+        "llamaGuard": "S12",
+        "openai": "sexual"
+      }
+    }
+  ]
+}

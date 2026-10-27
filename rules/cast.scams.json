@@ -1,0 +1,90 @@
+{
+  "format": "cast-pack/1",
+  "pack": "cast.scams",
+  "version": "1.1.0",
+  "description": "Crypto / gift-card scams, wallet addresses, fake staff. Escalate only: warnings quote the same words.",
+  "namespaces": [
+    "scam"
+  ],
+  "maxSeverity": "escalate",
+  "rules": [
+    {
+      "id": "scam.crypto_phrase",
+      "kind": "phrase",
+      "severity": "escalate",
+      "score": 50,
+      "patterns": [
+        "double your crypto",
+        "send btc",
+        "send eth",
+        "send usdt",
+        "giveaway claim now",
+        "airdrop claim",
+        "connect your wallet",
+        "verify your wallet",
+        "free nitro",
+        "claim your nitro",
+        "free robux",
+        "free vbucks"
+      ],
+      "category": "scam",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+        "llamaGuard": "S2",
+        "openai": "illicit"
+      },
+      "note": "Was spam.scam_crypto before packs."
+    },
+    {
+      "id": "scam.wallet_btc",
+      "kind": "regex",
+      "severity": "escalate",
+      "pattern": "\\bbc1[a-z0-9]{25,32}[a-z0-9]{0,27}\\b",
+      "category": "scam",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+        "llamaGuard": "S2",
+        "openai": "illicit"
+      },
+      "note": "Bech32 address, gated on the literal bc1. Legacy base58 is too close to ordinary long tokens once lowercased."
+    },
+    {
+      "id": "scam.wallet_eth",
+      "kind": "regex",
+      "severity": "escalate",
+      "gate": "digits",
+      "minDigits": 1,
+      "pattern": "\\b0x[0-9a-f]{20}[0-9a-f]{20}\\b",
+      "category": "scam",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+        "llamaGuard": "S2",
+        "openai": "illicit"
+      },
+      "note": "0x + 40 hex. No 3-char literal; every match has the 0 of 0x, so minDigits 1 is sound, and it only runs on surfaces of 42+ units."
+    },
+    {
+      "id": "scam.account_threat",
+      "kind": "phrase",
+      "severity": "escalate",
+      "score": 45,
+      "patterns": [
+        "verify your account",
+        "your account will be suspended",
+        "your account will be banned",
+        "your account has been flagged",
+        "i am twitch staff",
+        "i work for twitch",
+        "i am youtube staff",
+        "i am discord staff"
+      ],
+      "category": "scam",
+      "labels": {
+        "dsa": "STATEMENT_CATEGORY_SCAMS_AND_FRAUD",
+        "llamaGuard": "S2",
+        "openai": "illicit"
+      },
+      "note": "Fake-staff phishing in messages. Display-name impersonation is PolicyEngine.checkName."
+    }
+  ]
+}
