@@ -5,10 +5,15 @@
  * duplicate timestamps, repeats, raids, mixed scripts, cache hits and misses. Any semantic drift
  * in behaviour state, the automata or the regex engine changes the digest.
  *
- * History: first pinned on an earlier build. Re-pinned after an upstream change (the Unicode
- * work: new normalizer folds such as small capitals change surfaces, hence verdicts). The new
- * values were computed on the upstream build itself, WITHOUT any perf change (git archive + this
- * test), and the performance work reproduces them bit for bit.
+ * The expected digests depend on the rule set and the Unicode tables, so they are keyed by the
+ * engine fingerprint of `new Cast({ rules: defaultRules })`. Every entry was computed on code
+ * WITHOUT the performance changes, and the code with them
+ * reproduces it bit for bit:
+ *  - an upstream change (Unicode folds such as small capitals change surfaces, hence verdicts).
+ *    Reproduced after combining both changes.
+ *  - the new default rule packs. Reproduced by a trial combination with the performance work.
+ * (First pinned on an earlier build, before both; those values no longer apply.)
+ * A rule-set change needs a new entry, computed the same way: on the code before the change, without perf code.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -17,6 +22,19 @@ import { generateCorpus } from "../tools/corpus.js";
 import { Rng } from "../tools/rng.js";
 
 const seen: Record<string, number> = {};
+
+const EXPECTED: Record<string, [string, string, string]> = {
+  // an upstream change
+  "cast-0.1.0/unicode-16.0-55dac82d/b03cd0fee5cef8f1": ["300000:ea2f991c:b56ab67d", "200000:99142847:68c1a9dc", "100000:59f949ba:19a63167"],
+  // new default rule packs
+  "cast-0.1.0/unicode-16.0-55dac82d/b720bc8ece5776f3": ["300000:abb6b4fb:a5f7f544", "200000:fb19717c:b7c44739", "100000:b99e8895:efccc26"],
+};
+const fp = new Cast({ rules: defaultRules }).fingerprint;
+function expected(i: number): string {
+  const e = EXPECTED[fp];
+  assert.ok(e, `no pinned digests for rule-set fingerprint ${fp}: compute them, diff every changed result against the previous code (see the header) and add an entry`);
+  return e[i];
+}
 
 function digest(cast: Cast, msgs: Iterable<ChatMessage>): string {
   let a = 0x811c9dc5, b = 0;
@@ -66,16 +84,14 @@ function* hostile(seed: number, count: number): Generator<ChatMessage> {
   }
 }
 
-// Digests re-pinned for the policy rule packs: the same three values come from the rule-pack build
-// without the performance work, so the optimizations change no verdict under the new default rules.
 test("equivalence: behaviour + content on a hostile stream (small caps force eviction)", () => {
   const cast = new Cast({ rules: defaultRules, maxTrackedKeys: 500, cacheSize: 256 });
-  assert.equal(digest(cast, hostile(42, 300_000)), "300000:abb6b4fb:a5f7f544");
+  assert.equal(digest(cast, hostile(42, 300_000)), expected(0));
 });
 
 test("equivalence: default caps", () => {
   const cast = new Cast({ rules: defaultRules });
-  assert.equal(digest(cast, hostile(7, 200_000)), "200000:fb19717c:b7c44739");
+  assert.equal(digest(cast, hostile(7, 200_000)), expected(1));
 });
 
 test("equivalence: regex rules (always / auto / warm gates) on the hostile stream", () => {
@@ -86,7 +102,7 @@ test("equivalence: regex rules (always / auto / warm gates) on the hostile strea
     { id: "re.warm", kind: "regex", severity: "log", score: 5, pattern: "\\d{3}$|^\\w+\\s\\w+", gate: "warm" },
   ];
   const cast = new Cast({ rules, cacheSize: 0 });
-  assert.equal(digest(cast, hostile(3, 100_000)), "100000:b99e8895:efccc26");
+  assert.equal(digest(cast, hostile(3, 100_000)), expected(2));
 });
 
 test("equivalence: the streams exercise every behaviour path", () => {
