@@ -63,7 +63,7 @@ test("5: allow-listed domains don't lift the behaviour-only block cap", () => {
 
 test("6: invisible and combining characters can't split a blocked host", () => {
   const c = new Cast({ rules: [{ id: "evil", kind: "domain", severity: "block", domains: ["evil.com"] }], rate: false, repeat: false });
-  for (const t of ["ev​il.com", "e­vil.com", "evíl.com", "evil⁠.com", "evil。com"]) assert.equal(c.check({ text: `see ${t}` }).verdict, "block", JSON.stringify(t));
+  for (const t of ["ev\u200bil.com", "e\u00advil.com", "evi\u0301l.com", "evil\u2060.com", "evil。com"]) assert.equal(c.check({ text: `see ${t}` }).verdict, "block", JSON.stringify(t));
 });
 
 test("7: huge user / channel ids are bounded in size", () => {

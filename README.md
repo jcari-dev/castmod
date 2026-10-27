@@ -196,7 +196,7 @@ node dist/tools/replay.js chat.jsonl --diff new-rules.json
 
 **Caveat:** the synthetic corpus targets the same placeholder terms the rules use. It proves the mechanics work and catches regressions, but it is not a real-world accuracy figure. The honest parts are the trap and hard categories:
 - **Contextual mentions** like "never send btc to strangers" get flagged.
-- **Some evasions are still missed:** terms buried mid-word, reversed text and phonetic spelling. Those need fuzzy matching, which the docs deliberately put later.
+- **Some evasions are still missed by default:** terms buried mid-word and reversed text (phrase rules can opt in with `embedded` / `reversed`, which escalate), and phonetic spelling, which needs fuzzy matching that the docs deliberately put later. Every known trick and what cast does about it: [docs/EVASION.md](docs/EVASION.md).
 
 Replay real logs to get real numbers.
 

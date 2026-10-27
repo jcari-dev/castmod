@@ -10,14 +10,34 @@
  */
 
 // Visually confusable non-Latin letters folded to ASCII (Cyrillic / Greek lookalikes) plus a few
-// Latin letters NFKD does not decompose. Hand-curated.
+// Latin letters NFKD does not decompose. Hand-curated and deliberately small (docs/EVASION.md):
+// a lookalike earns a fold only if it is a common disguise for Latin text; everything else is
+// left alone and noticed by shape (mixed script / styled), which escalates instead.
 export const CONFUSABLES: Record<string, string> = {
   а: "a", в: "b", е: "e", ё: "e", к: "k", м: "m", н: "h", о: "o", р: "p", с: "c", т: "t", у: "y", х: "x", і: "i", ј: "j", ѕ: "s", ԁ: "d", ԛ: "q", ԝ: "w",
   А: "a", В: "b", Е: "e", К: "k", М: "m", Н: "h", О: "o", Р: "p", С: "c", Т: "t", У: "y", Х: "x", І: "i", Ј: "j", Ѕ: "s",
   α: "a", β: "b", ε: "e", ι: "i", κ: "k", ν: "v", ο: "o", ρ: "p", τ: "t", υ: "u", χ: "x",
   Α: "a", Β: "b", Ε: "e", Ζ: "z", Η: "h", Ι: "i", Κ: "k", Μ: "m", Ν: "n", Ο: "o", Ρ: "p", Τ: "t", Υ: "y", Χ: "x",
   ı: "i", ł: "l", ø: "o", đ: "d", ß: "s", æ: "a", œ: "o",
+  ӏ: "l", һ: "h", ɑ: "a", ɡ: "g",
+  // "Small caps" text generators: Latin letters with no decomposition. Also STYLED (below).
+  ᴀ: "a", ʙ: "b", ᴄ: "c", ᴅ: "d", ᴇ: "e", ꜰ: "f", ɢ: "g", ʜ: "h", ɪ: "i", ᴊ: "j", ᴋ: "k", ʟ: "l", ᴍ: "m",
+  ɴ: "n", ᴏ: "o", ᴘ: "p", ʀ: "r", ꜱ: "s", ᴛ: "t", ᴜ: "u", ᴠ: "v", ᴡ: "w", ʏ: "y", ᴢ: "z",
 };
+
+/**
+ * Letters that are real Unicode letters but, in chat, almost only come out of "fancy text"
+ * generators: small caps, the turned letters of upside-down text (ɐ ǝ ɥ ɹ ʍ ...: reversed AND
+ * flipped, so folding cannot recover the word), and the Cherokee and Lisu letters that look like
+ * Latin capitals. They are not folded (except small caps, above): they count as STYLED, so three
+ * or more in a message escalate by shape. Fold for matching, shape for escalation.
+ */
+export const STYLED_LETTERS = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘʀꜱᴛᴜᴠᴡʏᴢ" + "ɐǝɟƃɥᴉʞɯɹʇʍʎ";
+const STYLED_SET = new Set([...STYLED_LETTERS].map((c) => c.codePointAt(0)!));
+/** Cherokee (U+13A0-13FF, AB70-ABBF) and Lisu (U+A4D0-A4FF): whole blocks of Latin-capital lookalikes. */
+function styledBlock(cp: number): boolean {
+  return (cp >= 0x13a0 && cp <= 0x13ff) || (cp >= 0xab70 && cp <= 0xabbf) || (cp >= 0xa4d0 && cp <= 0xa4ff);
+}
 
 /** Explicit overrides for symbols that spell letters but have no decomposition. */
 export function override(cp: number): number[] | null {
@@ -102,8 +122,10 @@ export function scriptClass(cp: number): number {
   // fold for matching, so 🇫🇷🇪🇪 still hits "free".
   if ((cp >= 0x1f1e6 && cp <= 0x1f1ff) || cp === 0x3002 || cp === 0xff61) return 0;
   if (override(cp)) return 1 | STYLED; // negative circled/squared letters
+  if (STYLED_SET.has(cp)) return 1 | STYLED;
   const ch = String.fromCodePoint(cp);
   if (!/[\p{L}\p{N}]/u.test(ch)) return 0;
+  if (styledBlock(cp)) return 14 | STYLED;
   // Compatibility-only mapping to ASCII letters/digits (NFKD changes it, NFD does not) = styled.
   const nfkd = ch.normalize("NFKD");
   const styled = cp >= 128 && nfkd !== ch.normalize("NFD") && /^[A-Za-z0-9]+$/.test(nfkd.replace(/[\p{Mn}\p{Me}]/gu, "")) ? STYLED : 0;

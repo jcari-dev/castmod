@@ -1,0 +1,14 @@
+node dist/tools/fuzz-long.js --n 100000000 --workers 8 --seed 1   (run 2026-10-26 on the build at the time + golden; 8 worker processes)
+{"seed":1004,"inputs":12500000,"failures":0,"first":[],"maxBatchMs":32.323,"units":455629764,"ms":162898}
+{"seed":1005,"inputs":12500000,"failures":0,"first":[],"maxBatchMs":37.926,"units":455735723,"ms":163847}
+{"seed":1000,"inputs":12500000,"failures":0,"first":[],"maxBatchMs":30.452,"units":455756433,"ms":170144}
+{"seed":1003,"inputs":12500000,"failures":0,"first":[],"maxBatchMs":42.064,"units":455707205,"ms":173122}
+{"seed":1002,"inputs":12500000,"failures":0,"first":[],"maxBatchMs":30.2,"units":455792755,"ms":173287}
+{"seed":1006,"inputs":12500000,"failures":0,"first":[],"maxBatchMs":33.189,"units":455655556,"ms":173582}
+{"seed":1001,"inputs":12500000,"failures":0,"first":[],"maxBatchMs":32.595,"units":455816258,"ms":173741}
+{"seed":1007,"inputs":12500000,"failures":0,"first":[],"maxBatchMs":37.085,"units":455705088,"ms":174158}
+{"total":true,"node":"22.14.0","inputs":100000000,"failures":0,"units":3645798782,"maxBatchMs":42.064,"wallMs":174321}
+
+real	2m54.425s
+user	0m0.015s
+sys	0m0.031s

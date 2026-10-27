@@ -1,0 +1,33 @@
+{
+ "data": "<data-dir>/sensai",
+ "sets": {
+  "normal (not moderated)": {
+   "n": 402578,
+   "allow": 402533,
+   "escalate": 45,
+   "block": 0,
+   "reasons": {
+    "shape.mixed_script": 30,
+    "shape.styled": 9,
+    "behavior.unusual_script": 4,
+    "shape.zalgo": 4,
+    "shape.ascii_art": 3
+   }
+  },
+  "moderated (hidden or deleted)": {
+   "n": 402578,
+   "allow": 401996,
+   "escalate": 582,
+   "block": 0,
+   "reasons": {
+    "shape.styled": 472,
+    "shape.caps": 40,
+    "shape.mixed_script": 105,
+    "behavior.unusual_script": 12,
+    "shape.ascii_art": 36,
+    "shape.zalgo": 4,
+    "shape.char_flood": 14
+   }
+  }
+ }
+}

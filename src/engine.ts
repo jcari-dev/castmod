@@ -1,21 +1,23 @@
 import { AhoCorasick } from "./aho.js";
 import { Behavior, ClockMap, SIG_RAID, SIG_RATE, SIG_REPEAT, SIG_UNUSUAL_SCRIPT } from "./behavior.js";
-import { scanDomains } from "./domains.js";
+import { scanDomains, VIA_EXACT, VIA_FOLDED } from "./domains.js";
 import { TABLES_SHA256, UNICODE_VERSION } from "./unicode-tables.js";
 import { CompiledRegex } from "./regex.js";
 import {
   describeFeatures, FEAT_CAPS, FEAT_NON_ASCII, FEAT_CHAR_RUN, FEAT_EMPTY, FEAT_LONG, FEAT_OBFUSCATED, FEAT_PHRASE_HIT,
   FEAT_MIXED_SCRIPT, FEAT_RAID, FEAT_RATE, FEAT_REGEX_RAN, FEAT_REPEAT, FEAT_STYLED, FEAT_TRUNCATED, FEAT_TRUSTED, FEAT_UNKNOWN_LINK, FEAT_ZALGO,
 } from "./features.js";
-import { A_MIXED_SCRIPT, A_STYLED, A_WIDE, A_ZALGO, C_END, C_START, F_LINK, Normalizer, SPACE } from "./normalize.js";
-import type { AnomalyAction, CastConfig, ChatMessage, RateConfig, RepeatConfig, CheckResult, ExplainMatch, ExplainResult, LadderStep, Rule, Severity, ShapeRule, Verdict } from "./types.js";
-import { asciiLower, validateConfig, validateRules } from "./validate.js";
+import { A_ART, A_MIXED_SCRIPT, A_STYLED, A_WIDE, A_ZALGO, C_END, C_START, F_LINK, Normalizer, SPACE } from "./normalize.js";
+import type { AnomalyAction, CastConfig, ChatMessage, Form, RateConfig, RepeatConfig, CheckResult, ExplainMatch, ExplainResult, LadderStep, Rule, Severity, ShapeRule, Verdict } from "./types.js";
+import { asciiLower, ConfigError, validateConfig, validateRules } from "./validate.js";
 
 // Allow rules suppress the rules they name instead of subtracting points (explicit overrides).
 const DEFAULT_SCORE: Record<Severity, number> = { log: 0, allow: 0, escalate: 40, block: 100 };
 const FLOOR_NONE = 0;
 const FLOOR_ESCALATE = 1;
 const FLOOR_BLOCK = 2;
+/** Shortest pattern (in surface units) an `embedded` option applies to: shorter terms hide inside ordinary words. */
+const EMBED_MIN = 6;
 /** Longer texts are almost never repeated verbatim; caching them would only cost memory. */
 const CACHE_MAX_KEY = 256;
 const DOOR_MASK = (1 << 16) - 1;
@@ -38,6 +40,8 @@ interface PatternMeta {
   wholeWord: boolean;
   /** Index into Compiled.regexes when this pattern is a regex trigger rather than a rule hit. */
   gate: number;
+  /** Shadow rule ("<id>@embedded") to fire when a whole-word check fails, i.e. the term sits inside a longer token. -1 = none. */
+  embed: number;
 }
 
 /** Content verdict for a text. Pure function of the text, so it is cacheable. */
@@ -94,23 +98,56 @@ class Compiled {
           const forms = r.forms ?? ["normalized"];
           // compactSeverity: compact-only hits go to a shadow rule "<id>@compact" with its own
           // severity; if the normalized form also matched, the real rule wins and the shadow yields.
+          const shadow = (suffix: string, severity: "escalate" | "block"): number => {
+            if (severity !== "escalate" && severity !== "block")
+              throw new ConfigError(`rule "${r.id}": ${suffix} must be "escalate" or "block" (got ${JSON.stringify(severity)}). Use "escalate" unless you have checked the false positives: see docs/EVASION.md`);
+            this.extra.push({ id: `${r.id}@${suffix}`, severity, score: r.score ?? DEFAULT_SCORE[severity], targets: [], shadowOf: idx });
+            return this.extra.length - 1 + rules.length;
+          };
           let compactRule = idx;
-          if (r.compactSeverity !== undefined && r.compactSeverity !== r.severity) {
-            compactRule = this.extra.length + rules.length;
-            this.extra.push({ id: `${r.id}@compact`, severity: r.compactSeverity, score: r.score ?? DEFAULT_SCORE[r.compactSeverity], targets: [], shadowOf: idx });
-          }
+          if (r.compactSeverity !== undefined && r.compactSeverity !== r.severity) compactRule = shadow("compact", r.compactSeverity);
+          // embedded / reversed (docs/EVASION.md): opt-in shadow rules, usually "escalate". Both ride
+          // the same automaton pass: embedded hits are the ones the whole-word check already
+          // rejects, reversed spellings are extra patterns.
+          const wholeWord = r.wholeWord ?? true;
+          if (r.embedded !== undefined && !wholeWord)
+            throw new ConfigError(`rule "${r.id}": embedded has no effect with wholeWord: false, because every match is already allowed inside longer words. Remove one of the two.`);
+          const embed = r.embedded !== undefined ? shadow("embedded", r.embedded) : -1;
+          let embedUsed = false;
+          const rev = r.reversed !== undefined ? shadow("reversed", r.reversed) : -1;
+          const forward = new Set<string>();
+          const reversed: [Uint16Array, Form][] = [];
           for (const p of r.patterns) {
+            // A bidi or deletion control in a pattern would compile both display orders into it.
+            if (/[\u0008\u007f\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/.test(p))
+              throw new ConfigError(`rule "${r.id}": pattern ${JSON.stringify(p)} contains a bidi or deletion control character. Write the term as it should read; cast already matches the displayed order of messages.`);
             normalizer.run(p);
             if (forms.includes("normalized")) {
               if (normalizer.normLen === 0) throw new Error(`cast: rule "${r.id}" pattern "${p}" is empty after normalization`);
-              normPats.push(normalizer.norm.slice(0, normalizer.normLen));
-              this.normMeta.push({ rule: idx, wholeWord: r.wholeWord ?? true, gate: -1 });
+              const pat = normalizer.norm.slice(0, normalizer.normLen);
+              normPats.push(pat);
+              this.normMeta.push({ rule: idx, wholeWord, gate: -1, embed: pat.length >= EMBED_MIN ? embed : -1 });
+              if (pat.length >= EMBED_MIN) embedUsed = true;
+              forward.add(`n${pat.join()}`);
+              if (rev !== -1) reversed.push([pat.slice().reverse(), "normalized"]);
             }
             if (forms.includes("compact")) {
               if (normalizer.compactLen < 3) throw new Error(`cast: rule "${r.id}" pattern "${p}" is too short for the compact form`);
-              compactPats.push(normalizer.compact.slice(0, normalizer.compactLen));
-              this.compactMeta.push({ rule: compactRule, wholeWord: r.wholeWord ?? true, gate: -1 });
+              const pat = normalizer.compact.slice(0, normalizer.compactLen);
+              compactPats.push(pat);
+              this.compactMeta.push({ rule: compactRule, wholeWord, gate: -1, embed: pat.length >= EMBED_MIN ? embed : -1 });
+              if (pat.length >= EMBED_MIN) embedUsed = true;
+              forward.add(`c${pat.join()}`);
+              if (rev !== -1) reversed.push([pat.slice().reverse(), "compact"]);
             }
+          }
+          if (embed !== -1 && !embedUsed)
+            throw new ConfigError(`rule "${r.id}": embedded only applies to patterns of ${EMBED_MIN}+ characters (after normalization), and none of this rule's patterns is that long. Short terms hide inside ordinary words (the "Scunthorpe" problem), so cast won't look for them there. Remove embedded from this rule.`);
+          // A reversed spelling that is itself one of the rule's patterns (a palindrome) adds nothing.
+          for (const [pat, form] of reversed) {
+            if (forward.has(`${form === "normalized" ? "n" : "c"}${pat.join()}`)) continue;
+            (form === "normalized" ? normPats : compactPats).push(pat);
+            (form === "normalized" ? this.normMeta : this.compactMeta).push({ rule: rev, wholeWord, gate: -1, embed: -1 });
           }
           break;
         }
@@ -129,7 +166,7 @@ class Compiled {
               if (normalizer.normString() !== `x${lit}x`) continue;
               literals.push(lit);
               normPats.push(Uint16Array.from(lit, (ch) => ch.charCodeAt(0)));
-              this.normMeta.push({ rule: idx, wholeWord: false, gate: g });
+              this.normMeta.push({ rule: idx, wholeWord: false, gate: g, embed: -1 });
             }
             if (literals.length === 0) throw new Error(`cast config: rule "${r.id}": /${r.pattern}/ can never match the normalized surface (lowercase words separated by single spaces)`);
           }
@@ -225,7 +262,10 @@ export class Cast {
       ok = (start === 0 || buf[start - 1] === SPACE) && (end === this.normalizer.normLen || buf[end] === SPACE);
     }
     if (this.trace !== null) this.traceHit("normalized", m, start, end, ok);
-    if (!ok) return;
+    if (!ok) {
+      if (m.embed !== -1) this.fire(m.embed);
+      return;
+    }
     if (m.gate !== -1) {
       this.gateStamp[m.gate] = this.epoch;
       return;
@@ -240,7 +280,10 @@ export class Cast {
     const cf = this.normalizer.compactFlags;
     const ok = !m.wholeWord || ((cf[start] & C_START) !== 0 && (cf[end - 1] & C_END) !== 0);
     if (this.trace !== null) this.traceHit("compact", m, start, end, ok);
-    if (!ok) return;
+    if (!ok) {
+      if (m.embed !== -1) this.fire(m.embed);
+      return;
+    }
     this.compactStamp[m.rule] = this.epoch;
     this.fire(m.rule);
   };
@@ -486,9 +529,11 @@ export class Cast {
           : m.wholeWord
             ? `whole-word match on the ${stage} surface`
             : `substring match on the ${stage} surface (rule has wholeWord: false)`
-        : stage === "normalized"
-          ? "rejected: match is inside a longer word (no space boundary on both sides)"
-          : "rejected: compact match does not start and end on original token boundaries",
+        : m.embed !== -1
+          ? `inside a longer token on the ${stage} surface: fires ${this.c.rules[m.embed].id}`
+          : stage === "normalized"
+            ? "rejected: match is inside a longer word (no space boundary on both sides)"
+            : "rejected: compact match does not start and end on original token boundaries",
     });
   }
 
@@ -539,17 +584,22 @@ export class Cast {
 
     // Links: only when the normalizer saw something link-shaped (no '.'+word or "://" -> skip).
     let unknownLink = false;
+    let homograph = false;
     if (nz.flags & F_LINK) {
-      scanDomains(text.length > this.maxInput ? text.slice(0, this.maxInput) : text, c.domains, (rule, host) => {
-        if (rule === -1) unknownLink = true;
-        else this.fire(rule);
+      scanDomains(text.length > this.maxInput ? text.slice(0, this.maxInput) : text, c.domains, (rule, host, via) => {
+        // A lookalike of a listed domain is a different domain: it may be blocked (fail toward
+        // block), never trusted, and an ASCII lookalike is escalated rather than blocked.
+        const spoof = rule !== -1 && via !== VIA_EXACT && (via !== VIA_FOLDED || c.rules[rule].severity === "allow");
+        if (rule === -1 || spoof) unknownLink = true;
+        if (spoof) homograph = true;
+        else if (rule !== -1) this.fire(rule);
         if (this.trace !== null)
           this.trace.matches.push({
-            rule: rule === -1 ? "link.unknown" : c.rules[rule].id,
+            rule: rule === -1 ? "link.unknown" : spoof ? "link.homograph" : c.rules[rule].id,
             stage: "domain",
             text: host,
             accepted: true,
-            why: rule === -1 ? "link to a domain no rule covers (adds unknownLinkScore for untrusted senders)" : "host matches a domain rule (suffix match)",
+            why: rule === -1 ? "link to a domain no rule covers (adds unknownLinkScore for untrusted senders)" : spoof ? `looks like the domain of ${c.rules[rule].id} but is a different one (escalates)` : via === VIA_FOLDED ? "host matches a domain rule after folding lookalike characters" : "host matches a domain rule (suffix match)",
           });
       });
     }
@@ -619,6 +669,12 @@ export class Cast {
       reasons.push("input.truncated");
       if (floor === FLOOR_NONE) floor = FLOOR_ESCALATE;
     }
+    // A link dressed up as a listed domain: escalate-only, not suppressible by allow rules.
+    if (homograph) {
+      if (reasons === EMPTY) reasons = [];
+      reasons.push("link.homograph");
+      if (floor === FLOOR_NONE) floor = FLOOR_ESCALATE;
+    }
     // Weird-shape signals: escalate-only (never block), not suppressible by allow rules.
     const an = nz.anomaly;
     let wideStyled = false;
@@ -633,6 +689,7 @@ export class Cast {
       sig(A_MIXED_SCRIPT, FEAT_MIXED_SCRIPT, this.anomaly.mixedScript, "shape.mixed_script");
       sig(A_STYLED, FEAT_STYLED, this.anomaly.styled, "shape.styled");
       sig(A_ZALGO, FEAT_ZALGO, this.anomaly.zalgo, "shape.zalgo");
+      sig(A_ART, FEAT_STYLED, this.anomaly.styled, "shape.ascii_art"); // drawn letters: the styled setting governs it
       if (an & A_WIDE && this.anomaly.styled !== "off") {
         features |= FEAT_STYLED;
         if (this.anomaly.styled === "escalate") wideStyled = true;

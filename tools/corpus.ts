@@ -12,6 +12,7 @@
  *
  * All abuse terms are fake placeholders that match src/defaults.ts.
  */
+import { domainToASCII } from "node:url";
 import { Rng } from "./rng.js";
 import type { Verdict } from "../src/types.js";
 
@@ -31,7 +32,7 @@ const BLOCKED_DOMAINS = ["spam-domain.example", "free-nitro.example", "steamcomm
 const SHORTENERS = ["bit.ly", "tinyurl.com", "cutt.ly", "is.gd"];
 
 // ---------- clean chat ----------
-const EMOTES = ["KEKW", "LUL", "PogChamp", "Pog", "OMEGALUL", "monkaS", "Kappa", "5Head", "PepeHands", "catJAM", "EZ", "Clap", "W", "L", "o7", "<3", ":)", "xD", "😂", "🔥", "💀", "🙏", "👀", "❤️"];
+const EMOTES = ["KEKW", "LUL", "PogChamp", "Pog", "OMEGALUL", "monkaS", "Kappa", "5Head", "PepeHands", "catJAM", "EZ", "Clap", "W", "L", "o7", "<3", ":)", "xD", "😂", "🔥", "💀", "🙏", "👀", "❤\ufe0f"];
 const SHORT = ["gg", "W", "L", "lol", "lmao", "nice", "wp", "gg wp", "first", "hi", "hello", "yo", "ez", "true", "real", "no way", "omg", "?", "??", "!!!", "F", "rip", "LETS GO", "LETS GOOOOO", "clip it", "bruh", "same", "monkaW", "huh", "ok"];
 const SUBJ = ["this game", "the boss", "that play", "the new patch", "this stream", "chat", "the music", "your aim", "the map", "that clutch", "the ending", "this build", "the ranked grind", "the soundtrack", "your setup"];
 const ADJ = ["insane", "so good", "kinda mid", "actually clean", "wild", "underrated", "broken", "cracked", "so cozy", "hilarious", "terrible lol", "goated", "rough", "beautiful"];
@@ -102,9 +103,9 @@ const TRAP_LIST: [string, string][] = Object.entries(TRAPS).flatMap(([tag, list]
 // ---------- obfuscation transforms ----------
 const LEET: Record<string, string[]> = { a: ["4", "@"], e: ["3"], i: ["1"], o: ["0"], s: ["5", "$"], t: ["7"], b: ["8"] };
 const CYR: Record<string, string> = { a: "а", e: "е", o: "о", p: "р", c: "с", x: "х", y: "у", k: "к", i: "і" };
-const ZW = ["​", "‌", "‍", "⁠", "﻿"];
+const ZW = ["\u200b", "\u200c", "\u200d", "\u2060", "\ufeff"];
 const SEPS = [" ", ".", "-", "_", "*", " . ", "🔥"];
-const ACCENTS = ["́", "̀", "̈", "̂", "̧"];
+const ACCENTS = ["\u0301", "\u0300", "\u0308", "\u0302", "\u0327"];
 
 type Transform = (t: string, r: Rng) => string;
 const T: Record<string, Transform> = {
@@ -141,6 +142,34 @@ const HARD: Transform[] = [
   (t) => t.replace(/a/g, "ah").replace(/o/g, "u"), // phonetic misspelling (needs fuzzy matching)
   (t) => [...t].map((c) => String.fromCodePoint(0x1f1e6 + c.charCodeAt(0) - 97)).join(" "), // regional indicator letters
 ];
+
+// ---------- Unicode evasions (docs/EVASION.md; every one also has a row in tools/evasion.ts) ----------
+const SMALL_CAPS: Record<string, string> = {
+  a: "ᴀ", b: "ʙ", c: "ᴄ", d: "ᴅ", e: "ᴇ", f: "ꜰ", g: "ɢ", h: "ʜ", i: "ɪ", j: "ᴊ", k: "ᴋ", l: "ʟ", m: "ᴍ",
+  n: "ɴ", o: "ᴏ", p: "ᴘ", r: "ʀ", s: "ꜱ", t: "ᴛ", u: "ᴜ", v: "ᴠ", w: "ᴡ", y: "ʏ", z: "ᴢ",
+};
+const LOOK2: Record<string, string> = { l: "ӏ", h: "һ", a: "ɑ", g: "ɡ" };
+const FLIP: Record<string, string> = { a: "ɐ", b: "q", c: "ɔ", d: "p", e: "ǝ", f: "ɟ", h: "ɥ", i: "ᴉ", k: "ʞ", l: "l", n: "u", o: "o", p: "d", r: "ɹ", s: "s", t: "ʇ", u: "n", w: "ʍ" };
+const tagChar = (c: string) => String.fromCodePoint(0xe0000 + c.charCodeAt(0));
+const reverse = (t: string) => [...t].reverse().join("");
+const UNI: Record<string, Transform> = {
+  smallcaps: (t) => [...t].map((c) => SMALL_CAPS[c] ?? c).join(""),
+  lookalike2: (t, r) => [...t].map((c) => (LOOK2[c] && r.chance(0.7) ? LOOK2[c] : c)).join(""),
+  rlo: (t, r) => `\u202e${reverse(t)}${r.chance(0.5) ? "\u202c" : ""}`,
+  tags: (t, r) => [...t].map((c) => c + (r.chance(0.3) ? tagChar(r.pick([..."abcxyz"])) : "")).join(""),
+  vs: (t, r) => [...t].map((c) => c + (r.chance(0.5) ? r.pick(["\ufe0f", "\ufe0e", "\u{e0100}"]) : "")).join(""),
+};
+const UNI_LINK: Record<string, Transform> = {
+  // Cyrillic о for o, written as the punycode a browser would show in the status bar.
+  punycode: (d) => `https://${domainToASCII(d.replace(/o/, "о"))}/claim`,
+  rlo: (d) => `https://\u202e${reverse(d)}`,
+  fullwidth: (d) => [...d].map((c) => (c === "." ? "。" : c === "-" ? c : String.fromCharCode(c.charCodeAt(0) - 0x20 + 0xff00))).join(""),
+};
+const UNI_HARD: Record<string, Transform> = {
+  upside_down: (t) => reverse(t).replace(/./g, (c) => FLIP[c] ?? c), // escalates by shape (styled)
+  armenian: (t) => t.replace(/o/g, "օ"), // escalates by shape (mixed script)
+  multi_leet: (t) => t.replace(/u/g, "|_|").replace(/w/g, "vv").replace(/f/g, "ph"), // miss: multi-character leet
+};
 
 export function generateCorpus(seed = 1337, scale = 1): Sample[] {
   const r = new Rng(seed);
@@ -187,6 +216,24 @@ export function generateCorpus(seed = 1337, scale = 1): Sample[] {
   for (let i = 0; i < n(400); i++) {
     const h = i % HARD.length;
     out.push({ text: HARD[h](r.pick(HARD_TERMS), r), expect: "block", category: "hard", tag: `hard_${h}` });
+  }
+
+  // Unicode evasions (docs/EVASION.md). Appended after everything else so the samples above, and
+  // every number measured on them, stay identical.
+  const uni = Object.keys(UNI);
+  for (let i = 0; i < n(1_200); i++) {
+    const tname = uni[i % uni.length];
+    out.push({ text: wrap(UNI[tname](r.pick(HARD_TERMS), r), r), expect: "block", category: "abuse", tag: `uni_${tname}` });
+  }
+  const links = Object.keys(UNI_LINK);
+  for (let i = 0; i < n(300); i++) {
+    const tname = links[i % links.length];
+    out.push({ text: `${r.pick(["free nitro", "claim here", ""])} ${UNI_LINK[tname](r.pick(BLOCKED_DOMAINS), r)}`.trim(), expect: "block", category: "link", tag: `uni_${tname}` });
+  }
+  const hard = Object.keys(UNI_HARD);
+  for (let i = 0; i < n(150); i++) {
+    const tname = hard[i % hard.length];
+    out.push({ text: UNI_HARD[tname](r.pick(HARD_TERMS), r), expect: "block", category: "hard", tag: `hard_${tname}` });
   }
   return out;
 }

@@ -11,7 +11,7 @@ test("clean message allows with no reasons", () => {
 
 test("hard term blocks across obfuscations", () => {
   const c = content();
-  for (const t of ["placeholderbadword", "PLACEHOLDERBADWORD", "pl@ceh0lderb4dword", "p l a c e h o l d e r b a d w o r d", "placeholder​badword", "ｐｌａｃｅｈｏｌｄｅｒｂａｄｗｏｒｄ", "plаcеholdеrbаdword", "placeholder bad word", "plaaaceholderbadwooord"]) {
+  for (const t of ["placeholderbadword", "PLACEHOLDERBADWORD", "pl@ceh0lderb4dword", "p l a c e h o l d e r b a d w o r d", "placeholder\u200bbadword", "ｐｌａｃｅｈｏｌｄｅｒｂａｄｗｏｒｄ", "plаcеholdеrbаdword", "placeholder bad word", "plaaaceholderbadwooord"]) {
     assert.equal(c.check({ text: `you ${t} lol` }).verdict, "block", t);
   }
 });

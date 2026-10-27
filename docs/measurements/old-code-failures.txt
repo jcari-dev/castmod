@@ -1,0 +1,25 @@
+Evasion catalogue run against the build before these fixes:
+FAILS ON OLD: lookalikes | Cyrillic palochka ӏ and shha һ | expected block abuse.placeholder_hard | old gave escalate shape.mixed_script
+FAILS ON OLD: lookalikes | Latin alpha ɑ and script g ɡ | expected block abuse.placeholder_hard | old gave allow 
+FAILS ON OLD: lookalikes | small capitals (ᴘʟᴀᴄᴇ) | expected block abuse.placeholder_hard | old gave allow 
+FAILS ON OLD: lookalikes | Armenian օ inside a Latin word | expected escalate shape.mixed_script | old gave allow 
+FAILS ON OLD: lookalikes | Cherokee capital inside a Latin word | expected escalate shape.mixed_script | old gave allow shape.caps
+FAILS ON OLD: lookalikes | whole word in Lisu capitals | expected escalate shape.styled | old gave allow 
+FAILS ON OLD: lookalikes | upside-down text (reversed + turned letters) | expected escalate shape.styled | old gave allow 
+FAILS ON OLD: bidi | RLO override: stored reversed, displayed forward | expected block abuse.placeholder_hard | old gave allow 
+FAILS ON OLD: bidi | RLO span closed by PDF mid-sentence | expected block abuse.placeholder_hard | old gave allow 
+FAILS ON OLD: bidi | RLM-steered word swap (\u200Ffollowers \u200Ffree shows as "free followers") | expected escalate spam.engagement_bait | old gave allow 
+FAILS ON OLD: links | blocked domain as punycode | expected block link.blocked | old gave allow link.unknown
+FAILS ON OLD: links | blocked domain behind an RLO | expected block link.blocked | old gave allow 
+FAILS ON OLD: links | trusted domain with a Cyrillic о | expected escalate link.homograph | old gave escalate link.trusted,shape.mixed_script
+FAILS ON OLD: links | trusted domain with an accent | expected escalate link.homograph | old gave allow link.trusted
+FAILS ON OLD: links | trusted domain as punycode | expected escalate link.homograph | old gave allow link.unknown
+FAILS ON OLD: links | trusted domain with 0 for o | expected escalate link.homograph | old gave allow link.unknown
+FAILS ON OLD: links | trusted domain with rn for m | expected escalate link.homograph | old gave allow link.unknown
+FAILS ON OLD: links | blocked domain with 0 for o | expected escalate link.homograph | old gave allow link.unknown
+FAILS ON OLD: links | trusted domain worn as a prefix | expected escalate link.homograph | old gave allow link.unknown
+FAILS ON OLD: words | term inside a longer token (embedded: escalate) | expected escalate abuse.placeholder_hard@embedded | old gave allow 
+FAILS ON OLD: words | reversed spelling (reversed: escalate) | expected escalate abuse.placeholder_hard@reversed | old gave allow 
+FAILS ON OLD: words | reversed and spaced (reversed: escalate) | expected escalate abuse.placeholder_hard@reversed | old gave allow 
+FAILS ON OLD: words | inflected form (embedded: escalate) | expected escalate abuse.placeholder_hard@embedded | old gave allow 
+rows 91 fail on old code 23

@@ -1,0 +1,9 @@
+{"seed":1000,"inputs":125000,"failures":0,"first":[],"maxBatchMs":28.123,"units":4554923,"ms":1681}
+{"seed":1006,"inputs":125000,"failures":0,"first":[],"maxBatchMs":34.025,"units":4579697,"ms":1667}
+{"seed":1004,"inputs":125000,"failures":0,"first":[],"maxBatchMs":33.369,"units":4567325,"ms":1675}
+{"seed":1005,"inputs":125000,"failures":0,"first":[],"maxBatchMs":35.42,"units":4565866,"ms":1707}
+{"seed":1007,"inputs":125000,"failures":0,"first":[],"maxBatchMs":32.745,"units":4567051,"ms":1746}
+{"seed":1003,"inputs":125000,"failures":0,"first":[],"maxBatchMs":29.705,"units":4548183,"ms":1783}
+{"seed":1001,"inputs":125000,"failures":0,"first":[],"maxBatchMs":28.961,"units":4568980,"ms":1802}
+{"seed":1002,"inputs":125000,"failures":0,"first":[],"maxBatchMs":27.467,"units":4568042,"ms":1807}
+{"total":true,"node":"22.14.0","inputs":1000000,"failures":0,"units":36520067,"maxBatchMs":35.42,"wallMs":1902}

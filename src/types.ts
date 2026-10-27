@@ -100,6 +100,18 @@ export interface PhraseRule extends RuleBase {
    * Compact text is powerful but risky, so it is used mostly for review scoring.
    */
   compactSeverity?: "escalate" | "block";
+  /**
+   * Severity when a pattern of 6+ units occurs INSIDE a longer token ("xxtermxx"), which the
+   * whole-word check otherwise rejects. Fires "<id>@embedded". Usually "escalate": long terms
+   * rarely hide inside innocent words, but the AI should judge. Costs no extra scan.
+   */
+  embedded?: "escalate" | "block";
+  /**
+   * Severity when the phrase is spelled backwards ("mret" for "term"), on the same forms. Fires
+   * "<id>@reversed". Usually "escalate": some reversed words are real words. Adds one automaton
+   * pattern per pattern, no extra pass.
+   */
+  reversed?: "escalate" | "block";
 }
 
 /**

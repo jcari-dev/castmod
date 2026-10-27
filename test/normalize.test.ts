@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { C_END, C_START, F_INVISIBLE, F_LINK, F_NON_ASCII, F_SYMBOL, Normalizer } from "../src/normalize.js";
+import { C_END, C_START, displayOrder, F_INVISIBLE, F_LINK, F_NON_ASCII, F_SYMBOL, Normalizer } from "../src/normalize.js";
 import { CONFUSABLES } from "../tools/unicode-def.js";
 
 const nz = new Normalizer(2000);
@@ -19,7 +19,7 @@ test("unicode folding: accents, fullwidth, confusables, invisibles", () => {
   assert.equal(norm("naïve café"), "naive cafe");
   assert.equal(norm("ＦＲＥＥ"), "free");
   assert.equal(norm("frее"), "free"); // Cyrillic е
-  assert.equal(norm("fr​ee"), "free");
+  assert.equal(norm("fr\u200bee"), "free");
   assert.equal(norm("ﬁne"), "fine"); // ligature
   assert.equal(norm("привет"), "пpиbet".replace("п", "п")); // non-confusable letters are kept, lowercased
 });
@@ -54,7 +54,7 @@ test("flags", () => {
   assert.ok(nz.flags & F_SYMBOL);
   nz.run("café");
   assert.ok(nz.flags & F_NON_ASCII);
-  nz.run("a​b");
+  nz.run("a\u200bb");
   assert.ok(nz.flags & F_INVISIBLE);
 });
 
@@ -141,7 +141,17 @@ test("fold table agrees with the whole-string NFKD oracle (random BMP text)", as
       s += String.fromCharCode(lo + r.int(hi - lo + 1));
     }
     nz.run(s);
-    assert.deepEqual([nz.normString(), nz.compactString()], oracle(s), JSON.stringify(s));
+    // Bidi controls append the display order behind a barrier (tested in evasion.test.ts).
+    const shown = /[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/.test(s) ? displayOrder(s) : null;
+    const want = oracle(s);
+    if (shown !== null) {
+      const d = oracle(shown);
+      if (want[0] && d[0]) want[0] += ` \n ${d[0]}`;
+      else want[0] += d[0];
+      if (want[1] && d[1]) want[1] += `\n${d[1]}`;
+      else want[1] += d[1];
+    }
+    assert.deepEqual([nz.normString(), nz.compactString()], want, JSON.stringify(s));
   }
 });
 

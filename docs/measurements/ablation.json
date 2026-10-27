@@ -1,0 +1,273 @@
+{
+ "node": "22.14.0",
+ "date": "2026-10-26",
+ "variants": {
+  "full": {
+   "catalogueFailures": [],
+   "seamProbe": "allow",
+   "realChat": {
+    "normal": {
+     "escalate": 45,
+     "block": 0
+    },
+    "moderated": {
+     "escalate": 582,
+     "block": 0
+    }
+   },
+   "nsPerMessage": {
+    "real chat, normal (402,578)": 432,
+    "unknown links (20k)": 2280,
+    "RLO messages (20k)": 3637
+   }
+  },
+  "no display surface (bidi + deletion)": {
+   "catalogueFailures": [
+    "bidi | RLO override: stored reversed, displayed forward",
+    "bidi | RLO span closed by PDF mid-sentence",
+    "bidi | RLM-steered word swap (\\u200Ffollowers \\u200Ffree shows as \"free followers\")",
+    "deletions | backspace erases an inserted letter",
+    "deletions | DEL erases an inserted letter",
+    "deletions | a backspace pair after every letter",
+    "links | blocked domain behind an RLO"
+   ],
+   "seamProbe": "allow",
+   "realChat": {
+    "normal": {
+     "escalate": 45,
+     "block": 0
+    },
+    "moderated": {
+     "escalate": 582,
+     "block": 0
+    }
+   },
+   "nsPerMessage": {
+    "real chat, normal (402,578)": 427,
+    "unknown links (20k)": 2207,
+    "RLO messages (20k)": 974
+   }
+  },
+  "no deletion handling": {
+   "catalogueFailures": [
+    "deletions | backspace erases an inserted letter",
+    "deletions | DEL erases an inserted letter",
+    "deletions | a backspace pair after every letter"
+   ],
+   "seamProbe": "allow",
+   "realChat": {
+    "normal": {
+     "escalate": 45,
+     "block": 0
+    },
+    "moderated": {
+     "escalate": 582,
+     "block": 0
+    }
+   },
+   "nsPerMessage": {
+    "real chat, normal (402,578)": 410,
+    "unknown links (20k)": 2427,
+    "RLO messages (20k)": 3528
+   }
+  },
+  "no seam barrier": {
+   "catalogueFailures": [],
+   "seamProbe": "block",
+   "realChat": {
+    "normal": {
+     "escalate": 45,
+     "block": 0
+    },
+    "moderated": {
+     "escalate": 582,
+     "block": 0
+    }
+   },
+   "nsPerMessage": {
+    "real chat, normal (402,578)": 415,
+    "unknown links (20k)": 2164,
+    "RLO messages (20k)": 3380
+   }
+  },
+  "mixed script: Latin/Cyrillic/Greek only (previous)": {
+   "catalogueFailures": [
+    "lookalikes | Armenian օ inside a Latin word",
+    "lookalikes | Cherokee capital inside a Latin word"
+   ],
+   "seamProbe": "allow",
+   "realChat": {
+    "normal": {
+     "escalate": 45,
+     "block": 0
+    },
+    "moderated": {
+     "escalate": 581,
+     "block": 0
+    }
+   },
+   "nsPerMessage": {
+    "real chat, normal (402,578)": 399,
+    "unknown links (20k)": 2461,
+    "RLO messages (20k)": 3427
+   }
+  },
+  "mixed script: every alphabet, abjad, abugida": {
+   "catalogueFailures": [
+    "lookalikes | Thai with an embedded English word",
+    "lookalikes | kaomoji glued to a word"
+   ],
+   "seamProbe": "allow",
+   "realChat": {
+    "normal": {
+     "escalate": 53,
+     "block": 0
+    },
+    "moderated": {
+     "escalate": 606,
+     "block": 0
+    }
+   },
+   "nsPerMessage": {
+    "real chat, normal (402,578)": 398,
+    "unknown links (20k)": 2285,
+    "RLO messages (20k)": 3750
+   }
+  },
+  "no ASCII-art shape": {
+   "catalogueFailures": [
+    "art | FIGlet banner over several lines",
+    "art | one-line braille art"
+   ],
+   "seamProbe": "allow",
+   "realChat": {
+    "normal": {
+     "escalate": 42,
+     "block": 0
+    },
+    "moderated": {
+     "escalate": 546,
+     "block": 0
+    }
+   },
+   "nsPerMessage": {
+    "real chat, normal (402,578)": 403,
+    "unknown links (20k)": 2595,
+    "RLO messages (20k)": 3625
+   }
+  },
+  "no IDNA-aware folding (every fold counts as exact)": {
+   "catalogueFailures": [
+    "links | trusted domain with a Cyrillic о",
+    "links | trusted domain with an accent",
+    "links | trusted domain as punycode"
+   ],
+   "seamProbe": "allow",
+   "realChat": {
+    "normal": {
+     "escalate": 45,
+     "block": 0
+    },
+    "moderated": {
+     "escalate": 582,
+     "block": 0
+    }
+   },
+   "nsPerMessage": {
+    "real chat, normal (402,578)": 421,
+    "unknown links (20k)": 2328,
+    "RLO messages (20k)": 3621
+   }
+  },
+  "no punycode decoding": {
+   "catalogueFailures": [
+    "links | blocked domain as punycode",
+    "links | trusted domain as punycode"
+   ],
+   "seamProbe": "allow",
+   "realChat": {
+    "normal": {
+     "escalate": 45,
+     "block": 0
+    },
+    "moderated": {
+     "escalate": 582,
+     "block": 0
+    }
+   },
+   "nsPerMessage": {
+    "real chat, normal (402,578)": 411,
+    "unknown links (20k)": 2271,
+    "RLO messages (20k)": 3610
+   }
+  },
+  "no ASCII skeleton": {
+   "catalogueFailures": [
+    "links | trusted domain with 0 for o",
+    "links | trusted domain with rn for m",
+    "links | blocked domain with 0 for o"
+   ],
+   "seamProbe": "allow",
+   "realChat": {
+    "normal": {
+     "escalate": 45,
+     "block": 0
+    },
+    "moderated": {
+     "escalate": 582,
+     "block": 0
+    }
+   },
+   "nsPerMessage": {
+    "real chat, normal (402,578)": 451,
+    "unknown links (20k)": 1725,
+    "RLO messages (20k)": 3359
+   }
+  },
+  "no prefix check": {
+   "catalogueFailures": [
+    "links | trusted domain worn as a prefix"
+   ],
+   "seamProbe": "allow",
+   "realChat": {
+    "normal": {
+     "escalate": 45,
+     "block": 0
+    },
+    "moderated": {
+     "escalate": 582,
+     "block": 0
+    }
+   },
+   "nsPerMessage": {
+    "real chat, normal (402,578)": 404,
+    "unknown links (20k)": 2183,
+    "RLO messages (20k)": 3694
+   }
+  },
+  "no lookalike checks at all": {
+   "catalogueFailures": [
+    "links | trusted domain with 0 for o",
+    "links | trusted domain with rn for m",
+    "links | blocked domain with 0 for o",
+    "links | trusted domain worn as a prefix"
+   ],
+   "seamProbe": "allow",
+   "realChat": {
+    "normal": {
+     "escalate": 45,
+     "block": 0
+    },
+    "moderated": {
+     "escalate": 582,
+     "block": 0
+    }
+   },
+   "nsPerMessage": {
+    "real chat, normal (402,578)": 403,
+    "unknown links (20k)": 1519,
+    "RLO messages (20k)": 3582
+   }
+  }
+ }
+}

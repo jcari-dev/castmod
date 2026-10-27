@@ -1,0 +1,7 @@
+{"bidiNonflag":0,"bidiFlagged":1,"xnNonflag":0,"xnFlagged":0}
+real chat, normal (402k)                 {"old":340.6,"new":351.4,"new+opt-in":362.5}
+real chat, moderated (402k)              {"old":601.6,"new":660.5,"new+opt-in":621.3}
+links, unknown host (synthetic 20k)      {"old":1598.3,"new":2420.6,"new+opt-in":2694.7}
+links, trusted host (synthetic 20k)      {"old":1156.9,"new":1501.3,"new+opt-in":1303.4}
+RLO messages (synthetic 20k)             {"old":630.9,"new":3166.9,"new+opt-in":3060.9}
+same text without RLO (synthetic 20k)    {"old":354.5,"new":368.7,"new+opt-in":394.7}

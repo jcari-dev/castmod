@@ -122,7 +122,8 @@ export function runAccuracy(config: CastConfig, seed = 1337, scale = 1): Accurac
   const counts = { allow: 0, block: 0, escalate: 0 };
   {
     const live2 = new Cast(config);
-    const bads = corpus.filter((s) => s.expect !== "allow" && s.category !== "hard");
+    // uni_* samples (Unicode evasions) are left out so the stream mix stays comparable across versions.
+    const bads = corpus.filter((s) => s.expect !== "allow" && s.category !== "hard" && !s.tag.startsWith("uni_"));
     let k = 0;
     for (const m of simulateStream(seed)) {
       if (m.event === "raid") {

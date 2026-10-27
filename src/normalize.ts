@@ -91,6 +91,10 @@ function decodeTable(rle: string, base: number): Int32Array {
 const FOLD = decodeTable(BMP_RLE, 0);
 const PLANE1 = decodeTable(PLANE1_RLE, 0x10000);
 const EXP = varints(b64(EXP_B64));
+/** The frozen fold entry for a code point (BMP or plane 1), in the encoding above. For tests and tools. */
+export function foldEntry(cp: number): number {
+  return cp < 0x10000 ? FOLD[cp] : cp < 0x20000 ? PLANE1[cp - 0x10000] : 1;
+}
 
 /**
  * Script class per code point (frozen, tools/unicode-def.ts scriptClass): low 5 bits = bucket
@@ -111,19 +115,214 @@ function decodeRaw(rle: string): Uint8Array {
 }
 const SCRIPT = decodeRaw(SCRIPT_BMP_RLE);
 const SCRIPT1 = decodeRaw(SCRIPT_PLANE1_RLE);
-export const A_MIXED_SCRIPT = 1; // a word mixes Latin / Cyrillic / Greek letters ("frее" with Cyrillic е)
+export const A_MIXED_SCRIPT = 1; // a word mixes alphabets ("frее" with Cyrillic е, "frօm" with Armenian օ)
 export const A_STYLED = 2; // 3+ styled letters (𝐟𝐫𝐞𝐞, ｆｒｅｅ, 🅵🆁🅴🅴)
 export const A_ZALGO = 4; // 3+ combining marks stacked on one character
 /** Styled only because of fullwidth ASCII (ＬＭＡＯ), no CJK in the message: the engine escalates it
  *  unless the channel mostly chats in han / kana / hangul, where fullwidth is ordinary typing. */
 export const A_WIDE = 8;
+/**
+ * ASCII / braille / box-drawing art (ToxASCII, Berezin et al. 2024): letters drawn out of
+ * symbols, which no fold can read back. Noticed by shape and escalated, never blocked.
+ */
+export const A_ART = 16;
+/** Art needs room: below this many code units a message is never checked for it. */
+const ART_MIN = 24;
 /** Letters this close after an open bracket are kaomoji parts ((ФωФ), (ｉДｉ)), not a word. */
 const KAOMOJI_SPAN = 12;
 
 /**
+ * Is this text drawn rather than written? Only called for texts of ART_MIN+ units whose letters
+ * are under a quarter of the length, so ordinary chat never pays for it. Art is either
+ *  - 16+ braille / box-drawing / block / geometric-shape characters (one-line braille art), or
+ *  - 24+ symbol characters of 3+ different kinds spread over 3+ lines (FIGlet-style banners).
+ * A wall of one symbol ("!!!!!!", hype) is neither. One linear pass.
+ */
+export function isArt(text: string): boolean {
+  let drawn = 0;
+  let symbols = 0;
+  let lines = 1;
+  let kinds = 0;
+  let seen = 0; // bitset over the 32 ASCII punctuation characters
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c === 10) lines++;
+    else if ((c >= 0x2500 && c <= 0x25ff) || (c >= 0x2800 && c <= 0x28ff)) drawn++;
+    else if (c > 32 && c < 127 && ASCII_NORM[c] === 0) {
+      symbols++;
+      const bit = 1 << (c < 48 ? c - 33 : c < 65 ? c - 43 : c < 97 ? c - 69 : c - 95);
+      if ((seen & bit) === 0) (seen |= bit), kinds++;
+    }
+  }
+  return drawn >= 16 || (symbols >= 24 && kinds >= 3 && lines >= 3);
+}
+/**
+ * Script buckets that count for "mixed script in one word": the alphabets that contain Latin
+ * lookalikes (latin, cyrillic, greek, armenian, georgian, and "other": Cherokee, Lisu, Coptic,
+ * Canadian syllabics...). Left out: han / kana / hangul and Thai-like scripts, written without
+ * spaces so Latin words sit inside their tokens ("草w", "เพลงMinecraft"), and Arabic / Hebrew /
+ * Indic / Ethiopic, whose letters double as kaomoji parts glued to words ("lmaoಥ‿ಥ", "٩(^∀^)وfight").
+ * Real-chat replay: including them added 8 false escalations in 402k messages, all of that kind.
+ */
+const WORD_SCRIPTS = (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 12) | (1 << 14);
+
+/** LRM, RLM, ALM, embeddings and overrides (U+202A-202E), isolates (U+2066-2069). */
+export function isBidiControl(c: number): boolean {
+  return c === 0x200e || c === 0x200f || c === 0x61c || (c >= 0x202a && c <= 0x202e) || (c >= 0x2066 && c <= 0x2069);
+}
+
+function isParagraphEnd(c: number): boolean {
+  return c === 10 || c === 13 || c === 0x85 || c === 0x2029 || (c >= 0x1c && c <= 0x1e);
+}
+
+const BIDI_MAX_DEPTH = 16; // deeper nesting is ignored (UAX #9 allows 125): bounds the cost
+const T_L = 0;
+const T_R = 1;
+const T_N = 2;
+
+/**
+ * The order in which a viewer SEES the text: a small, bounded subset of the Unicode
+ * Bidirectional Algorithm (UAX #9) covering everything that can reorder Latin letters or words:
+ * paragraph level (P2/P3), explicit embeddings, overrides and isolates (X1-X10, depth <= 16),
+ * neutrals between strong types (N1/N2), implicit levels (I1/I2) and reversal (L2). Hebrew and
+ * Arabic letters and RLM / ALM are strong R, other letters and digits strong L, everything else
+ * neutral. The weak-type rules (W1-W7) and mirroring are left out: they move digits and
+ * brackets, never the letters of a word. Explicit controls are removed. Deterministic, no ICU,
+ * O(n * depth); only called for texts that contain a bidi control. Returns null when no
+ * character moves (an LRM, or RTL text without Latin), so callers can skip the extra surface.
+ */
+export function displayOrder(text: string): string | null {
+  const cps: number[] = [];
+  let moved = false;
+  for (const ch of text) {
+    const c = ch.codePointAt(0)!;
+    // Deletion controls (Boucher et al. 2022): a renderer that honours backspace / DEL erases the
+    // character before it, so "placehX<BS>older" can show as "placeholder".
+    if (c === 8 || c === 127) {
+      if (cps.length > 0 && !isParagraphEnd(cps[cps.length - 1])) cps.pop();
+      moved = true;
+      continue;
+    }
+    cps.push(c);
+  }
+  const n = cps.length;
+  const type = new Uint8Array(n);
+  const level = new Uint8Array(n);
+  const visible = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const c = cps[i];
+    if (c === 0x200f || c === 0x61c) type[i] = T_R;
+    else if (c < 128) type[i] = ASCII_NORM[c] !== 0 ? T_L : T_N;
+    else {
+      const b = (c < 0x10000 ? SCRIPT[c] : c < 0x20000 ? SCRIPT1[c - 0x10000] : 0) & 31;
+      type[i] = b === 5 || b === 6 ? T_R : b !== 0 || c === 0x200e ? T_L : T_N;
+    }
+  }
+  const sLevel = new Uint8Array(BIDI_MAX_DEPTH + 1);
+  const sOver = new Uint8Array(BIDI_MAX_DEPTH + 1); // 0 none, 1 force L, 2 force R
+  const sIso = new Uint8Array(BIDI_MAX_DEPTH + 1);
+  const out: number[] = [];
+  for (let p = 0; p <= n; ) {
+    let q = p;
+    while (q < n && !isParagraphEnd(cps[q])) q++;
+    // P2/P3: the first strong character outside isolates sets the paragraph level.
+    let base = 0;
+    for (let i = p, iso = 0; i < q; i++) {
+      const c = cps[i];
+      if (c >= 0x2066 && c <= 0x2068) iso++;
+      else if (c === 0x2069) iso -= iso > 0 ? 1 : 0;
+      else if (iso === 0 && type[i] !== T_N) {
+        base = type[i];
+        break;
+      }
+    }
+    // X1-X10: explicit levels and overrides.
+    let depth = 0;
+    let overflow = 0;
+    sLevel[0] = base;
+    sOver[0] = 0;
+    sIso[0] = 0;
+    for (let i = p; i < q; i++) {
+      const c = cps[i];
+      const cur = sLevel[depth];
+      if ((c >= 0x202a && c <= 0x202e && c !== 0x202c) || (c >= 0x2066 && c <= 0x2068)) {
+        const next = c === 0x202b || c === 0x202e || c === 0x2067 ? (cur + 1) | 1 : (cur + 2) & ~1;
+        if (depth < BIDI_MAX_DEPTH && overflow === 0) {
+          depth++;
+          sLevel[depth] = next;
+          sOver[depth] = c === 0x202d ? 1 : c === 0x202e ? 2 : 0;
+          sIso[depth] = c >= 0x2066 ? 1 : 0;
+        } else overflow++;
+      } else if (c === 0x202c) {
+        if (overflow > 0) overflow--;
+        else if (depth > 0 && sIso[depth] === 0) depth--;
+      } else if (c === 0x2069) {
+        overflow = 0;
+        while (depth > 0 && sIso[depth] === 0) depth--;
+        if (depth > 0) depth--;
+      } else {
+        level[i] = cur;
+        if (sOver[depth] !== 0) type[i] = sOver[depth] === 1 ? T_L : T_R;
+        // Invisible strong marks (LRM / RLM / ALM) steer neutrals but are not shown.
+        visible[i] = c === 0x200e || c === 0x200f || c === 0x61c ? 0 : 1;
+      }
+    }
+    // N1/N2: a run of neutrals between equal strong types takes that type, else its embedding's.
+    let prev = base;
+    for (let i = p; i < q; i++) {
+      if (type[i] !== T_N) {
+        prev = type[i];
+        continue;
+      }
+      let j = i;
+      while (j < q && type[j] === T_N) j++;
+      const next = j < q ? type[j] : base;
+      for (let k = i; k < j; k++) type[k] = prev === next ? prev : level[k] & 1;
+      i = j - 1;
+    }
+    // I1/I2 implicit levels, then L2: from the highest level down, reverse every run at or above it.
+    const idx: number[] = [];
+    let max = 0;
+    for (let i = p; i < q; i++) {
+      if (!visible[i]) continue;
+      const e = level[i];
+      const l = (e & 1) === 0 ? (type[i] === T_R ? e + 1 : e) : type[i] === T_L ? e + 1 : e;
+      level[i] = l;
+      if (l > max) max = l;
+      idx.push(i);
+    }
+    for (let k = max; k >= 1; k--) {
+      for (let a = 0; a < idx.length; ) {
+        if (level[idx[a]] < k) {
+          a++;
+          continue;
+        }
+        let b = a;
+        while (b < idx.length && level[idx[b]] >= k) b++;
+        for (let x = a, y = b - 1; x < y; x++, y--) {
+          const t = idx[x];
+          idx[x] = idx[y];
+          idx[y] = t;
+        }
+        a = b;
+      }
+    }
+    for (let k = 1; k < idx.length && !moved; k++) moved = idx[k] < idx[k - 1];
+    for (const i of idx) out.push(cps[i]);
+    if (q < n) out.push(cps[q]);
+    p = q + 1;
+  }
+  if (!moved) return null;
+  let s = "";
+  for (let i = 0; i < out.length; i += 4096) s += String.fromCodePoint(...out.slice(i, i + 4096));
+  return s;
+}
+
+/**
  * One character of a host name, folded: lowercase a-z / 0-9 / '.' / '-', 0 if the character
- * cannot be part of a host, or -1 if it is invisible / a combining mark (skip it, keep the host). Non-ASCII goes through the same frozen FOLD table (lookalikes,
- * fullwidth) and the ideographic / fullwidth / halfwidth full stops count as dots (UTS #46).
+ * cannot be part of a host, -1 if it is invisible or -2 if it is a combining mark (skip it, keep
+ * the host). Non-ASCII goes through the same frozen FOLD table (lookalikes, fullwidth) and the
+ * ideographic / fullwidth / halfwidth full stops count as dots (UTS #46).
  */
 export function hostUnit(c: number): number {
   if (c < 128) return ASCII_NORM[c] || (c === 46 || c === 45 ? c : 0);
@@ -131,8 +330,8 @@ export function hostUnit(c: number): number {
   if (c >= 0xd800 && c <= 0xdfff) return 0;
   const v = FOLD[c];
   // Invisible and combining characters are dropped by the normalizer, so they must not split a
-  // host either: "ev\u200Bil.com", "e\u00ADvil.com", "evi\u0301l.com" are all "evil.com". -1 = skip.
-  if (v === 2 || v === 3) return -1;
+  // host either: "ev\u200Bil.com", "e\u00ADvil.com", "evi\u0301l.com" are all "evil.com".
+  if (v === 2 || v === 3) return v === 2 ? -1 : -2;
   if (v < 4) return 0;
   const u = v - 4;
   return u < 128 ? ASCII_NORM[u] || (u === 46 || u === 45 ? u : 0) : 0;
@@ -163,6 +362,10 @@ export class Normalizer {
   foreignScript = 0;
   foreignLetters = 0;
   private readonly scriptCounts = new Int32Array(16);
+  /** The last text contained a bidi or deletion control (backspace / DEL): see appendDisplay. */
+  private bidi = false;
+  /** Allocated on the first bidi message: room to set the stored-order surfaces aside. */
+  private scratch: Uint16Array | null = null;
   /**
    * The folded text hit the buffer cap before the input ended (expansion characters like U+FDFA
    * fold to 18 units each). The engine treats this exactly like an overlong input, so expansion
@@ -213,16 +416,22 @@ export class Normalizer {
     if (ascii) {
       this.route = 0;
       this.capped = false;
+      this.bidi = false;
       this.scanAscii(this.bytes, len);
-      // Pure ASCII: only Latin is possible and no weird shape can occur.
-      this.scripts = this.letters > 0 ? 2 : 0;
-      this.anomaly = 0;
-      this.foreignScript = 0;
-      this.foreignLetters = 0;
-      return;
+      if (!this.bidi) {
+        // Pure ASCII: only Latin is possible, and the only weird shape is ASCII art.
+        this.scripts = this.letters > 0 ? 2 : 0;
+        this.anomaly = len >= ART_MIN && this.letters * 4 < len && isArt(src) ? A_ART : 0;
+        this.foreignScript = 0;
+        this.foreignLetters = 0;
+        return;
+      }
+      // A backspace / DEL in ASCII text: rare, so it takes the general path below.
     }
     this.route = 1;
     this.scanString(src);
+    if (len >= ART_MIN && this.letters * 4 < len && isArt(src)) this.anomaly |= A_ART;
+    if (this.bidi) this.appendDisplay(src);
   }
 
   /**
@@ -264,6 +473,7 @@ export class Normalizer {
       else if (c === 46) {
         if (prevWord && i + 1 < len && NORM[src[i + 1]] !== 0) flags |= 2 /* F_LINK */;
       } else if (c === 58 && i + 2 < len && src[i + 1] === 47 && src[i + 2] === 47) flags |= 2 /* F_LINK */;
+      else if (c === 8 || c === 127) this.bidi = true; // deletion control: see appendDisplay
 
       const key = lo !== 0 ? lo : c;
       if (key === prevRaw) {
@@ -352,6 +562,7 @@ export class Normalizer {
     let markRun = 0;
     let zalgo = false;
     let parenAt = -1 - KAOMOJI_SPAN; // index of the open bracket still open, if any
+    let bidi = false;
 
     let i = 0;
     for (; i < src.length && n < cap && m < cap; i++) {
@@ -369,6 +580,7 @@ export class Normalizer {
         u = c;
         key = NORM[c] || c;
         if ((c | 32) >= 97 && (c | 32) <= 122) sc = 1;
+        else if (c === 8 || c === 127) bidi = true; // deletion control: see appendDisplay
       } else {
         flags |= 1 /* F_NON_ASCII */;
         if (c >= 0xd800 && c <= 0xdfff) {
@@ -420,6 +632,7 @@ export class Normalizer {
             key = c;
           } else if (v === 2) {
             flags |= 8 /* F_INVISIBLE */;
+            if (isBidiControl(c)) bidi = true;
             continue; // invisible: not even a separator, so "fr\u200Bee" -> "free"
           } else if (v === 3) {
             if (++markRun >= 3) zalgo = true; // zalgo: marks stacked on one character
@@ -444,7 +657,7 @@ export class Normalizer {
           styled++;
           if (c >= 0xff01 && c <= 0xff5e) wide++;
         }
-        if (b <= 3 && i - parenAt > KAOMOJI_SPAN) tokMask |= 1 << b;
+        if ((WORD_SCRIPTS >> b) & 1 && i - parenAt > KAOMOJI_SPAN) tokMask |= 1 << b;
       }
 
       if (key === prevKey) {
@@ -494,7 +707,7 @@ export class Normalizer {
             h = Math.imul(h ^ 32, 0x01000193);
           }
           prevWord = false;
-          // End of a word: two of latin / cyrillic / greek inside one word = mixed script.
+          // End of a word: two alphabets inside one word = mixed script.
           if ((tokMask & (tokMask - 1)) !== 0) mixed = true;
           tokMask = 0;
         }
@@ -540,6 +753,52 @@ export class Normalizer {
     for (let b = 2; b < 15; b++) if (counts[b] > fc) (fb = b), (fc = counts[b]);
     this.foreignScript = fb;
     this.foreignLetters = fc;
+    this.bidi = bidi;
+  }
+
+  /**
+   * Bidi controls can make what viewers see differ from the stored text: "\u202edrowdab"
+   * DISPLAYS as "badword". Folding for matching means matching what is displayed, so when the
+   * display order differs it is appended to both surfaces after a barrier unit (10) that no
+   * pattern contains, so nothing can match across the seam. Shape stats (letters, caps, scripts,
+   * anomalies) stay those of the stored text. Only messages with a bidi control pay for this.
+   */
+  private appendDisplay(src: string): void {
+    const shown = displayOrder(src);
+    if (shown === null) return;
+    const norm = this.norm;
+    const compact = this.compact;
+    const cf = this.compactFlags;
+    const n1 = this.normLen;
+    const m1 = this.compactLen;
+    const L = norm.length;
+    if (this.scratch === null) this.scratch = new Uint16Array(L * 3);
+    const sc = this.scratch;
+    sc.set(norm.subarray(0, n1), 0);
+    sc.set(compact.subarray(0, m1), L);
+    sc.set(cf.subarray(0, m1), 2 * L);
+    const { flags, maxRun, letters, upper, scripts, anomaly, foreignScript, foreignLetters, capped } = this;
+    this.scanString(shown);
+    Object.assign(this, { flags, maxRun, letters, upper, scripts, anomaly, foreignScript, foreignLetters });
+    const nOff = n1 > 0 && this.normLen > 0 ? n1 + 3 : n1;
+    const mOff = m1 > 0 && this.compactLen > 0 ? m1 + 1 : m1;
+    const n2 = Math.min(this.normLen, L - nOff);
+    const m2 = Math.min(this.compactLen, compact.length - mOff);
+    this.capped = capped || this.capped || n2 < this.normLen || m2 < this.compactLen;
+    // Shift the display surfaces right, then put the stored-order surfaces and the barrier first.
+    norm.copyWithin(nOff, 0, n2);
+    compact.copyWithin(mOff, 0, m2);
+    cf.copyWithin(mOff, 0, m2);
+    norm.set(sc.subarray(0, n1), 0);
+    compact.set(sc.subarray(L, L + m1), 0);
+    cf.set(sc.subarray(2 * L, 2 * L + m1), 0);
+    if (nOff > n1) (norm[n1] = 32), (norm[n1 + 1] = 10), (norm[n1 + 2] = 32);
+    if (mOff > m1) (compact[m1] = 10), (cf[m1] = 3 /* C_START | C_END */);
+    this.normLen = nOff + n2;
+    this.compactLen = mOff + m2;
+    let h = 0x811c9dc5;
+    for (let i = 0; i < this.normLen; i++) h = Math.imul(h ^ norm[i], 0x01000193);
+    this.h = h & 0x3fffffff;
   }
 
   normString(): string {
