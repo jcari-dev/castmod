@@ -368,7 +368,7 @@ Two saved runs compared the build before these fixes with the new one (before th
 | links to unknown hosts (synthetic) | 1,598 / 2,421 | 1,499 / 2,332 | +51%, +56% (the lookalike check) |
 | messages with an RLO (synthetic) | 631 / 3,167 | 674 / 3,227 | about 5× (the display surface) |
 
-The machine was shared with five other workloads, and only one process was used. Georges et al. 2007 recommend many fresh processes; that method belongs to the A/B harness (`bench/ab.ts`). Read these numbers as deltas only.
+The machine was busy with other work, and only one process was used. Georges et al. 2007 recommend many fresh processes; the repository's benchmark harness is the place for that method. Read these numbers as deltas only.
 
 ## Related work
 
@@ -389,7 +389,7 @@ Primary sources only, all from the [literature map](literature.html).
 - **Space removal.** Gröndahl et al. 2018 found removing spaces the strongest evasion. cast's compact surface handles removed spaces *between* the words of a phrase. A term fused into a longer token is handled only by the opt-in `embedded`, with the trap cost shown above.
 - **Homographs.** Gabrilovich & Gontmakher 2002 described the IDN homograph attack, and Holgers et al. 2006 measured it, including plain-ASCII confusions (rn/m, l/I/1, 0/O). cast's ASCII skeleton covers those.
 - **Drawn text.** Berezin et al. 2024 (ToxASCII) show ASCII art evades learned detectors. cast treats it as a shape to escalate, not something to read.
-- **Real human disguises.** Le et al. 2022 (ANTHRO) and Ye et al. 2025 (NoisyHate) are the external benchmarks the literature map recommends. They have not been run.
+- **Real human disguises.** Le et al. 2022 (ANTHRO) and Ye et al. 2025 (NoisyHate) are the external benchmarks the literature map recommends. They have not been run: their data licences are unconfirmed (see Follow-ups).
 
 ## Threats to validity
 
@@ -426,15 +426,15 @@ Following the checklist structure of Runeson & Höst 2009 and the pitfalls of Ar
 ## Follow-ups
 
 - **The AI tier reads raw text.** `Tier0` sends `msg.text` to the model and keys its answer cache on the normalized text. A hidden tag-character payload reaches the model, and one variant's answer serves them all. Send the text without default-ignorables, and key on what was sent. (`src/tier0.ts`.)
-- **Counted regex repeats.** The regex engine already caps repeats at 32 and NFA states at 4,096 (`src/regex.ts`), which bounds the blow-up of Turoňová et al. 2022. But `(.{32}){32}x` still costs about 10 µs per character (measured), so a 4,096-character message is about 40 ms. A per-message cap is left for later.
-- **Not downloaded.** Nothing has been downloaded. Licence status, as checked on 2026-10-26:
+- **Counted regex repeats.** The regex engine already caps repeats at 32 and NFA states at 4,096 (`src/regex.ts`), which bounds the blow-up of Turoňová et al. 2022. But `(.{32}){32}x` still costs about 10 µs per character (measured), so a 4,096-character message is about 40 ms. A per-message work cap in the regex engine would close it.
+- **Open decisions.** Licence status, as checked on 2026-10-26:
   - **Adopting `confusables.txt`** (UTS #39 data). The [Unicode License V3](https://www.unicode.org/license.txt) allows use, copying, modification and redistribution, provided the copyright and permission notice goes with every copy or appears in the documentation. Frozen tables derived from it would ship in the npm package, so the notice would too.
   - **Downloading NoisyHate or ANTHRO.**
-    - The NoisyHate paper ([arXiv 2303.10430](https://arxiv.org/abs/2303.10430)) is CC BY 4.0, but that covers the paper, not the data. I found no licence or terms for the data, which the paper says it built from Jigsaw toxicity comments.
-    - For ANTHRO ([arXiv 2203.10346](https://arxiv.org/abs/2203.10346); demo at lethaiq.github.io/anthro) I found no data licence either.
+    - The NoisyHate paper ([arXiv 2303.10430](https://arxiv.org/abs/2303.10430)) is CC BY 4.0, but that covers the paper, not the data. No licence or terms for the data could be found, which the paper says it built from Jigsaw toxicity comments.
+    - For ANTHRO ([arXiv 2203.10346](https://arxiv.org/abs/2203.10346); demo at lethaiq.github.io/anthro) no data licence could be found either.
     - Neither should be downloaded or redistributed until the licence is confirmed with the authors or on the dataset card. It would be used locally for measurement only, never committed.
 
-  - whether `reversed` (and perhaps `embedded`) should be on by default for the hard-term rules, which is set in `src/defaults.ts`
+  - whether `reversed` (and perhaps `embedded`) should be on by default for the hard-term rules (`src/defaults.ts`)
 
 ## Next steps
 

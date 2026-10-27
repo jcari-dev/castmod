@@ -5,7 +5,7 @@ import { Cast, defaultRules } from "../src/index.js";
 import { GOLDEN_PATH, goldenInputs, goldenRun, type Golden } from "../tools/golden.js";
 import { OPT_IN_RULES } from "../tools/evasion.js";
 
-// Same answer everywhere: the verdict, score, reasons, features and
+// The same answer on every runtime: the verdict, score, reasons, features and
 // normalized surface of every golden input must match the frozen file, on whatever Node runs this.
 // The browser bundle is checked by `node dist/tools/golden.js --browser` (docs/EVASION.md).
 test(`golden verdicts match on Node ${process.versions.node}`, () => {

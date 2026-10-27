@@ -1,11 +1,17 @@
-// A/B cost: old build vs new build, same process, interleaved rounds, cache off.
+// A/B cost: a build of the previous commit (BASE) vs this build (NEW), same process, interleaved rounds, cache off.
+//   BASE=../old-checkout NEW=. CAST_REPLAY_DIR=data/sensai node docs/measurements/cost.mjs
+// BASE and NEW are checkouts with a built dist/.
 import { readFileSync } from "node:fs";
-const A = await import("file:///<build>");
-const B = await import("file:///<build>");
-const EV = await import("file:///<build>");
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+const url = (dir, f) => { if (!dir) throw new Error("set BASE to a checkout of the previous commit with a built dist/"); return pathToFileURL(resolve(dir, f)).href; };
+const DATA = process.env.CAST_REPLAY_DIR ?? "data/sensai";
+const A = await import(url(process.env.BASE, "dist/src/index.js"));
+const B = await import(url(process.env.NEW ?? ".", "dist/src/index.js"));
+const EV = await import(url(process.env.NEW ?? ".", "dist/tools/evasion.js"));
 const load = (p) => readFileSync(p, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l).text);
-const nonflag = load("<data-dir>/sensai/nonflag.jsonl");
-const flagged = load("<data-dir>/sensai/flagged.jsonl");
+const nonflag = load(`${DATA}/nonflag.jsonl`);
+const flagged = load(`${DATA}/flagged.jsonl`);
 const mk = (m, rules) => new m.Cast({ rules: rules ?? m.defaultRules, rate: false, repeat: false, cacheSize: 0, anomaly: { unusualScript: "off" } });
 const engines = { old: mk(A), new: mk(B), "new+opt-in": mk(B, EV.OPT_IN_RULES) };
 const bidiRe = /[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/;

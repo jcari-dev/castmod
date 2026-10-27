@@ -1,3 +1,3 @@
-Golden-file check of the browser bundle (dist/golden-browser.html built by: node dist/tools/golden.js --browser), run 2026-10-26 in a Chromium-based browser:
+Golden-file check of the browser bundle (dist/golden-browser.html built by: node dist/tools/golden.js --browser), run 2026-10-26 in Chromium 152 on Windows 11:
 Title: golden: PASS 2105/2105
-{"pass": true, "rows": 2105, "mismatches": 0, "fingerprintsMatch": true, "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.7977.167 Safari/537.36"}
+{"pass": true, "rows": 2105, "mismatches": 0, "fingerprintsMatch": true, "browser": "Chromium 152.0.7977.167, Windows 11 x64"}

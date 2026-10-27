@@ -6,11 +6,11 @@
 //   - real-chat escalations on the Sensai replay (if the data is present)
 //   - ns per message, cache off, on real chat and on two synthetic sets (median of 5 interleaved rounds)
 //
-//   npm run build && node tools/evidence/ablate.mjs [--data <data-dir>/sensai] > docs/measurements/ablation.json
+//   npm run build && node tools/evidence/ablate.mjs [--data <dir>] > docs/measurements/ablation.json
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const dataDir = process.argv.includes("--data") ? process.argv[process.argv.indexOf("--data") + 1] : "<data-dir>/sensai";
+const dataDir = process.argv.includes("--data") ? process.argv[process.argv.indexOf("--data") + 1] : process.env.CAST_REPLAY_DIR ?? "data/sensai";
 const VARIANTS = {
   full: [],
   "no display surface (bidi + deletion)": [["src/normalize.js", "export function displayOrder(text) {", "export function displayOrder(text) { return null;"]],

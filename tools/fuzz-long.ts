@@ -1,5 +1,5 @@
 /**
- * Long fuzz run for the "worst case" bar: N inputs (default 1e8) split over
+ * Long fuzz run for the worst-case properties: N inputs (default 1e8) split over
  * worker processes. Every input goes through the Normalizer and the full engine (verdictOf), and is
  * checked for:
  *   - no throw, a valid verdict

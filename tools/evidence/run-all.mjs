@@ -1,5 +1,7 @@
 // Every number in docs/EVASION.md, from one command:
-//   node tools/evidence/run-all.mjs [--data <data-dir>/sensai] [--long]
+//   node tools/evidence/run-all.mjs [--data <dir with nonflag.jsonl / flagged.jsonl>] [--long]
+// The replay data is the public-domain Sensai YouTube chat set (ODC-PDDL); without it the
+// replay and real-chat rows are skipped.
 // Writes docs/measurements/: npm-test.txt, evasion-matrix.md, eval-default/, eval-optin/,
 // replay.json (needs the Sensai files), ablation.json, fuzz.txt (1e6 inputs; 1e8 with --long),
 // and builds dist/golden-browser.html (open it in a browser: the title says PASS or FAIL).
@@ -7,7 +9,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const data = process.argv.includes("--data") ? process.argv[process.argv.indexOf("--data") + 1] : "<data-dir>/sensai";
+const data = process.argv.includes("--data") ? process.argv[process.argv.indexOf("--data") + 1] : process.env.CAST_REPLAY_DIR ?? "data/sensai";
 const long = process.argv.includes("--long");
 const M = "docs/measurements";
 mkdirSync(M, { recursive: true });

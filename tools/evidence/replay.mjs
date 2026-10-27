@@ -1,10 +1,10 @@
 // Real-chat replay for docs/EVASION.md: verdict counts and reasons on the Sensai YouTube chat
 // (public domain, ODC-PDDL). Content checks only: the files carry no user or channel ids.
-//   node tools/evidence/replay.mjs [<data-dir>/sensai]
+//   node tools/evidence/replay.mjs [dir]   (default: $CAST_REPLAY_DIR or data/sensai)
 import { existsSync, readFileSync } from "node:fs";
 import { Cast, defaultRules } from "../../dist/src/index.js";
 
-const dir = process.argv[2] ?? "<data-dir>/sensai";
+const dir = process.argv[2] ?? process.env.CAST_REPLAY_DIR ?? "data/sensai";
 const out = { data: dir, sets: {} };
 for (const name of ["nonflag", "flagged"]) {
   const p = `${dir}/${name}.jsonl`;

@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
-const A = await import("file:///dist/src/index.js");
-const B = await import("file:///<build>");
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+const url = (dir, f) => { if (!dir) throw new Error("set BASE to a checkout of the previous commit with a built dist/"); return pathToFileURL(resolve(dir, f)).href; };
+const DATA = process.env.CAST_REPLAY_DIR ?? "data/sensai";
+const A = await import(url(process.env.BASE, "dist/src/index.js"));
+const B = await import(url(process.env.NEW ?? ".", "dist/src/index.js"));
 const file = process.argv[2];
 const cfg = (m) => new m.Cast({ rules: m.defaultRules, rate: false, repeat: false, anomaly: { unusualScript: "log" } });
 const a = cfg(A), b = cfg(B);

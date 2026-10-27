@@ -30,7 +30,7 @@ export interface Evasion {
   optIn?: boolean;
   /** Why it is a miss, or a note for the matrix. */
   note?: string;
-  /** For a miss: what closing it would take and cost. */
+  /** For a miss: what closing it would take, and what it would cost. */
   fix?: string;
   /** Primary source the technique comes from, when there is one (docs/literature.html). */
   source?: string;
