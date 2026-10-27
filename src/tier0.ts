@@ -67,6 +67,8 @@ export interface Tier0Options {
   failureThreshold?: number;
   /** How long an open circuit fails fast before one probe call, ms. Default 10000. */
   cooldownMs?: number;
+  /** Clock for the circuit breaker's cooldown (tests inject a manual one). Default Date.now. */
+  now?: () => number;
 }
 
 export interface Tier0Result extends CheckResult {
@@ -109,6 +111,7 @@ export class Tier0 {
   private consecutiveFailures = 0;
   private openedAt = 0;
   private probing = false;
+  private readonly now: () => number;
 
   constructor(private readonly cast: Cast, private readonly opts: Tier0Options) {
     this.batchSize = opts.batchSize ?? 32;
@@ -123,6 +126,7 @@ export class Tier0 {
     this.maxQueue = opts.maxQueue ?? 1000;
     this.failureThreshold = opts.failureThreshold ?? 5;
     this.cooldownMs = opts.cooldownMs ?? 10_000;
+    this.now = opts.now ?? Date.now;
   }
 
   /** Moderates one message: synchronous fast path for allow/block, AI for escalations. */
@@ -179,7 +183,7 @@ export class Tier0 {
   private unavailable(key: string): string | null {
     if (this.inflight.has(key)) return null; // joins a call already made: costs nothing
     if (this.failureThreshold > 0 && this.health.circuit === "open") {
-      if (Date.now() - this.openedAt >= this.cooldownMs) this.health.circuit = "half-open";
+      if (this.now() - this.openedAt >= this.cooldownMs) this.health.circuit = "half-open";
       else {
         this.health.circuitRejected++;
         return "ai.circuit_open";
@@ -262,7 +266,7 @@ export class Tier0 {
       if (this.failureThreshold > 0 && this.health.circuit !== "open" && (probe || this.consecutiveFailures >= this.failureThreshold)) {
         this.health.circuit = "open";
         this.health.circuitOpens++;
-        this.openedAt = Date.now();
+        this.openedAt = this.now();
       }
       for (const b of batch) {
         this.inflight.delete(b.key);

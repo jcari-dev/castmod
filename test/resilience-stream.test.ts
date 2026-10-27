@@ -1,7 +1,7 @@
 // Failure modes of the stream server: slow-drip partial lines, slow readers, disconnects, drain.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { connect, type AddressInfo } from "node:net";
+import { connect, type AddressInfo, type Socket } from "node:net";
 import { Cast, createStreamServer, defaultRules } from "../src/index.js";
 import type { StreamOptions } from "../src/stream.js";
 
@@ -19,28 +19,57 @@ async function start(opts: StreamOptions = {}) {
   return { srv, port: (srv.address() as AddressInfo).port };
 }
 
+/**
+ * A manual clock for the partial-line deadline: timers fire only when the test says so, so these
+ * tests assert ordering (armed once, never re-armed by later bytes, cancelled when the line
+ * completes) instead of wall-clock time, and can't flake on a loaded machine.
+ */
+function manualTimers() {
+  const armed: { fn: () => void; ms: number; cancelled: boolean }[] = [];
+  return {
+    armed,
+    setTimer: (fn: () => void, ms: number) => {
+      const t = { fn, ms, cancelled: false };
+      armed.push(t);
+      return { cancel: () => void (t.cancelled = true) };
+    },
+    live: () => armed.filter((t) => !t.cancelled),
+  };
+}
+
+/** Write and wait until the server has received every byte written so far (no timing involved). */
+async function sendAndWait(s: Socket, srv: { streamStats: { bytes: number } }, data: string, total: { n: number }) {
+  total.n += Buffer.byteLength(data);
+  s.write(data);
+  await until(() => srv.streamStats.bytes >= total.n, 20_000, `server to receive ${total.n} bytes`);
+}
+
 test("slowloris on a stream: a partial line dripped byte by byte is cut at partialMs from its first byte", async () => {
-  // Regression: the deadline used to restart on every chunk, so one byte per 9 s kept a line open forever.
-  const { srv, port } = await start({ partialMs: 300 });
+  // Regression: the deadline used to restart on every chunk, so one byte per 9 s kept a line open
+  // forever. Here: one deadline is armed at the line's first byte, later bytes never re-arm or
+  // cancel it, and when it fires the stream is closed with an error frame.
+  const clock = manualTimers();
+  const { srv, port } = await start({ partialMs: 300, setTimer: clock.setTimer });
   try {
-    const t0 = Date.now();
-    const out = await new Promise<{ got: string; ms: number }>((resolve) => {
-      const s = connect(port, "127.0.0.1", () => {
-        s.write('{"text":"ok"}\n'); // a first complete line, then a line that never completes
-        const drip = setInterval(() => !s.destroyed && s.write("a"), 40);
-        let got = "";
-        s.on("data", (d) => (got += d));
-        s.on("close", () => {
-          clearInterval(drip);
-          resolve({ got, ms: Date.now() - t0 });
-        });
-      });
-      s.on("error", () => {});
-      setTimeout(() => s.destroy(), 3000);
-    });
-    assert.ok(out.ms < 1000, `dripping connection lived ${out.ms} ms`);
-    assert.match(out.got, /"verdict":"allow"/);
-    assert.match(out.got, /partial line timed out/);
+    const s = connect(port, "127.0.0.1");
+    await new Promise((r) => s.once("connect", r));
+    let got = "";
+    s.on("data", (d) => (got += d));
+    s.on("error", () => {});
+    const closed = new Promise<void>((r) => s.once("close", () => r()));
+    const total = { n: 0 };
+    await sendAndWait(s, srv, '{"text":"ok"}\n', total); // a complete line: no deadline
+    await until(() => /"verdict":"allow"/.test(got), 20_000, "answer to the complete line");
+    assert.equal(clock.armed.length, 0);
+    await sendAndWait(s, srv, '{"text":"a', total); // first byte of a line that never completes
+    assert.equal(clock.live().length, 1);
+    assert.equal(clock.armed[0].ms, 300);
+    for (let i = 0; i < 20; i++) await sendAndWait(s, srv, "a", total); // drip
+    assert.equal(clock.armed.length, 1, "later bytes of the same line must not re-arm the deadline");
+    assert.equal(clock.live().length, 1, "and must not cancel it");
+    clock.armed[0].fn(); // the deadline passes
+    await closed;
+    assert.match(got, /partial line timed out/);
     assert.equal(srv.streamStats.failed, 1);
   } finally {
     srv.close();
@@ -48,24 +77,27 @@ test("slowloris on a stream: a partial line dripped byte by byte is cut at parti
 });
 
 test("a line completed in time is never cut, even on a long-lived stream", async () => {
-  const { srv, port } = await start({ partialMs: 200 });
+  // Each line arms a deadline at its first byte and cancels it when it completes, so no deadline
+  // is left to fire however long the stream lives.
+  const clock = manualTimers();
+  const { srv, port } = await start({ partialMs: 200, setTimer: clock.setTimer });
   try {
-    const got = await new Promise<string>((resolve) => {
-      const s = connect(port, "127.0.0.1");
-      let out = "";
-      s.on("data", (d) => (out += d));
-      (async () => {
-        for (let i = 0; i < 6; i++) {
-          s.write('{"text":"hel'); // each line takes ~100 ms, the stream lives ~600 ms
-          await sleep(100);
-          s.write('lo"}\n');
-        }
-        await sleep(50);
-        s.end();
-      })();
-      s.on("close", () => resolve(out));
-    });
-    assert.equal(got.trim().split("\n").length, 6);
+    const s = connect(port, "127.0.0.1");
+    await new Promise((r) => s.once("connect", r));
+    let out = "";
+    s.on("data", (d) => (out += d));
+    const total = { n: 0 };
+    for (let i = 0; i < 6; i++) {
+      await sendAndWait(s, srv, '{"text":"hel', total);
+      assert.equal(clock.live().length, 1, `line ${i}: deadline armed at its first byte`);
+      await sendAndWait(s, srv, 'lo"}\n', total);
+      assert.equal(clock.live().length, 0, `line ${i}: deadline cancelled when the line completed`);
+    }
+    assert.equal(clock.armed.length, 6);
+    const closed = new Promise<void>((r) => s.once("close", () => r()));
+    s.end();
+    await closed;
+    assert.equal(out.trim().split("\n").length, 6);
     assert.equal(srv.streamStats.failed, 0);
   } finally {
     srv.close();

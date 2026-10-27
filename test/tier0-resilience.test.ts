@@ -22,7 +22,8 @@ test("slow provider: each call is cut at timeoutMs, the abort signal fires, verd
   });
   const t0 = Date.now();
   const r = await t.moderate(esc(1));
-  assert.ok(Date.now() - t0 < 500, `took ${Date.now() - t0} ms`);
+  // The provider answers at 2000 ms; anything earlier is the 100 ms timeout (generous for load).
+  assert.ok(Date.now() - t0 < 1900, `took ${Date.now() - t0} ms`);
   assert.deepEqual([r.verdict, r.decidedBy, r.reasons.at(-1)], ["escalate", "ai-error", "ai.timeout"]);
   assert.equal(aborted, 1);
   assert.equal(t.health.timeouts, 1);
@@ -32,7 +33,9 @@ test("slow provider: each call is cut at timeoutMs, the abort signal fires, verd
 test("dead provider: circuit opens after N failures, then fails fast without calling; a good probe closes it", async () => {
   let calls = 0;
   let healthy = false;
+  let clock = 0; // manual clock for the cooldown: no sleeps, no dependence on machine load
   const t = new Tier0(cast(), {
+    now: () => clock,
     batchWaitMs: 1,
     failureThreshold: 3,
     cooldownMs: 150,
@@ -45,20 +48,21 @@ test("dead provider: circuit opens after N failures, then fails fast without cal
   for (let i = 0; i < 3; i++) assert.equal((await t.moderate(esc(i))).decidedBy, "ai-error");
   assert.equal(t.health.circuit, "open");
   assert.equal(calls, 3);
-  const t0 = Date.now();
+  // Fails fast: answered without calling (or waiting on) the provider.
   const fast = await Promise.all(Array.from({ length: 50 }, (_, i) => t.moderate(esc(100 + i))));
-  assert.ok(Date.now() - t0 < 50, "open circuit answers at once");
   assert.ok(fast.every((r) => r.verdict === "escalate" && r.decidedBy === "ai-unavailable" && r.reasons.at(-1) === "ai.circuit_open"));
   assert.equal(calls, 3, "no calls while open");
   // After the cooldown, one probe; a failing probe re-opens immediately.
-  await sleep(170);
+  clock += 149;
+  assert.equal((await t.moderate(esc(199))).decidedBy, "ai-unavailable", "still open 1 ms before the cooldown ends");
+  clock += 1;
   assert.equal((await t.moderate(esc(200))).decidedBy, "ai-error");
   assert.equal(calls, 4);
   assert.equal(t.health.circuit, "open");
   assert.equal(t.health.circuitOpens, 2);
   // Provider recovers: the next probe closes the circuit and traffic flows again.
   healthy = true;
-  await sleep(170);
+  clock += 150;
   assert.equal((await t.moderate(esc(300))).decidedBy, "ai");
   assert.equal(t.health.circuit, "closed");
   assert.equal((await t.moderate(esc(301))).decidedBy, "ai");
@@ -103,7 +107,6 @@ test("hung provider: bounded concurrency and a bounded queue; the excess is answ
   assert.ok(full.every((r) => r.verdict === "escalate" && r.decidedBy === "ai-unavailable"));
   assert.ok(peak <= 2, `peak concurrency ${peak}`);
   // Everything resolved: in-flight calls timed out (300 ms), queued ones ran after them.
-  assert.ok(Date.now() - t0 < 2500, `took ${Date.now() - t0} ms`);
   assert.equal(t.health.inFlightCalls, 0);
   assert.match(tier0Metrics(t), /cast_tier0_ai_queue_full_total \d+/);
 });

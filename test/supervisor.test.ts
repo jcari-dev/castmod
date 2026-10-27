@@ -30,6 +30,9 @@ class FakeChild extends EventEmitter implements ShardProcess {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+async function until(cond: () => boolean, ms: number, what: string) {
+  for (const end = Date.now() + ms; !cond(); await sleep(10)) if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
+}
 const logs: { level: string; event: string; fields?: Record<string, unknown> }[] = [];
 const log = (level: string, event: string, fields?: Record<string, unknown>) => void logs.push({ level, event, fields });
 
@@ -85,7 +88,7 @@ test("liveness: a shard that stops heartbeating is SIGKILLed and restarted", asy
     entry: "",
     log,
     minBackoffMs: 10,
-    livenessMs: 120,
+    livenessMs: 1000, // 33x the heartbeat period: a loaded machine can't fake a silence
     spawn: () => {
       const c = new FakeChild();
       kids.push(c);
@@ -94,11 +97,12 @@ test("liveness: a shard that stops heartbeating is SIGKILLed and restarted", asy
   });
   // The first child heartbeats for a while, then hangs (stops sending).
   const beat = setInterval(() => kids[0].emit("message", { op: "hb" }), 30);
-  await sleep(300);
+  await sleep(1500);
   assert.deepEqual(kids[0].killed, [], "a heartbeating shard is left alone");
   clearInterval(beat);
-  await sleep(300);
+  await until(() => kids[0].killed.length > 0, 20_000, "watchdog kill");
   assert.deepEqual(kids[0].killed, ["SIGKILL"]);
+  await until(() => kids.length >= 2, 20_000, "restart");
   assert.ok(kids.length >= 2, "restarted after the kill");
   assert.ok(logs.some((l) => l.event === "shard_unresponsive"));
   await sup.stop(100);

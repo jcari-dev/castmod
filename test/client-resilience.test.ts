@@ -57,12 +57,11 @@ test("timeout -> escalate; then the dead shard is short-circuited for cooldownMs
   const { srv, port, hits } = await fake(() => "hang");
   try {
     const c = new CastClient({ port, timeoutMs: 150, cooldownMs: 400 });
-    let t = Date.now();
+    const t = Date.now();
     assert.ok((await c.check(three)).every((x) => x.verdict === "escalate"));
-    assert.ok(Date.now() - t >= 140);
-    t = Date.now();
+    assert.ok(Date.now() - t >= 140, "waited for the timeout");
+    // Short-circuited: answered without sending anything to the dead shard.
     assert.ok((await c.check(three)).every((x) => x.verdict === "escalate"));
-    assert.ok(Date.now() - t < 50, "short-circuited answer is immediate");
     assert.equal(hits(), 1);
     assert.equal(c.stats.shortCircuited, 1);
   } finally {

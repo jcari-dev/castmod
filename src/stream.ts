@@ -36,11 +36,13 @@ export interface StreamOptions {
   /** Registry to add stream metrics to (share the HTTP server's). */
   registry?: Registry;
   log?: Logger;
+  /** Timer for the partial-line deadline (tests inject a manual clock). Default: setTimeout. */
+  setTimer?: (fn: () => void, ms: number) => { cancel(): void };
 }
 
 /** The stream server plus its lifecycle handles. */
 export interface CastStreamServer extends Server {
-  readonly streamStats: { connections: number; opened: number; records: number; malformed: number; pauses: number; failed: number };
+  readonly streamStats: { connections: number; opened: number; records: number; malformed: number; pauses: number; failed: number; bytes: number };
   /**
    * Graceful drain: stop accepting; every complete line already received has been answered
    * (processing is synchronous per chunk), so open sockets are ended now and force-destroyed
@@ -78,13 +80,20 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): CastSt
   const partialMs = opts.partialMs ?? 10_000;
   const idleMs = opts.idleMs ?? 30_000;
   const log = opts.log ?? silentLogger;
-  const stats = { connections: 0, opened: 0, records: 0, malformed: 0, pauses: 0, failed: 0 };
+  const stats = { connections: 0, opened: 0, records: 0, malformed: 0, pauses: 0, failed: 0, bytes: 0 };
+  const setTimer =
+    opts.setTimer ??
+    ((fn: () => void, ms: number) => {
+      const t = setTimeout(fn, ms);
+      return { cancel: () => clearTimeout(t) };
+    });
   const sockets = new Set<Socket>();
   if (opts.registry) {
     const r = opts.registry;
     r.gauge("cast_stream_connections", "Open stream connections.", () => stats.connections);
     r.counterFrom("cast_stream_connections_total", "Stream connections accepted.", () => stats.opened);
     r.counterFrom("cast_stream_records_total", "Lines / records answered on streams.", () => stats.records);
+    r.counterFrom("cast_stream_bytes_total", "Bytes received on streams.", () => stats.bytes);
     r.counterFrom("cast_stream_malformed_total", "Malformed NDJSON lines (answered with an error line).", () => stats.malformed);
     r.counterFrom("cast_stream_backpressure_pauses_total", "Times a stream stopped reading because the client was not draining.", () => stats.pauses);
     r.counterFrom("cast_stream_failed_total", "Streams closed by a protocol error, oversize line or partial-line timeout.", () => stats.failed);
@@ -110,7 +119,7 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): CastSt
     let base: number | undefined;
     let haveHeader = false;
     let rec = 0;
-    let partialTimer: ReturnType<typeof setTimeout> | null = null;
+    let partialTimer: { cancel(): void } | null = null;
 
     const write = (out: string) => {
       if (out.length === 0 || socket.destroyed) return; // client already gone: drop silently
@@ -123,7 +132,7 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): CastSt
     };
     const fail = (msg: string) => {
       stats.failed++;
-      if (partialTimer !== null) clearTimeout(partialTimer);
+      if (partialTimer !== null) partialTimer.cancel();
       partialTimer = null;
       if (socket.destroyed) return;
       socket.end(mode === "tsv" ? `x${msg.replace(/\n/g, " ")}\n` : JSON.stringify({ error: msg }) + "\n");
@@ -210,6 +219,7 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): CastSt
 
     socket.on("data", (chunk: Buffer) => {
       if (socket.destroyed) return;
+      stats.bytes += chunk.length;
       let buf = pending.length ? Buffer.concat([pending, chunk]) : chunk;
       try {
         if (mode === "unknown") {
@@ -217,7 +227,7 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): CastSt
           if (nl === -1) {
             if (buf.length > MAX_LINE) return fail("first line too long");
             pending = buf;
-            if (partialTimer === null) partialTimer = setTimeout(() => fail("partial line timed out"), partialMs);
+            if (partialTimer === null) partialTimer = setTimer(() => fail("partial line timed out"), partialMs);
             return;
           }
           if (buf.toString("latin1", 0, nl).trim() === "cast1 tsv") {
@@ -240,10 +250,10 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): CastSt
         // The deadline restarts only when a line completed (used > 0): a client dripping one byte
         // at a time into the same line cannot keep extending it.
         if (pending.length === 0 || used > 0) {
-          if (partialTimer !== null) clearTimeout(partialTimer);
+          if (partialTimer !== null) partialTimer.cancel();
           partialTimer = null;
         }
-        if (pending.length > 0 && partialTimer === null) partialTimer = setTimeout(() => fail("partial line timed out"), partialMs);
+        if (pending.length > 0 && partialTimer === null) partialTimer = setTimer(() => fail("partial line timed out"), partialMs);
       } catch (e) {
         fail(e instanceof WireError ? e.message : (e as Error).message);
       }
@@ -251,7 +261,7 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): CastSt
     socket.on("close", () => {
       stats.connections--;
       sockets.delete(socket);
-      if (partialTimer !== null) clearTimeout(partialTimer);
+      if (partialTimer !== null) partialTimer.cancel();
     });
     socket.on("error", () => socket.destroy());
   }) as CastStreamServer;

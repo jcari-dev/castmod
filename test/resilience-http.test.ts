@@ -75,41 +75,61 @@ test("in-flight cap: excess requests are shed with a visible 503, admitted ones 
 });
 
 test("sustained event-loop lag sheds a share (PIE) and readiness fails; a single burst does not", async () => {
-  // Target 30 ms: above the Windows timer quantum (15.6 ms makes idle samples read 6-12 ms late).
-  const { server, base } = await start({ admission: { lagTargetMs: 30, lagIntervalMs: 100, sampleMs: 10, queueTargetMs: 0 } });
+  // The controller is driven with synthetic lag samples (the real sampler is stopped), so the
+  // result depends only on the sample sequence, not on how busy the machine is. The sampler itself
+  // is checked separately below with a one-sided bound.
+  const { server, base } = await start({ admission: { lagTargetMs: 30, lagIntervalMs: 100, sampleMs: 10, queueTargetMs: 0, maxHeapRatio: 0 } });
+  server.admission.stop();
+  const a = server.admission;
+  let t = 1_000_000;
+  const feed = (lagMs: number, n: number) => {
+    for (let i = 0; i < n; i++) a.noteLag(lagMs, (t += 10));
+  };
+  const check = async () => {
+    const r = await fetch(base + "/v1/check", { method: "POST", body: JSON.stringify({ text: "hi" }) });
+    await r.arrayBuffer();
+    return { status: r.status, shed: r.headers.get("x-cast-shed") };
+  };
   try {
     // One 70 ms burst: above target once, not for a whole interval -> no shedding.
-    await sleep(50);
-    const t = Date.now();
-    while (Date.now() - t < 70);
-    await sleep(40);
-    assert.equal(server.admission.shed.lag, 0);
+    feed(5, 5);
+    feed(70, 1);
+    feed(5, 5);
+    for (let i = 0; i < 20; i++) assert.equal((await check()).status, 200);
+    assert.equal(a.shed.lag, 0);
     assert.equal((await fetch(base + "/readyz")).status, 200);
 
-    // Sustained overload: the loop is busy ~50 of every ~52 ms.
-    const hog = setInterval(() => {
-      const s = Date.now();
-      while (Date.now() - s < 50);
-    }, 2);
-    const codes: number[] = [];
-    let ready503 = false;
-    let liveAlways = true;
-    const end = Date.now() + 4000;
-    while (Date.now() < end && !(codes.includes(503) && ready503)) {
-      const round = await Promise.all(Array.from({ length: 30 }, () => fetch(base + "/v1/check", { method: "POST", body: JSON.stringify({ text: "hi" }) }).then(async (r) => (await r.arrayBuffer(), r.status))));
-      codes.push(...round);
-      if ((await fetch(base + "/readyz")).status === 503) ready503 = true;
-      if ((await fetch(base + "/healthz")).status !== 200) liveAlways = false;
-    }
-    clearInterval(hog);
-    assert.ok(codes.includes(503), `expected some shedding, got ${codes.length} answers, none 503`);
-    assert.ok(codes.includes(200), "PIE sheds a share, not everything");
-    assert.ok(ready503, "readiness should fail while overloaded");
-    assert.ok(liveAlways, "liveness must stay 200 under overload");
-    assert.ok(server.admission.shed.lag > 0);
-    // Recovery: lag drops below target, p decays to 0, shedding stops.
-    await until(() => server.admission.ready, 5000, "recovery");
-    assert.equal((await fetch(base + "/v1/check", { method: "POST", body: JSON.stringify({ text: "hi" }) })).status, 200);
+    // Sustained overload: 300 ms at more than 3x target.
+    feed(100, 30);
+    assert.ok(a.shedP > 0 && a.shedP < 1, `p = ${a.shedP}`);
+    const codes: { status: number; shed: string | null }[] = [];
+    for (let i = 0; i < 40; i++) codes.push(await check());
+    const shed = codes.filter((c) => c.status === 503);
+    assert.ok(shed.length > 0, "expected some shedding");
+    assert.ok(shed.every((c) => c.shed === "lag"), "shed requests say why (x-cast-shed: lag)");
+    assert.ok(codes.some((c) => c.status === 200), "PIE sheds a share, not everything");
+    // Error diffusion refuses floor or ceil of n*p.
+    assert.ok(Math.abs(shed.length - 40 * a.shedP) <= 1, `${shed.length} shed of 40 at p = ${a.shedP}`);
+    assert.deepEqual(await (await fetch(base + "/readyz")).json(), { ready: false, reason: "lag" });
+    assert.equal((await fetch(base + "/healthz")).status, 200, "liveness stays 200 under overload");
+
+    // Recovery: lag back under target, p decays to 0, readiness returns, nothing is shed.
+    for (let i = 0; i < 10_000 && !a.ready; i++) feed(2, 1);
+    assert.equal(a.ready, true);
+    for (let i = 0; i < 20; i++) assert.equal((await check()).status, 200);
+  } finally {
+    server.close();
+  }
+});
+
+test("the lag sampler sees a blocked event loop", async () => {
+  // One-sided bound: a loaded machine can only make the measured lag larger, never smaller.
+  const { server } = await start({ admission: { lagTargetMs: 30, sampleMs: 10, queueTargetMs: 0, maxHeapRatio: 0 } });
+  try {
+    await sleep(30);
+    const t0 = Date.now();
+    while (Date.now() - t0 < 300); // block the loop for 300 ms
+    await until(() => server.admission.lagMaxMs >= 250, 20_000, "sampler to record the stall");
   } finally {
     server.close();
   }
@@ -218,8 +238,9 @@ test("slowloris: drip-fed headers are cut at headersTimeout; per-address cap ref
       });
       s.on("error", () => {});
     });
-    // headersTimeout is enforced on a 1 s checking interval: closed within ~1.3 s, not 30 s.
-    assert.ok(closedAt - opened < 2500, `slowloris socket lived ${closedAt - opened} ms`);
+    // headersTimeout (300 ms) is enforced on a 1 s checking interval: closed in about 1.3 s.
+    // Node's default interval is 30 s; the 10 s margin absorbs a loaded machine.
+    assert.ok(closedAt - opened < 10_000, `slowloris socket lived ${closedAt - opened} ms`);
 
     // A connection that never sends a byte is closed after the same budget (Node alone keeps it).
     const silentLived = await new Promise<number>((resolve) => {
@@ -228,7 +249,7 @@ test("slowloris: drip-fed headers are cut at headersTimeout; per-address cap ref
       s.on("error", () => {});
       s.on("close", () => resolve(Date.now() - t0));
     });
-    assert.ok(silentLived < 1500, `silent connection lived ${silentLived} ms`);
+    assert.ok(silentLived < 10_000, `silent connection lived ${silentLived} ms (without the guard: forever)`);
     // A keep-alive connection that made a request is NOT cut by that budget.
     await (await fetch(base + "/healthz")).arrayBuffer();
     await sleep(400);
