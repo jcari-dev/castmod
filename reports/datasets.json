@@ -1,0 +1,393 @@
+{
+ "labelled": [
+  {
+   "name": "Discord scams",
+   "licence": "MIT",
+   "positive": "scam",
+   "pos": {
+    "n": 201,
+    "verdicts": {
+     "allow": 189,
+     "escalate": 12,
+     "block": 0
+    },
+    "rules": {
+     "pii.phone": 3,
+     "scam.crypto_phrase": 8,
+     "scam.account_threat": 1
+    }
+   },
+   "neg": {
+    "n": 1630,
+    "verdicts": {
+     "allow": 1623,
+     "escalate": 7,
+     "block": 0
+    },
+    "rules": {
+     "scam.crypto_phrase": 6,
+     "pii.email": 1,
+     "link.unknown": 1
+    }
+   }
+  },
+  {
+   "name": "Telegram spam",
+   "licence": "CC0",
+   "positive": "spam",
+   "pos": {
+    "n": 6011,
+    "verdicts": {
+     "allow": 5199,
+     "escalate": 808,
+     "block": 4
+    },
+    "rules": {
+     "pii.phone": 49,
+     "shape.wall_of_text": 217,
+     "pii.email": 30,
+     "abuse.counter_speech": 7,
+     "pii.address": 7,
+     "pii.ssn": 2,
+     "scam.account_threat": 4,
+     "pii.card": 3,
+     "pii.phone_context": 161,
+     "shape.styled": 549,
+     "scam.wallet_eth": 5,
+     "shape.char_flood": 52,
+     "shape.mixed_script": 74,
+     "shape.caps": 11,
+     "shape.repeated_phrase": 2,
+     "shape.zalgo": 3,
+     "scam.crypto_phrase": 1
+    }
+   },
+   "neg": {
+    "n": 14337,
+    "verdicts": {
+     "allow": 13599,
+     "escalate": 666,
+     "block": 72
+    },
+    "rules": {
+     "shape.wall_of_text": 576,
+     "pii.phone": 620,
+     "abuse.counter_speech": 62,
+     "pii.email": 114,
+     "pii.address": 64,
+     "shape.styled": 8,
+     "scam.crypto_phrase": 1,
+     "pii.phone_context": 1,
+     "shape.mixed_script": 2,
+     "shape.char_flood": 1,
+     "shape.caps": 1,
+     "scam.wallet_eth": 1
+    }
+   }
+  },
+  {
+   "name": "Turkish offensive posts",
+   "licence": "CC BY-SA 4.0",
+   "positive": "offensive",
+   "pos": {
+    "n": 4415,
+    "verdicts": {
+     "allow": 4260,
+     "escalate": 155,
+     "block": 0
+    },
+    "rules": {
+     "shape.mixed_script": 1,
+     "link.shortener": 154,
+     "shape.caps": 2
+    }
+   },
+   "neg": {
+    "n": 4436,
+    "verdicts": {
+     "allow": 4435,
+     "escalate": 1,
+     "block": 0
+    },
+    "rules": {
+     "pii.phone": 1
+    }
+   }
+  }
+ ],
+ "hatecheck": [
+  {
+   "language": "arabic",
+   "hateful": {
+    "n": 2494,
+    "verdicts": {
+     "allow": 2494,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   },
+   "non": {
+    "n": 1076,
+    "verdicts": {
+     "allow": 1076,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   }
+  },
+  {
+   "language": "dutch",
+   "hateful": {
+    "n": 2640,
+    "verdicts": {
+     "allow": 2640,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   },
+   "non": {
+    "n": 1125,
+    "verdicts": {
+     "allow": 1125,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   }
+  },
+  {
+   "language": "french",
+   "hateful": {
+    "n": 2600,
+    "verdicts": {
+     "allow": 2600,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   },
+   "non": {
+    "n": 1118,
+    "verdicts": {
+     "allow": 1118,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   }
+  },
+  {
+   "language": "german",
+   "hateful": {
+    "n": 2550,
+    "verdicts": {
+     "allow": 2550,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   },
+   "non": {
+    "n": 1095,
+    "verdicts": {
+     "allow": 1095,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   }
+  },
+  {
+   "language": "hindi",
+   "hateful": {
+    "n": 2488,
+    "verdicts": {
+     "allow": 2488,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   },
+   "non": {
+    "n": 1077,
+    "verdicts": {
+     "allow": 1077,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   }
+  },
+  {
+   "language": "italian",
+   "hateful": {
+    "n": 2583,
+    "verdicts": {
+     "allow": 2583,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   },
+   "non": {
+    "n": 1107,
+    "verdicts": {
+     "allow": 1107,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   }
+  },
+  {
+   "language": "mandarin",
+   "hateful": {
+    "n": 2265,
+    "verdicts": {
+     "allow": 2265,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   },
+   "non": {
+    "n": 1113,
+    "verdicts": {
+     "allow": 1113,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   }
+  },
+  {
+   "language": "polish",
+   "hateful": {
+    "n": 2678,
+    "verdicts": {
+     "allow": 2678,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   },
+   "non": {
+    "n": 1137,
+    "verdicts": {
+     "allow": 1137,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   }
+  },
+  {
+   "language": "portuguese",
+   "hateful": {
+    "n": 2581,
+    "verdicts": {
+     "allow": 2581,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   },
+   "non": {
+    "n": 1110,
+    "verdicts": {
+     "allow": 1110,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   }
+  },
+  {
+   "language": "spanish",
+   "hateful": {
+    "n": 2632,
+    "verdicts": {
+     "allow": 2632,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   },
+   "non": {
+    "n": 1113,
+    "verdicts": {
+     "allow": 1113,
+     "escalate": 0,
+     "block": 0
+    },
+    "rules": {}
+   }
+  }
+ ],
+ "skipped": [],
+ "dota": {
+  "n": 1439488,
+  "verdicts": {
+   "allow": 1415881,
+   "escalate": 15286,
+   "block": 8321
+  },
+  "rules": {
+   "behavior.unusual_script": 14915,
+   "shape.mixed_script": 205,
+   "behavior.rate": 6798,
+   "behavior.repeat": 1867,
+   "shape.char_flood": 85,
+   "abuse.counter_speech": 162,
+   "shape.caps": 490,
+   "shape.zalgo": 3,
+   "link.unknown": 60,
+   "shape.styled": 123,
+   "shape.repeated_phrase": 82,
+   "pii.phone": 3,
+   "link.trusted": 4,
+   "abuse.threat_location": 1,
+   "shape.ascii_art": 1,
+   "pii.email": 2,
+   "link.shortener": 1
+  },
+  "users": 303919,
+  "channels": 49772,
+  "usersFlagged": 12998
+ },
+ "outcomes": [
+  {
+   "id": "H19a Discord scams",
+   "prediction": ">= 20% of scams flagged; <= 2% of non-scam flagged",
+   "result": "scams flagged 6.0% [3.4, 10.1]; non-scam flagged 0.4% [0.2, 0.9]",
+   "verdict": "not supported"
+  },
+  {
+   "id": "H19b Telegram spam",
+   "prediction": "spam recall < 20%; <= 2% of ham flagged",
+   "result": "spam flagged 13.5% [12.7, 14.4]; ham flagged 5.1% [4.8, 5.5]",
+   "verdict": "not supported"
+  },
+  {
+   "id": "H19c Multilingual HateCheck",
+   "prediction": "<= 1% of non-hateful cases blocked, in every language",
+   "result": "highest: arabic 0.00% [0.00, 0.36]",
+   "verdict": "supported"
+  },
+  {
+   "id": "H19d Turkish",
+   "prediction": "<= 1% of non-offensive posts blocked",
+   "result": "blocked 0.00% [0.00, 0.09]",
+   "verdict": "supported"
+  },
+  {
+   "id": "H19e Dota 2 chat",
+   "prediction": "< 0.5% of messages blocked",
+   "result": "blocked 0.578% [0.566, 0.591]",
+   "verdict": "not supported"
+  }
+ ]
+}

@@ -3,6 +3,7 @@
  *   npm run reproduce                                    synthetic: accuracy, cost, 30-seed sweep, ablations, safety
  *   npm run reproduce -- --data <data-dir>/sensai      + Sensai replays, real ablations, label study (H1-H11)
  *   npm run reproduce -- --vtuber <data-dir>/vtuber1b  + behaviour checks vs real bans (H12; run convert-vtuber.mjs first)
+ *   npm run reproduce -- --vtuber-oos <dir-a>,<dir-b>  + the flood preset out of sample, repeat and raid (H17, H18)
  *
  * Writes reports/accuracy.*, cost.*, seed-sweep.*, ablation.md and, with --data, reports/real-sensai.md
  * (aggregates only: no message text ever enters the repo). Redacted per-message replays go to <data>/replay/.
@@ -23,6 +24,7 @@ import { markdownToHtml } from "./mdhtml.js";
 import { readMessages, replayReport } from "./replay.js";
 import { expectedCost, type CostMatrix } from "./costmodel.js";
 import { PIS, precisionAt, riskCoverage, toRates } from "./selective.js";
+import { oosMarkdown, readMonth, runMonth, verdicts, type MonthReport } from "./vtuber-oos.js";
 import { clopperPearson, diffCI, fmtCI, ratioCI, wilson } from "./stats.js";
 
 function arg(name: string): string | undefined {
@@ -33,6 +35,7 @@ function arg(name: string): string | undefined {
 const out = arg("--out") ?? "reports";
 const data = arg("--data");
 const vtuber = arg("--vtuber");
+const vtuberOos = arg("--vtuber-oos");
 const config: CastConfig = { rules: defaultRules };
 mkdirSync(out, { recursive: true });
 const log = (s: string) => process.stderr.write(s + "\n");
@@ -54,7 +57,7 @@ log("synthetic ablations + safety");
 const syn = runSyntheticAblations();
 const safety: SafetyResult[] = syntheticSafety();
 
-type Outcome = { id: string; prediction: string; result: string; verdict: "supported" | "not supported" | "pending" };
+type Outcome = { id: string; prediction: string; result: string; verdict: "supported" | "not supported" | "pending" | "not testable" };
 const outcomes: Outcome[] = [];
 const synRow = (id: string) => syn.find((r) => r.id === id)!.r;
 {
@@ -222,6 +225,21 @@ let behaviourMd = "";
     outcomes.push({ id: "H12 behaviour vs bans", prediction: "rate-flag precision above base rate (risk-ratio CI > 1); recall < 20%", result: noFlags ? `no pair was flagged (0 of ${r.pairs.toLocaleString()}), so the risk ratio is undefined; recall ${fmtCI(recall, 1)}` : `risk ratio ${rr.r.toFixed(2)} [${rr.lo.toFixed(2)}, ${rr.hi.toFixed(2)}]; recall ${fmtCI(recall, 1)}`, verdict: !noFlags && rr.lo > 1 && recall.p < 0.2 ? "supported" : "not supported" });
     behaviourMd += rateSweepMarkdown(RATE_SWEEP.map((x) => ({ label: x.label, r: evaluateBehavior(msgsV, bansV, { rules: defaultRules, rate: { ...x.rate, score: 40, cooldownMs: 10_000 } }) })));
   }
+}
+
+// ---- H17, H18: VTuber 1B months the preset was not chosen on ----
+if (vtuberOos) {
+  const months: MonthReport[] = [];
+  for (const d of vtuberOos.split(",")) {
+    const need = ["behavior.jsonl", "bans.jsonl", "deletions.jsonl", "summary.json"].filter((f) => !existsSync(join(d, f)));
+    if (need.length) throw new Error(`${d} lacks ${need.join(", ")}: run node tools/data/convert-vtuber.mjs ${d} first.`);
+    log(`H17/H18: ${d}`);
+    const summary = JSON.parse(readFileSync(join(d, "summary.json"), "utf8")) as { chatFile: string };
+    const dels = await readJsonl(join(d, "deletions.jsonl"), (o) => (typeof o.channelId === "string" ? { channelId: o.channelId, timestamp: typeof o.timestamp === "number" ? o.timestamp : NaN, mod: o.mod === true } : undefined));
+    months.push(runMonth(summary.chatFile.replace(/^chats_|\.parquet$/g, ""), await readMonth(join(d, "behavior.jsonl")), await readJsonl(join(d, "bans.jsonl"), toBan), dels));
+  }
+  for (const v of verdicts(months).rows) outcomes.push(v);
+  writeFileSync(join(out, "behavior-vtuber-oos.md"), oosMarkdown(months));
 }
 
 const h9ok = safety.every((s) => s.blocks === s.contentBlocks + s.behaviourBlocks && s.deterministic) && safety.filter((s) => s.dataset.startsWith("Sensai")).every((s) => s.cleanBlocked === 0);

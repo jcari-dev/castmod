@@ -47,7 +47,20 @@ This is a reference page. For how the data is used, see [EVALUATION.md](EVALUATI
 | **Fields** (checked in the files) | Chats: `timestamp`, hashed `authorChannelId`, `videoId`, `channelId`, `isMember`, `bodyLength`. **No message text.** Bans: `timestamp`, `authorChannelId`, `videoId`, `channelId`. Deletions: `timestamp`, `id`, `retracted`, `videoId`, `channelId`. The deletion `id` does not join to chats. |
 | **What January holds** | Only January 15–25, 2021: 1,998,144 messages on 55 streams, of which the 52 with at least 1,000 messages are analysed ([PREREGISTRATION.md](PREREGISTRATION.md), deviations for H12). Ban events on those streams have **no timestamps** (ban times start in February 2021). Deletion events start after this window. |
 | **Use** | The rate check against real bans (H12), and the natural removal base rate, measured as deletions divided by chats. Repeat, raid and content checks can't run, because there is no text. |
-| **Conversion** | `node tools/data/convert-vtuber.mjs <data-dir>/vtuber1b` samples 200 videos with at least 1,000 messages (seed 7). It writes `behavior.jsonl`, `bans.jsonl` and `summary.json`. If a column is missing, the converter exits with its name and the columns it found. |
+| **February 2021** | `chats_2021-02.parquet` (1.3 GB), in `<data-dir>/vtuber1b-2021-02/`: 31,059,431 messages on 2,384 streams. Ban and deletion events start on February 11 (first deletion 09:03 UTC, first ban 09:52 UTC), so H17 and H18 use only streams that start at or after 12:00 UTC that day. 61% of banned users in the sample kept chatting after the ban event, so most events are timeouts. |
+| **Conversion** | `node tools/data/convert-vtuber.mjs <data-dir>/vtuber1b` samples 200 videos with at least 1,000 messages (seed 7). It writes `behavior.jsonl` (with each message's length), `bans.jsonl`, `deletions.jsonl` (moderator or author deletion, per stream and time) and `summary.json`. `--from <ISO time>` keeps only streams that start at or after that time. If a column is missing, the converter exits with its name and the columns it found. |
+
+## 5. Five public datasets used for H19 (real)
+
+All five are kept in `<data-dir>/<dataset>/` with a `SOURCE.txt` recording the source and licence. They are never committed. Reports hold counts and rule ids only. Licences were checked against the Kaggle and Hugging Face APIs on Oct 26, 2026.
+
+| dataset | source and licence | fields | caveats |
+|---|---|---|---|
+| Discord phishing and scam | Kaggle `shibe123/discord-phishing-scam`, MIT | `msg_content`, `label` (1 = scam): 1,831 rows, 201 scams | One server. Some scams were added by hand. Links, mentions and invites are replaced by placeholders, so link rules can't fire. |
+| Telegram spam or ham | Kaggle `mexwell/telegram-spam-or-ham`, CC0 (re-host of a Hugging Face set under WTFPL) | `text_type` (spam or ham), `text`: 20,348 rows | Collection method undocumented. "Ham" includes messages with phone numbers and addresses. |
+| Multilingual HateCheck | Hugging Face `Paul/hatecheck-<language>`, CC BY 4.0 (Röttger et al. 2022) | `functionality`, `test_case`, `label_gold`, and more: 36,582 cases in 10 languages | Synthetic functional tests, not live chat. Contains real slurs: never printed. |
+| Turkish offensive language | Kaggle `toygarr/turkish-offensive-language-detection`, CC BY-SA 4.0 | `text`, `label` (1 = offensive): test split, 8,851 rows | Twitter posts, merged from earlier studies. Only offensive posts keep `t.co` links, so a link marks the label. |
+| Dota 2 match chat | Kaggle `devinanzelmo/dota-2-matches` (`chat.csv` only), CC BY-SA 4.0, from OpenDota | `match_id`, `key` (text), `slot`, `time` (seconds from the start), `unit` (player name, not used): 1,439,488 rows | No labels. 50k ranked matches; languages undocumented (Latin and Cyrillic script both appear). Player = (match, slot). |
 
 ## Next steps
 

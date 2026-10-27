@@ -44,9 +44,9 @@ export interface BehaviorResult {
 
 const key = (u: string, c: string) => `${u}\u0001${c}`;
 
-/** Streams messages through cast (rate check on, repeat off) and scores pairs against bans. */
+/** Streams messages through cast and scores pairs against bans. The repeat check is off unless config sets it (VTuber 1B has no text). */
 export function evaluateBehavior(messages: Iterable<ChatMessage>, bans: BanEvent[], config: CastConfig = { rules: defaultRules }): BehaviorResult {
-  const cast = new Cast({ ...config, repeat: false });
+  const cast = new Cast({ repeat: false, ...config });
   const pairs = new Map<string, PairStats>();
   const banAt = new Map<string, number>();
   const bannedUsers = new Set<string>();

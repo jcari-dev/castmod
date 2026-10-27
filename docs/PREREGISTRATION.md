@@ -244,3 +244,104 @@ node dist/tools/conformance.js --set heldout3
 3. **No natural base rate.** The deletion events start after this window, with 0 on these videos, so the natural removal rate π cannot be measured from this month. The banned-pair base rate is reported instead.
 
 The H12 prediction and decision rule are unchanged: the risk ratio's interval must lie above 1, and recall must be below 20%.
+
+---
+
+# Addendum 6: H17, the YouTube flood preset out of sample (registered Oct 26, 2026, before downloading the data)
+
+**Why.** H12's exploratory sweep picked burst 5 / 1 per 2 s after seeing January 2021. A threshold chosen on the data it is reported on is optimistic, so it must be confirmed on months it was not chosen on.
+
+**Data, chosen before any of it was downloaded.** Kaggle `uetchy/vtuber-livechat` (ODC-PDDL): `chats_2021-03.parquet` (2.99 GB, the first full month with ban times) and `chats_2022-03.parquet` (4.60 GB, a year later, so chat norms may have changed), with the `ban_events.parquet` and `deletion_events.parquet` already downloaded. Each month is converted with the same converter and settings as H12: 200 streams with at least 1,000 messages, sampled with seed 7.
+
+**Configurations.**
+- **P (the preset under test):** burst 5, refilling 1 per 2 s.
+- **A (the a-priori alternative):** burst 4, refilling 1 per 3 s. It sits between P and the next sweep point, and was chosen before seeing any new data.
+- The default (burst 8, 1 per second) is reported for reference.
+
+All else is the default rules; the repeat check is off (no text), as in H12.
+
+**Metrics,** per month, with 95% intervals:
+- the risk ratio of a ban, flagged pairs vs unflagged pairs (Katz);
+- recall of banned pairs (Wilson);
+- flags per 1M messages from users never banned in the sample (Wilson, and a one-sided 95% upper bound when the count is 0);
+- lead time: the share of flagged banned pairs whose first flag came before the ban (Wilson).
+
+**H17 (prediction), for P, in each of the two months separately:**
+- **(a)** the risk ratio's lower bound is above 10;
+- **(b)** recall is below 5%;
+- **(c)** flags per 1M messages from never-banned users are below 200;
+- **(d)** at least 80% of flagged banned pairs are flagged before the ban.
+
+**Decision rule.**
+- **P ships as the YouTube preset** only if (a) and (c) hold in both months.
+- **A replaces P** only if A also meets (a) and (c) in both months and its recall is higher than P's in both.
+- **Otherwise,** the documentation says no YouTube rate preset is supported by the data.
+
+---
+
+# Addendum 7: H18, repeat and raid checks against real moderation (registered Oct 26, 2026, before downloading the data)
+
+**What the data allows.** VTuber 1B has no message text and no message ID in the chats, so neither the repeat check nor the raid check can run as built: both hash the text. What it does have is each message's length (`bodyLength`), the user, the stream and the time. It also has moderator deletions (`deletion_events` with `retracted = false`; `retracted = true` means the author deleted their own message), timed per stream. Bans include timeouts. Two designs follow from that; both use the H17 months and streams.
+
+## H18a: the repeat check, with message length standing in for text (an upper-bound proxy)
+
+**Method.** Each message with `bodyLength >= 6` (the repeat check's default minimum) gets a placeholder text that encodes only its length. Shorter messages get a unique text. The default repeat check (more than 3 copies from one user, each within 30 s of the last) then runs, with the rate check and the raid check off.
+
+**Known bias.** Two different messages of the same length look like copies. The proxy therefore flags a superset of what the real check would flag: its flag rate is an upper bound, and its precision is diluted by false copies.
+
+**H18a (prediction), in each month:**
+- **(a)** the risk ratio of a ban for flagged vs unflagged pairs has a lower bound above 1;
+- **(b)** recall of banned pairs is below 10%.
+
+Flags per 1M messages from never-banned users are reported without a prediction, as an upper bound.
+
+## H18b: the raid check's premise, that removal waves come from new accounts
+
+**Background.** The raid check only scores accounts with at most 3 messages seen (`newUserMessages`), so a hype wave from regulars is not punished. That gate is right only if spam waves that moderators remove come disproportionately from new accounts.
+
+**Method.** Unit: one stream-minute (UTC) of the sampled streams.
+- **Burst minute:** at least 5 moderator deletions, and moderator deletions are at least 5% of that minute's messages.
+- **New-account message:** the user's first, second or third message in that stream.
+- **Statistic:** the share of messages from new accounts in burst minutes, divided by the share in all other minutes of the same streams. The 95% interval comes from a bootstrap over streams (2,000 resamples, seed 7).
+
+**H18b (prediction), in each month:**
+- **(a)** the ratio is above 1, with the interval's lower bound above 1;
+- **(b)** of banned pairs with a ban time and at least one message, at least 50% had at most 3 messages in that stream before the ban (Wilson interval).
+
+If (b) fails, most banned users are established in the stream, and the new-account gate cannot reach them.
+
+**What H18 cannot show.** Whether the real repeat or raid check, on real text, would fire. That needs a dataset with text and moderation labels; see the data roadmap in [EVALUATION.md](EVALUATION.md).
+
+---
+
+# Addendum 8: H19, five more public datasets (registered Oct 26, 2026, before downloading them)
+
+**Data.** The five recommended sets in `reports/data-candidates.md`, each kept outside the repo with its licence recorded:
+- Discord phishing and scam messages (MIT);
+- Telegram spam (CC0);
+- Multilingual HateCheck, 10 languages (CC BY 4.0);
+- Turkish offensive posts, the test split (CC BY-SA 4.0);
+- Dota 2 match chat (CC BY-SA 4.0).
+
+**Configuration.** Cast's default rules (placeholder word lists), with each message as a fresh sender and no channel, unless a set has users and times.
+
+**H19 (prediction):**
+- **(a) Discord scams.** At least 20% of scam messages are flagged (escalate or block), and at most 2% of non-scam messages are flagged. Links in this set are replaced by placeholders, so the link rules cannot fire; only the scam and spam phrases can.
+- **(b) Telegram spam.** Recall of spam is below 20%, because cast's spam phrases are a short list, and at most 2% of ham is flagged.
+- **(c) Multilingual HateCheck.** In every language, at most 1% of non-hateful cases are blocked. Hateful recall is reported, but it measures only the placeholder lists.
+- **(d) Turkish.** At most 1% of non-offensive posts are blocked.
+- **(e) Dota 2 chat** (per player and time, no labels). With the default rate and repeat checks, fewer than 0.5% of messages are blocked. Flag rates are reported per signal.
+
+**Decision rule.** A failed upper limit on false flags or blocks in (a) to (d) is a defect to report: it names the rule that fired, by count. Recall figures describe the shipped example lists, not what an operator's real lists would do.
+
+---
+
+# Deviations for H17 and H18, recorded Oct 26, 2026, before any February data was downloaded or seen
+
+1. **February 2021 replaces March 2021 and March 2022.** The two planned months are 7.6 GB together, so `chats_2021-02.parquet` (1.3 GB) was used instead. Like January, it was not used to choose the preset, so it is still out of sample. One month replaces two, so "in each month" now means February only, and the year-later check of whether chat norms changed is dropped.
+2. **Only streams that start after moderation logging began.** Ban and deletion events in the dataset start on February 11, 2021: the first logged deletion is at 09:03 UTC and the first ban at 09:52 UTC. On streams before that, no bans would be visible, and every banned user would count as unbanned. The converter therefore keeps only streams whose first chat message is at or after **2021-02-11 12:00 UTC** (`--from`). From those it samples 200 streams with at least 1,000 messages, seed 7, as planned. The cut-off was set from the event files' first timestamps, before the chats were downloaded.
+3. **The March 2021 and March 2022 runs remain registered as planned.** They run unchanged if those files are downloaded later: `npm run reproduce -- --vtuber-oos <dir-a>,<dir-b>`.
+
+Predictions, metrics and decision rules are unchanged.
+
+**A threat this adds.** February 2021 is the month of the Sensai slice, which included a coordinated troll wave against one channel (DATASHEETS §3). If sampled streams include that wave, ban rates may be atypical.

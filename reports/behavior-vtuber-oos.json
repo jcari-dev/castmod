@@ -1,0 +1,213 @@
+{
+ "months": [
+  {
+   "month": "2021-02",
+   "messages": 3144298,
+   "streams": 200,
+   "pairs": 346687,
+   "bannedPairs": 1919,
+   "undatedBans": 0,
+   "rate": [
+    {
+     "id": "P",
+     "label": "P: burst 5, 1 per 2 s (preset under test)",
+     "messages": 3144298,
+     "flaggedMessages": 87,
+     "pairs": 346687,
+     "bannedPairs": 1919,
+     "flaggedPairs": 46,
+     "truePositives": 18,
+     "flaggedBeforeBan": 15,
+     "flaggedWithBanTime": 18,
+     "neverBanned": {
+      "messages": 3073326,
+      "flagged": 65
+     },
+     "outOfOrder": 0,
+     "rr": {
+      "r": 71.35304073370995,
+      "lo": 49.62229263939297,
+      "hi": 102.60018534300336
+     },
+     "recall": {
+      "k": 18,
+      "n": 1919,
+      "p": 0.009379885356956748,
+      "lo": 0.005941438037180216,
+      "hi": 0.01477865754736655
+     },
+     "fpPerM": 21.149725086111918,
+     "fpHiPerM": 26.954023376052202,
+     "lead": {
+      "k": 15,
+      "n": 18,
+      "p": 0.8333333333333334,
+      "lo": 0.6077796189608429,
+      "hi": 0.9416342319413855
+     }
+    },
+    {
+     "id": "A",
+     "label": "A: burst 4, 1 per 3 s (a-priori alternative)",
+     "messages": 3144298,
+     "flaggedMessages": 701,
+     "pairs": 346687,
+     "bannedPairs": 1919,
+     "flaggedPairs": 231,
+     "truePositives": 45,
+     "flaggedBeforeBan": 41,
+     "flaggedWithBanTime": 45,
+     "neverBanned": {
+      "messages": 3073326,
+      "flagged": 586
+     },
+     "outOfOrder": 0,
+     "rr": {
+      "r": 36.01463637749657,
+      "lo": 27.60204888121481,
+      "hi": 46.99122296990201
+     },
+     "recall": {
+      "k": 45,
+      "n": 1919,
+      "p": 0.02344971339239187,
+      "lo": 0.017571265738981226,
+      "hi": 0.031232268421473385
+     },
+     "fpPerM": 190.67290616094746,
+     "fpHiPerM": 206.74669138188415,
+     "lead": {
+      "k": 41,
+      "n": 45,
+      "p": 0.9111111111111111,
+      "lo": 0.7926642466571064,
+      "hi": 0.9648888832736299
+     }
+    },
+    {
+     "id": "default",
+     "label": "default: burst 8, 1 per s (reference)",
+     "messages": 3144298,
+     "flaggedMessages": 0,
+     "pairs": 346687,
+     "bannedPairs": 1919,
+     "flaggedPairs": 0,
+     "truePositives": 0,
+     "flaggedBeforeBan": 0,
+     "flaggedWithBanTime": 0,
+     "neverBanned": {
+      "messages": 3073326,
+      "flagged": 0
+     },
+     "outOfOrder": 0,
+     "recall": {
+      "k": 0,
+      "n": 1919,
+      "p": 0,
+      "lo": 0,
+      "hi": 0.001997803200608201
+     },
+     "fpPerM": 0,
+     "fpHiPerM": 0.9747520501313112
+    }
+   ],
+   "repeat": {
+    "messages": 3144298,
+    "flaggedMessages": 7348,
+    "pairs": 346687,
+    "bannedPairs": 1919,
+    "flaggedPairs": 1325,
+    "truePositives": 75,
+    "flaggedBeforeBan": 66,
+    "flaggedWithBanTime": 75,
+    "neverBanned": {
+     "messages": 3073326,
+     "flagged": 6745
+    },
+    "outOfOrder": 0,
+    "rr": {
+     "r": 10.6012974256129,
+     "lo": 8.469690967321931,
+     "hi": 13.269375180266229
+    },
+    "recall": {
+     "k": 75,
+     "n": 1919,
+     "p": 0.03908285565398645,
+     "lo": 0.03129298379203794,
+     "hi": 0.04871437100831428
+    },
+    "fpPerM": 2194.690703166537,
+    "fpHiPerM": 2247.6348602800936,
+    "lead": {
+     "k": 66,
+     "n": 75,
+     "p": 0.88,
+     "lo": 0.7874035979525128,
+     "hi": 0.9355662817605549
+    },
+    "lengthCoverage": 1
+   },
+   "raid": {
+    "streams": 200,
+    "burstMinutes": 39,
+    "otherMinutes": 44696,
+    "shareBurst": 0.2774566473988439,
+    "shareOther": 0.220324364104335,
+    "ratio": 1.259309874905409,
+    "lo": 0.8383652232517724,
+    "hi": 2.924423602731548,
+    "bannedTimed": 1919,
+    "bannedNew": 1182
+   },
+   "modDeletions": 2812
+  }
+ ],
+ "outcomes": {
+  "rows": [
+   {
+    "id": "H17a 2021-02",
+    "prediction": "P: risk ratio lower bound > 10",
+    "result": "71.4 [49.6, 102.6]",
+    "verdict": "supported"
+   },
+   {
+    "id": "H17b 2021-02",
+    "prediction": "P: recall < 5%",
+    "result": "0.94% [0.59, 1.48]",
+    "verdict": "supported"
+   },
+   {
+    "id": "H17c 2021-02",
+    "prediction": "P: < 200 flags per 1M never-banned messages",
+    "result": "21 (upper 27)",
+    "verdict": "supported"
+   },
+   {
+    "id": "H17d 2021-02",
+    "prediction": "P: >= 80% of flagged banned pairs flagged before the ban",
+    "result": "83.3% [60.8, 94.2]",
+    "verdict": "supported"
+   },
+   {
+    "id": "H18a 2021-02",
+    "prediction": "length proxy: risk ratio lower bound > 1, recall < 10%",
+    "result": "risk ratio 10.6 [8.5, 13.3]; recall 3.91% [3.13, 4.87]",
+    "verdict": "supported"
+   },
+   {
+    "id": "H18b(a) 2021-02",
+    "prediction": "new-account share, deletion-burst vs other minutes: ratio lower bound > 1",
+    "result": "1.26 [0.84, 2.92] (39 burst minutes)",
+    "verdict": "not supported"
+   },
+   {
+    "id": "H18b(b) 2021-02",
+    "prediction": ">= 50% of timed banned pairs had <= 3 messages before the ban",
+    "result": "61.6% [59.4, 63.7] (1182 of 1919)",
+    "verdict": "supported"
+   }
+  ],
+  "decision": "A met (a) and (c) in the one month run with higher recall than P: A replaces P as the YouTube preset."
+ }
+}

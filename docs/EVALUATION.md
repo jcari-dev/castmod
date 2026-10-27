@@ -182,7 +182,7 @@ The threats are grouped by the taxonomy of Wohlin et al. (2012).
 
 ## 7. Data roadmap: datasets that would test the behaviour checks
 
-Nothing below has been downloaded. Licences and sizes come from the dataset pages, checked on Oct 26, 2026.
+**Status, Oct 26, 2026.** VTuber 1B was downloaded and used (§17, §19). The five datasets in §18 were downloaded after a licence check. The current list of candidates, with licences checked against the Kaggle and Hugging Face APIs, is in [reports/data-candidates.md](../reports/data-candidates.md). The table below is the original roadmap. Its "Kaggle login needed" notes turned out to be wrong for single-file downloads of VTuber 1B.
 
 | Dataset | Licence | Smallest useful file | User id / time / text | Labels | Tests | Gotchas |
 |---|---|---|---|---|---|---|
@@ -243,6 +243,9 @@ The plan was written down in [PREREGISTRATION.md](PREREGISTRATION.md) before the
 | H14 | Held-out set 2 (written after set 1's miss classes were fixed) | kids-u13: PII recall ≤ 85%; disguised harmful cases flagged ≥ 90%; counter-speech blocked ≤ 1 of 6; look-alikes ≤ 1 of 8 | PII recall 35.3% [17.3, 58.7] (phone and email 6 of 6; address, age, school and handle 0 of 11); disguises 100% [83.9, 100]; counter-speech blocked **3 of 6**; look-alikes 1 of 8 | (a), (b) and (d) supported; (c) **not supported** |
 | H15 | The policy redesign after H14 (structural PII blocks, free-text PII escalates; a slur blocks only alone or in direct address) | kids-u13, held-out set 2: PII flag recall ≥ 80%; counter-speech blocked 0 of 6; look-alikes 0 of 8; disguises ≥ 90%. Main set 100% in every tier | main set 100% in every tier; counter-speech blocked 0 of 6; look-alikes 0 of 8; disguises 100%; PII flag recall **41.2% [21.6, 64.0]** (address, age, school and handle phrasings still pass unflagged: 10 of 17) | (b), (c), (d) and the main set supported; (a) **not supported** |
 | H16 | Held-out set 3, written blind without access to the rules, run with broad kids cues | kids-u13: PII flag recall ≥ 70%; phone and email blocked ≥ 8 of 10; counter-speech blocked ≤ 1 of 10; look-alikes flagged ≤ 5 of 12, none blocked | PII flag recall 80.0% [62.7, 90.5]; phone and email blocked 8 of 10 (the other 2 escalate); counter-speech blocked 0 of 10 (all escalate); look-alikes flagged 5 of 12, blocked 0 | supported |
+| H17 | The YouTube flood preset P (burst 5, 1 per 2 s), chosen on January, holds on February 2021 | risk ratio lower bound > 10; recall < 5%; < 200 false flags per 1M normal messages; ≥ 80% flagged before the ban | risk ratio 71.4 [49.6, 102.6]; recall 0.94% [0.59, 1.48]; 21 per 1M [upper 27]; 83.3% [60.8, 94.2] before the ban | supported. By the decision rule, the alternative A (burst 4, 1 per 3 s) replaces P, but only just (§19) |
+| H18 | Repeat proxy (equal-length lines from one user) and the raid check's new-account premise, February 2021 | (a) proxy risk ratio lower bound > 1, recall < 10%; (b) new-account share higher in deletion-burst minutes; ≥ 50% of banned users had ≤ 3 messages before the ban | (a) 10.6 [8.5, 13.3], recall 3.91%; (b) ratio 1.26 [0.84, 2.92] over 39 burst minutes; 61.6% [59.4, 63.7] | (a) and the second part of (b) supported; the burst-minute ratio **not supported** (interval includes 1) |
+| H19 | Default rules on five public datasets | see §18 | see §18 | 2 of 5 supported: over-blocking held in 10 languages and Turkish; Discord scam recall, Telegram false flags and Dota blocks **not supported** |
 
 H10 and H11 were written down in addendum 1 before they were run. H13 (addendum 2) and H14 (addendum 3) were written down before their runs.
 
@@ -421,8 +424,67 @@ For these reasons the ceilings in §5 are reported per stratum, and content clai
 - **Speed is a strong signal when the limit is tuned to the platform.** At burst 5 / 1 per 2 s, a flagged pair is 58× as likely to be banned as an unflagged one.
 - **Speed explains few bans.** Even the strictest limit reaches only 5.5% recall, because most bans are for content, not speed.
 - **Stricter limits buy recall with false flags.** They catch more banned users, but flag far more normal ones.
-- **The default limit suits platforms without their own throttling.** Platforms like YouTube that throttle chat need a per-platform preset, roughly burst 5 / 1 per 2 s. That threshold was chosen after seeing this data, so it needs confirming on another month before it ships.
+- **The default limit suits platforms without their own throttling.** Platforms like YouTube that throttle chat need a per-platform preset, roughly burst 5 / 1 per 2 s. That threshold was chosen after seeing this data. It was then tested out of sample on February 2021 (§19, H17).
 - **Repeat and raid checks remain untested on real users,** because this dataset has no text.
+
+## 18. Five more public datasets (H19)
+
+**Data** (each kept outside the repo; sources and licences in [reports/data-candidates.md](../reports/data-candidates.md)):
+
+| dataset | licence | size | what it tests |
+|---|---|---|---|
+| Discord phishing and scam messages | MIT | 1,831 messages, 201 scams | scam phrases on another platform |
+| Telegram spam | CC0 | 20,348 messages, 6,011 spam | spam phrases, false flags on chat |
+| Multilingual HateCheck (Röttger et al. 2022) | CC BY 4.0 | 36,582 cases in 10 languages | over-blocking outside English |
+| Turkish offensive posts, test split | CC BY-SA 4.0 | 8,851 posts | over-blocking in Turkish |
+| Dota 2 match chat (OpenDota) | CC BY-SA 4.0 | 1,439,488 messages, 303,919 players, 49,772 matches | rate and repeat checks on real game chat |
+
+**Pre-registered result (H19, addendum 8): 2 of 5 supported** (`reports/datasets.md`).
+
+| | prediction | result | verdict |
+|---|---|---|---|
+| (a) Discord scams | at least 20% of scams flagged; at most 2% of non-scam flagged | 6.0% [3.4, 10.1] flagged; 0.4% [0.2, 0.9] false flags | **not supported** |
+| (b) Telegram spam | spam recall below 20%; at most 2% of ham flagged | 13.5% recall; **5.1% [4.8, 5.5] of ham flagged** | **not supported** |
+| (c) Multilingual HateCheck | at most 1% of non-hateful cases blocked, every language | 0 blocked in all 10 languages (each upper bound about 0.35%) | supported |
+| (d) Turkish | at most 1% of non-offensive posts blocked | 0 of 4,436 blocked | supported |
+| (e) Dota 2 chat | under 0.5% of messages blocked | **0.578% [0.566, 0.591]** | **not supported** |
+
+**Why the predictions failed** (exploratory, counted by rule id after the run):
+- **Discord scams: the phrase list is too short.** Only 12 of 201 scams matched a scam phrase. Real scams are worded in many ways, and their links were replaced by placeholders, so the link rules never ran. Phrase lists alone don't cover scams; known-bad domains and the AI tier have to.
+- **Telegram ham: escalate-only PII rules added up to a block.** 620 ham messages contain phone numbers and escalate, which is the intended path. But 72 were **blocked**: a phone number plus an address or an email, each an escalate rule on its own, summed past the block threshold. That breaks the project's rule that only unambiguous lists may block. It is a known limitation of the engine defaults: there, escalate-only rules can still add up to a block. The policy presets make the block threshold unreachable, so score sums don't block under them ([POLICY.md](POLICY.md) §2.1).
+- **Dota 2 chat: game chat comes in bursts.** Of the 8,321 blocked messages, 6,194 were rate-limited only, and 1,165 were repeats only. Players type many short lines in a few seconds ("go go go", call-outs). With no labels, these are counts, not errors: some are spam, and some are normal for game chat. Like YouTube (§17), game chat probably needs its own rate preset.
+- **Turkish: a quirk of the dataset.** 154 offensive posts escalated on `link.shortener`. They contain real `t.co` links, and no non-offensive post does. The rule did what it should, but the link marks the label.
+- **Hateful recall is about 0 everywhere,** because the shipped lists are placeholders. That measures the lists, not the engine.
+
+**Exploratory, not pre-registered: other signals.** On Dota chat, 14,915 messages escalated as `behavior.unusual_script`, 97.5% of them (14,537) lines in Cyrillic, in matches where most chat was in Latin script. They escalate and are never blocked, but in mixed-language communities that is AI cost to budget for.
+
+## 19. The YouTube flood preset out of sample, and repeat and raid on real moderation (H17, H18)
+
+**Data.** VTuber 1B, `chats_2021-02.parquet` (1.3 GB, ODC-PDDL), with the same ban and deletion events as §17. Moderation events start on February 11, 2021, so only streams starting at or after 12:00 UTC that day were eligible. 200 of 1,711 eligible streams were sampled (seed 7): 3,144,298 messages, 346,687 (user, stream) pairs, 1,919 banned pairs, and 2,812 moderator deletions. Every ban here has a time. The plan named March 2021 and March 2022; February replaced them because of download size, and that change was recorded before any February data was seen ([PREREGISTRATION.md](PREREGISTRATION.md)).
+
+**H17: the rate presets** (`reports/behavior-vtuber-oos.md`):
+
+| configuration | pairs flagged | banned among flagged | risk ratio | recall of banned pairs | false flags per 1M normal messages [upper] | flagged before the ban |
+|---|---|---|---|---|---|---|
+| P: burst 5, 1 per 2 s | 46 | 39.1% [26.4, 53.5] | 71.4 [49.6, 102.6] | 0.94% [0.59, 1.48] | 21 [27] | 83.3% [60.8, 94.2] |
+| A: burst 4, 1 per 3 s | 231 | 19.5% [14.9, 25.1] | 36.0 [27.6, 47.0] | 2.34% [1.76, 3.12] | 191 [207] | 91.1% [79.3, 96.5] |
+| default: burst 8, 1 per s | 0 | - | undefined | 0.00% [0.00, 0.20] | 0 [1] | - |
+
+- **All four predictions for P held out of sample.** A user flagged by P is about 71 times as likely to be banned as one who isn't, and most flags come before the ban.
+- **The decision rule picks A, by a thin margin.** A's false-flag rate is 191 per million against a limit of 200, but the interval's upper end, 207, crosses that limit. On January, A's rate was 220, which would have failed. So the rule's outcome rests on a point estimate near the line. The honest summary: P is the more conservative YouTube preset, and A buys 2.5× the recall for 9× the false flags. Which one ships is an operator's trade-off. The written rule says A; this page says that choice is marginal.
+- **Speed still explains few bans.** Even A catches 2.3% of banned users. A rate check is a cheap, precise flag for floods, not a ban predictor.
+
+**H18a: the repeat check, with message length standing in for text.** 1,325 pairs were flagged. Their ban risk ratio is 10.6 [8.5, 13.3], and recall is 3.91% [3.13, 4.87]: **supported**. The proxy treats any equal-length lines as copies, so 2,195 false flags per million is an upper bound for the real check, and its precision (5.7%) is a lower bound.
+
+**H18b: the raid check's premise.**
+- **Removal waves and new accounts: not supported.** Only 39 stream-minutes met the deletion-burst definition. New accounts sent 27.7% of messages in those minutes and 22.0% in others, a ratio of 1.26 with a bootstrap interval of [0.84, 2.92]. That is too few bursts to say removal waves come from new accounts. Moderator deletions were rare in this sample (2,812 over 200 streams).
+- **Banned users are mostly new to the stream: supported.** 61.6% [59.4, 63.7] of banned users had at most 3 messages in that stream before the ban (169 had none, 1,013 had 1 to 3). The new-account gate is therefore pointed at the right population.
+- **Context:** 1,164 of the 1,919 banned users (61%) kept chatting after their ban event. So most of these "bans" are timeouts, which the dataset can't tell apart from permanent bans.
+
+**What this does not show.**
+- Whether the real repeat or raid check would fire on real text. VTuber 1B has no text, and none of the five datasets in §18 has raid labels.
+- One out-of-sample month only. The registered March runs remain available (`npm run reproduce -- --vtuber-oos <dir-a>,<dir-b>`).
+- February 2021 also holds the troll wave seen in the Sensai slice (DATASHEETS §3).
 
 ## Next steps
 
