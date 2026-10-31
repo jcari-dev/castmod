@@ -99,6 +99,10 @@ class Compiled {
   digitLen = 0;
   /** Smallest maxPhraseRepeats of any shape rule: phraseRepeats() only needs to find more than this. */
   minPhraseRepeats = Infinity;
+  /** Smallest maxRepeatedRun / maxCapsRatio / maxLength of any shape rule (Infinity: none). */
+  minShapeRun = Infinity;
+  minShapeCaps = Infinity;
+  minShapeLength = Infinity;
   /** Regexes gated "always" or "warm": the regex tier can't be skipped on gate evidence alone. */
   ungated = 0;
   readonly domains = new Map<string, number>();
@@ -223,6 +227,9 @@ class Compiled {
         case "shape":
           this.shapes.push({ rule: idx, r });
           if (r.maxPhraseRepeats !== undefined && r.maxPhraseRepeats < this.minPhraseRepeats) this.minPhraseRepeats = r.maxPhraseRepeats;
+          if (r.maxRepeatedRun !== undefined && r.maxRepeatedRun < this.minShapeRun) this.minShapeRun = r.maxRepeatedRun;
+          if (r.maxCapsRatio !== undefined && r.maxCapsRatio < this.minShapeCaps) this.minShapeCaps = r.maxCapsRatio;
+          if (r.maxLength !== undefined && r.maxLength < this.minShapeLength) this.minShapeLength = r.maxLength;
           break;
       }
     }
@@ -681,7 +688,7 @@ export class Cast {
     nz.run(text);
     this.stats.contentScans++;
     this.epoch = (this.epoch + 1) >>> 0 || 1;
-    this.fired.length = 0;
+    if (this.fired.length !== 0) this.fired.length = 0; // the length store is a runtime call in V8, even when already 0 (measured)
     this.gateHits = 0;
     let features = nz.flags; // FEAT bits 0-3 == normalizer flags
 
@@ -690,8 +697,10 @@ export class Cast {
     // DFA load chains overlap in the CPU pipeline, so this costs little more than one scan.
     // Early exit (sound): a surface shorter than the automaton's shortest pattern cannot match,
     // so "W", "gg", "o7", "LUL" never enter the DFA loops at all.
-    const scanNorm = c.normAc !== null && nz.normLen >= c.normMin;
-    const scanCompact = c.compactAc !== null && nz.compactLen >= c.compactAc.minLen;
+    // Also sound: with ASCII-only patterns, a text whose surfaces hold no ASCII letter, digit or
+    // leetspeak symbol (most chat in other scripts) cannot match either automaton.
+    const scanNorm = c.normAc !== null && nz.normLen >= c.normMin && (nz.asciiUnits !== 0 || !c.normAc.asciiOnly);
+    const scanCompact = c.compactAc !== null && nz.compactLen >= c.compactAc.minLen && (nz.asciiUnits !== 0 || !c.compactAc.asciiOnly);
     if (scanNorm && scanCompact) {
       AhoCorasick.scanPair(c.normAc!, nz.norm, nz.normLen, this.onNorm, c.compactAc!, nz.compact, nz.compactLen, this.onCompact);
     } else if (scanNorm) c.normAc!.scan(nz.norm, nz.normLen, this.onNorm);
@@ -709,7 +718,15 @@ export class Cast {
     if (truncated) features |= FEAT_TRUNCATED;
     if (nz.normLen === 0) features |= FEAT_EMPTY;
     let reps = -1; // whole repetitions of the surface's period, computed on first use (shorter surfaces: 0)
-    for (let i = 0; i < c.shapes.length; i++) {
+    // Sound skip: every shape test is "value > threshold", so if no test passes at the smallest
+    // threshold of its kind, no shape rule can fire (on short chat the loop cost more than this).
+    // Phrase repeats are 0 below PHRASE_MIN_SURFACE, which can fire only a negative threshold.
+    const shapesMayFire =
+      nz.maxRun > c.minShapeRun ||
+      (nz.letters >= 12 && nz.upper / nz.letters > c.minShapeCaps) ||
+      text.length > c.minShapeLength ||
+      (c.minPhraseRepeats !== Infinity && (nz.normLen >= PHRASE_MIN_SURFACE || c.minPhraseRepeats < 0));
+    for (let i = 0; shapesMayFire && i < c.shapes.length; i++) {
       const { rule, r } = c.shapes[i];
       if (r.maxPhraseRepeats !== undefined && reps === -1) reps = nz.normLen >= PHRASE_MIN_SURFACE ? phraseRepeats(nz.norm, nz.normLen, c.minPhraseRepeats + 1) : 0;
       if (

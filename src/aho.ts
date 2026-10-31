@@ -19,6 +19,8 @@ export class AhoCorasick {
    * nested trap x{3}, x{4}, ..., x{32} on "xxxx...".
    */
   readonly maxOutputs: number;
+  /** Every pattern is ASCII, so a text with no ASCII unit cannot match (see Engine.content). */
+  readonly asciiOnly: boolean;
   private readonly classOf: Uint16Array;
   private readonly k: number;
   private readonly delta: Int32Array;
@@ -40,6 +42,9 @@ export class AhoCorasick {
     }
     this.classOf = classOf;
     this.k = k;
+    let ascii = true;
+    for (let c = 128; c < 65536 && ascii; c++) if (classOf[c] !== 0) ascii = false;
+    this.asciiOnly = ascii;
 
     // Trie with sparse children (first-child / next-sibling lists in flat arrays): a k-wide row per
     // node would make the build itself the memory peak (and crash on huge rule sets).

@@ -7,12 +7,19 @@
  *
  * (On Windows keep --cpu-prof-dir short: a path over 260 characters makes V8 hang at exit.)
  * The same workloads drive bench/ab.ts, which compares two builds of cast.
+ *
+ * The bake* workloads reproduce the speed rows of tools/bakeoff.mjs (same rule set, same inputs).
+ * They need data that is not in the repo: CAST_BAKEOFF=<folder whose node_modules has
+ * badwords-list> and, for bakechat, CAST_SENSAI=<folder with nonflag.jsonl>.
  */
 import * as current from "../src/index.js";
 import type { ChatMessage, Rule } from "../src/index.js";
 import { generateCorpus } from "../tools/corpus.js";
 import { Rng } from "../tools/rng.js";
 import { simulateStream } from "../tools/simulate.js";
+import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 /** What a workload needs from a cast build (bench/ab.ts passes an older build's module). */
 export interface CastModule {
@@ -22,13 +29,49 @@ export interface CastModule {
 export type Engine = { check(m: ChatMessage): unknown; verdictOf(m: ChatMessage): unknown };
 export interface Workload { cast: Engine; pool: ChatMessage[]; check: boolean }
 
-export const WORKLOADS = ["mix", "mixv", "regextrap", "hotchannel", "ascii2000", "ascii64", "unicode", "links", "nfkd", "rules50k", "regex", "users", "clean"];
+export const WORKLOADS = ["mix", "mixv", "regextrap", "hotchannel", "ascii2000", "ascii64", "unicode", "links", "nfkd", "rules50k", "regex", "users", "clean", "bakechat", "bakenear", "bakerepeat", "bakeletters", "bakedotted", "bakejunk"];
+
+/** The bake-off's cast: default rules plus the shared list as one block rule, caches and behaviour off. */
+function bakeoff(mod: CastModule): { cast: Engine; list: string[] } {
+  const dir = process.env.CAST_BAKEOFF;
+  if (!dir) throw new Error("set CAST_BAKEOFF to the bake-off competitors folder (see bench/profile.ts)");
+  const list = (createRequire(resolve(dir, "package.json"))("badwords-list").array as string[]).map((w) => w.toLowerCase());
+  const rules: Rule[] = [...mod.defaultRules, { id: "bakeoff.list", kind: "phrase", severity: "block", patterns: list, forms: ["normalized", "compact"] }];
+  return { cast: new mod.Cast({ rules, rate: false, repeat: false, cacheSize: 0 }), list };
+}
+/** The 2,000-character hostile inputs of tools/bakeoff.mjs hostile(), same generator and seed. */
+function bakeHostile(list: string[], kind: string): string {
+  const alpha = list.filter((w) => /^[a-z]+$/.test(w));
+  const n = 2000;
+  const near = alpha.map((w) => w.slice(0, -1) + (w.endsWith("z") ? "y" : String.fromCharCode(w.charCodeAt(w.length - 1) + 1)));
+  let rnd = 7;
+  const r = () => (rnd = (rnd * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const fill = (g: () => string) => { let s = ""; while (s.length < n) s += g(); return s.slice(0, n); };
+  switch (kind) {
+    case "near": return fill(() => near[(r() * near.length) | 0] + " ");
+    case "repeat": return "a".repeat(n);
+    case "letters": return fill(() => String.fromCharCode(97 + ((r() * 26) | 0)));
+    case "dotted": return fill(() => String.fromCharCode(97 + ((r() * 26) | 0)) + ".");
+    default: return fill(() => String.fromCodePoint([0x430, 0x301, 0x200b, 0xff41, 0x1d41a, 0x202e, 0x3042][(r() * 7) | 0] + ((r() * 20) | 0)));
+  }
+}
 
 export function workload(name: string, mod: CastModule = current): Workload {
   const { Cast, defaultRules } = mod;
   const content = { rules: defaultRules, rate: false as const, repeat: false as const, cacheSize: 0 };
   const ascii = Array.from({ length: 50 }, (_, k) => ({ text: `hello chat this is a normal message number ${k} `.repeat(50).slice(0, 2000) }));
   const clean = () => generateCorpus(1337).filter((s) => s.category === "clean").map((s) => ({ text: s.text }));
+  if (name.startsWith("bake")) {
+    const { cast, list } = bakeoff(mod);
+    if (name === "bakechat") {
+      const dir = process.env.CAST_SENSAI;
+      if (!dir) throw new Error("set CAST_SENSAI to the folder with nonflag.jsonl");
+      const texts = readFileSync(resolve(dir, "nonflag.jsonl"), "utf8").split(String.fromCharCode(10)).filter(Boolean).slice(0, 100_000).map((l) => JSON.parse(l).text as string);
+      return { cast, pool: texts.map((text) => ({ text })), check: false };
+    }
+    const t = bakeHostile(list, name.slice(4));
+    return { cast, pool: Array.from({ length: 10 }, () => ({ text: t })), check: false };
+  }
   switch (name) {
     case "ascii2000": return { cast: new Cast(content), pool: ascii, check: false };
     case "ascii64": return { cast: new Cast(content), pool: ascii.map((m) => ({ text: m.text.slice(0, 64) })), check: false };

@@ -1,5 +1,5 @@
 {
- "date": "2026-10-27",
+ "date": "2026-10-31",
  "node": "22.14.0",
  "platform": "win32 x64",
  "list": {
@@ -5847,245 +5847,245 @@
  "speed": {
   "cast": {
    "chatNs": {
-    "median": 460.179,
-    "lo": 403.772,
-    "hi": 523.481,
+    "median": 337.476,
+    "lo": 312.441,
+    "hi": 383.245,
     "rounds": 11
    },
    "chatMsgs": 100000,
    "worst": {
     "near-miss words": {
-     "median": 35220,
-     "lo": 27380,
-     "hi": 48970,
+     "median": 27680,
+     "lo": 27440,
+     "hi": 42960,
      "rounds": 11
     },
     "one letter repeated": {
-     "median": 16820,
-     "lo": 16810,
-     "hi": 17090,
+     "median": 16750,
+     "lo": 16680,
+     "hi": 17870,
      "rounds": 11
     },
     "letters, no spaces": {
-     "median": 18140,
-     "lo": 18030,
-     "hi": 18750,
+     "median": 18430,
+     "lo": 18390,
+     "hi": 19790,
      "rounds": 11
     },
     "dotted letters": {
-     "median": 25450,
-     "lo": 24620,
-     "hi": 26500,
+     "median": 26660,
+     "lo": 26060,
+     "hi": 28850,
      "rounds": 11
     },
     "mixed Unicode junk": {
-     "median": 273170,
-     "lo": 189740,
-     "hi": 290920,
+     "median": 136370,
+     "lo": 131510,
+     "hi": 205700,
      "rounds": 11
     }
    }
   },
   "cast + opt-in": {
    "chatNs": {
-    "median": 495.58,
-    "lo": 427.343,
-    "hi": 581.856,
+    "median": 328.339,
+    "lo": 315.395,
+    "hi": 418.861,
     "rounds": 11
    },
    "chatMsgs": 100000,
    "worst": {
     "near-miss words": {
-     "median": 26640,
-     "lo": 26240,
-     "hi": 27720,
+     "median": 27400,
+     "lo": 25990,
+     "hi": 34860,
      "rounds": 11
     },
     "one letter repeated": {
-     "median": 15240,
-     "lo": 15220,
-     "hi": 15560,
+     "median": 15610,
+     "lo": 15410,
+     "hi": 20240,
      "rounds": 11
     },
     "letters, no spaces": {
-     "median": 17340,
-     "lo": 17090,
-     "hi": 40660,
+     "median": 17730,
+     "lo": 17480,
+     "hi": 18070,
      "rounds": 11
     },
     "dotted letters": {
-     "median": 24220,
-     "lo": 23910,
-     "hi": 24560,
+     "median": 26770,
+     "lo": 24540,
+     "hi": 35980,
      "rounds": 11
     },
     "mixed Unicode junk": {
-     "median": 187070,
-     "lo": 185880,
-     "hi": 225160,
+     "median": 149420,
+     "lo": 130390,
+     "hi": 161100,
      "rounds": 11
     }
    }
   },
   "cast, general tier": {
    "chatNs": {
-    "median": 603.049,
-    "lo": 506.564,
-    "hi": 646.563,
+    "median": 595.422,
+    "lo": 526.946,
+    "hi": 627.894,
     "rounds": 11
    },
    "chatMsgs": 100000,
    "worst": {
     "near-miss words": {
-     "median": 26880,
-     "lo": 26370,
-     "hi": 32640,
+     "median": 26520,
+     "lo": 25350,
+     "hi": 35900,
      "rounds": 11
     },
     "one letter repeated": {
-     "median": 15210,
-     "lo": 15150,
-     "hi": 16190,
+     "median": 16020,
+     "lo": 15710,
+     "hi": 19880,
      "rounds": 11
     },
     "letters, no spaces": {
-     "median": 17220,
-     "lo": 16950,
-     "hi": 26570,
+     "median": 17340,
+     "lo": 17190,
+     "hi": 21560,
      "rounds": 11
     },
     "dotted letters": {
-     "median": 23880,
-     "lo": 23320,
-     "hi": 26150,
+     "median": 24510,
+     "lo": 24120,
+     "hi": 26520,
      "rounds": 11
     },
     "mixed Unicode junk": {
-     "median": 190680,
-     "lo": 186720,
-     "hi": 250450,
+     "median": 154060,
+     "lo": 133400,
+     "hi": 199610,
      "rounds": 11
     }
    }
   },
   "bad-words": {
    "chatNs": {
-    "median": 182408.503,
-    "lo": 177001.796,
-    "hi": 184548.549,
+    "median": 177330.611,
+    "lo": 173366.108,
+    "hi": 282556.202,
     "rounds": 11
    },
    "chatMsgs": 100000,
    "worst": {
     "near-miss words": {
-     "median": 674610,
-     "lo": 604030,
-     "hi": 827220,
+     "median": 618000,
+     "lo": 601970,
+     "hi": 638110,
      "rounds": 11
     },
     "one letter repeated": {
-     "median": 408260,
-     "lo": 403600,
-     "hi": 613170,
+     "median": 405880,
+     "lo": 393540,
+     "hi": 442710,
      "rounds": 11
     },
     "letters, no spaces": {
-     "median": 517680,
-     "lo": 507890,
-     "hi": 730740,
+     "median": 516550,
+     "lo": 491270,
+     "hi": 524390,
      "rounds": 11
     },
     "dotted letters": {
-     "median": 306780,
-     "lo": 250390,
-     "hi": 423730,
+     "median": 255020,
+     "lo": 244900,
+     "hi": 292210,
      "rounds": 11
     },
     "mixed Unicode junk": {
-     "median": 298590,
-     "lo": 295090,
-     "hi": 358470,
+     "median": 310320,
+     "lo": 294450,
+     "hi": 334560,
      "rounds": 11
     }
    }
   },
   "obscenity": {
    "chatNs": {
-    "median": 81124.512,
-    "lo": 78799.411,
-    "hi": 89815.315,
+    "median": 78413.292,
+    "lo": 76931.243,
+    "hi": 79903.489,
     "rounds": 11
    },
    "chatMsgs": 100000,
    "worst": {
     "near-miss words": {
-     "median": 165760,
-     "lo": 159900,
-     "hi": 262230,
+     "median": 188680,
+     "lo": 170940,
+     "hi": 219230,
      "rounds": 11
     },
     "one letter repeated": {
-     "median": 151540,
-     "lo": 128980,
-     "hi": 181380,
+     "median": 152000,
+     "lo": 137870,
+     "hi": 198060,
      "rounds": 11
     },
     "letters, no spaces": {
-     "median": 659630,
-     "lo": 601420,
-     "hi": 792880,
+     "median": 642230,
+     "lo": 623830,
+     "hi": 689430,
      "rounds": 11
     },
     "dotted letters": {
-     "median": 373560,
-     "lo": 307040,
-     "hi": 443460,
+     "median": 350510,
+     "lo": 330950,
+     "hi": 391540,
      "rounds": 11
     },
     "mixed Unicode junk": {
-     "median": 447990,
-     "lo": 419030,
-     "hi": 486770,
+     "median": 468800,
+     "lo": 445460,
+     "hi": 518330,
      "rounds": 11
     }
    }
   },
   "@2toad/profanity": {
    "chatNs": {
-    "median": 183.572,
-    "lo": 153.55,
-    "hi": 196.373,
+    "median": 191.312,
+    "lo": 181.883,
+    "hi": 217.601,
     "rounds": 11
    },
    "chatMsgs": 100000,
    "worst": {
     "near-miss words": {
-     "median": 620,
-     "lo": 600,
-     "hi": 640,
+     "median": 590,
+     "lo": 570,
+     "hi": 620,
      "rounds": 11
     },
     "one letter repeated": {
-     "median": 1420,
-     "lo": 1400,
+     "median": 1400,
+     "lo": 1370,
      "hi": 1460,
      "rounds": 11
     },
     "letters, no spaces": {
-     "median": 1420,
-     "lo": 1400,
-     "hi": 1440,
+     "median": 1400,
+     "lo": 1390,
+     "hi": 1420,
      "rounds": 11
     },
     "dotted letters": {
-     "median": 5860,
-     "lo": 5760,
-     "hi": 6060,
+     "median": 5890,
+     "lo": 5630,
+     "hi": 7380,
      "rounds": 11
     },
     "mixed Unicode junk": {
-     "median": 4230,
-     "lo": 3920,
+     "median": 4340,
+     "lo": 4060,
      "hi": 4440,
      "rounds": 11
     }
@@ -6093,82 +6093,82 @@
   },
   "leo-profanity": {
    "chatNs": {
-    "median": 285.012,
-    "lo": 259.499,
-    "hi": 300.543,
+    "median": 278.272,
+    "lo": 272.945,
+    "hi": 281.764,
     "rounds": 11
    },
    "chatMsgs": 100000,
    "worst": {
     "near-miss words": {
-     "median": 5890,
-     "lo": 5810,
-     "hi": 6150,
+     "median": 6110,
+     "lo": 6010,
+     "hi": 6270,
      "rounds": 11
     },
     "one letter repeated": {
-     "median": 1360,
-     "lo": 1360,
-     "hi": 1390,
+     "median": 1450,
+     "lo": 1350,
+     "hi": 1480,
      "rounds": 11
     },
     "letters, no spaces": {
-     "median": 1370,
+     "median": 1390,
      "lo": 1360,
-     "hi": 1400,
+     "hi": 1540,
      "rounds": 11
     },
     "dotted letters": {
-     "median": 51970,
-     "lo": 46320,
-     "hi": 82310,
+     "median": 54340,
+     "lo": 48060,
+     "hi": 69950,
      "rounds": 11
     },
     "mixed Unicode junk": {
-     "median": 12940,
-     "lo": 12880,
-     "hi": 13140,
+     "median": 7220,
+     "lo": 7170,
+     "hi": 7560,
      "rounds": 11
     }
    }
   },
   "glin-profanity": {
    "chatNs": {
-    "median": 11391.108,
-    "lo": 11040.803,
-    "hi": 11840.464,
+    "median": 10857.634,
+    "lo": 10736.036,
+    "hi": 11156.029,
     "rounds": 11
    },
    "chatMsgs": 100000,
    "worst": {
     "near-miss words": {
-     "median": 508240,
-     "lo": 498830,
-     "hi": 620210,
+     "median": 602560,
+     "lo": 541460,
+     "hi": 619010,
      "rounds": 11
     },
     "one letter repeated": {
-     "median": 213380,
-     "lo": 211050,
-     "hi": 218140,
+     "median": 245050,
+     "lo": 221420,
+     "hi": 287070,
      "rounds": 11
     },
     "letters, no spaces": {
-     "median": 398790,
-     "lo": 390350,
-     "hi": 449800,
+     "median": 403930,
+     "lo": 391940,
+     "hi": 473030,
      "rounds": 11
     },
     "dotted letters": {
-     "median": 6834410,
-     "lo": 6638900,
-     "hi": 7104760,
+     "median": 7263330,
+     "lo": 7098230,
+     "hi": 7767840,
      "rounds": 11
     },
     "mixed Unicode junk": {
-     "median": 992300,
-     "lo": 958550,
-     "hi": 1121210,
+     "median": 1099030,
+     "lo": 1078590,
+     "hi": 1162130,
      "rounds": 11
     }
    }

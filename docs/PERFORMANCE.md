@@ -83,6 +83,41 @@ Each change was stated as a hypothesis, tested with `bench/ab.ts` (6–8 process
 
 W4.H5 is the 0-GC result in the scorecard. W5 changed a stats expectation in `test/explain.test.ts` (first sighting is now cached when the cache has room); verdicts are unchanged.
 
+### 3.1 Fast paths on normal chat
+
+**In short:** on the bake-off's normal-chat workload cast now runs about **1.7× as fast** as before, and its worst hostile input about **1.5× as fast**, with every decision unchanged. In the bake-off run of 2026-10-31 ([reports/bakeoff.md](../reports/bakeoff.md), one pinned core, busy machine) that is 337 ns per message on normal chat (about 3.0M msgs/s; interval 312 to 383 ns) and 136 µs on the worst 2,000-character input (interval 132 to 206 µs), down from 460 ns and 273 µs in the previous run.
+
+The workload is the speed row of [COMPARISON.md](COMPARISON.md): the first 100,000 messages of the Sensai not-moderated chat (75% Japanese, mean 10 characters), default rules plus a 450-word list as one block rule, cache and behaviour off (`bakechat` in `bench/profile.ts`). **Measured**, `bench/ab.ts`, 8 processes × 7 pairs, P-core pinned, other load up to 98% (absolute ns are inflated by that load; the ratios are what the A/B design protects).
+
+Profile first (`node --cpu-prof dist/bench/profile.js bakechat 8`, before any change): the normalizer took about 45% (Unicode path 30%, ASCII path 8%, `encodeInto` 7%), the two automaton scans about 10%, and fixed per-message work the rest. One line stood out: `this.fired.length = 0` at 6%.
+
+| # | hypothesis | outcome | B/A [95% CI] |
+|---|---|---|---|
+| F1 | Storing `length = 0` on an already empty array is a runtime call in V8, not an inlined store. Skip it when the list is empty. | supported | 0.852 [0.834, 0.871] |
+| F2 | `encodeInto` (a native call that allocates its result object) costs more than a plain loop over the first 32 units, and most non-ASCII chat is recognized at its first unit. Keep `encodeInto` only for longer ASCII. | supported (64 units instead of 32: no difference, 0.997 [0.976, 1.018]) | 0.893 [0.887, 0.899] |
+| F3 | The per-message `fill(0)` of the 16 script counters was the top line of the Unicode path. Clear only the buckets the text used, which the script bitmask already records. | supported | 0.932 [0.914, 0.949] |
+| F4 | Every shape test is "value > threshold". If no value passes the smallest threshold of its kind, no shape rule can fire, so the loop can be skipped. | supported | 0.904 [0.878, 0.930] |
+| F5 | If every pattern of both automata is ASCII (checked once at load from the class table) and the text has no ASCII letter, digit or leetspeak symbol after folding, neither scan can match. That is 64.0% of the 402,578 messages. | supported (12 processes × 9 pairs; the first 8-process run was inconclusive under 97% load) | 0.924 [0.905, 0.943] |
+| F6 | The bidi display order (worst hostile input) re-scanned every character once per embedding level. Reversing runs of equal level instead (reverse their order, flip each run) gives the same order in O(runs) per level; reused typed buffers replace boxed arrays. | supported on the 2,000-character bidi junk; no change on chat | 0.690 [0.639, 0.744] |
+
+All six together, against the code before F1 (one run, 8 processes): normal chat **0.592** [0.564, 0.621], bidi junk **0.650** [0.630, 0.671]. The other four 2,000-character hostile inputs did not change (0.98 to 1.01), except dotted letters, 1.012 [1.001, 1.023]: about 0.5 µs on 41 µs, the cost of the 32-unit probe before `encodeInto`.
+
+Each skip is sound by argument (the table) and by test: `test/perf-fastpath.test.ts` checks each one, and `node dist/bench/mutations.js` breaks each in a copy of `dist/` and confirms a test fails (9 of 9 caught). F6 also matches the per-character version on 1.1M fuzzed texts and on a pinned digest of 20,000 seeded ones.
+
+Gates, all held:
+- golden digests (`test/perf-equivalence.test.ts`, `test/golden.test.ts`) unchanged, nothing re-pinned;
+- **0 changed decisions** in 7,411,650 replayed: the Sensai not-moderated and moderated sets, Dota 2 chat, Telegram, Discord and HateCheck under three configurations (default rules with and without behaviour, and the bake-off list), plus 600,000 messages of a VTuber stream (texts redacted, real user ids and timestamps, so behaviour state is exercised); every verdict, score, reason and feature bit compared between the two builds;
+- bake-off disguise score and normal-chat flag rate as in COMPARISON.md (they cannot move when no decision changes).
+
+Ideas tried or examined and dropped:
+- **One combined Aho–Corasick pass over both surfaces.** Already in place: `scanPair` runs both automata in one interleaved loop (section 4: 0.894 on long text).
+- **Skipping only the compact scan.** Never scanning it (unsound) would save at most 9.4% (0.906 [0.895, 0.917]); F5 takes most of that soundly, for both scans at once. A finer rule for texts with ASCII letters would have to reason about leetspeak, collapsed runs and token boundaries, for at most what is left.
+- **A separate ASCII fast path that skips shape and anomaly work.** The ASCII route already skips script and anomaly tracking (only the ASCII-art check remains, for texts with few letters), and F4 covers shapes for every text.
+- **Checking 4 ASCII bytes at a time.** JavaScript has no cheap 4-unit load from a string, and on ASCII the expensive part is per-unit output (two surfaces, the run lengths and the fused hash), not the ASCII test: dropping the hash, the compact surface or run tracking from `scanAscii` saved 4%, 10% and 8% respectively, so no part dominates.
+- **A Hyperscan-style literal prefilter for regex rules** (Wang et al. 2019). Already in place: the "auto" gate opens a regex only when one of its required literals is found by the same automaton pass. On this workload the regex tier ran on 265 of 100,000 messages and took 0.3% of the profile.
+- **Shift-Or for short patterns** (Baeza-Yates & Gonnet 1992). It is bit-parallel over the total pattern length, which must fit a machine word; the 450 list words are 3,122 characters, so 3,122 bits per state. The dense automaton already costs one table load per unit whatever the number of patterns.
+- **Byte-wide class table.** `classOf` is already 16-bit (128 KB); 8 bits works only with under 256 classes and would need a second scan loop.
+
 ## 4. Ablations: what each mechanism buys
 
 `node dist/bench/ablate.js` switches **one** mechanism off (exact patch of a copy of `dist/`; a patch that doesn't match exactly once stops the run) and A/Bs it against the full build. Full table: [reports/ablations.md](../reports/ablations.md).
@@ -116,7 +151,7 @@ All bounds are per message and assume V8's hash tables (`Map`) give expected O(1
 
 ### 5.1 Time
 
-**Claim N (normalizer, `src/normalize.ts`): O(L).** The fold loop visits each input unit once. It stops when either output buffer reaches its cap (4·maxInputLength + 32), and the inner loop emits at most the table's largest expansion per unit (18 units). Total work ≤ c·(L + output) ≤ c·(L + 4L + 32). Hitting the cap sets `capped`, which the engine treats like overlong input, so expansion can't hide a term past the scanned part.
+**Claim N (normalizer, `src/normalize.ts`): O(L).** The fold loop visits each input unit once. It stops when either output buffer reaches its cap (4·maxInputLength + 32), and the inner loop emits at most the table's largest expansion per unit (18 units). Total work ≤ c·(L + output) ≤ c·(L + 4L + 32). Hitting the cap sets `capped`, which the engine treats like overlong input, so expansion can't hide a term past the scanned part. A text with a bidi or deletion control also gets its display order (UAX #9 subset, nesting depth ≤ 16, so levels ≤ 34): O(L) passes, plus at most 34 reversal passes over the runs of equal level, ≤ L runs, so O(L) overall with a constant of at most 34. The display text is then folded by the same loop, at most doubling the work.
 
 **Claim A (Aho–Corasick, `src/aho.ts`): exactly L transitions and ≤ L·z callbacks.** The automaton is complete: failure links are folded into a dense `delta` table at build time (Aho & Corasick 1975). So each input unit costs exactly one class lookup and one table load, with no failure-link walk. A callback happens only at states with outputs, at most `outs(s)` ≤ z = `maxOutputs` per position (z is a property of the rule set, e.g. 30 for nested x³…x³²). Build cost is O(states × classes), checked against `maxAutomatonBytes` before allocating.
 
@@ -274,13 +309,13 @@ One command reruns every result on this page: about 1 hour, of which the 1e8 fuz
 node dist/bench/reproduce.js
 ```
 
-Run `npm run build` first. `--quick` takes ~10 minutes with smaller counts. Logs go to `reports/perf-logs/`. Use a quiet machine: the bench step runs with `--strict` and refuses to start when other processes use more than 10% of the CPUs.
+Run `npm run build` first. `--quick` takes ~10 minutes with smaller counts. Section 3.1 needs data outside the repo: `CAST_BAKEOFF=<bake-off competitors folder> CAST_SENSAI=<Sensai folder> node dist/bench/ab.js --base <old dist> --workloads bakechat,bakejunk`, and `node dist/bench/mutations.js` for the mutation check. Logs go to `reports/perf-logs/`. Use a quiet machine: the bench step runs with `--strict` and refuses to start when other processes use more than 10% of the CPUs.
 
 ## 12. Open items and proposals
 
 - **Regex time budget per message (proposal).** Count NFA work units per message and escalate (`regex.budget`) past a fixed budget. That bounds the cost of any config regex on any input and fails toward escalate. It changes verdicts, so it is not done here.
 - **Allocation on cache misses** in `engine.ts content()` and `domains.ts` (136 B per new text). A scratch result object, reused unless the cache admits it, would close the gap.
-- **Normalizer:** 61% of a long-text check (~7 ns/unit) is the largest per-character cost (`src/normalize.ts`).
+- **Normalizer:** still the largest cost on normal chat after section 3.1 (most of the profile), spread over per-unit work with no single hot spot (`src/normalize.ts`).
 - **Space-Saving minimum scan:** O(k) on misses; a stream-summary structure would make it O(1) but complicates decayed weights. Unmeasured.
 - **Real hardware runs** (Pi 4/5, $5 VPS) to replace section 7.2, and Node 20/24 runs.
 
@@ -289,6 +324,7 @@ Run `npm run build` first. `--quick` takes ~10 minutes with smaller counts. Logs
 Sources: the [literature map](literature.html), or checked directly where marked †.
 
 - Aho, A. V. & Corasick, M. J. (1975). Efficient string matching: an aid to bibliographic search. CACM 18(6). https://doi.org/10.1145/360825.360855
+- Baeza-Yates, R. & Gonnet, G. H. (1992). A new approach to text searching. CACM 35(10). https://www.cin.ufpe.br/~paguso/courses/if767/bib/Baeza_1992.pdf
 - Barrett, E. et al. (2017). Virtual Machine Warmup Blows Hot and Cold. PACMPL 1(OOPSLA). https://doi.org/10.1145/3133876
 - Berinde, R., Indyk, P., Cormode, G. & Strauss, M. (2010). Space-Optimal Heavy Hitters with Strong Error Bounds. ACM TODS 35(4). https://doi.org/10.1145/1862919.1862923
 - Bruni, C. (2017). Fast Properties in V8. https://v8.dev/blog/fast-properties

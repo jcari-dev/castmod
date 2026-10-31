@@ -6,7 +6,7 @@ cast is one layer in front of other moderation, and so are these libraries. A wo
 
 ## Summary
 
-Measured on 2026-10-26 with Node 22.14.0 on Windows 11 x64, on cast as of that date. The shared list is badwords-list 2.0.1-4, 450 entries.
+Measured on 2026-10-31 with Node 22.14.0 on Windows 11 x64, on cast as of that date, the whole run pinned to one core. Every detection and false-positive count is identical to the previous run (2026-10-26); only the speed rows changed. The shared list is badwords-list 2.0.1-4, 450 entries.
 
 | question | result |
 |---|---|
@@ -14,8 +14,8 @@ Measured on 2026-10-26 with Node 22.14.0 on Windows 11 x64, on cast as of that d
 | Mean share flagged over those 57 techniques | cast 88.1%, glin-profanity 55.6%, obscenity 35.3%, bad-words 8.6%, @2toad/profanity 8.6%, leo-profanity 2.2% |
 | Normal real chat flagged (402,578 not-moderated messages; lower is better) | leo-profanity 0.20%, bad-words / @2toad/profanity 0.22%, obscenity 0.22%, **cast 0.31%**, glin-profanity 0.66% |
 | Innocent English words containing a listed word (7,735; lower is better) | bad-words, obscenity, @2toad/profanity, leo-profanity 0; glin-profanity 2; **cast 4**; cast with `embedded` 235 |
-| Speed on normal chat (messages per second, one core) | @2toad/profanity 5.4M, leo-profanity 3.5M, **cast 2.2M**, glin-profanity 88k, obscenity 12k, bad-words 5.5k |
-| Worst 2,000-character hostile input (time per message) | @2toad/profanity 5.9 µs, leo-profanity 52 µs, **cast 273 µs**, obscenity 660 µs, bad-words 675 µs, glin-profanity 6.8 ms |
+| Speed on normal chat (messages per second, one core) | @2toad/profanity 5.2M, leo-profanity 3.6M, **cast 3.0M**, glin-profanity 92k, obscenity 13k, bad-words 5.6k |
+| Worst 2,000-character hostile input (time per message) | @2toad/profanity 5.9 µs, leo-profanity 54 µs, **cast 136 µs**, bad-words 618 µs, obscenity 642 µs, glin-profanity 7.3 ms |
 
 In short:
 - **cast is ahead on disguised words**: lookalike letters, invisible and bidi characters, styled Unicode letters, spacing and leetspeak.
@@ -124,14 +124,14 @@ ns per message, median of 11 rounds, with the 95% interval of the median. **Meas
 
 | library | normal chat | worst of the five 2,000-char hostile inputs |
 |---|---|---|
-| @2toad/profanity | 184 (154–196) | 5,860 (dotted letters) |
-| leo-profanity | 285 (259–301) | 51,970 (dotted letters) |
-| cast | 460 (404–523) | 273,170 (mixed Unicode junk with bidi controls; interval 189,740–290,920) |
-| glin-profanity | 11,391 (11,041–11,840) | 6,834,410 (dotted letters) |
-| obscenity | 81,125 (78,799–89,815) | 659,630 (letters, no spaces) |
-| bad-words | 182,409 (177,002–184,549) | 674,610 (near-miss words) |
+| @2toad/profanity | 191 (182–218) | 5,890 (dotted letters) |
+| leo-profanity | 278 (273–282) | 54,340 (dotted letters) |
+| cast | 337 (312–383) | 136,370 (mixed Unicode junk with bidi controls; interval 131,510–205,700) |
+| glin-profanity | 10,858 (10,736–11,156) | 7,263,330 (dotted letters) |
+| obscenity | 78,413 (76,931–79,903) | 642,230 (letters, no spaces) |
+| bad-words | 177,331 (173,366–282,556) | 618,000 (near-miss words) |
 
-@2toad/profanity is the fastest here: one compiled regular expression, and almost no work for a message with no match. cast's worst case is bidi-heavy input, where it builds the displayed order of the text ([EVASION.md](EVASION.md), P2). That step alone took about 135 µs on the same input, measured separately. The wide interval on this row reflects a busy machine during the run.
+@2toad/profanity is the fastest here: one compiled regular expression, and almost no work for a message with no match. cast's worst case is bidi-heavy input, where it builds the displayed order of the text ([EVASION.md](EVASION.md), P2) and checks both orders. The wide interval on this row reflects a busy machine during the run.
 
 ### Features
 
@@ -159,6 +159,10 @@ The first run found two problems in cast. Both are fixed, with regression tests.
 2. **Short list entries.** A list with any entry under 3 letters after folding made the whole rule fail to load, which also blocked loading it as a policy list.
    - **Fix:** such entries are now matched as whole words.
    - `ConfigError` still fires, with the fix in the message, when a rule has no normalized form to fall back on.
+
+## What changed in speed
+
+The previous run measured cast at 460 ns per message on normal chat and 273 µs on the bidi junk. Six changes since then remove work without changing any result ([PERFORMANCE.md](PERFORMANCE.md), section 3.1). On this exact workload, with both builds measured side by side by the A/B harness, cast now takes **0.59×** the time on normal chat (95% interval 0.56–0.62, so about 1.7× the throughput) and **0.65×** on the bidi junk (0.63–0.67). Replaying 7.4M real-chat decisions through both builds changed none of them. The absolute numbers above come from a different run than the previous ones, on a busy machine, so the A/B ratios are the better before/after comparison.
 
 ## Threats to validity
 

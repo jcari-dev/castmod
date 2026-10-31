@@ -226,6 +226,8 @@ define("src/aho", ["require", "exports"], function (require, exports) {
          * nested trap x{3}, x{4}, ..., x{32} on "xxxx...".
          */
         maxOutputs;
+        /** Every pattern is ASCII, so a text with no ASCII unit cannot match (see Engine.content). */
+        asciiOnly;
         classOf;
         k;
         delta;
@@ -249,6 +251,11 @@ define("src/aho", ["require", "exports"], function (require, exports) {
             }
             this.classOf = classOf;
             this.k = k;
+            let ascii = true;
+            for (let c = 128; c < 65536 && ascii; c++)
+                if (classOf[c] !== 0)
+                    ascii = false;
+            this.asciiOnly = ascii;
             // Trie with sparse children (first-child / next-sibling lists in flat arrays): a k-wide row per
             // node would make the build itself the memory peak (and crash on huge rule sets).
             let label = [0];
@@ -1231,6 +1238,17 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
     const T_L = 0;
     const T_R = 1;
     const T_N = 2;
+    // displayOrder scratch, grown on demand and reused (it is not re-entrant, like the Normalizer).
+    let bidiCps = new Int32Array(0);
+    let bidiType = new Uint8Array(0);
+    let bidiLevel = new Uint8Array(0);
+    let bidiVisible = new Uint8Array(0);
+    let bidiIdx = new Int32Array(0);
+    let bidiRunStart = new Int32Array(1);
+    let bidiRunLevel = new Uint8Array(0);
+    let bidiOrder = new Int32Array(0);
+    let bidiFlip = new Uint8Array(0);
+    let bidiOut = new Uint16Array(0);
     /**
      * The order in which a viewer SEES the text: a small, bounded subset of the Unicode
      * Bidirectional Algorithm (UAX #9) covering everything that can reorder Latin letters or words:
@@ -1243,24 +1261,48 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
      * character moves (an LRM, or RTL text without Latin), so callers can skip the extra surface.
      */
     function displayOrder(text) {
-        const cps = [];
+        // Code points into a reused buffer (a text has at most text.length of them). Lone surrogates
+        // stay as they are, exactly as for...of yields them.
+        if (bidiCps.length < text.length) {
+            const L = Math.max(text.length, bidiCps.length * 2);
+            bidiCps = new Int32Array(L);
+            bidiType = new Uint8Array(L);
+            bidiLevel = new Uint8Array(L);
+            bidiVisible = new Uint8Array(L);
+            bidiIdx = new Int32Array(L);
+            bidiRunStart = new Int32Array(L + 1);
+            bidiRunLevel = new Uint8Array(L);
+            bidiOrder = new Int32Array(L);
+            bidiFlip = new Uint8Array(L);
+            bidiOut = new Uint16Array(2 * L); // UTF-16: at most two units per code point
+        }
+        const cps = bidiCps;
+        let n = 0;
         let moved = false;
-        for (const ch of text) {
-            const c = ch.codePointAt(0);
+        for (let i = 0; i < text.length; i++) {
+            let c = text.charCodeAt(i);
+            if (c >= 0xd800 && c <= 0xdbff && i + 1 < text.length) {
+                const d = text.charCodeAt(i + 1);
+                if (d >= 0xdc00 && d <= 0xdfff) {
+                    c = ((c - 0xd800) << 10) + (d - 0xdc00) + 0x10000;
+                    i++;
+                }
+            }
             // Deletion controls (Boucher et al. 2022): a renderer that honours backspace / DEL erases the
             // character before it, so "placehX<BS>older" can show as "placeholder".
             if (c === 8 || c === 127) {
-                if (cps.length > 0 && !isParagraphEnd(cps[cps.length - 1]))
-                    cps.pop();
+                if (n > 0 && !isParagraphEnd(cps[n - 1]))
+                    n--;
                 moved = true;
                 continue;
             }
-            cps.push(c);
+            cps[n++] = c;
         }
-        const n = cps.length;
-        const type = new Uint8Array(n);
-        const level = new Uint8Array(n);
-        const visible = new Uint8Array(n);
+        const type = bidiType;
+        const level = bidiLevel;
+        const visible = bidiVisible;
+        level.fill(0, 0, n);
+        visible.fill(0, 0, n);
         for (let i = 0; i < n; i++) {
             const c = cps[i];
             if (c === 0x200f || c === 0x61c)
@@ -1275,7 +1317,21 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
         const sLevel = new Uint8Array(BIDI_MAX_DEPTH + 1);
         const sOver = new Uint8Array(BIDI_MAX_DEPTH + 1); // 0 none, 1 force L, 2 force R
         const sIso = new Uint8Array(BIDI_MAX_DEPTH + 1);
-        const out = [];
+        const out = bidiOut;
+        let w = 0;
+        const put = (c) => {
+            if (c < 0x10000)
+                out[w++] = c;
+            else {
+                out[w++] = 0xd800 + ((c - 0x10000) >> 10);
+                out[w++] = 0xdc00 + ((c - 0x10000) & 0x3ff);
+            }
+        };
+        const idx = bidiIdx;
+        const runStart = bidiRunStart;
+        const runLevel = bidiRunLevel;
+        const order = bidiOrder;
+        const flip = bidiFlip;
         for (let p = 0; p <= n;) {
             let q = p;
             while (q < n && !isParagraphEnd(cps[q]))
@@ -1349,50 +1405,80 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
                     type[k] = prev === next ? prev : level[k] & 1;
                 i = j - 1;
             }
-            // I1/I2 implicit levels, then L2: from the highest level down, reverse every run at or above it.
-            const idx = [];
+            // I1/I2 implicit levels, then L2: from the highest level down, reverse every run at or above
+            // it. Done on runs of equal level rather than on characters: reversing a block of runs is
+            // reversing their order and flipping each one, so a pass costs O(runs), not O(characters)
+            // (measured: per-character passes were most of the cost of a 2,000-character bidi text).
+            let len = 0;
+            let runs = 0;
             let max = 0;
             for (let i = p; i < q; i++) {
                 if (!visible[i])
                     continue;
                 const e = level[i];
                 const l = (e & 1) === 0 ? (type[i] === T_R ? e + 1 : e) : type[i] === T_L ? e + 1 : e;
-                level[i] = l;
                 if (l > max)
                     max = l;
-                idx.push(i);
+                if (runs === 0 || runLevel[runs - 1] !== l) {
+                    runStart[runs] = len;
+                    runLevel[runs] = l;
+                    order[runs] = runs;
+                    flip[runs] = 0;
+                    runs++;
+                }
+                idx[len++] = i;
             }
+            runStart[runs] = len;
             for (let k = max; k >= 1; k--) {
-                for (let a = 0; a < idx.length;) {
-                    if (level[idx[a]] < k) {
+                for (let a = 0; a < runs;) {
+                    if (runLevel[order[a]] < k) {
                         a++;
                         continue;
                     }
                     let b = a;
-                    while (b < idx.length && level[idx[b]] >= k)
+                    while (b < runs && runLevel[order[b]] >= k)
                         b++;
                     for (let x = a, y = b - 1; x < y; x++, y--) {
-                        const t = idx[x];
-                        idx[x] = idx[y];
-                        idx[y] = t;
+                        const t = order[x];
+                        order[x] = order[y];
+                        order[y] = t;
                     }
+                    for (let x = a; x < b; x++)
+                        flip[order[x]] ^= 1;
                     a = b;
                 }
             }
-            for (let k = 1; k < idx.length && !moved; k++)
-                moved = idx[k] < idx[k - 1];
-            for (const i of idx)
-                out.push(cps[i]);
+            let last = -1;
+            for (let r = 0; r < runs; r++) {
+                const id = order[r];
+                const s = runStart[id];
+                const e = runStart[id + 1];
+                if (flip[id] === 0) {
+                    for (let x = s; x < e; x++) {
+                        const i = idx[x];
+                        if (i < last)
+                            moved = true;
+                        last = i;
+                        put(cps[i]);
+                    }
+                }
+                else {
+                    for (let x = e - 1; x >= s; x--) {
+                        const i = idx[x];
+                        if (i < last)
+                            moved = true;
+                        last = i;
+                        put(cps[i]);
+                    }
+                }
+            }
             if (q < n)
-                out.push(cps[q]);
+                put(cps[q]);
             p = q + 1;
         }
         if (!moved)
             return null;
-        let s = "";
-        for (let i = 0; i < out.length; i += 4096)
-            s += String.fromCodePoint(...out.slice(i, i + 4096));
-        return s;
+        return decode(out, w);
     }
     /**
      * One character of a host name, folded: lowercase a-z / 0-9 / '.' / '-', 0 if the character
@@ -1435,8 +1521,12 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
         return true;
     }
     const ENC = new TextEncoder();
-    /** Below this length a plain loop beats the native encodeInto call overhead (measured). */
-    const ENCODE_MIN = 8;
+    /**
+     * Up to this length a plain probe loop beats the native encodeInto call (and the result object it
+     * allocates), measured on real chat. The probe also stops at the first non-ASCII unit, so text in
+     * other scripts never pays for an encodeInto copy it would throw away.
+     */
+    const ENCODE_MIN = 32;
     class Normalizer {
         maxLen;
         norm;
@@ -1451,6 +1541,11 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
         normLen = 0;
         compactLen = 0;
         flags = 0;
+        /**
+         * Upper bound on the ASCII units other than separators in the two surfaces (letters, digits,
+         * leetspeak symbols); 0 means neither surface holds one, so no ASCII-only pattern can match.
+         */
+        asciiUnits = 0;
         /** Longest run of the same (case-folded) source character. */
         maxRun = 0;
         letters = 0;
@@ -1506,25 +1601,24 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
          */
         run(text) {
             const src = text.length > this.maxLen ? text.slice(0, this.maxLen) : text;
-            let ascii = false;
             let len = src.length;
-            if (len >= ENCODE_MIN) {
-                const r = ENC.encodeInto(src, this.bytes);
-                ascii = r.written === len && r.read === len;
-            }
-            else {
-                // Short message ("W", "gg", "LUL"): a tiny probe + copy beats the native call, and keeps
-                // short ASCII off the Unicode path (which carries script / weird-shape bookkeeping).
-                const b = this.bytes;
-                ascii = true;
-                for (let i = 0; i < len; i++) {
-                    const c = src.charCodeAt(i);
-                    if (c > 127) {
-                        ascii = false;
-                        break;
-                    }
-                    b[i] = c;
+            // Probe + copy the first ENCODE_MIN units: short ASCII ("W", "gg", "LUL") stays off the
+            // Unicode path (which carries script / weird-shape bookkeeping), and most non-ASCII text is
+            // recognised at its first unit. Longer ASCII is copied by one native encodeInto call.
+            const b = this.bytes;
+            let ascii = true;
+            const probe = len < ENCODE_MIN ? len : ENCODE_MIN;
+            for (let i = 0; i < probe; i++) {
+                const c = src.charCodeAt(i);
+                if (c > 127) {
+                    ascii = false;
+                    break;
                 }
+                b[i] = c;
+            }
+            if (ascii && len > probe) {
+                const r = ENC.encodeInto(src, b);
+                ascii = r.written === len && r.read === len;
             }
             if (ascii) {
                 this.route = 0;
@@ -1674,6 +1768,7 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
             this.h = h & 0x3fffffff;
             this.normLen = n;
             this.compactLen = m;
+            this.asciiUnits = n + m;
             this.flags = flags;
             this.maxRun = maxRun;
             this.letters = letters;
@@ -1707,12 +1802,12 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
             let maxRun = 0;
             let run = 0;
             let prevKey = -1;
+            let asciiUnits = 0;
             let pendingDot = false; // '.' seen right after a word char; becomes a link hint if a word char follows
             let pendingColon = 0; // progress through "://"
             // Weird-shape tracking (UTS #39 s5 mixed-script per word, styled letters, zalgo stacks).
             const SC = SCRIPT;
-            const counts = this.scriptCounts;
-            counts.fill(0);
+            const counts = this.scriptCounts; // all zero here: the end of every scan clears what it used
             let scripts = 0;
             let tokMask = 0; // latin / cyrillic / greek bits seen in the current word
             let mixed = false;
@@ -1903,6 +1998,8 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
                         }
                         else if (cp !== 0)
                             flags |= 4 /* F_SYMBOL */;
+                        if ((lo | cp) !== 0)
+                            asciiUnits++;
                         if (u === 58)
                             pendingColon = 1;
                         else if (u === 47 && pendingColon > 0) {
@@ -1986,6 +2083,7 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
             this.h = h & 0x3fffffff;
             this.normLen = n;
             this.compactLen = m;
+            this.asciiUnits = asciiUnits;
             this.flags = flags;
             this.capped = i < src.length;
             this.maxRun = maxRun;
@@ -2004,9 +2102,18 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
             this.anomaly = (mixed ? exports.A_MIXED_SCRIPT : 0) | (styled >= 3 && !wideOnly ? exports.A_STYLED : 0) | (zalgo ? exports.A_ZALGO : 0) | (wideOnly ? exports.A_WIDE : 0);
             let fb = 0;
             let fc = 0;
-            for (let b = 2; b < 15; b++)
+            // Buckets 2-14 that this text used, lowest first (ties go to the lower bucket), each cleared
+            // after reading so the next scan starts from zero without a fill (measured: the fill call was
+            // the most expensive line of this function on short chat).
+            for (let rest = scripts & 0x7ffc; rest !== 0; rest &= rest - 1) {
+                const b = 31 - Math.clz32(rest & -rest);
                 if (counts[b] > fc)
                     (fb = b), (fc = counts[b]);
+                counts[b] = 0;
+            }
+            counts[0] = 0;
+            counts[1] = 0;
+            counts[15] = 0;
             this.foreignScript = fb;
             this.foreignLetters = fc;
             this.bidi = bidi;
@@ -2035,8 +2142,9 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
             sc.set(compact.subarray(0, m1), L);
             sc.set(cf.subarray(0, m1), 2 * L);
             sc.set(this.compactRuns.subarray(0, m1), 3 * L);
-            const { flags, maxRun, letters, upper, scripts, anomaly, foreignScript, foreignLetters, capped } = this;
+            const { flags, maxRun, letters, upper, scripts, anomaly, foreignScript, foreignLetters, capped, asciiUnits } = this;
             this.scanString(shown);
+            this.asciiUnits += asciiUnits; // both orders are on the surfaces now
             Object.assign(this, { flags, maxRun, letters, upper, scripts, anomaly, foreignScript, foreignLetters });
             const nOff = n1 > 0 && this.normLen > 0 ? n1 + 3 : n1;
             const mOff = m1 > 0 && this.compactLen > 0 ? m1 + 1 : m1;
@@ -4648,6 +4756,10 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
         digitLen = 0;
         /** Smallest maxPhraseRepeats of any shape rule: phraseRepeats() only needs to find more than this. */
         minPhraseRepeats = Infinity;
+        /** Smallest maxRepeatedRun / maxCapsRatio / maxLength of any shape rule (Infinity: none). */
+        minShapeRun = Infinity;
+        minShapeCaps = Infinity;
+        minShapeLength = Infinity;
         /** Regexes gated "always" or "warm": the regex tier can't be skipped on gate evidence alone. */
         ungated = 0;
         domains = new Map();
@@ -4788,6 +4900,12 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                         this.shapes.push({ rule: idx, r });
                         if (r.maxPhraseRepeats !== undefined && r.maxPhraseRepeats < this.minPhraseRepeats)
                             this.minPhraseRepeats = r.maxPhraseRepeats;
+                        if (r.maxRepeatedRun !== undefined && r.maxRepeatedRun < this.minShapeRun)
+                            this.minShapeRun = r.maxRepeatedRun;
+                        if (r.maxCapsRatio !== undefined && r.maxCapsRatio < this.minShapeCaps)
+                            this.minShapeCaps = r.maxCapsRatio;
+                        if (r.maxLength !== undefined && r.maxLength < this.minShapeLength)
+                            this.minShapeLength = r.maxLength;
                         break;
                 }
             }
@@ -5259,7 +5377,8 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
             nz.run(text);
             this.stats.contentScans++;
             this.epoch = (this.epoch + 1) >>> 0 || 1;
-            this.fired.length = 0;
+            if (this.fired.length !== 0)
+                this.fired.length = 0; // the length store is a runtime call in V8, even when already 0 (measured)
             this.gateHits = 0;
             let features = nz.flags; // FEAT bits 0-3 == normalizer flags
             // Both phrase surfaces in one interleaved pass (normalized with word boundaries; compact
@@ -5267,8 +5386,10 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
             // DFA load chains overlap in the CPU pipeline, so this costs little more than one scan.
             // Early exit (sound): a surface shorter than the automaton's shortest pattern cannot match,
             // so "W", "gg", "o7", "LUL" never enter the DFA loops at all.
-            const scanNorm = c.normAc !== null && nz.normLen >= c.normMin;
-            const scanCompact = c.compactAc !== null && nz.compactLen >= c.compactAc.minLen;
+            // Also sound: with ASCII-only patterns, a text whose surfaces hold no ASCII letter, digit or
+            // leetspeak symbol (most chat in other scripts) cannot match either automaton.
+            const scanNorm = c.normAc !== null && nz.normLen >= c.normMin && (nz.asciiUnits !== 0 || !c.normAc.asciiOnly);
+            const scanCompact = c.compactAc !== null && nz.compactLen >= c.compactAc.minLen && (nz.asciiUnits !== 0 || !c.compactAc.asciiOnly);
             if (scanNorm && scanCompact) {
                 aho_js_1.AhoCorasick.scanPair(c.normAc, nz.norm, nz.normLen, this.onNorm, c.compactAc, nz.compact, nz.compactLen, this.onCompact);
             }
@@ -5295,7 +5416,14 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
             if (nz.normLen === 0)
                 features |= features_js_1.FEAT_EMPTY;
             let reps = -1; // whole repetitions of the surface's period, computed on first use (shorter surfaces: 0)
-            for (let i = 0; i < c.shapes.length; i++) {
+            // Sound skip: every shape test is "value > threshold", so if no test passes at the smallest
+            // threshold of its kind, no shape rule can fire (on short chat the loop cost more than this).
+            // Phrase repeats are 0 below PHRASE_MIN_SURFACE, which can fire only a negative threshold.
+            const shapesMayFire = nz.maxRun > c.minShapeRun ||
+                (nz.letters >= 12 && nz.upper / nz.letters > c.minShapeCaps) ||
+                text.length > c.minShapeLength ||
+                (c.minPhraseRepeats !== Infinity && (nz.normLen >= PHRASE_MIN_SURFACE || c.minPhraseRepeats < 0));
+            for (let i = 0; shapesMayFire && i < c.shapes.length; i++) {
                 const { rule, r } = c.shapes[i];
                 if (r.maxPhraseRepeats !== undefined && reps === -1)
                     reps = nz.normLen >= PHRASE_MIN_SURFACE ? phraseRepeats(nz.norm, nz.normLen, c.minPhraseRepeats + 1) : 0;
