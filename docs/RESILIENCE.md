@@ -273,13 +273,13 @@ This is partial progress on the open problem "deterministic, replayable overload
 
 ## 4. Threats to validity
 
-- **Shared, noisy machine.** Up to five other benchmark workloads ran at the same time, and a 24-hour soak ran alongside the later measurements. Medians of 3 runs reduce this but don't remove it. Absolute numbers are conservative; the ratios and knees are the findings. No CPU pinning was used, and Windows P-core/E-core scheduling adds variance.
+- **Shared, noisy machine.** Up to five other benchmark workloads ran at the same time, and a long soak ran alongside the later measurements. Medians of 3 runs reduce this but don't remove it. Absolute numbers are conservative; the ratios and knees are the findings. No CPU pinning was used, and Windows P-core/E-core scheduling adds variance.
 - **Windows timer granularity (15.6 ms).** The lag controller's target (20 ms) is set above the measured idle noise (p50 5.6 ms, p99 6.8 ms at a 10 ms period). Linux would allow a tighter target; it was not measured here. The per-turn queue signal (H3) uses no timer.
 - **Loopback only.** Every latency excludes real network round trips. A remote client adds its RTT and kernel buffering, which cast cannot see.
 - **The generator shares the host.** It competes with the server for memory bandwidth and caches. At 3.6M msgs/s it sends 3,600 requests/s from pre-encoded bodies, a small fraction of the server's cost.
 - **The definition of capacity.** "2×" means 2 × 1.8M msgs/s, the measured single-core saturation for 1000-message TSV batches. Smaller batches saturate earlier, because per-request cost dominates (see the B=1 rows in OPERATIONS.md).
 - **Synthetic traffic.** Load and chaos use the simulated stream (`tools/simulate.ts`) and adversarial generators, not recorded chat. Engine cost per message depends on the mix.
-- **Short runs.** 8 s per load run. The 24-hour soak covers time-dependent effects on memory only, at 20k msgs/s.
+- **Short runs.** 8 s per load run. The soak covers time-dependent effects on memory only, at 20k msgs/s. It was planned for 24 hours but ended after 8 hours 8 minutes, with no error in its log (most likely the machine slept). In that time it handled 585.7M messages in 5,856,702 batches, 0 failed. The heap stayed between 44.6 and 55.5 MB, a slope of 0.05 MB per hour over the second half, and p99 latency stayed between 15.4 and 16.1 ms. Effects that take longer than 8 hours to appear are not covered.
 - **Platform differences.** Shard kill tests use Windows `TerminateProcess`. On POSIX, `SIGKILL` behaves the same for the client, which sees a connection reset, but this was not run.
 
 ## 5. Reproduce
@@ -294,7 +294,7 @@ Build first with `npm run build`.
 | H5 recovery | `node dist/bench/load.js --route tsv --batch 1000 --rates 3600000,500000 --runs 1 --secs 8` | `reports/sre/load-recovery.json` |
 | H2 memory | `node dist/tools/chaos-memory.js --heap-mb 96 --secs 40` | `reports/sre/chaos-memory.json` |
 | H7, H8 ablations | `node --expose-gc dist/tools/ablate.js --json reports/sre/ablations.json` | `reports/sre/ablations.json` |
-| Soak (flat heap) | `node dist/tools/soak-server.js --hours 24 --rate 20000` | `reports/sre/soak-server-24h.json` |
+| Soak (flat heap) | `node dist/tools/soak-server.js --hours 24 --rate 20000 --out reports/sre/soak-server-8h` (ran 8 h 8 min) | `reports/sre/soak-server-8h.json`, `.jsonl` |
 
 ## Next steps
 

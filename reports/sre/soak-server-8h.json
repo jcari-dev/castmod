@@ -1,0 +1,26 @@
+{
+  "plannedHours": 24,
+  "ranMinutes": 488.06,
+  "stoppedEarly": true,
+  "stopNote": "The run ended after 8 h 8 min; the log has no error line, consistent with the host sleeping or the process being stopped.",
+  "rate": 20000,
+  "batchSize": 100,
+  "batchesOk": 5856702,
+  "batchesFailed": 0,
+  "messages": 585670200,
+  "users": 100000,
+  "heapSlopeMBPerHourSecondHalf": 0.052,
+  "heapMB": [
+    44.56,
+    55.45
+  ],
+  "rssMB": [
+    98.3,
+    141.5
+  ],
+  "p99ms": [
+    15.42,
+    16.07
+  ],
+  "maxms": 126.68
+}
