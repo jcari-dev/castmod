@@ -1,10 +1,10 @@
-# Running cast in production
+# Running CAST in production
 
-**What you'll get:** cast running as a service you can deploy, watch and size. You'll know what each failure looks like to your bot, which flags to set, which metrics to alert on, and what to do when an alert fires. For *why* cast behaves this way, with arguments, ablations and related work, see [RESILIENCE.md](RESILIENCE.md).
+**What you'll get:** CAST running as a service you can deploy, watch and size. You'll know what each failure looks like to your bot, which flags to set, which metrics to alert on, and what to do when an alert fires. For *why* CAST behaves this way, with arguments, ablations and related work, see [RESILIENCE.md](RESILIENCE.md).
 
-cast is one layer of a moderation stack. Pair it with an AI tier for the messages it escalates and with human moderators for appeals and anything unresolved.
+CAST is one layer of a moderation stack. Pair it with an AI tier for the messages it escalates and with human moderators for appeals and anything unresolved.
 
-When cast itself is down, overloaded or unreachable, your bot gets `escalate`, not `allow`, so those messages go to the AI tier or a human. The exception is deliberately configuring allow-with-log (§6).
+When CAST itself is down, overloaded or unreachable, your bot gets `escalate`, not `allow`, so those messages go to the AI tier or a human. The exception is deliberately configuring allow-with-log (§6).
 
 ## 1. Start in one minute
 
@@ -74,11 +74,11 @@ Misused flags exit with one sentence that says what to do. For example, `cast se
 
 Each row is covered by a test or a measurement under the conditions in [RESILIENCE.md §4](RESILIENCE.md#4-threats-to-validity).
 
-| What happens | What your bot sees | What cast does | Evidence |
+| What happens | What your bot sees | What CAST does | Evidence |
 |---|---|---|---|
 | A shard crashes mid-batch | Its messages: `escalate`, `shard.unavailable`. Other shards answer normally. | Logs `shard_exit` with `state_reset`, then restarts it after 1 s, 2 s, 4 s … up to 30 s | `test/supervisor.test.ts` |
 | A shard hangs (event loop stuck) | `escalate` after `timeoutMs` (default 5 s), then immediately for `cooldownMs` (default 1 s) | Kills the shard after 10 s without a heartbeat, then restarts it | `test/supervisor.test.ts` |
-| cast is overloaded | Some messages: `escalate`, `shard.overloaded` (HTTP 503 with `x-cast-shed` and `Retry-After`) | Refuses only the excess and keeps admitted latency low; `/readyz` turns 503 | §3; `test/resilience-http.test.ts` |
+| CAST is overloaded | Some messages: `escalate`, `shard.overloaded` (HTTP 503 with `x-cast-shed` and `Retry-After`) | Refuses only the excess and keeps admitted latency low; `/readyz` turns 503 | §3; `test/resilience-http.test.ts` |
 | The AI provider is slow or down (`Tier0`) | The `onError` verdict (default `escalate`) with `ai.timeout`, `ai.circuit_open` or `ai.queue_full` | Times out each call, opens a circuit breaker after 5 failures, caps the queue | `test/tier0-resilience.test.ts` |
 | Rules reload while traffic flows | Each answer comes from exactly one rule set, named in `x-cast-fingerprint` | Validates, then swaps between batches; a bad file keeps the old rules | `test/resilience-http.test.ts`, `test/lifecycle-cli.test.ts` |
 | Malformed or oversized input | 400 / 413 / 431 with a message (TSV errors name the record) | Never runs the engine on it | `test/resilience-http.test.ts` |
@@ -88,7 +88,7 @@ Each row is covered by a test or a measurement under the conditions in [RESILIEN
 
 ## 3. Load shedding and latency
 
-cast refuses work it can't do in time, instead of queueing it. Refusal is visible to the client:
+CAST refuses work it can't do in time, instead of queueing it. Refusal is visible to the client:
 
 - HTTP 503 with `Retry-After: 1`;
 - an `x-cast-shed` header naming the reason;
@@ -198,7 +198,7 @@ Keep `--drain-ms` below your stop timeout (systemd `TimeoutStopSec`, `docker sto
 - `e` = 0.02% is the share on 82 of 402,578 real messages ([real-sensai.md](../reports/real-sensai.md)).
 - `p` = $1 per 1,000 calls is illustrative (`tools/eval.ts`).
 
-| Load | Batch | cast CPU | Processes | RAM | AI $/day at 1.89% | at 0.02% | All to AI |
+| Load | Batch | CAST CPU | Processes | RAM | AI $/day at 1.89% | at 0.02% | All to AI |
 |---|---|---|---|---|---|---|---|
 | 1k msgs/s | 5 | 0.019 cores | 1 | 200 MB | $1,633 | $17.28 | $86,400 |
 | 10k msgs/s | 50 | 0.024 cores | 1 | 200 MB | $16,330 | $172.80 | $864,000 |
@@ -209,7 +209,7 @@ Check the model against measurement:
 - 10k msgs/s at batch 100: 0.06 cores measured.
 - 100k msgs/s at batch 100: 0.22 cores measured.
 
-cast's own cost is small. The bill is the AI tier, which scales with *your* escalate share, so measure it: `cast_verdicts_total{verdict="escalate"} / cast_checks_total`. Then set `Tier0`'s `budgetPerMinute` from what you can afford.
+CAST's own cost is small. The bill is the AI tier, which scales with *your* escalate share, so measure it: `cast_verdicts_total{verdict="escalate"} / cast_checks_total`. Then set `Tier0`'s `budgetPerMinute` from what you can afford.
 
 ## 6. Deploy
 
@@ -273,9 +273,9 @@ Inside the container it binds `0.0.0.0`; the CLI default of `127.0.0.1` would be
   - `terminationGracePeriodSeconds` longer than `--drain-ms`.
   - a 2–5 s `preStop` sleep, so endpoints update before the drain.
 
-### A Discord bot with cast
+### A Discord bot with CAST
 
-There are two shapes. Pick by how many bots share cast.
+There are two shapes. Pick by how many bots share CAST.
 
 **In-process (one bot, cheapest).** No network hop. `Tier0` adds the AI fallback with timeouts, a breaker and a budget. This excerpt is from [examples/tier0-gateway.mjs](../examples/tier0-gateway.mjs), which is tested:
 
@@ -310,9 +310,9 @@ Wire it to discord.js:
 
 - Run `cast serve` as its own service, with the systemd unit above.
 - The bot uses the `CastClient` batcher from §1.
-- Order the units: `discord-bot.service` gets `After=cast.service` and `Wants=cast.service`. Then a cast restart never drops the gateway connection, and while cast is down the bot's messages escalate.
+- Order the units: `discord-bot.service` gets `After=cast.service` and `Wants=cast.service`. Then a CAST restart never drops the gateway connection, and while CAST is down the bot's messages escalate.
 
-**Allow-with-log.** If you prefer chat to keep flowing while cast is unreachable, pass `CastClient({ onUnavailable: "allow", onFailure })`. Every such message still carries a `shard.*` reason. Alert on `onFailure`, because harmful messages pass unchecked while it fires.
+**Allow-with-log.** If you prefer chat to keep flowing while CAST is unreachable, pass `CastClient({ onUnavailable: "allow", onFailure })`. Every such message still carries a `shard.*` reason. Alert on `onFailure`, because harmful messages pass unchecked while it fires.
 
 ## 7. Observe
 
@@ -346,7 +346,7 @@ One JSON object per line on stderr, for state changes only, never per message:
 - `internal_error`, `uncaught_exception`
 - from the supervisor: `shard_ready`, `shard_exit` (with `state_reset`) and `shard_unresponsive`
 
-### Dashboard (description; cast ships no UI)
+### Dashboard (description; CAST ships no UI)
 
 | Row | Panels |
 |---|---|
@@ -416,6 +416,6 @@ Shed messages were escalated, so watch `cast_tier0_over_budget_total`.
 
 ## Next steps
 
-- [RESILIENCE.md](RESILIENCE.md): why cast behaves this way, with hypotheses, bounds, ablations, related work and threats to validity.
+- [RESILIENCE.md](RESILIENCE.md): why CAST behaves this way, with hypotheses, bounds, ablations, related work and threats to validity.
 - [INTEGRATIONS.md](INTEGRATIONS.md): Discord, Twitch and YouTube adapters.
 - [DESIGN.md](DESIGN.md): the engine behind the verdicts.

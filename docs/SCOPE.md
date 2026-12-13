@@ -1,6 +1,6 @@
-# What cast is for (and what it is not)
+# What CAST is for (and what it is not)
 
-**cast is a deterministic tier-0 filter that runs in front of AI moderation.** It decides the obvious cases in microseconds, for almost nothing, and hands everything that needs judgement to an AI. It does not try to understand chat.
+**CAST is a deterministic tier-0 filter that runs in front of AI moderation.** It decides the obvious cases in microseconds, for almost nothing, and hands everything that needs judgement to an AI. It does not try to understand chat.
 
 ```
 message ─► cast (µs, deterministic) ─┬─ allow     clean: no AI call                   (most of chat)
@@ -8,7 +8,7 @@ message ─► cast (µs, deterministic) ─┬─ allow     clean: no AI call  
                                      └─ escalate  risky but ambiguous ─► AI tier (context, intent)
 ```
 
-## cast decides: facts that are true regardless of meaning
+## CAST decides: facts that are true regardless of meaning
 
 | Fact | Verdict |
 |---|---|
@@ -23,7 +23,7 @@ message ─► cast (µs, deterministic) ─┬─ allow     clean: no AI call  
 
 ## The AI tier decides: anything needing context
 
-Sarcasm, intent, "is this harassment", reclaimed words, quotes, jokes and warnings ("never send btc to strangers"). cast escalates these instead of guessing. `Tier0` (src/tier0.ts) connects any AI with:
+Sarcasm, intent, "is this harassment", reclaimed words, quotes, jokes and warnings ("never send btc to strangers"). CAST escalates these instead of guessing. `Tier0` (src/tier0.ts) connects any AI with:
 - micro-batching
 - dedupe by normalized text, so a spam wave costs one call
 - a per-channel budget
@@ -34,14 +34,14 @@ Sarcasm, intent, "is this harassment", reclaimed words, quotes, jokes and warnin
 1. **Share decided without AI** on production-like traffic. Higher is cheaper.
 2. **Known-bad messages let through as allow.** It must stay at 0 on the labelled corpus.
 3. **Clean messages blocked.** It must stay at 0.
-4. **Cost per million messages** with cast in front versus everything sent to the AI.
+4. **Cost per million messages** with CAST in front versus everything sent to the AI.
 
 ## Non-goals (write these down so the project stays focused)
 
 - **No context or intent detection.** That is the AI's job.
-- **No ML inside cast.** No models, embeddings or probabilities. Same input, same output, forever.
+- **No ML inside CAST.** No models, embeddings or probabilities. Same input, same output, forever.
 - **No growing language lists.** Lookalike folding is a small fixed set, frozen in the Unicode tables. Foreign scripts are noticed by shape, not understood.
 - **No fuzzy matching on the hot path.** Phonetic misspellings and reversed text go to the AI if anything else looks off.
-- **No dashboard.** cast is a library, CLI and API; use `/metrics` with your own tooling.
+- **No dashboard.** CAST is a library, CLI and API; use `/metrics` with your own tooling.
 
 **The test for any new feature:** does it make the deterministic decision faster, cheaper or harder to evade? If not, it belongs on the AI side.

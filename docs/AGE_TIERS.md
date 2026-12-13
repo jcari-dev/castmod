@@ -2,7 +2,7 @@
 
 **What you'll get:** how to pick the audience preset that fits your chat (`kids-u9`, `kids-u13`, `teen`, `general` or `floor`), what each one changes, and what it doesn't do for you. This is a how-to guide (Diátaxis).
 
-> **What a preset is not.** A preset is a starting configuration, modelled on public guidance. It isn't a rating, a certification or a promise that a chat is suitable for an age group. No library can make a platform compliant with COPPA, the UK Online Safety Act or the EU Digital Services Act; those duties belong to the operator. cast is designed to *support* them, as one layer next to human moderators, your AI tier and your platform's own controls ([safety-standards.html](safety-standards.html)).
+> **What a preset is not.** A preset is a starting configuration, modelled on public guidance. It isn't a rating, a certification or a promise that a chat is suitable for an age group. No library can make a platform compliant with COPPA, the UK Online Safety Act or the EU Digital Services Act; those duties belong to the operator. CAST is designed to *support* them, as one layer next to human moderators, your AI tier and your platform's own controls ([safety-standards.html](safety-standards.html)).
 
 ## 1. Pick the tier for your audience
 
@@ -14,7 +14,7 @@
 | `general` | 18 and over | adult language allowed; hate, grooming, illegal content and malicious links still block | Xbox "Mature", PEGI 16 language |
 | `floor` | opt-in adult spaces | only the floor: grooming patterns, illegal content and known-bad links block; threats and self-harm escalate | the brand-safety "floor" idea; the DSA categories "Protection of minors" and "Scams and/or fraud" |
 
-The rating names in the last column describe the public guidance each tier's word-level choices were modelled on. They aren't endorsements: no rating body has reviewed cast, and film and game ratings explicitly don't cover user chat.
+The rating names in the last column describe the public guidance each tier's word-level choices were modelled on. They aren't endorsements: no rating body has reviewed CAST, and film and game ratings explicitly don't cover user chat.
 
 ## 2. Apply it
 
@@ -43,6 +43,6 @@ Replay logs from your community with the tier's config. Read what would block or
 
 ## Next steps
 
-- [FAQ: Is cast PG-13 or COPPA compliant?](FAQ.md#is-cast-pg-13-or-coppa-compliant)
+- [FAQ: Is CAST PG-13 or COPPA compliant?](FAQ.md#is-cast-pg-13-or-coppa-compliant)
 - [POLICY.md](POLICY.md): what may block and what escalates, and the appeal path.
 - [TRANSPARENCY.md](TRANSPARENCY.md): measured results and their gaps.

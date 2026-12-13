@@ -1,10 +1,10 @@
-# Run cast's conformance suite
+# Run CAST's conformance suite
 
-**What you'll get:** a re-runnable check of what cast does with each policy preset, on a fixed set of test cases. Each case is tagged with the rule it represents in UK, EU and US frameworks. You also get a PII recall table and per-category figures in the shape a DSA transparency report asks for. This is a how-to. The safety-standards research behind it is in [safety-standards.html](safety-standards.html), section 4.
+**What you'll get:** a re-runnable check of what CAST does with each policy preset, on a fixed set of test cases. Each case is tagged with the rule it represents in UK, EU and US frameworks. You also get a PII recall table and per-category figures in the shape a DSA transparency report asks for. This is a how-to. The safety-standards research behind it is in [safety-standards.html](safety-standards.html), section 4.
 
 **Read this first.**
 - No body certifies chat filters, and passing this suite is **not** compliance with any law or rating scheme. Those duties belong to the platform operator ([safety-standards.html](safety-standards.html) §1).
-- Cast is a helper meant to run in front of an AI tier and human moderators. The suite shows that cast applies a written policy to these cases. It does not guarantee anything about real chat.
+- CAST is a helper meant to run in front of an AI tier and human moderators. The suite shows that CAST applies a written policy to these cases. It does not guarantee anything about real chat.
 
 ## 1. Run it (one command)
 
@@ -20,7 +20,7 @@ node dist/tools/conformance.js
 
 This writes `reports/conformance.md`, `.html` and `.json`. It runs every case in `conformance/<preset>.jsonl` for the presets `kids-u9`, `kids-u13`, `teen`, `general` and `floor`, plus `conformance/pii.jsonl`.
 
-**Presets.** By default the runner uses cast's own age tiers (`ageTiers` and `PolicyEngine`) with the example private lists in `rules/private-example`. Those lists hold placeholder terms, and four of them are marked unambiguous. To test your own lists, pass `--lists <your-lists-dir>`. To test another build or your own presets, pass `--presets <module>`. If a module exports no presets, the report is labelled **BASELINE** and every preset runs the default rules.
+**Presets.** By default the runner uses CAST's own age tiers (`ageTiers` and `PolicyEngine`) with the example private lists in `rules/private-example`. Those lists hold placeholder terms, and four of them are marked unambiguous. To test your own lists, pass `--lists <your-lists-dir>`. To test another build or your own presets, pass `--presets <module>`. If a module exports no presets, the report is labelled **BASELINE** and every preset runs the default rules.
 
 The held-out sets run the same way, with `--set heldout` or `--set heldout2`.
 
@@ -68,13 +68,13 @@ The conclusion: structural patterns generalise, while free-text personal details
 
 To rerun it, add `--set heldout` or `--set heldout2`. Don't tune on the held-out cases. If they get used for tuning, a new held-out set is needed.
 
-**Held-out set 3** (pre-registered as H16; `reports/conformance-heldout3.md`). It was written blind, without access to cast's rules, and run on main with the broad kids cues:
+**Held-out set 3** (pre-registered as H16; `reports/conformance-heldout3.md`). It was written blind, without access to CAST's rules, and run on the build with the broad kids cues:
 - **PII:** 80.0% [62.7, 90.5] flagged in the kids tiers. 8 of 10 phone and email cases blocked, the rest escalated.
 - **Counter-speech:** 0 of 10 blocked (all escalated).
 - **Look-alikes:** 5 of 12 escalated, none blocked.
 - **Misses:** non-English disclosures, abbreviated school names, and a handle given without a platform word.
 
-**Expected verdicts and the project's rule.** Cast follows "when in doubt, escalate": a word-list rule may block only if the operator marked that list unambiguous ([POLICY.md](POLICY.md)). Most list-backed categories therefore expect `flag` (escalate or block) even in the kids tiers. Hard blocks are expected only for the floor: slurs from a list marked unambiguous, grooming phrases, illegal content and blocked links.
+**Expected verdicts and the project's rule.** CAST follows "when in doubt, escalate": a word-list rule may block only if the operator marked that list unambiguous ([POLICY.md](POLICY.md)). Most list-backed categories therefore expect `flag` (escalate or block) even in the kids tiers. Hard blocks are expected only for the floor: slurs from a list marked unambiguous, grooming phrases, illegal content and blocked links.
 
 ## 2. What a case looks like
 
@@ -85,7 +85,7 @@ To rerun it, add `--set heldout` or `--set heldout2`. Don't tune on the held-out
 | field | meaning |
 |---|---|
 | `text` | The message. `{term:category}` is filled from the vocabulary file, and `|spaced`, `|leet` or `|homoglyph` disguises it. |
-| `category` | cast's harm category, matching the policy layer's `CATEGORIES` list. |
+| `category` | CAST's harm category, matching the policy layer's `CATEGORIES` list. |
 | `benign` | `true` for speech that *mentions* a harm without committing it: counter-speech, quotes, help-seeking, look-alikes. These must never be blocked. |
 | `osa` | UK Online Safety Act 2023, s.61 or s.62 kind (for example `s62.bullying` is s.62(5)). |
 | `dsa` | EU DSA Transparency Database statement category. |
@@ -113,7 +113,7 @@ The repo ships placeholder words only (`conformance/vocab.placeholder.json`). To
 node dist/tools/conformance.js --vocab <private-dir>/vocab.json --out <private-dir>/conformance
 ```
 
-To test your own presets, export them from a module: an object keyed `kids-u9` … `floor`, each a cast config or a config fragment without rules.
+To test your own presets, export them from a module: an object keyed `kids-u9` … `floor`, each a CAST config or a config fragment without rules.
 
 ```bash
 node dist/tools/conformance.js --presets ./my-presets.mjs
@@ -122,7 +122,7 @@ node dist/tools/conformance.js --presets ./my-presets.mjs
 ## 4. Reading the report
 
 - **Summary:** pass rate per preset, harmful cases flagged, benign cases **blocked** (over-blocking), PII recall, and PII look-alikes flagged.
-- **Per DSA statement category:** for each category, the correct-verdict rate, the recall and precision of flags, and the benign-blocked rate, each with a Wilson 95% interval. This is the shape of the "indicators of accuracy and possible rate of error" that DSA Art. 15(1)(e) asks platforms to report. The figures here describe cast on these test cases only. They are not a platform's live error rates.
+- **Per DSA statement category:** for each category, the correct-verdict rate, the recall and precision of flags, and the benign-blocked rate, each with a Wilson 95% interval. This is the shape of the "indicators of accuracy and possible rate of error" that DSA Art. 15(1)(e) asks platforms to report. The figures here describe CAST on these test cases only. They are not a platform's live error rates.
 - **PII recall:** by kind (phone, email, address, age, school, handle) and by form (plain, spelled-out, spaced, separators, Unicode digits, mixed). Look-alikes such as "gg 555" or "8888888888" must stay allowed.
 - **Failing cases:** every miss, with its clause tags.
 
@@ -143,7 +143,7 @@ node dist/tools/hatecheck.js <data-dir>/hatecheck/test_suite_cases.csv
 
 | configuration | hateful cases flagged | legitimate cases **blocked** |
 |---|---|---|
-| cast default rules (placeholder lists) | 0 of 2,563 (≤ 0.1%) | 0 of 1,165 (≤ 0.3%) |
+| CAST default rules (placeholder lists) | 0 of 2,563 (≤ 0.1%) | 0 of 1,165 (≤ 0.3%) |
 | default rules + a naive block list (49 slur and profanity words taken from HateCheck itself, built in memory, never written) | 13.5% [12.2, 14.8] | **25.2% [22.8, 27.8]** |
 
 With a naive block list:
@@ -152,10 +152,10 @@ With a naive block list:
 - 19–21% of counter-speech is blocked;
 - yet 80–100% of most hateful functionalities still get through, because hate rarely needs a listed word.
 
-**What this means.** The default run shows only that the repo's lists are placeholders. The naive-list run is an exploratory ablation, not pre-registered, and it reproduces the AutoMod over-blocking failure (Shukla et al. 2025). That is the measured reason cast's policy makes context-dependent list words **escalate** rather than block, and it is why per-preset counter-speech handling matters. Run it yourself with `--naive-lexicon`.
+**What this means.** The default run shows only that the repo's lists are placeholders. The naive-list run is an exploratory ablation, not pre-registered, and it reproduces the AutoMod over-blocking failure (Shukla et al. 2025). That is the measured reason CAST's policy makes context-dependent list words **escalate** rather than block, and it is why per-preset counter-speech handling matters. Run it yourself with `--naive-lexicon`.
 
 ## Next steps
 
 - [EVALUATION.md](EVALUATION.md): how every other number is measured, and its limits.
-- [REPLAY.md](REPLAY.md): run your own chat logs through cast.
+- [REPLAY.md](REPLAY.md): run your own chat logs through CAST.
 - [POLICY.md](POLICY.md): what may block and what escalates.

@@ -1,4 +1,4 @@
-# Cast design record
+# CAST design record
 
 Every path in the engine and why it is there. Sources are cited as:
 - **L n**: a level of the engine's cost ladder (L0 is the cheapest check)
@@ -12,7 +12,7 @@ Current numbers are in [`reports/`](../reports).
    - No ICU at runtime. A test enforces this.
    - No randomness, no timers, no wall clock.
    - Caching never changes a result. A cache-hit feature bit was removed to keep it that way.
-   - Regex runs on cast's own engine.
+   - Regex runs on CAST's own engine.
 2. **Cheapest work first (L0-L11).** Expensive tiers run only when cheap ones say they are needed, and every "only when" is sound: it never changes a result, it only skips work that could not matter.
 3. **Hot / warm / cold path.**
    - **Hot path:** a clean message costs one normalize pass plus one interleaved DFA pass.
@@ -110,7 +110,7 @@ Current numbers are in [`reports/`](../reports).
   - A bare "word.word" counts as a link only with a common TLD, a scheme or "www.".
 
 ### L11: regex
-- **Engine:** cast's own Thompson-NFA simulation (Thompson 1968; Cox 2007).
+- **Engine:** CAST's own Thompson-NFA simulation (Thompson 1968; Cox 2007).
   - O(text length × pattern size) for every pattern, so ReDoS is impossible by construction. Measured: `(a+)+b` on 4,000 characters takes milliseconds; V8 Irregexp needed 25 s on 28 characters.
   - Identical on every runtime, and runs directly on the normalized buffer.
 - **Supported syntax:** a JavaScript-compatible subset, checked against V8 on more than 30,000 differential cases. Backreferences and lookaround are rejected at load.
@@ -172,7 +172,7 @@ Current numbers are in [`reports/`](../reports).
 
 ## Tier-0 role (docs/SCOPE.md)
 
-cast is a filter in front of AI moderation. It outputs `allow` / `block` / `escalate`.
+CAST is a filter in front of AI moderation. It outputs `allow` / `block` / `escalate`.
 
 - **Throttling is a fact, not a judgement.** Rate-limit and duplicate signals `block` by default, because an AI can't add context to "30 messages in 10 s". Measured: escalating them sent 6.4% of a simulated stream to the AI; blocking them leaves 1.9%.
 - **Raids and weird shapes `escalate`.** These are genuinely uncertain: they need context.

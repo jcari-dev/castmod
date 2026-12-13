@@ -1,6 +1,6 @@
 # Rules, packs and channel policy
 
-**What you'll get:** a working moderation policy in a few lines: an audience preset (age tier), per-channel settings, your own private word lists and your own rules. cast is a **helper**: one layer you use together with an AI moderator, human moderators and your platform's own features. It can't read sarcasm, context or intent, so by default it **escalates when in doubt**. This page shows how to set each piece up; [POLICY.md](POLICY.md) explains why.
+**What you'll get:** a working moderation policy in a few lines: an audience preset (age tier), per-channel settings, your own private word lists and your own rules. CAST is a **helper**: one layer you use together with an AI moderator, human moderators and your platform's own features. It can't read sarcasm, context or intent, so by default it **escalates when in doubt**. This page shows how to set each piece up; [POLICY.md](POLICY.md) explains why.
 
 ```js
 import { PolicyEngine } from "castmod";
@@ -29,7 +29,7 @@ policy.check({ text: "call me 555-123-4567", channelId: "kids_art" });
 What each line shows:
 - `placeholderbadword` stands for a term on your private tier-1 list. It blocks only because you marked that list unambiguous (§4).
 - Quoting a term to denounce it escalates.
-- An insult escalates, because cast can't tell banter from abuse.
+- An insult escalates, because CAST can't tell banter from abuse.
 - In the kids channel, a phone number is removed before posting (COPPA mode). Free-text details such as an age, a school or a handle escalate instead.
 - A tier-1 slur blocks only when it stands alone or addresses someone ("you are a X"). In a longer sentence it escalates, because quotes, reports and jokes use the same words.
 
@@ -37,7 +37,7 @@ What each line shows:
 
 ## 1. Choose an audience: age tiers
 
-An **age tier** is a preset that helps you configure cast for an audience. It sets:
+An **age tier** is a preset that helps you configure CAST for an audience. It sets:
 - the strictness;
 - an action for each harm category;
 - extra packs;
@@ -151,7 +151,7 @@ A rule has an `id`, a `kind`, a `severity` and an optional integer `score`.
 
 ### Surfaces
 
-Rules match against cast's **surfaces**, never the raw text:
+Rules match against CAST's **surfaces**, never the raw text:
 - **normalized:** lowercase, Unicode-folded, punctuation turned into single spaces. `"Call (555) 123-4567!"` becomes `call 555 123 4567`.
 - **compact:** the normalized surface with leetspeak folded, separators removed and repeated characters collapsed. `"f r 3 3  f.o.l.l.o.w.e.r.s"` becomes `freefolowers`. A compact match must start and end on an original token boundary.
 
@@ -160,7 +160,7 @@ Rules match against cast's **surfaces**, never the raw text:
 | kind | fields | notes |
 |---|---|---|
 | `phrase` | `patterns`, `forms` (`["normalized"]` default; add `"compact"` for obfuscation), `wholeWord` (default true), `compactSeverity` | Aho-Corasick; rule count barely changes cost |
-| `regex` | `pattern`, `gate` (`auto` / `digits` / `warm` / `always`), `minDigits` | cast's linear-time engine on the normalized surface; no backreferences or lookaround; repeat counts at most 32 |
+| `regex` | `pattern`, `gate` (`auto` / `digits` / `warm` / `always`), `minDigits` | CAST's linear-time engine on the normalized surface; no backreferences or lookaround; repeat counts at most 32 |
 | `domain` | `domains` | suffix match on the folded host; the most specific entry wins; ASCII or punycode only |
 | `shape` | `maxRepeatedRun`, `maxCapsRatio`, `maxLength`, `maxPhraseRepeats` | `maxPhraseRepeats: 4` fires on surfaces of 40+ units that are 5+ whole copies of one phrase of 3+ units (copy-paste walls) |
 
@@ -176,7 +176,7 @@ How often the regex tier runs on 402,578 real normal messages (measured; [report
 - 101,804 times with `gate: "always"` on the digit rules;
 - 10,409 and 2,452 times with the first drafts of the email and address rules. Their gate literals (` me`, ` co`, and `ave`, which sits inside *have*) were too common.
 
-Keep gate literals and short phrase patterns rare. A surface shorter than every pattern skips the automaton entirely. A 3-character phrase removes that shortcut; a 3-character regex literal doesn't, because cast uses the regex's shortest possible match instead.
+Keep gate literals and short phrase patterns rare. A surface shorter than every pattern skips the automaton entirely. A 3-character phrase removes that shortcut; a 3-character regex literal doesn't, because CAST uses the regex's shortest possible match instead.
 
 ## 3. Packs
 
@@ -207,7 +207,7 @@ A **pack** is a versioned JSON file of rules. The built-in packs live in `rules/
 | `version` | semver. **patch:** notes and tests. **minor:** new terms or rules, labels, a stricter score. **major:** a severity change, a removed rule, a rename, new demotions. The version appears in every audit record. |
 | `namespaces` | rule-id prefixes the pack owns; two packs can't share one, so every reason names exactly one pack |
 | `maxSeverity` | the ceiling for every rule in the pack and every override of it |
-| `category` | the cast harm category that tiers and category overrides act on |
+| `category` | the CAST harm category that tiers and category overrides act on |
 | `labels` | the same rule in external schemes (`osa`, `dsa`, `llamaGuard`, `openai`). Only real category strings are accepted (`src/labels.ts`). |
 | `note` | free text for operators; never changes a verdict |
 | `list` | a private term list that replaces the placeholder terms (§4) |
@@ -388,7 +388,7 @@ cast.mask("p.l.a.c.e.h.o.l.d.e.r.b.a.d.w.o.r.d!", { keep: "first" });
 ```
 
 How it works:
-- **Disguises are masked in place.** cast finds the match on its folded text, then maps it back to the original characters. Dotted, fullwidth, stretched and zero-width spellings are masked where they sit.
+- **Disguises are masked in place.** CAST finds the match on its folded text, then maps it back to the original characters. Dotted, fullwidth, stretched and zero-width spellings are masked where they sit.
 - **Nothing outside a match changes.** Spaces inside a match stay. Invisible characters and accent marks inside a match are removed, so they can't leak the word.
 - **Only words are masked.** Shape rules (caps, floods, length), links and behaviour signals describe the whole message, so they never mask anything. A link rule blocks the message but leaves its text alone.
 - **Allow rules still apply.** An allow rule that matches cancels the rules it names, as it does in `check()`.
@@ -417,6 +417,6 @@ Limits:
 
 ## Next steps
 
-- [POLICY.md](POLICY.md): what cast may block alone, the properties the code enforces (with proofs), related work and threats to validity.
+- [POLICY.md](POLICY.md): what CAST may block alone, the properties the code enforces (with proofs), related work and threats to validity.
 - [reports/trust-safety.md](../reports/trust-safety.md): every number on this page, regenerated by `npm run evidence:policy`.
 - [rules/policy.example.json](../rules/policy.example.json): a complete policy file.

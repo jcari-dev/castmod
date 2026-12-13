@@ -4,12 +4,12 @@
 
 Every step on this page is tested. A test follows it from an empty folder on every `npm test`, and checks that each output matches what's shown here ([timing](#measured)).
 
-> **What cast is and isn't**
+> **What CAST is and isn't**
 >
 > - **Is:** a very cheap first check. It decides obvious chat messages in about a microsecond, so your AI tier and your moderators see fewer of them. It's one layer, designed to be combined with AI moderation, human moderators and your platform's own safety features.
 > - **Isn't:** a complete moderation system. It doesn't understand sarcasm, context, intent or who is being addressed. It reads only text, and it ships with placeholder word lists.
 >
-> **Not a guarantee.** cast will miss harmful messages and will sometimes flag harmless ones. You, the operator, remain responsible for moderation decisions and legal compliance; get your own legal review. Provided "as is", without warranty ([LICENSE](../LICENSE)). Details: [known limitations](LIMITATIONS.md).
+> **Not a guarantee.** CAST will miss harmful messages and will sometimes flag harmless ones. You, the operator, remain responsible for moderation decisions and legal compliance; get your own legal review. Provided "as is", without warranty ([LICENSE](../LICENSE)). Details: [known limitations](LIMITATIONS.md).
 
 You need Node 20 or newer, and a copy of the castmod repository in a folder named `castmod`.
 
@@ -29,7 +29,7 @@ npm run build
 npm pack
 ```
 
-This creates `castmod-0.1.0.tgz`. cast has no runtime dependencies, so that file is everything your app needs.
+This creates `castmod-0.1.0.tgz`. CAST has no runtime dependencies, so that file is everything your app needs.
 
 ## Step 2: Create an app
 
@@ -76,7 +76,7 @@ block    p l a c e h o l d e r b a d w o r d abuse.placeholder_hard
 
 Every message gets one **verdict**:
 - `allow` means it's clean.
-- `block` means a rule fired. Here the banned word was spaced out to dodge filters, and cast undid that.
+- `block` means a rule fired. Here the banned word was spaced out to dodge filters, and CAST undid that.
 - `escalate` means the message needs context ("free followers" could be spam or a joke), so a smarter step should decide.
 
 `reasons` names the rule that fired.
@@ -136,7 +136,7 @@ For a real server, turn on the **Message Content** intent for your bot in the Di
 
 ## Step 5: Send the unclear ones to an AI
 
-cast decides the obvious messages itself. `Tier0` passes only the escalations to an AI, in batches. Create `cascade.mjs`. It uses a stand-in AI so it runs without an API key:
+CAST decides the obvious messages itself. `Tier0` passes only the escalations to an AI, in batches. Create `cascade.mjs`. It uses a stand-in AI so it runs without an API key:
 
 ```js file=cascade.mjs
 import { Cast, Tier0 } from "castmod";
@@ -161,7 +161,7 @@ allow  decided by ai    never send btc to strangers
 block  decided by ai    you are a fakeinsult
 ```
 
-Only two of the three messages cost an AI call. In real chat, cast decides almost everything itself: 82 of 402,578 normal YouTube messages were escalated ([real-sensai.md](../reports/real-sensai.md)).
+Only two of the three messages cost an AI call. In real chat, CAST decides almost everything itself: 82 of 402,578 normal YouTube messages were escalated ([real-sensai.md](../reports/real-sensai.md)).
 
 To use a real model, replace `ai` with `openAiModerator({ apiKey: process.env.OPENAI_API_KEY })`, imported from `castmod`, or with your own function.
 
@@ -221,7 +221,7 @@ The "five minutes" is therefore almost all reading and pasting: 16 copy-paste ac
 
 ## Next steps
 
-- Connect Twitch or YouTube, or call cast from another language over HTTP: [INTEGRATIONS.md](INTEGRATIONS.md).
+- Connect Twitch or YouTube, or call CAST from another language over HTTP: [INTEGRATIONS.md](INTEGRATIONS.md).
 - Look up any function or option: [API.md](API.md).
-- Before deleting messages for real, replay your own chat logs and read what cast would do: [FAQ.md](FAQ.md#it-flagged-something-it-shouldnt-have-how-do-i-fix-that).
-- Understand what cast deliberately doesn't do: [LIMITATIONS.md](LIMITATIONS.md).
+- Before deleting messages for real, replay your own chat logs and read what CAST would do: [FAQ.md](FAQ.md#it-flagged-something-it-shouldnt-have-how-do-i-fix-that).
+- Understand what CAST deliberately doesn't do: [LIMITATIONS.md](LIMITATIONS.md).

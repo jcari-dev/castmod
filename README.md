@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
-    <img alt="cast: the cheap check before the AI. Decide the obvious, escalate the rest." src=".github/assets/banner-light.svg" width="880">
+    <img alt="CAST, Chat Analysis &amp; Safety Triage: the cheap check before the AI. Decide the obvious, escalate the rest." src=".github/assets/banner-light.svg" width="880">
   </picture>
 </p>
 
@@ -12,7 +12,7 @@
   <a href="docs/API.md"><img alt="types: included" src=".github/assets/badge-types.svg"></a>
 </p>
 
-<h3 align="center">cast checks chat messages in about a microsecond, so your AI moderator only sees the ones that need judgement.</h3>
+<h3 align="center">CAST checks chat messages in about a microsecond, so your AI moderator only sees the ones that need judgement.</h3>
 
 <table align="center">
 <tr>
@@ -40,12 +40,12 @@ cast.mask("f.r.e.e f.o.l.l.o.w.e.r.s here"); // "******* ***************** here"
   <a href="docs/LIMITATIONS.md">Limitations</a>
 </p>
 
-> **What cast is and isn't**
+> **What CAST is and isn't**
 >
 > - **Is:** a very cheap first check. It settles the obvious messages, so your AI and your moderators see fewer of them. It's one layer, designed to be combined with AI moderation, human moderators and your platform's own safety features.
 > - **Isn't:** a complete moderation system. It doesn't understand sarcasm, context, intent or who is being addressed. It reads only text, and it ships with placeholder word lists.
 >
-> **Not a guarantee.** cast will miss harmful messages and will sometimes flag harmless ones. You, the operator, remain responsible for moderation decisions and legal compliance; get your own legal review. Provided "as is", without warranty ([LICENSE](LICENSE)). Details: [known limitations](docs/LIMITATIONS.md).
+> **Not a guarantee.** CAST will miss harmful messages and will sometimes flag harmless ones. You, the operator, remain responsible for moderation decisions and legal compliance; get your own legal review. Provided "as is", without warranty ([LICENSE](LICENSE)). Details: [known limitations](docs/LIMITATIONS.md).
 
 ## How it works
 
@@ -79,14 +79,14 @@ You can check every number yourself. "Measured" means timed on real hardware; "s
 | fast | 5.78 million messages a second on one core (95% range 5.71 to 5.88 million, 10 runs); repeats are served from the cache | measured, synthetic stream | `npm run build && node --expose-gc dist/bench/bench.js --procs 10 --only production` | [PERFORMANCE.md](docs/PERFORMANCE.md) |
 | fewer AI calls | 53× fewer than sending everything (95% range 48× to 58×) | synthetic stream | `npm run eval` | [cost report](reports/cost.md), [EVALUATION.md](docs/EVALUATION.md) |
 | doesn't block normal chat | 0 of 402,578 real YouTube messages blocked | real data | `npm run reproduce -- --data <dir>` (public dataset, see the doc) | [EVALUATION.md](docs/EVALUATION.md), [real-chat.html](docs/real-chat.html) |
-| catches more disguised words than popular npm filters | flags 49 of 57 disguise tricks, against 28 for the next best of five (glin-profanity). The plain word-list filters flag slightly less normal chat: 0.20 to 0.22%, against cast's 0.31%. | measured, same word list for all | `node tools/bakeoff.mjs` (setup in the doc) | [COMPARISON.md](docs/COMPARISON.md) |
+| catches more disguised words than popular npm filters | flags 49 of 57 disguise tricks, against 28 for the next best of five (glin-profanity). The plain word-list filters flag slightly less normal chat: 0.20 to 0.22%, against CAST's 0.31%. | measured, same word list for all | `node tools/bakeoff.mjs` (setup in the doc) | [COMPARISON.md](docs/COMPARISON.md) |
 | flood check doesn't flag real users | 0 flags on 1,997,014 real messages from 52 YouTube streams. It also caught none of the 2,735 banned (user, channel) pairs: the default limit never fires on YouTube chat. | real data, with user ids | `npm run reproduce -- --vtuber <dir>` | [EVALUATION.md](docs/EVALUATION.md), [report](reports/behavior-vtuber.md) |
-| try it on your own chat | a report of what cast would do to your log | your data, stays on your machine | `node dist/tools/replay.js your-chat.jsonl` | [REPLAY.md](docs/REPLAY.md) |
-| AI cost with cast in front | $18.91 instead of $1,000 per million messages | estimate, at an example price of $1 per 1,000 AI calls | `npm run eval` | [cost report](reports/cost.md) |
+| try it on your own chat | a report of what CAST would do to your log | your data, stays on your machine | `node dist/tools/replay.js your-chat.jsonl` | [REPLAY.md](docs/REPLAY.md) |
+| AI cost with CAST in front | $18.91 instead of $1,000 per million messages | estimate, at an example price of $1 per 1,000 AI calls | `npm run eval` | [cost report](reports/cost.md) |
 | works from a fresh clone | the whole tutorial in 9.5 s of machine time | measured | `npm test` runs it | [GETTING_STARTED.md](docs/GETTING_STARTED.md#measured) |
 | every example here runs | all README and doc code blocks | tested | `npm test` | [docs-snippets test](test/docs-snippets.test.ts) |
 
-The honest gap: with the placeholder word lists that ship, cast flagged only 1.3% of messages real moderators removed (5,292 of 402,578), mostly through shape signals; the word lists alone caught 0.16%. Real catch rates need your real lists ([transparency card](docs/TRANSPARENCY.md)).
+The honest gap: with the placeholder word lists that ship, CAST flagged only 1.3% of messages real moderators removed (5,292 of 402,578), mostly through shape signals; the word lists alone caught 0.16%. Real catch rates need your real lists ([transparency card](docs/TRANSPARENCY.md)).
 
 ## Quickstart
 
@@ -125,11 +125,11 @@ e.verdict;               // "escalate"
 ```
 
 In plain words:
-- **Undoing the disguise:** cast rewrote the text without spaces, dots or leet (`33` became `e`). That cleaned-up copy is the "compact" text.
+- **Undoing the disguise:** CAST rewrote the text without spaces, dots or leet (`33` became `e`). That cleaned-up copy is the "compact" text.
 - **The match:** "free followers" is on the list as "needs context", because it can be spam or a joke.
-- **The answer:** cast doesn't guess, so it hands the message on.
+- **The answer:** CAST doesn't guess, so it hands the message on.
 
-There's more if you want it: `e.ladder` lists every step cast took, and `e.fingerprint` lets you replay the same decision later.
+There's more if you want it: `e.ladder` lists every step CAST took, and `e.fingerprint` lets you replay the same decision later.
 
 ## Add your AI
 
@@ -151,11 +151,11 @@ How `Tier0` controls cost:
 - **Budget:** spend is capped per channel.
 - **Failure:** if the AI is down or over budget, messages stay `escalate`, never silently allowed.
 
-## Why cast, and when not
+## Why CAST, and when not
 
-Each approach below has a place. cast is designed to sit in front of the others, not to replace them.
+Each approach below has a place. CAST is designed to sit in front of the others, not to replace them.
 
-| | keyword list in a bot | platform AutoMod | moderation API | LLM judge | **cast** |
+| | keyword list in a bot | platform AutoMod | moderation API | LLM judge | **CAST** |
 |---|---|---|---|---|---|
 | cost per message | ~0 | free to you | one paid or rate-limited call | one paid call | ~0 (about 1 µs of CPU) |
 | added latency | none | none | a network round trip | a network round trip, often longer | none |
@@ -177,7 +177,7 @@ The full comparison, with research citations: [RATIONALE.md](docs/RATIONALE.md).
 | speed on real text | 2.1–3.7M messages/s on one core, cache off | measured, one i9-13900K | [real-chat.html](docs/real-chat.html) §5 |
 | speed, production-like mix | 5.78M messages/s per core, 95% CI [5.71M, 5.88M] | measured, one i9-13900K, 10 processes; synthetic traffic | [PERFORMANCE.md](docs/PERFORMANCE.md) |
 | share decided without AI | 98.1% on a simulated stream | synthetic; real ratios depend on your chat | [numbers.html](docs/numbers.html) §1 |
-| AI cost with cast in front | $18.91 instead of $1,000 per million messages | **estimate**, at a made-up $1 per 1,000 calls | [numbers.html](docs/numbers.html) §1 |
+| AI cost with CAST in front | $18.91 instead of $1,000 per million messages | **estimate**, at a made-up $1 per 1,000 calls | [numbers.html](docs/numbers.html) §1 |
 | memory | at most 237 bytes per tracked user (measured worst case); users capped by `maxTrackedKeys` | measured | [PERFORMANCE.md](docs/PERFORMANCE.md) §5.3 |
 
 Everything re-runs with `npm run eval` and `npm run bench`. Intervals, data gaps and the verdict changelog are in the [transparency card](docs/TRANSPARENCY.md).
@@ -232,7 +232,7 @@ npm run check
 <table>
 <tr>
 <td><b>Contributing</b><br>One change per PR, placeholder terms only, <code>npm test</code> green. <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> · <a href="CODE_OF_CONDUCT.md">Code of conduct</a> · <a href="CHANGELOG.md">Changelog</a></td>
-<td><b>Security</b><br>Found a way past cast, or input that slows it down? Report it privately, not in an issue. <a href="SECURITY.md">SECURITY.md</a></td>
+<td><b>Security</b><br>Found a way past CAST, or input that slows it down? Report it privately, not in an issue. <a href="SECURITY.md">SECURITY.md</a></td>
 <td><b>License</b><br>MIT, provided as is, without warranty. <a href="LICENSE">LICENSE</a></td>
 </tr>
 </table>

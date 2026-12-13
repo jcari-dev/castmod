@@ -1,6 +1,6 @@
 # Integrations
 
-**What you'll get:** working code to put cast in front of Discord, Twitch, YouTube Live, any HTTP-speaking language, a web framework, a browser, and an AI moderator. For each one: the permissions you need and the mistakes to avoid. These are how-to guides (Diátaxis). They assume you've done the [tutorial](GETTING_STARTED.md), or at least know what a verdict is.
+**What you'll get:** working code to put CAST in front of Discord, Twitch, YouTube Live, any HTTP-speaking language, a web framework, a browser, and an AI moderator. For each one: the permissions you need and the mistakes to avoid. These are how-to guides (Diátaxis). They assume you've done the [tutorial](GETTING_STARTED.md), or at least know what a verdict is.
 
 **How the code is kept honest:** every code block on this page is either run by `test/docs-snippets.test.ts`, or is an exact excerpt (marked with its source) of a file in [examples/](../examples/). [test/examples.test.ts](../test/examples.test.ts) runs each of those files against fixtures written in the platform's documented payload shape, with no network and no SDK installed. The fixtures aren't captures of live traffic: no platform credentials were used.
 
@@ -146,7 +146,7 @@ export function createIrcModerator({ cast = new Cast({ rules: defaultRules }), s
 
 ## Twitch EventSub
 
-Twitch POSTs `channel.chat.message` and `channel.raid` events to your HTTPS endpoint. Verify the signature, then hand the body to cast.
+Twitch POSTs `channel.chat.message` and `channel.raid` events to your HTTPS endpoint. Verify the signature, then hand the body to CAST.
 
 <!-- from: examples/twitch-eventsub.mjs#verify -->
 ```js
@@ -243,7 +243,7 @@ export function runYouTubeModerator({ cast = new Cast({ rules: defaultRules }), 
 
 ## HTTP sidecar (any language)
 
-Run cast next to your bot and call it over loopback. The CLI is the quickest way:
+Run CAST next to your bot and call it over loopback. The CLI is the quickest way:
 
 ```bash
 npx cast serve --config rules.json --watch
@@ -396,7 +396,7 @@ export function createCascade({ cast = new Cast({ rules: defaultRules }), ai = o
 }
 ```
 
-Call `tier0.moderate(msg)` wherever you would call `cast.check(msg)`. It answers `allow` and `block` straight from cast, and only waits for the AI on escalations. Any model fits the `AiModerator` shape:
+Call `tier0.moderate(msg)` wherever you would call `cast.check(msg)`. It answers `allow` and `block` straight from CAST, and only waits for the AI on escalations. Any model fits the `AiModerator` shape:
 
 ```js
 import { Cast, Tier0 } from "castmod";
@@ -414,8 +414,8 @@ await tier0.moderate({ text: "you are a fakeinsult", channelId: "c1", timestamp:
 
 What each request carries:
 - `text`: the original
-- `normalized`: cast's folded form
-- `reasons`: why cast escalated
+- `normalized`: CAST's folded form
+- `reasons`: why CAST escalated
 
 Decisions come back one per request, in order.
 

@@ -1,6 +1,6 @@
 # Changelog
 
-**What you'll get:** what changed for people using cast, release by release. Verdict changes, with their measured effect, are also listed in [docs/TRANSPARENCY.md](docs/TRANSPARENCY.md).
+**What you'll get:** what changed for people using CAST, release by release. Verdict changes, with their measured effect, are also listed in [docs/TRANSPARENCY.md](docs/TRANSPARENCY.md).
 
 ## Unreleased (0.1.0)
 
@@ -15,7 +15,7 @@
 
 ### Changed
 - The YouTube poller takes optional `fetch` and `sleep` functions. It no longer polls in a tight loop when the API omits the polling interval.
-- tmi.js chatters on their first message (`first-msg`) are passed to cast as new users, which only affects raid scoring.
+- tmi.js chatters on their first message (`first-msg`) are passed to CAST as new users, which only affects raid scoring.
 - Japanese and other CJK chat: fullwidth letters and repeated styled characters no longer escalate on their own, and hype like "NOOOOOO" stays allowed. On a real YouTube sample, false escalations went from 1,494 to 42 at the time (82 with the rule packs added since).
 
 ### Fixed

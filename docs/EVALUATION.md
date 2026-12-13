@@ -1,8 +1,8 @@
-# How cast is evaluated
+# How CAST is evaluated
 
-**What you'll get:** what each of cast's quality and cost numbers measures, how sure each one is, what it does not show, and how to reproduce every one with a single command. This is an explanation page. To run your own logs, see [REPLAY.md](REPLAY.md). For what each dataset is, see [DATASHEETS.md](DATASHEETS.md).
+**What you'll get:** what each of CAST's quality and cost numbers measures, how sure each one is, what it does not show, and how to reproduce every one with a single command. This is an explanation page. To run your own logs, see [REPLAY.md](REPLAY.md). For what each dataset is, see [DATASHEETS.md](DATASHEETS.md).
 
-This is the methodology behind every quality and cost number cast publishes: what each number measures, how sure it is, and what it does not show. The measurement tools are:
+This is the methodology behind every quality and cost number CAST publishes: what each number measures, how sure it is, and what it does not show. The measurement tools are:
 - `tools/eval.ts`
 - `tools/replay.ts`
 - `tools/costmodel.ts`
@@ -31,7 +31,7 @@ Without `--data` it runs only the synthetic part. The round-2 hypotheses were wr
 | Same, across traffic mixes | 7x (corpus worst case) to about 4,900x (real normal chat) | mixed | `reports/cost.md` |
 | Normal real chat escalated | 0.020% [0.016, 0.025] with channel; 0.045% without. **In-sample:** the shape defaults were tuned on this data (§14) | **real** | Sensai Feb 2021, `reports/real-sensai.md` |
 | Normal real chat blocked | 0 of 402,578. One-sided 95% Clopper-Pearson upper bound: 0.00074% | **real** | same; `reports/ablation.md` (H9) |
-| Precision of a cast flag at a 1% removal base rate | 22.9% (96.7% on Sensai's 50/50 split) | **real** rates, assumed base rate | `reports/real-sensai.md` (H10) |
+| Precision of a CAST flag at a 1% removal base rate | 22.9% (96.7% on Sensai's 50/50 split) | **real** rates, assumed base rate | `reports/real-sensai.md` (H10) |
 | Selective risk at 99.94% coverage, base rate 1% | 0.987% (upper confidence bound 0.990%), against 1.000% for "allow everything" | **real** | `reports/real-sensai.md` (H11) |
 | Moderator removals caught (escalated or blocked) | 1.315% [1.280, 1.350]; 0.155% without the shape rules | **real** | same |
 | Removals a tier-0 filter could plausibly catch | about 5% from text alone, about 50% with per-user repeat data (section 5) | **real**, hand-labelled sample | `reports/real-sensai.md` |
@@ -40,13 +40,13 @@ Without `--data` it runs only the synthetic part. The round-2 hypotheses were wr
 | Default rate limit on real users | 0 flags on 1,997,014 messages (52 YouTube streams); 0 of 1,936,800 from never-banned users (upper bound about 1.5 per million) | **real**, with user IDs | VTuber 1B, `reports/behavior-vtuber.md` (H12, §17) |
 | Tuned rate limit (burst 5, 1 per 2 s) vs real bans | flagged pairs 58× as likely to be banned [45.5, 74.7]; recall 1.1% | **real**, exploratory | same |
 
-Synthetic numbers show that cast does what its rules say, and that every disguise it claims to undo stays undone (the tests fail on a regression). They do not show how cast does on real chat. The same project wrote the rules and the generator, so a perfect synthetic score is partly the two agreeing with each other.
+Synthetic numbers show that CAST does what its rules say, and that every disguise it claims to undo stays undone (the tests fail on a regression). They do not show how CAST does on real chat. The same project wrote the rules and the generator, so a perfect synthetic score is partly the two agreeing with each other.
 
 ## 2. Statistics
 
-**Intervals.** Every rate is a proportion k/n and is reported with a Wilson score 95% interval (`tools/stats.ts`). Wilson stays inside [0, 1] and behaves at k = 0 and k = n, which is where cast's headline numbers sit. For k = 0 the upper bound is about 3.8/n, so "0 of 11,500 missed" means "under 0.03% for this generator", not "never".
+**Intervals.** Every rate is a proportion k/n and is reported with a Wilson score 95% interval (`tools/stats.ts`). Wilson stays inside [0, 1] and behaves at k = 0 and k = n, which is where CAST's headline numbers sit. For k = 0 the upper bound is about 3.8/n, so "0 of 13,000 missed" means "under 0.03% for this generator", not "never".
 
-**What the intervals do not cover.** They assume independent samples, and none of cast's data is fully independent:
+**What the intervals do not cover.** They assume independent samples, and none of CAST's data is fully independent:
 - The synthetic corpus repeats lines. `reports/accuracy.md` shows the unique-text count next to every n: the 2,000 trap samples are only 38 distinct strings, and the 2,226 other-language samples are 30. For those rows the honest sample size is the unique count.
 - Stream messages come in bursts from the same accounts (raids, floods), so behaviour-row intervals are too narrow.
 - Real chat comes from a handful of streams in one month. Messages within a stream are correlated, and the interval says nothing about other streams, platforms or months.
@@ -54,7 +54,7 @@ Synthetic numbers show that cast does what its rules say, and that every disguis
 **Seed sweep.** `node dist/tools/eval.js --sweep 30` regenerates the corpus and the stream for seeds 1 to 30 (`reports/seed-sweep.md`). Findings:
 - Content metrics do not move at all (standard deviation 0.00%). Category sizes are fixed and every template behaves the same whatever words are drawn, so seed variance is not a source of uncertainty for them. The open question is how representative the templates are, and only real data answers that.
 - The stream numbers move a little: decided 98.01% to 98.14%, savings 50.3x to 53.8x.
-- Repeat detection moved from 56% to 70%, and the old 65% gate failed for 3 of 30 seeds. The cause is the simulator: some seeds give a repeater a line that normalizes to under 6 characters ("gg 😂😂" becomes "gg 1"). Cast exempts lines that short from per-user repeat checks on purpose (`RepeatConfig.minLen`). The report now also shows "repeater, trackable lines only", which is 70.0% on every seed. A new test checks the tier-0 contract on seeds 1 to 5, using the interval's lower bound.
+- Repeat detection moved from 56% to 70%, and the old 65% gate failed for 3 of 30 seeds. The cause is the simulator: some seeds give a repeater a line that normalizes to under 6 characters ("gg 😂😂" becomes "gg 1"). CAST exempts lines that short from per-user repeat checks on purpose (`RepeatConfig.minLen`). The report now also shows "repeater, trackable lines only", which is 70.0% on every seed. A new test checks the tier-0 contract on seeds 1 to 5, using the interval's lower bound.
 
 ## 3. The synthetic evaluation (`npm run eval`)
 
@@ -70,12 +70,12 @@ AI items, cascade    = M x e x (1 - hEsc)
 savings              = (1 - hBase) / (e x (1 - hEsc))
 ```
 
-- **e** is the share of messages cast escalates.
+- **e** is the share of messages CAST escalates.
 - **hEsc** is the answer-cache hit rate on escalations. `src/tier0.ts` dedupes by normalized text, both cached answers and identical in-flight requests.
-- **hBase** is the same cache placed in front of an all-to-AI pipeline. The fair baseline caches too, because a cache is not something only cast can have.
+- **hBase** is the same cache placed in front of an all-to-AI pipeline. The fair baseline caches too, because a cache is not something only CAST can have.
 - **Price** is per message judged. Batching changes the number of requests, not the number of items billed, so it is not a cost lever.
 - **Budget fallback** is not modelled. It caps spend by turning the excess into unresolved verdicts.
-- **Cast's own CPU** is about $0.000003 per 1M messages, at 5M msgs/s per core and $0.05 per core-hour.
+- **CAST's own CPU** is about $0.000003 per 1M messages, at 5M msgs/s per core and $0.05 per core-hour.
 
 **Results.** 53x is one point in a range, and it rests on the simulated traffic mix:
 
@@ -93,7 +93,7 @@ Caching moves the ratio by at most 2.5x in the grid, and helps both sides about 
 - The Sensai 50/50 file, replayed in file order, hits 65% on escalations and 53% on all messages. That file is grouped by author, so copies sit together. Treat it as an upper bound.
 - Real hit rates need time-ordered logs.
 
-**The model leaves out quality.** Anything cast allows never reaches the AI, so tier-0's catch rate on bad traffic is a ceiling on the recall of cast and AI together. On Sensai that ceiling is currently 1.3%. Quote savings next to that number until it moves.
+**The model leaves out quality.** Anything CAST allows never reaches the AI, so tier-0's catch rate on bad traffic is a ceiling on the recall of CAST and AI together. On Sensai that ceiling is currently 1.3%. Quote savings next to that number until it moves.
 
 ## 5. Why recall on real moderator removals is low (Sensai, February 2021)
 
@@ -120,7 +120,7 @@ Caching moves the ratio by at most 2.5x in the grid, and helps both sides about 
 - **C**: needs context. This covers insults without list words, trolling walls (news or novel excerpts, reversed text), political or xenophobic trolling, spoilers, backseating, meta talk, requests, and mentions of other streamers.
 - **B**: nothing objectionable visible.
 
-Separately, a message counts as **repeat-catchable** when it is identical to a neighbouring row and its normalized length is at least 6. Cast's per-user repeat check could act on it with user IDs.
+Separately, a message counts as **repeat-catchable** when it is identical to a neighbouring row and its normalized length is at least 6. CAST's per-user repeat check could act on it with user IDs.
 
 | | deleted (n=200) | hidden (n=200) | all removals, weighted by stratum size |
 |---|---|---|---|
@@ -133,11 +133,11 @@ Separately, a message counts as **repeat-catchable** when it is identical to a n
 | plus repeat-catchable | **56.0% [49.1, 62.7]** | 49.5% [42.6, 56.4] | **49.9% [43.1, 56.8]** |
 | needs AI (C, not repeated) | 4.5% [2.4, 8.3] | 1.5% [0.5, 4.3] | 1.7% [0.1, 4.6] |
 | no visible reason, not repeated | 39.5% | 49.0% | 48.3% |
-| caught by cast today | 0.5% | 0% | 0.15% (full data) |
+| caught by CAST today | 0.5% | 0% | 0.15% (full data) |
 
 **What this means:**
 1. **A real word list alone barely helps.** About 2% of removals contain a list-style term. Upper bounds for tier-0 recall from text alone are about 23% on deliberate deletions and about 5% across all removals.
-2. **The biggest text-only gap is in-message repetition (S, 20.5% of deletions).** These are walls of one phrase repeated dozens of times, mostly coordinated troll waves. Cast has no deterministic "the same phrase repeated inside one message" signal today, and it would be cheap to add one. Short hype floods ("NOOOOO") are deliberately allowed and are counted in B, not S.
+2. **The biggest text-only gap is in-message repetition (S, 20.5% of deletions).** These are walls of one phrase repeated dozens of times, mostly coordinated troll waves. CAST has since added a deterministic signal for this, `shape.repeated_phrase`, which escalates copy-paste walls ([RULES.md](RULES.md)). Short hype floods ("NOOOOO") are deliberately allowed and are counted in B, not S.
 3. **Behaviour is the main lever.** About half of all removals are repeated lines from one author. Testing that needs user IDs and timestamps, which this dataset lacks (section 7).
 4. **"Hidden" is a weak per-message label.** 89.5% of hidden messages look harmless, because the author was removed, not the message. Judge content rules on "deleted", or on per-message labels from another source.
 5. **What needs the AI is small but real.** Insults without keywords, harassment written backwards, trolling walls and other-streamer drama need context. That is 4.5% of deletions when not repeated, and 17.5% of deletions counting repeated ones.
@@ -162,7 +162,7 @@ The threats are grouped by the taxonomy of Wohlin et al. (2012).
 
 4. **Circularity.** The rules and the synthetic data have the same author. Mitigation: real-data replay, and gates on invariants (zero wrong blocks, every block explained) rather than on scores alone.
 5. **Rater effects.** One rater labelled every sample.
-   - H7 was blind to cast's verdict, to the repeat flag and to the stratum, so it rules out leakage from cast's output into the labels.
+   - H7 was blind to CAST's verdict, to the repeat flag and to the stratum, so it rules out leakage from CAST's output into the labels.
    - H8's kappa of 0.98 is the same rater relabelling items seen about an hour earlier. Recall of distinctive texts explains much of it, so it is an upper bound on consistency and says nothing about agreement between raters.
    - A second, independent rater is the remaining fix.
 6. **Repeat proxy.** "Identical to a neighbouring row" assumes the removal files are grouped by author. The very high adjacency rates (64% of deleted rows against 2% of normal chat) are consistent with that, but the dataset does not document it.
@@ -268,11 +268,11 @@ This is the expected limit of a deterministic layer: free-text PII and counter-s
 
 ## 10. Formal arguments
 
-**Claim 1. The cascade's recall is bounded by tier 0.** Let B be the event "the message is bad", F the event "cast escalates or blocks it", and A the event "the AI marks an escalated message bad". A blocked message is caught without the AI. An allowed message is never seen by the AI. So the cascade catches a bad message only if F happens, which gives
+**Claim 1. The cascade's recall is bounded by tier 0.** Let B be the event "the message is bad", F the event "CAST escalates or blocks it", and A the event "the AI marks an escalated message bad". A blocked message is caught without the AI. An allowed message is never seen by the AI. So the cascade catches a bad message only if F happens, which gives
 P(caught | B) = P(F ∧ (blocked ∨ A) | B) ≤ P(F | B).
 The cascade's recall is at most tier 0's flag rate on bad traffic, whatever the AI's quality. On Sensai, P(F | B) = 1.315% [1.280, 1.350]. ∎
 
-**Claim 2. The cost formula.** Let each of M messages escalate independently with probability e, and let a fraction h of escalations be answered from the cache. Then the expected number of AI judgements is E[N] = M·e·(1 − h), by linearity of expectation. The baseline is M·(1 − h_base). The ratio of expected costs is (1 − h_base)/(e(1 − h)), because the price per judgement cancels. Batching changes the number of requests, not N, so it does not enter. Cast's own CPU is an additive term, c·M, with c ≈ 3·10⁻¹² USD per message (0.2 µs at $0.05 per core-hour), which is negligible next to e·price whenever e ≥ 10⁻⁶. ∎
+**Claim 2. The cost formula.** Let each of M messages escalate independently with probability e, and let a fraction h of escalations be answered from the cache. Then the expected number of AI judgements is E[N] = M·e·(1 − h), by linearity of expectation. The baseline is M·(1 − h_base). The ratio of expected costs is (1 − h_base)/(e(1 − h)), because the price per judgement cancels. Batching changes the number of requests, not N, so it does not enter. CAST's own CPU is an additive term, c·M, with c ≈ 3·10⁻¹² USD per message (0.2 µs at $0.05 per core-hour), which is negligible next to e·price whenever e ≥ 10⁻⁶. ∎
 
 The hit rates are measured exactly by replaying the key sequence through an LRU of the configured size (`cacheHitRate`). Tier0's CLOCK cache approximates LRU, so its hit rate is close to this figure but not guaranteed to equal it.
 
@@ -286,9 +286,9 @@ The hit rates are measured exactly by replaying the key sequence through an LRU 
 
 ## 11. Related work
 
-- **Cascades.** Viola and Jones (2001) made the cheap-stages-first argument canonical: early stages reject most inputs so the expensive stage stays affordable. Cast is a two-stage cascade with a deterministic first stage. Unlike Viola–Jones, the first stage may not reject positives cheaply: its "allow" is final, so its recall bounds the system's (Claim 1). FrugalGPT (Chen, Zaharia & Zou, arXiv 2023; TMLR 2024) studies LLM cascades that escalate to costlier models only when needed. Our cost model is the two-stage special case, with a fixed, non-learned escalation rule and an explicit cache term.
-- **Deferral and abstention.** Learning to defer (Madras, Pitassi & Zemel, NeurIPS 2018) and selective classification (Geifman & El-Yaniv, NeurIPS 2017) frame "decide only when confident, otherwise pass on" with learned confidence and risk guarantees. Cast's escalate verdict is a hand-designed abstention region with no learned calibration. This evaluation measures its empirical risk (wrong blocks: 0, upper bound 0.001% on real normal chat) and its coverage (99.9% decided) instead of guaranteeing them.
-- **Rule-based moderation in practice.** Jhaver et al. (ACM TOCHI 2019) studied Reddit's AutoModerator and found that rule-based removal carries much of the volume but needs auditing and human oversight for the uncertain cases. That matches cast's escalate-by-default design. Chandrasekharan et al. (CSCW 2018) found that most removals enforce community-specific norms. Our 17.5% "needs context" share of deletions, and the large "nothing visible" share, are consistent with that. Seering, Kraut and Dabbish (CSCW 2017) show that moderation actions on Twitch shape later behaviour, one reason behaviour signals matter in live chat.
+- **Cascades.** Viola and Jones (2001) made the cheap-stages-first argument canonical: early stages reject most inputs so the expensive stage stays affordable. CAST is a two-stage cascade with a deterministic first stage. Unlike Viola–Jones, the first stage may not reject positives cheaply: its "allow" is final, so its recall bounds the system's (Claim 1). FrugalGPT (Chen, Zaharia & Zou, arXiv 2023; TMLR 2024) studies LLM cascades that escalate to costlier models only when needed. Our cost model is the two-stage special case, with a fixed, non-learned escalation rule and an explicit cache term.
+- **Deferral and abstention.** Learning to defer (Madras, Pitassi & Zemel, NeurIPS 2018) and selective classification (Geifman & El-Yaniv, NeurIPS 2017) frame "decide only when confident, otherwise pass on" with learned confidence and risk guarantees. CAST's escalate verdict is a hand-designed abstention region with no learned calibration. This evaluation measures its empirical risk (wrong blocks: 0, upper bound 0.001% on real normal chat) and its coverage (99.9% decided) instead of guaranteeing them.
+- **Rule-based moderation in practice.** Jhaver et al. (ACM TOCHI 2019) studied Reddit's AutoModerator and found that rule-based removal carries much of the volume but needs auditing and human oversight for the uncertain cases. That matches CAST's escalate-by-default design. Chandrasekharan et al. (CSCW 2018) found that most removals enforce community-specific norms. Our 17.5% "needs context" share of deletions, and the large "nothing visible" share, are consistent with that. Seering, Kraut and Dabbish (CSCW 2017) show that moderation actions on Twitch shape later behaviour, one reason behaviour signals matter in live chat.
 - **Live-chat norm violations.** Moon et al. (EMNLP 2023) built NormVio-RT, 4,583 Twitch comments removed by moderators, and found that adding chat context improves violation detection substantially. This independently supports our finding that context-free single-message rules have a low recall ceiling.
 - **Keyword and lexicon limits.** Davidson et al. (ICWSM 2017) show that lexicon methods confuse offensive language with hate speech. Sap et al. (ACL 2019) show that labels and models over-flag African American English. Both argue against a word list as a blocking signal without review. Our measurement fits: a list-style term appears in only about 2% of removals (section 5).
 - **Statistics.** Wilson (1927) introduced the score interval. Brown, Cai and DasGupta (2001) and Agresti and Coull (1998) show the Wald interval's poor coverage and recommend Wilson, which is why every rate here uses it. Newcombe (1998) gives the hybrid-score interval for differences. Hanley and Lippman-Hand (1983) give the rule of three. Cohen (1960) gives kappa. Cochran (1977) covers stratified estimation.
@@ -343,7 +343,7 @@ The following references were added in round 3. Each comes from the literature m
 
 ## 13. Coverage needs its risk: selective risk, base rate and cost matrix
 
-**"98% decided" is coverage.** In the selective-classification literature, coverage means nothing without the *selective risk*, the error rate on what was decided (Chow 1970; El-Yaniv & Wiener 2010; Geifman & El-Yaniv 2017). Cast's escalate verdict is Chow's reject option.
+**"98% decided" is coverage.** In the selective-classification literature, coverage means nothing without the *selective risk*, the error rate on what was decided (Chow 1970; El-Yaniv & Wiener 2010; Geifman & El-Yaniv 2017). CAST's escalate verdict is Chow's reject option.
 
 **Results on Sensai, reweighted to a natural base rate** (`reports/real-sensai.md`):
 
@@ -353,7 +353,7 @@ The following references were added in round 3. Each comes from the literature m
 | 1% | 22.9% | 99.943% | 0.987% | 0.990% | 1.000% |
 | 5% | 60.7% | 99.892% | 4.940% | 4.944% | 5.000% |
 
-**What this means.** With today's placeholder rules, cast's decisions on moderator removals are almost exactly "allow everything", plus a few escalations. The upper confidence bound holds for this sample under i.i.d. assumptions it doesn't meet, as threats 1 and 11 explain. The precision figure is why a flag must escalate rather than block: at realistic base rates, more than 95% of flags are not removals.
+**What this means.** With today's placeholder rules, CAST's decisions on moderator removals are almost exactly "allow everything", plus a few escalations. The upper confidence bound holds for this sample under i.i.d. assumptions it doesn't meet, as threats 1 and 11 explain. The precision figure is why a flag must escalate rather than block: at a 1% base rate, about 77% of flags are not removals.
 
 **The cost matrix** (Elkan 2001). `expectedCost()` in `tools/costmodel.ts` prices four outcomes: a false allow, a false block, an AI call, and the AI's own misses and false positives. `reports/real-sensai.md` runs four illustrative scenarios at π = 1%. The cascade costs within 1% of "allow everything" in all four. "All to AI" is cheaper than both only when the AI is both cheap and very precise.
 
@@ -367,11 +367,11 @@ E[allow-all] = π·C_FA
 
 Each line follows from the law of total expectation over class and verdict. When a_bad → 1 and e is small, E[cascade] → E[allow-all]. "All to AI" then beats both exactly when π·r·C_FA > C_AI + f(1−π)C_FB. ∎
 
-**Warning on deferral** (Jitkrittum et al. 2023). Escalating on low confidence is known to break when the downstream expert is a specialist, when labels are noisy, or when deployment data shifts from test data. All three apply to cast: an AI moderator, moderator labels, and one month of one community. Measure the cascade as a whole on fresh data before trusting any of the numbers above (Madras et al. 2018).
+**Warning on deferral** (Jitkrittum et al. 2023). Escalating on low confidence is known to break when the downstream expert is a specialist, when labels are noisy, or when deployment data shifts from test data. All three apply to CAST: an AI moderator, moderator labels, and one month of one community. Measure the cascade as a whole on fresh data before trusting any of the numbers above (Madras et al. 2018).
 
 ## 14. Leakage and held-out data
 
-Rules tuned while looking at the test data count as leakage (Kapoor & Narayanan 2023). Two of cast's real-data fixes were made **on** Sensai February 2021:
+Rules tuned while looking at the test data count as leakage (Kapoor & Narayanan 2023). Two of CAST's real-data fixes were made **on** Sensai February 2021:
 - the first cut false escalations from 1,494 to 159;
 - the second cut them from 159 to 42.
 
@@ -386,7 +386,7 @@ So the normal-chat false-escalation rates (0.045% and 0.020%) are **training-set
 Lexicon filters harm the people they mean to protect. An audit of Twitch AutoMod found that it blocked up to 89.5% of benign examples that use sensitive words in pedagogical or empowering contexts (Shukla et al. 2025). Identity terms and dialect are known false-positive triggers (Sap et al. 2019; Davidson et al. 2017).
 
 **Status: not measurable on CAST's shipped lists, and that is honest rather than reassuring.**
-- Cast's block rules today are placeholders, so its false-block rate on identity terms is 0 by construction.
+- CAST's block rules today are placeholders, so its false-block rate on identity terms is 0 by construction.
 - The figure becomes meaningful only with a real word list, which each operator supplies.
 - HateCheck's 29 functional tests (Röttger et al. 2021) have been run ([CONFORMANCE.md](CONFORMANCE.md) section 5). With the placeholder lists, 0 of 1,165 non-hateful cases are blocked. A naive block list built from HateCheck's own slur and profanity words blocks 25.2% [22.8, 27.8] of them (`reports/hatecheck-naive-lexicon.md`).
 

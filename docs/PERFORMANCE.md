@@ -1,12 +1,12 @@
 # Performance
 
-**What you'll get:** what cast costs per message, how that was measured, the worst-case bounds and the arguments behind them, and one command that reproduces every number. Read this to size a deployment, review a performance claim, or change a hot path without breaking a bound.
+**What you'll get:** what CAST costs per message, how that was measured, the worst-case bounds and the arguments behind them, and one command that reproduces every number. Read this to size a deployment, review a performance claim, or change a hot path without breaking a bound.
 
-cast is a cheap first check designed to be combined with other moderation; it helps, it does not decide everything. Every number below is labelled **measured**, **synthetic** (generated traffic) or **estimate**, and comes with its command and conditions. Measurements ran on one Intel i9-13900K (Windows 11, Node 22.14.0) **that five other processes were loading at the same time**. Read section 2 before comparing numbers from different runs.
+CAST is a cheap first check designed to be combined with other moderation; it helps, it does not decide everything. Every number below is labelled **measured**, **synthetic** (generated traffic) or **estimate**, and comes with its command and conditions. Measurements ran on one Intel i9-13900K (Windows 11, Node 22.14.0) **while five other processes were running on it**. Read section 2 before comparing numbers from different runs.
 
 ## Try it
 
-Measure cast on your own machine in a few seconds. The program checks 1M messages through the fast path and prints the cost per message:
+Measure CAST on your own machine in a few seconds. The program checks 1M messages through the fast path and prints the cost per message:
 
 ```js
 import { Cast, defaultRules } from "castmod";
@@ -44,7 +44,7 @@ Pass/fail against the project's performance targets, with the evidence for each.
 
 Each method below answers a specific failure mode of benchmarking, documented in the literature.
 
-| problem | what cast's harness does | source |
+| problem | what CAST's harness does | source |
 |---|---|---|
 | Interference from other processes, core migration on hybrid CPUs | Pins the whole process to one logical CPU (Windows `ProcessorAffinity`, Linux `taskset -a`) and raises its priority. Records other processes' CPU share during every trial, flags trials above 10%, and `--strict` refuses to run on a busy machine (exit 3). | `bench/env.ts` |
 | Timings are skewed, not normal | Reports the median of N trials with a distribution-free 95% CI from order statistics, plus the spread (MAD/median). | Hoefler & Belli 2015; Le Boudec 2010, ch. "Summarizing performance data, confidence intervals" |
@@ -85,7 +85,7 @@ W4.H5 is the 0-GC result in the scorecard. W5 changed a stats expectation in `te
 
 ### 3.1 Fast paths on normal chat
 
-**In short:** on the bake-off's normal-chat workload cast now runs about **1.7× as fast** as before, and its worst hostile input about **1.5× as fast**, with every decision unchanged. In the bake-off run of 2026-10-31 ([reports/bakeoff.md](../reports/bakeoff.md), one pinned core, busy machine) that is 337 ns per message on normal chat (about 3.0M msgs/s; interval 312 to 383 ns) and 136 µs on the worst 2,000-character input (interval 132 to 206 µs), down from 460 ns and 273 µs in the previous run.
+**In short:** on the bake-off's normal-chat workload CAST now runs about **1.7× as fast** as before, and its worst hostile input about **1.5× as fast**, with every decision unchanged. In the bake-off run of 2026-10-31 ([reports/bakeoff.md](../reports/bakeoff.md), one pinned core, busy machine) that is 337 ns per message on normal chat (about 3.0M msgs/s; interval 312 to 383 ns) and 136 µs on the worst 2,000-character input (interval 132 to 206 µs), down from 460 ns and 273 µs in the previous run.
 
 The workload is the speed row of [COMPARISON.md](COMPARISON.md): the first 100,000 messages of the Sensai not-moderated chat (75% Japanese, mean 10 characters), default rules plus a 450-word list as one block rule, cache and behaviour off (`bakechat` in `bench/profile.ts`). **Measured**, `bench/ab.ts`, 8 processes × 7 pairs, P-core pinned, other load up to 98% (absolute ns are inflated by that load; the ratios are what the A/B design protects).
 
@@ -252,7 +252,7 @@ Command: `node <flags> dist/bench/bench.js --quick --procs 3 --pin <cpu> --prese
 
 ### 7.2 Projection (estimate)
 
-**These are estimates, not measurements.** Method: scale the measured P-core throughput by the ratio of Geekbench 6 single-core scores. The conservative column halves it, because cast is more memory-bound than Geekbench (E/P-core ratio 0.64 on cast vs 0.77 on an ALU loop) and VPS vCPUs are shared.
+**These are estimates, not measurements.** Method: scale the measured P-core throughput by the ratio of Geekbench 6 single-core scores. The conservative column halves it, because CAST is more memory-bound than Geekbench (E/P-core ratio 0.64 on CAST vs 0.77 on an ALU loop) and VPS vCPUs are shared.
 
 Scores used:
 - i9-13900K: ≈ 3,000 at stock (public submissions score 3,100–3,400 at 5.6–6.1 GHz)
@@ -280,13 +280,13 @@ Busy live chats run around 10k msgs/s, so even the conservative column leaves a 
 
 ## 9. Related work
 
-| problem | cast's choice | published alternatives and why not (here) |
+| problem | CAST's choice | published alternatives and why not (here) |
 |---|---|---|
-| multi-pattern matching | dense Aho–Corasick DFA over compressed classes, two surfaces interleaved (Aho & Corasick 1975) | **Wu–Manber** (1994) skips ahead by block shift tables. Its gain grows with the shortest pattern length, and cast's rules include 3-unit patterns, where shifts are ≤ 2. **Bitmap / path-compressed nodes** (Tuck et al. 2004) and **D²FA** default transitions (Kumar et al. 2006) cut table memory at the cost of extra work per byte. cast spends memory (bounded by `maxAutomatonBytes`) to keep one load per unit. **Hyperscan** (Wang et al. 2019) decomposes regexes into literals plus automata; cast's gate literals are the same idea at small scale (Cox 2012). |
-| regex without ReDoS | Thompson NFA + lazy DFA with a bounded cache and an amortization rule (Thompson 1968; Cox 2007, 2010) | **Backtracking with memoization** (Davis et al. 2021) bounds time but keeps backtracking semantics and memory per input. **Derivative-based matchers** (Moseley et al. 2023) add features cast doesn't need. Counting blow-ups (Turoňová et al. 2022) are handled by load-time caps (5.1). ReDoS in practice (Davis et al. 2018; Staicu & Pradel 2018) is why the engine, not linting, provides the bound. |
+| multi-pattern matching | dense Aho–Corasick DFA over compressed classes, two surfaces interleaved (Aho & Corasick 1975) | **Wu–Manber** (1994) skips ahead by block shift tables. Its gain grows with the shortest pattern length, and CAST's rules include 3-unit patterns, where shifts are ≤ 2. **Bitmap / path-compressed nodes** (Tuck et al. 2004) and **D²FA** default transitions (Kumar et al. 2006) cut table memory at the cost of extra work per byte. CAST spends memory (bounded by `maxAutomatonBytes`) to keep one load per unit. **Hyperscan** (Wang et al. 2019) decomposes regexes into literals plus automata; CAST's gate literals are the same idea at small scale (Cox 2012). |
+| regex without ReDoS | Thompson NFA + lazy DFA with a bounded cache and an amortization rule (Thompson 1968; Cox 2007, 2010) | **Backtracking with memoization** (Davis et al. 2021) bounds time but keeps backtracking semantics and memory per input. **Derivative-based matchers** (Moseley et al. 2023) add features CAST doesn't need. Counting blow-ups (Turoňová et al. 2022) are handled by load-time caps (5.1). ReDoS in practice (Davis et al. 2018; Staicu & Pradel 2018) is why the engine, not linting, provides the bound. |
 | heavy hitters for raids | Space-Saving with forward decay and a doorkeeper (Metwally et al. 2005; Cormode et al. 2009) | **Misra–Gries** (1982) gives similar error bounds with deterministic decrements but no per-item error bound to gate on. **Count-Min** (Cormode & Muthukrishnan 2005) overestimates, which would invent raids. Space-Saving's lower bound can't. **Residual bounds** on skewed streams (Berinde et al. 2010) suggest sharper raid thresholds; not yet used. |
 | bounded per-key state | CLOCK / SIEVE-style insertion with second chance, TinyLFU-style doorkeeper (Zhang et al. 2024; Einziger et al. 2017) | **ARC** (Megiddo & Modha 2003) and **CLOCK-Pro** (Jiang et al. 2005) adapt to recency vs frequency but need ghost lists. **S3-FIFO** (Yang et al. 2023) uses three FIFO queues. Neither was evaluated on chat traces, which none of these papers include (an open gap). |
-| benchmarking | multi-process, counterbalanced A/B, changepoint warm-up, nonparametric CIs | Follows Georges et al. 2007, Kalibera & Jones 2013, Barrett et al. 2017, Hoefler & Belli 2015, Mytkowicz et al. 2009, Costa et al. 2021. Chen & Revels (2016) argue for the minimum as estimator under one-sided noise; cast uses the minimum only for the worst-case linearity curves, and the median elsewhere. |
+| benchmarking | multi-process, counterbalanced A/B, changepoint warm-up, nonparametric CIs | Follows Georges et al. 2007, Kalibera & Jones 2013, Barrett et al. 2017, Hoefler & Belli 2015, Mytkowicz et al. 2009, Costa et al. 2021. Chen & Revels (2016) argue for the minimum as estimator under one-sided noise; CAST uses the minimum only for the worst-case linearity curves, and the median elsewhere. |
 
 ## 10. Threats to validity
 
@@ -371,6 +371,6 @@ Sources: the [literature map](literature.html), or checked directly where marked
 ## Next steps
 
 - [DESIGN.md](DESIGN.md): why each pipeline stage exists.
-- [SCOPE.md](SCOPE.md): what cast decides and what it leaves to the AI tier.
+- [SCOPE.md](SCOPE.md): what CAST decides and what it leaves to the AI tier.
 - [reports/bench-latest.md](../reports/bench-latest.md): the latest suite run.
-- [OPERATIONS.md](OPERATIONS.md): sizing and running cast in production.
+- [OPERATIONS.md](OPERATIONS.md): sizing and running CAST in production.

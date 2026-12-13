@@ -1,7 +1,7 @@
 {
   "name": "castmod",
   "version": "0.1.0",
-  "description": "Deterministic, allocation-light chat moderation engine for high-volume live chat (Twitch, YouTube Live, Discord, anything).",
+  "description": "CAST (Chat Analysis & Safety Triage): deterministic, allocation-light chat moderation engine for high-volume live chat (Twitch, YouTube Live, Discord, anything).",
   "type": "module",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",

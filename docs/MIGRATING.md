@@ -1,12 +1,12 @@
 # Migrating from a profanity filter
 
-**What you'll get:** how to move from bad-words, obscenity, @2toad/profanity, leo-profanity or glin-profanity to cast: the calls you use today and their cast equivalents, how to bring your word list over, and what will behave differently. This is a how-to guide (Diátaxis).
+**What you'll get:** how to move from bad-words, obscenity, @2toad/profanity, leo-profanity or glin-profanity to CAST: the calls you use today and their CAST equivalents, how to bring your word list over, and what will behave differently. This is a how-to guide (Diátaxis).
 
-Each section has a tested shim in [examples/](../examples/) that keeps the method names you already call, backed by cast. The other libraries aren't installed for those tests. The calls quoted below come from each package's README and type definitions, at the version named. How the libraries compare on the same test messages is in [COMPARISON.md](COMPARISON.md).
+Each section has a tested shim in [examples/](../examples/) that keeps the method names you already call, backed by CAST. The other libraries aren't installed for those tests. The calls quoted below come from each package's README and type definitions, at the version named. How the libraries compare on the same test messages is in [COMPARISON.md](COMPARISON.md).
 
 ## The short version
 
-| you call today | in cast |
+| you call today | in CAST |
 |---|---|
 | "does this contain a listed word?" | `cast.checkText(text).verdict === "block"` (content only), or `cast.check(msg)` for chat with flood and raid checks |
 | "replace the listed words with `***`" | `cast.mask(text)`, which also hides disguised spellings (see [below](#masking-clean-censor)) |
@@ -56,11 +56,11 @@ cast.checkText("the grumble island level").verdict; // "allow"
 
 ## What behaves differently
 
-- **A third verdict.** Word filters answer yes or no. cast answers `allow`, `block` or `escalate`, so context-dependent cases can go to an AI or a human. With only your word list loaded as `block`, you get just `allow` and `block`, which is the same yes or no as before.
-- **Disguises.** cast folds spacing, punctuation, leet digits, lookalike letters from other scripts, styled Unicode and invisible characters before matching ([EVASION.md](EVASION.md)). Some of these libraries do part of this, configured differently. Expect cast to match more disguised spellings of the same list.
-- **Whole words by default.** A listed word inside a longer word ("grumbleton") doesn't match. obscenity and `@2toad/profanity` with `wholeWord: false` match inside words. In cast, opt in per rule with `embedded: "escalate"` (patterns of 6 or more characters).
+- **A third verdict.** Word filters answer yes or no. CAST answers `allow`, `block` or `escalate`, so context-dependent cases can go to an AI or a human. With only your word list loaded as `block`, you get just `allow` and `block`, which is the same yes or no as before.
+- **Disguises.** CAST folds spacing, punctuation, leet digits, lookalike letters from other scripts, styled Unicode and invisible characters before matching ([EVASION.md](EVASION.md)). Some of these libraries do part of this, configured differently. Expect CAST to match more disguised spellings of the same list.
+- **Whole words by default.** A listed word inside a longer word ("grumbleton") doesn't match. obscenity and `@2toad/profanity` with `wholeWord: false` match inside words. In CAST, opt in per rule with `embedded: "escalate"` (patterns of 6 or more characters).
 - **Reasons and a trace.** `checkText` returns rule ids in `reasons`, and `explain()` shows the folded text, the match and the decision ([API.md](API.md)).
-- **No built-in English list.** The libraries above ship word lists; cast ships placeholders only. You bring the list, which is the same list you already maintain.
+- **No built-in English list.** The libraries above ship word lists; CAST ships placeholders only. You bring the list, which is the same list you already maintain.
 - **Chat behaviour, if you want it.** `cast.check({ text, userId, channelId, timestamp })` adds flood, repeat and raid checks. `checkText` leaves them out, which matches a word filter.
 
 ### Masking: clean, censor
@@ -77,7 +77,7 @@ cast.mask("grumble", { keep: "first" }); // "g******"
 ```
 
 Differences from the masking in these libraries:
-- **One character per letter.** cast replaces each letter with `char`. It doesn't use a fixed grawlix string like `@#$%&!` or `***` for the whole word.
+- **One character per letter.** CAST replaces each letter with `char`. It doesn't use a fixed grawlix string like `@#$%&!` or `***` for the whole word.
 - **Keep options.** `keep` is `"none"`, `"first"` or `"first-last"`; there's no keep-N-letters option.
 - **Bad options throw.** Unknown or invalid options throw `ConfigError` instead of being ignored.
 
@@ -85,7 +85,7 @@ Masking or removing? Mask when the rest of the message is worth showing. Remove 
 
 ## bad-words (4.1.5)
 
-| bad-words | cast |
+| bad-words | CAST |
 |---|---|
 | `new Filter({ list })` | `new Cast({ rules: rulesFromWordList(list) })` |
 | `filter.isProfane(text)` | `cast.checkText(text).verdict === "block"` |
@@ -113,11 +113,11 @@ export function createFilter({ list = [], exclude = [], placeHolder = "*" } = {}
 
 ## obscenity (0.4.6)
 
-| obscenity | cast |
+| obscenity | CAST |
 |---|---|
-| `new RegExpMatcher({ ...englishDataset.build(), ...englishRecommendedTransformers })` | `new Cast({ rules: rulesFromWordList(yourList) })`. cast's folding is always on and takes no transformer setup. |
+| `new RegExpMatcher({ ...englishDataset.build(), ...englishRecommendedTransformers })` | `new Cast({ rules: rulesFromWordList(yourList) })`. CAST's folding is always on and takes no transformer setup. |
 | `matcher.hasMatch(text)` | `cast.checkText(text).verdict === "block"` |
-| `matcher.getAllMatches(text)` | `cast.explain({ text }).matches`. Positions are on cast's folded surfaces. |
+| `matcher.getAllMatches(text)` | `cast.explain({ text }).matches`. Positions are on CAST's folded surfaces. |
 | `new TextCensor().applyTo(text, matches)` | `cast.mask(text)`, with no separate match step |
 
 <!-- from: examples/migrate-obscenity.mjs#shim -->
@@ -137,7 +137,7 @@ export function createMatcher(words, { whitelist = [] } = {}) {
 
 ## @2toad/profanity (3.3.0)
 
-| @2toad/profanity | cast |
+| @2toad/profanity | CAST |
 |---|---|
 | `profanity.exists(text)` | `cast.checkText(text).verdict === "block"` |
 | `profanity.censor(text)` / `CensorType.Word` | `cast.mask(text)` |
@@ -145,7 +145,7 @@ export function createMatcher(words, { whitelist = [] } = {}) {
 | `profanity.addWords([...])` / `removeWords([...])` | update your list, then `cast.reload(...)` |
 | `profanity.whitelist.addWords([...])` | `rulesFromWordList(list, { whitelist })` |
 | `new Profanity({ wholeWord: false })` | `embedded: "escalate"` on the rule (opt-in, 6+ characters) |
-| `new Profanity({ languages: ["de"] })` | load your German list. cast matches any script, but ships no language lists. |
+| `new Profanity({ languages: ["de"] })` | load your German list. CAST matches any script, but ships no language lists. |
 
 <!-- from: examples/migrate-2toad-profanity.mjs#shim -->
 ```js
@@ -169,7 +169,7 @@ export function createProfanity(words = []) {
 
 ## leo-profanity (1.9.0)
 
-| leo-profanity | cast |
+| leo-profanity | CAST |
 |---|---|
 | `filter.check(text)` | `cast.checkText(text).verdict === "block"` |
 | `filter.clean(text)` | `cast.mask(text)` |
@@ -202,14 +202,14 @@ export function createLeoFilter(words = []) {
 
 ## glin-profanity (4.0.1)
 
-| glin-profanity | cast |
+| glin-profanity | CAST |
 |---|---|
 | `checkProfanity(text, config).containsProfanity` | `cast.checkText(text).verdict === "block"` |
 | `filter.isProfane(text)` | `cast.checkText(text).verdict === "block"` |
 | `checkProfanity(...).profaneWords` | `cast.explain({ text }).matches` (rule and matched surface text) |
 | `checkProfanity(...).processedText` | `cast.mask(text)` (one character per letter, not a `replaceWith` string) |
 | `customWords` / `ignoreWords` | `rulesFromWordList(customWords, { whitelist: ignoreWords })` |
-| `detectLeetspeak`, `normalizeUnicode` | always on in cast ([EVASION.md](EVASION.md)) |
+| `detectLeetspeak`, `normalizeUnicode` | always on in CAST ([EVASION.md](EVASION.md)) |
 
 <!-- from: examples/migrate-glin-profanity.mjs#shim -->
 ```js
@@ -236,6 +236,6 @@ export function createGlinFilter({ customWords = [], ignoreWords = [] } = {}) {
 
 ## Next steps
 
-- [COMPARISON.md](COMPARISON.md): how these libraries and cast behave on the same test messages.
-- [INTEGRATIONS.md](INTEGRATIONS.md): wire cast to your chat platform.
+- [COMPARISON.md](COMPARISON.md): how these libraries and CAST behave on the same test messages.
+- [INTEGRATIONS.md](INTEGRATIONS.md): wire CAST to your chat platform.
 - [API.md](API.md): `checkText`, `check`, `explain`, `reload`.

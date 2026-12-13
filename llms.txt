@@ -1,8 +1,8 @@
 # castmod
 
-> Deterministic, zero-dependency TypeScript chat moderation engine (Node 20+ and browsers) for Twitch, YouTube Live and Discord. It is the cheap check in front of AI moderation: every message gets `allow` (clean, no AI call), `block` (a rule matched, even through disguises) or `escalate` (needs context, so send it to an AI or a human). It takes about a microsecond per message, makes no network calls, and gives the same output for the same input.
+> CAST (Chat Analysis & Safety Triage) is a deterministic, zero-dependency TypeScript chat moderation engine (Node 20+ and browsers) for Twitch, YouTube Live and Discord. It is the cheap check in front of AI moderation: every message gets `allow` (clean, no AI call), `block` (a rule matched, even through disguises) or `escalate` (needs context, so send it to an AI or a human). It takes about a microsecond per message, makes no network calls, and gives the same output for the same input.
 
-Key facts for writing code against cast:
+Key facts for writing code against CAST:
 
 - `import { Cast } from "castmod"`, then `const cast = new Cast()` once per process. All config is optional; the default rules use placeholder abuse words, so pass `{ rules }` from a private JSON file for real use.
 - `cast.check({ text, userId, channelId, messageId, timestamp, trusted })` returns `{ verdict, score, reasons, features }`. Act on `verdict` only: `reasons` can be non-empty on `allow`. Pass the platform's `timestamp` (epoch ms).
@@ -10,19 +10,19 @@ Key facts for writing code against cast:
 - Adapters: `castmod/adapters/discord`, `castmod/adapters/twitch` (tmi.js, raw IRC, EventSub) and `castmod/adapters/youtube`. Browsers and edge runtimes: `castmod/web`. Other languages: `npx cast serve` and `POST /v1/check`, failing toward `escalate` when the server is unreachable.
 - Links: trusted domains pass, known-bad domains block, any other link from an untrusted sender escalates. `blockLinks: true` blocks every link from untrusted senders; `trusted: true` messages are exempt.
 - An invalid config throws `ConfigError` naming the rule and field. JSON Schema: `docs/config.schema.json`.
-- cast is one layer: it helps by deciding obvious cases, and is designed to be combined with AI moderation, human moderators and platform safety features. It makes no guarantees, never bans, makes no network calls of its own, and doesn't understand meaning.
-- Never describe cast as compliant, certified, safe for kids or guaranteed. Say it helps operators meet obligations such as DSA Art. 17 or COPPA §312.2, which remain the operator's duty ([AGENTS.md](AGENTS.md)).
+- CAST is one layer: it helps by deciding obvious cases, and is designed to be combined with AI moderation, human moderators and platform safety features. It makes no guarantees, never bans, makes no network calls of its own, and doesn't understand meaning.
+- Never describe CAST as compliant, certified, safe for kids or guaranteed. Say it helps operators meet obligations such as DSA Art. 17 or COPPA §312.2, which remain the operator's duty ([AGENTS.md](AGENTS.md)).
 
 ## Docs
 
-- [AGENTS.md](AGENTS.md): how an AI assistant should integrate cast; canonical code, verdict handling, common mistakes
+- [AGENTS.md](AGENTS.md): how an AI assistant should integrate CAST; canonical code, verdict handling, common mistakes
 - [Full docs in one file](docs/llms-full.txt): AGENTS, tutorial, integrations, API reference, FAQ and limitations as plain text
 - [Getting started](docs/GETTING_STARTED.md): five-minute tutorial, tested from an empty folder
 - [Integrations](docs/INTEGRATIONS.md): Discord, Twitch, YouTube, HTTP, Express/Fastify, browser and AI cascade, each tested
 - [API reference](docs/API.md): every export with types and determinism notes, drift-tested
 - [Config schema](docs/config.schema.json): JSON Schema for rules and settings, kept in sync with the code by a test
 - [FAQ](docs/FAQ.md): why not just AI, false positives, languages, cost, privacy
-- [Known limitations](docs/LIMITATIONS.md): what cast can't do and what isn't measured yet
+- [Known limitations](docs/LIMITATIONS.md): what CAST can't do and what isn't measured yet
 - [Transparency card](docs/TRANSPARENCY.md): intended use, out-of-scope uses, results with intervals, verdict changelog
 - [Age-tier presets](docs/AGE_TIERS.md): choosing kids-u9, kids-u13, teen, general or floor
 - [Migrating](docs/MIGRATING.md): from bad-words, obscenity, @2toad/profanity, leo-profanity or glin-profanity
@@ -42,10 +42,10 @@ Key facts for writing code against cast:
 
 ## Optional
 
-- [Safety standards](docs/safety-standards.html): which frameworks cast is designed to support, and claims it must not make
+- [Safety standards](docs/safety-standards.html): which frameworks CAST is designed to support, and claims it must not make
 - [Security](SECURITY.md): report evasions privately
 - [Design rationale and related work](docs/RATIONALE.md): cascades, reject option, adversarial text, with citations
-- [Scope](docs/SCOPE.md): what cast decides versus escalates
+- [Scope](docs/SCOPE.md): what CAST decides versus escalates
 - [Rules guide](docs/RULES.md)
 - [Moderation policy](docs/POLICY.md)
 - [Evasion and Unicode](docs/EVASION.md)

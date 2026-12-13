@@ -1,12 +1,12 @@
-# Evasion: what cast handles, what it misses, and why
+# Evasion: what CAST handles, what it misses, and why
 
-**What you'll get:** what cast does when someone disguises a word (lookalike letters, invisible characters, reversed or right-to-left tricks, spacing, fake links), what it deliberately leaves to the AI tier, and the evidence for each claim. This is an explanation page. To turn the two opt-in options on, copy the example below.
+**What you'll get:** what CAST does when someone disguises a word (lookalike letters, invisible characters, reversed or right-to-left tricks, spacing, fake links), what it deliberately leaves to the AI tier, and the evidence for each claim. This is an explanation page. To turn the two opt-in options on, copy the example below.
 
-**cast is one layer, not the whole defence.** It is a cheap, deterministic check that runs in front of other moderation: an AI tier, human moderators, platform tools. It handles the disguises listed here, misses others (listed openly in the next section and in the matrix), and escalates what it can't judge. People invent new disguises faster than any list grows. Don't run cast alone where a missed message would cause harm, and don't read this page as "cast catches every evasion": it doesn't.
+**CAST is one layer, not the whole defence.** It is a cheap, deterministic check that runs in front of other moderation: an AI tier, human moderators, platform tools. It handles the disguises listed here, misses others (listed openly in the next section and in the matrix), and escalates what it can't judge. People invent new disguises faster than any list grows. Don't run CAST alone where a missed message would cause harm, and don't read this page as "CAST catches every evasion": it doesn't.
 
 ## In 30 seconds
 
-cast folds the disguises it knows back to the plain word, so a rule's own verdict applies. Some disguises it can't fold, it notices by their shape and escalates. The rest it misses (next section). Two per-rule options cover what folding can't: a term inside a longer word (`embedded`) and a term spelled backwards (`reversed`).
+CAST folds the disguises it knows back to the plain word, so a rule's own verdict applies. Some disguises it can't fold, it notices by their shape and escalates. The rest it misses (next section). Two per-rule options cover what folding can't: a term inside a longer word (`embedded`) and a term spelled backwards (`reversed`).
 
 <!-- from: examples/evasion-options.mjs#rules -->
 ```js
@@ -31,7 +31,7 @@ Running `node examples/evasion-options.mjs` (tested by `test/evasion-example.tes
 |---|---|---|
 | `p l 4 c e h 0 l d e r b a d w o r d` | block | spacing and leet are folded |
 | `ᴘʟᴀᴄᴇʜᴏʟᴅᴇʀʙᴀᴅᴡᴏʀᴅ` (small caps) | block | folded |
-| U+202E then `drowdabredlohecalp` | block | stored backwards, *shown* forwards: cast matches what viewers see |
+| U+202E then `drowdabredlohecalp` | block | stored backwards, *shown* forwards: CAST matches what viewers see |
 | `xxplaceholderbadwordxx` | escalate | `embedded` |
 | `drowdabredlohecalp` | escalate | `reversed` |
 | `placehօlderbadword` (Armenian `օ`) | escalate | shape: mixed script in one word |
@@ -39,16 +39,16 @@ Running `node examples/evasion-options.mjs` (tested by `test/evasion-example.tes
 
 Both options default to off, because whole-word matching is what stops innocent words from matching (the "Scunthorpe" problem). Use `"escalate"` unless you have measured the false positives. A mistake in either option is a `ConfigError` that names the rule and the fix.
 
-## What cast misses
+## What CAST misses
 
 These are known gaps, not edge cases. Each one reaches your next layer as an ordinary message (verdict `allow`) unless something else about it looks wrong.
 
 - **Phonetic and creative misspellings** ("plahceholder", sound-alikes, new slang): there is no fuzzy matching on the hot path ([SCOPE.md](SCOPE.md)).
 - **Multi-character leet** (`|_|` for u, `vv` for w, `ph` for f) and **`|` or `!` used as letters**.
-- **A term inside a longer word, or spelled backwards**, unless the rule opts into `embedded` or `reversed`. Even then cast escalates: it doesn't decide.
+- **A term inside a longer word, or spelled backwards**, unless the rule opts into `embedded` or `reversed`. Even then CAST escalates: it doesn't decide.
 - **Lookalikes outside the frozen list**, when the whole word uses one script (an all-Armenian or all-Cherokee spelling with no Latin letters): only the styled-letter and unusual-script signals can notice these, and not always.
 - **Meaning:** context, sarcasm, coded language, emoji used as words, an insult split across several messages, or an image. These belong to the AI tier and to people.
-- **Real-world rates are unmeasured.** Every "caught" row below is a synthetic case on placeholder terms. No external benchmark of real human disguises (NoisyHate, ANTHRO) has been run. How often each technique appears in real chat, and how often cast stops it there, is unknown.
+- **Real-world rates are unmeasured.** Every "caught" row below is a synthetic case on placeholder terms. No external benchmark of real human disguises (NoisyHate, ANTHRO) has been run. How often each technique appears in real chat, and how often CAST stops it there, is unknown.
 
 ## What the catalogue covers
 
@@ -68,7 +68,7 @@ The full matrix is [below](#coverage-matrix). It includes the four attack classe
 
 1. **Fold for matching, shape for escalation.**
    - A disguise either folds back to the plain word, and the rule's own verdict applies (a fact, so it may block), or it is left alone and its *shape* is noticed, which escalates and never blocks.
-   - Folding uses a small frozen list: 94 confusables and 36 styled letters (`tools/unicode-def.ts`). cast doesn't grow language lists ([SCOPE.md](SCOPE.md)).
+   - Folding uses a small frozen list: 94 confusables and 36 styled letters (`tools/unicode-def.ts`). CAST doesn't grow language lists ([SCOPE.md](SCOPE.md)).
 2. **Match what viewers see.**
    - Invisible characters are dropped.
    - When bidi or deletion controls make the displayed text differ from the stored text, the display order is matched too.
@@ -111,7 +111,7 @@ Printed by `node dist/tools/evasion.js` ([evasion-matrix.md](measurements/evasio
 |  | RLI isolate around reversed letters | miss | allow | - | isolates never reorder Latin letters: this DISPLAYS reversed, so it is plain reversed text (see reversed). fix: the rule opts in with reversed: 0 ns measured |  |
 |  | Hebrew with an LRM | clean | allow | - |  |  |
 | tags | tag characters inside the word | caught | block | abuse.placeholder_hard |  |  |
-|  | hidden ASCII payload in tag characters | miss | allow | - | invisible to viewers, so harmless to chat; the risk is the AI tier reading the raw text (docs/EVASION.md, follow-ups). fix: Tier0 sends the normalized surface (or the text without default-ignorables) to the AI: no cost in cast |  |
+|  | hidden ASCII payload in tag characters | miss | allow | - | invisible to viewers, so harmless to chat; the risk is the AI tier reading the raw text (docs/EVASION.md, follow-ups). fix: Tier0 sends the normalized surface (or the text without default-ignorables) to the AI: no cost in CAST |  |
 |  | subdivision flag (England) uses tags | clean | allow | - |  |  |
 | variation selectors | VS16 after every letter | caught | block | abuse.placeholder_hard |  |  |
 |  | VS17+ (supplement) after every letter | caught | block | abuse.placeholder_hard |  |  |
@@ -375,20 +375,20 @@ The machine was busy with other work, and only one process was used. Georges et 
 Primary sources only, all from the [literature map](literature.html).
 
 - **Unicode specifications.**
-  - UTS #39 defines `skeleton()`, the confusables data and mixed-script restriction levels. cast follows its idea with a *small frozen subset*, not `confusables.txt`. That trades recall on rare lookalikes for a fold list a reviewer can read, and for fewer false folds of real Cyrillic or Greek text (unmeasured per script; see Threats to validity). Adopting `confusables.txt` is an open decision.
+  - UTS #39 defines `skeleton()`, the confusables data and mixed-script restriction levels. CAST follows its idea with a *small frozen subset*, not `confusables.txt`. That trades recall on rare lookalikes for a fold list a reviewer can read, and for fewer false folds of real Cyrillic or Greek text (unmeasured per script; see Threats to validity). Adopting `confusables.txt` is an open decision.
   - Suzuki et al. 2019 (ShamFinder) show that list misses real pairs anyway, which justifies a supplement table either way.
   - UAX #9 is the source of `displayOrder` (a bounded subset).
   - UTS #46 and RFC 3492 are the sources for host mapping and punycode.
   - UAX #15 is the source of the NFKD step.
 - **Imperceptible and visual attacks.**
   - Boucher et al. 2022 (Bad Characters) define the four classes the catalogue covers. Boucher & Anderson 2023 (Trojan Source) show the same characters deceive code reviewers, hence the source-file guard in `test/unicode-tables.test.ts`.
-  - Eger et al. 2019 (VIPER) and Kurita et al. 2019 show rule-based visual recovery is a valid defence. cast is such a recovery stage, placed *before* the model.
+  - Eger et al. 2019 (VIPER) and Kurita et al. 2019 show rule-based visual recovery is a valid defence. CAST is such a recovery stage, placed *before* the model.
 - **Closest prior designs.**
   - Rodriguez & Rojas-Galeano 2018 shield Perspective with a preprocessing stage, and Hosseini et al. 2017 show why it is needed.
-  - cast differs in being deterministic, in escalating what it can't fold instead of guessing, and in judging both the stored and the displayed order.
-- **Space removal.** Gröndahl et al. 2018 found removing spaces the strongest evasion. cast's compact surface handles removed spaces *between* the words of a phrase. A term fused into a longer token is handled only by the opt-in `embedded`, with the trap cost shown above.
-- **Homographs.** Gabrilovich & Gontmakher 2002 described the IDN homograph attack, and Holgers et al. 2006 measured it, including plain-ASCII confusions (rn/m, l/I/1, 0/O). cast's ASCII skeleton covers those.
-- **Drawn text.** Berezin et al. 2024 (ToxASCII) show ASCII art evades learned detectors. cast treats it as a shape to escalate, not something to read.
+  - CAST differs in being deterministic, in escalating what it can't fold instead of guessing, and in judging both the stored and the displayed order.
+- **Space removal.** Gröndahl et al. 2018 found removing spaces the strongest evasion. CAST's compact surface handles removed spaces *between* the words of a phrase. A term fused into a longer token is handled only by the opt-in `embedded`, with the trap cost shown above.
+- **Homographs.** Gabrilovich & Gontmakher 2002 described the IDN homograph attack, and Holgers et al. 2006 measured it, including plain-ASCII confusions (rn/m, l/I/1, 0/O). CAST's ASCII skeleton covers those.
+- **Drawn text.** Berezin et al. 2024 (ToxASCII) show ASCII art evades learned detectors. CAST treats it as a shape to escalate, not something to read.
 - **Real human disguises.** Le et al. 2022 (ANTHRO) and Ye et al. 2025 (NoisyHate) are the external benchmarks the literature map recommends. They have not been run: their data licences are unconfirmed (see Follow-ups).
 
 ## Threats to validity
@@ -405,7 +405,7 @@ Following the checklist structure of Runeson & Höst 2009 and the pitfalls of Ar
   - The real-chat replay is one public YouTube channel family, mostly Japanese, with an average of 9.8 characters per normal message.
   - Bidi controls (1 of 805,156 messages) and punycode (0) are nearly absent from it, so H3 and H4 are proven on synthetic cases only.
   - False positives on Arabic, Hebrew, Thai or Cyrillic chat are unmeasured.
-  - Twitch and Discord may strip some controls before cast sees them.
+  - Twitch and Discord may strip some controls before CAST sees them.
 - **Measurement.**
   - The moderated set is a noisy positive label: moderators also hide spam and off-topic chat (Northcutt et al. 2021), so "36 art escalations on moderated messages" is not a precision figure.
   - Timing used one process on a shared machine (see Cost).
@@ -438,7 +438,7 @@ Following the checklist structure of Runeson & Höst 2009 and the pitfalls of Ar
 
 ## Next steps
 
-- [SCOPE.md](SCOPE.md): why cast escalates instead of guessing.
+- [SCOPE.md](SCOPE.md): why CAST escalates instead of guessing.
 - [DESIGN.md](DESIGN.md): the normalizer and the cost ladder.
 - [literature.html](literature.html): every source cited here.
 - `examples/evasion-options.mjs`: the example above, runnable.

@@ -1,4 +1,4 @@
-# cast API reference
+# CAST API reference
 
 **What you'll get:** every public export of `castmod`, with its type, a short example and its determinism properties. This is a reference page (Diátaxis): look things up here. To learn the library start to finish, use the [tutorial](GETTING_STARTED.md) instead; for the reasons behind the design, see [RATIONALE.md](RATIONALE.md).
 
@@ -22,7 +22,7 @@ const msg = { text: "hello chat", userId: "u1", channelId: "c1", timestamp: 1767
 - Every public member of `Cast`, `Tier0` and `CastClient` must be documented.
 - Every `###` heading must name something that really exists.
 
-So this page can't silently drift. New to cast? Start with [GETTING_STARTED.md](GETTING_STARTED.md).
+So this page can't silently drift. New to CAST? Start with [GETTING_STARTED.md](GETTING_STARTED.md).
 
 **Determinism in one paragraph.** A `Cast` is a pure function of three things:
 - its config (summarised by `cast.fingerprint`)
@@ -62,7 +62,7 @@ zeroConfig.check({ text: "p l a c e h o l d e r b a d w o r d" }); // { verdict:
 custom.check({ text: "hello chat" }); // { verdict: "allow" ... }
 ```
 
-- Without `rules`, cast uses `defaultRules`, whose abuse terms are **placeholders**. Pass your own lists for real moderation.
+- Without `rules`, CAST uses `defaultRules`, whose abuse terms are **placeholders**. Pass your own lists for real moderation.
 - Throws `ConfigError` on an invalid config. The message names the rule and field.
 - Single-threaded: don't share one instance across worker threads. To use more cores, run shards (`cast serve --shards N`).
 - Memory is bounded by `maxTrackedKeys` (at most 237 bytes per tracked user, measured) and `cacheSize`.
@@ -187,7 +187,7 @@ e.decision;  // how floors and thresholds produced "escalate"
 surface(text: string): string
 ```
 
-cast's normalized form of a text: lowercased, lookalikes folded, invisibles removed, single spaces. `Tier0` uses it as the dedupe key, so "FREE  ｆollowers" and "free followers" share one AI answer. Pure.
+CAST's normalized form of a text: lowercased, lookalikes folded, invisibles removed, single spaces. `Tier0` uses it as the dedupe key, so "FREE  ｆollowers" and "free followers" share one AI answer. Pure.
 
 #### `cast.noteRaid(channelId, timestamp?, graceMs?)`
 
@@ -195,7 +195,7 @@ cast's normalized form of a text: lowercased, lookalikes folded, invisibles remo
 noteRaid(channelId: string, timestamp?: number, graceMs = 60_000): void
 ```
 
-Tells cast that the platform announced a friendly raid or host. Raid signals in that channel are suppressed for `graceMs`, so the incoming viewers saying hello together aren't flagged. The Twitch adapters call it for you.
+Tells CAST that the platform announced a friendly raid or host. Raid signals in that channel are suppressed for `graceMs`, so the incoming viewers saying hello together aren't flagged. The Twitch adapters call it for you.
 
 **Determinism:** stateful. Replays must include the raid events at the same timestamps.
 
@@ -442,7 +442,7 @@ interface RegexRule {
 }
 ```
 
-A regex over the normalized surface, run by cast's own linear-time engine. It doesn't backtrack, so it can't be hit by ReDoS.
+A regex over the normalized surface, run by CAST's own linear-time engine. It doesn't backtrack, so it can't be hit by ReDoS.
 
 | gate | runs the regex | changes results? |
 |---|---|---|
@@ -535,7 +535,7 @@ interface AnomalyConfig {
 }
 ```
 
-"Weird shape" signals can escalate, but never block. How cast treats disguised text: [EVASION.md](EVASION.md).
+"Weird shape" signals can escalate, but never block. How CAST treats disguised text: [EVASION.md](EVASION.md).
 
 ### `AnomalyAction`
 
@@ -555,8 +555,8 @@ class Tier0 {
 }
 ```
 
-cast in front of any AI moderator:
-- `allow` and `block` are answered synchronously by cast.
+CAST in front of any AI moderator:
+- `allow` and `block` are answered synchronously by CAST.
 - Only `escalate` reaches the AI.
 
 ```ts
@@ -574,7 +574,7 @@ Cost controls:
 - **Per-channel budget:** a token bucket that refills on message time.
 - **Fallbacks:** `overBudget` and `onError` both default to `"escalate"`, which means unresolved: leave it to a human. They never silently allow.
 
-**Determinism:** cast's half is deterministic, and so are the budget and dedupe decisions given timestamps. The AI's answers are not; that's why they sit behind cast.
+**Determinism:** CAST's half is deterministic, and so are the budget and dedupe decisions given timestamps. The AI's answers are not; that's why they sit behind CAST.
 
 Runnable version: [examples/ai-cascade.mjs](../examples/ai-cascade.mjs).
 
@@ -584,7 +584,7 @@ Runnable version: [examples/ai-cascade.mjs](../examples/ai-cascade.mjs).
 moderate(msg: ChatMessage): Promise<Tier0Result>
 ```
 
-Checks one message with cast, and asks the AI only when cast escalates.
+Checks one message with CAST, and asks the AI only when CAST escalates.
 
 #### `tier0.health`
 
@@ -658,7 +658,7 @@ const ai: AiModerator = async (batch) => batch.map((r) => ({ verdict: myModel(r.
 interface AiRequest { text: string; normalized: string; reasons: string[] }
 ```
 
-What the AI sees: the raw text, cast's normalized surface, and why cast escalated. Useful context for a prompt.
+What the AI sees: the raw text, CAST's normalized surface, and why CAST escalated. Useful context for a prompt.
 
 ### `AiDecision`
 
@@ -984,7 +984,7 @@ The union of the webhook body and the WebSocket frame shapes.
 
 #### `EventSubChatMessageEvent`
 
-The fields of a `channel.chat.message` event that cast reads:
+The fields of a `channel.chat.message` event that CAST reads:
 - `broadcaster_user_id`, `broadcaster_user_login`
 - `chatter_user_id`, `chatter_user_login`
 - `message_id`, `message.text`, `message_type`, `badges`
@@ -1038,7 +1038,7 @@ Use it if you fetch pages yourself, or with the newer streaming endpoint.
 
 #### `YouTubeChatItem`
 
-The `liveChatMessage` fields cast reads:
+The `liveChatMessage` fields CAST reads:
 - `id`
 - `snippet`: `type`, `liveChatId`, `publishedAt`, `displayMessage`, `textMessageDetails`
 - `authorDetails`: `channelId`, `isChatModerator`, `isChatOwner`, `isChatSponsor`
@@ -1392,7 +1392,7 @@ class CompiledRegex {
 }
 ```
 
-cast's Thompson-NFA regex engine. It's linear in the text for every pattern, so `(a+)+b` is harmless. It supports the common syntax: classes, `\b`, `\w`, `\d`, alternation, bounded repeats. It throws `RegexSyntaxError` on anything else, and on more than 4,096 NFA states.
+CAST's Thompson-NFA regex engine. It's linear in the text for every pattern, so `(a+)+b` is harmless. It supports the common syntax: classes, `\b`, `\w`, `\d`, alternation, bounded repeats. It throws `RegexSyntaxError` on anything else, and on more than 4,096 NFA states.
 
 ### `RegexSyntaxError`
 

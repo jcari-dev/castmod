@@ -1,4 +1,4 @@
-# Releasing cast
+# Releasing CAST
 
 **What you'll get:** the checklist a maintainer follows to cut a release, so that the docs, the transparency card and the security setup ship with the code. This is a how-to guide (Diátaxis).
 

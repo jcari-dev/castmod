@@ -1,8 +1,8 @@
-# How cast behaves under failure and overload, and why
+# How CAST behaves under failure and overload, and why
 
-**What you'll get:** the reasoning behind cast's serving layer. Each mechanism is stated as a hypothesis, given an argument for its bound, measured, and ablated (run with the mechanism switched off). The page then compares the approach with published work and lists what could make the results wrong. To run cast in production, read [OPERATIONS.md](OPERATIONS.md) instead; this page explains why it behaves that way.
+**What you'll get:** the reasoning behind CAST's serving layer. Each mechanism is stated as a hypothesis, given an argument for its bound, measured, and ablated (run with the mechanism switched off). The page then compares the approach with published work and lists what could make the results wrong. To run CAST in production, read [OPERATIONS.md](OPERATIONS.md) instead; this page explains why it behaves that way.
 
-cast is one layer of a moderation stack, designed to be combined with an AI tier and human moderators. Each statement describes behaviour that was **tested or measured under stated conditions**, and the conditions are listed in [§4 Threats to validity](#4-threats-to-validity).
+CAST is one layer of a moderation stack, designed to be combined with an AI tier and human moderators. Each statement describes behaviour that was **tested or measured under stated conditions**, and the conditions are listed in [§4 Threats to validity](#4-threats-to-validity).
 
 All measurements below come from the development machine:
 
@@ -16,7 +16,7 @@ Every number links to the JSON it came from, in `reports/sre/`. [§5](#5-reprodu
 
 ## 1. Hypotheses, arguments and evidence
 
-### H1. When cast cannot answer, a client gets `escalate`, not `allow`
+### H1. When CAST cannot answer, a client gets `escalate`, not `allow`
 
 **Claim.** For every message passed to `CastClient.check()`, the result is one of two things:
 
@@ -76,7 +76,7 @@ The admitted p99 at 2× saturation is below 5 ms.
 **Argument.**
 
 1. Node handles all sockets that became readable in one poll phase back to back. Call that one **turn**.
-2. cast records the time of the first admission in a turn, `t0`, and clears it in the check phase (`setImmediate`).
+2. CAST records the time of the first admission in a turn, `t0`, and clears it in the check phase (`setImmediate`).
 3. Request *i* in the turn is admitted only if `now − t0 ≤ q + k·c`, where `k` is the number of requests this turn has already refused and `c` = 0.2 ms is the measured cost of one refusal (the adaptive budget, below). It therefore waited at most `q + C·c` inside its own turn, plus its own service time `s_i ≤ s_max`.
 4. Before its turn began, it waited at most the length of the previous turn. That turn admitted work for at most `q + C·c + s_max` and refused at most `C` requests (one per readable socket) at `c_shed` each.
 5. Adding these, with `c ≈ c_shed`, gives `L ≤ 2(q + s_max) + 3·C·c_shed`.
@@ -152,7 +152,7 @@ These runs are described in [OPERATIONS.md §3](OPERATIONS.md#3-load-shedding-an
 
 **Claim.** When offered load drops back below capacity, latency returns to its normal level within the next measurement window.
 
-**Argument.** Bronson et al. (2021) define a metastable failure as one sustained by work amplification, most often retries. cast removes the amplifiers:
+**Argument.** Bronson et al. (2021) define a metastable failure as one sustained by work amplification, most often retries. CAST removes the amplifiers:
 
 - `CastClient` never retries a request. A retry would double-count rate and repeat state.
 - A dead shard is skipped for `cooldownMs` instead of being probed on every batch.
@@ -210,7 +210,7 @@ On the build before these fixes, `moderate()` never resolved against a hung prov
 - So over any window of length *T*, the restarts number at most `log2(max/min) + 1 + T/max`. With the defaults that is 6 + T/30 s: at most 126 per hour, and about 1 per 30 s in steady state.
 - A shard silent for `livenessMs` is SIGKILLed.
 
-This is Armstrong's (2003) restart-intensity limit, expressed as a rate cap rather than a give-up count: a cast shard that gives up permanently would only turn all its channels into `escalate`.
+This is Armstrong's (2003) restart-intensity limit, expressed as a rate cap rather than a give-up count: a CAST shard that gives up permanently would only turn all its channels into `escalate`.
 
 **Evidence.**
 
@@ -244,20 +244,20 @@ This is partial progress on the open problem "deterministic, replayable overload
 
 ## 2. Related work
 
-| Work | What it does | How cast compares |
+| Work | What it does | How CAST compares |
 |---|---|---|
-| CoDel: Nichols & Jacobson, "Controlling Queue Delay", ACM Queue 10(5), 2012, [doi:10.1145/2208917.2209336](https://doi.org/10.1145/2208917.2209336) | Drops on *sojourn time* above a target that persists for an interval | cast takes the persistence rule (the burst allowance) for lag shedding. At turn granularity the same rule oscillated, so cast rejected it (H3). |
-| PIE: Pan, Natarajan, Baker & White, RFC 8033, 2017, [rfc-editor.org/rfc/rfc8033](https://www.rfc-editor.org/rfc/rfc8033) | A PI controller on queueing delay sets a drop probability (α = 1/8, β = 5/4, 15 ms update, 150 ms burst) | cast uses the same control law on event-loop lag, with deterministic error diffusion in place of random drops (H4). |
-| DAGOR: Zhou et al., "Overload Control for Scaling WeChat Microservices", SoCC 2018, [doi:10.1145/3267809.3267823](https://doi.org/10.1145/3267809.3267823) | Detects overload from the average waiting time of queued requests, and sheds by business and user priority | cast detects on per-request in-turn waiting time (H3) and has no priorities yet. Control calls (`/v1/raid`) bypass admission, which is the only priority class. |
-| Breakwater: Cho et al., OSDI 2020, [usenix.org/conference/osdi20/presentation/cho](https://www.usenix.org/conference/osdi20/presentation/cho) | Server-issued credits keep clients from sending what would be dropped, because at µs scale dropping costs about as much as serving | cast measured exactly this effect: a refusal costs 165 µs against 600 µs to serve, which is the 21% goodput loss at 2× in H3. Credits through `CastClient` (a window in response headers) are the next step. |
-| SEDA: Welsh, Culler & Brewer, SOSP 2001, [doi:10.1145/502034.502057](https://doi.org/10.1145/502034.502057) | Bounded queues between stages, with admission control per stage | cast's stages (socket → admission → engine, and Tier0's AI queue) each have explicit bounds (H2, H7). |
+| CoDel: Nichols & Jacobson, "Controlling Queue Delay", ACM Queue 10(5), 2012, [doi:10.1145/2208917.2209336](https://doi.org/10.1145/2208917.2209336) | Drops on *sojourn time* above a target that persists for an interval | CAST takes the persistence rule (the burst allowance) for lag shedding. At turn granularity the same rule oscillated, so CAST rejected it (H3). |
+| PIE: Pan, Natarajan, Baker & White, RFC 8033, 2017, [rfc-editor.org/rfc/rfc8033](https://www.rfc-editor.org/rfc/rfc8033) | A PI controller on queueing delay sets a drop probability (α = 1/8, β = 5/4, 15 ms update, 150 ms burst) | CAST uses the same control law on event-loop lag, with deterministic error diffusion in place of random drops (H4). |
+| DAGOR: Zhou et al., "Overload Control for Scaling WeChat Microservices", SoCC 2018, [doi:10.1145/3267809.3267823](https://doi.org/10.1145/3267809.3267823) | Detects overload from the average waiting time of queued requests, and sheds by business and user priority | CAST detects on per-request in-turn waiting time (H3) and has no priorities yet. Control calls (`/v1/raid`) bypass admission, which is the only priority class. |
+| Breakwater: Cho et al., OSDI 2020, [usenix.org/conference/osdi20/presentation/cho](https://www.usenix.org/conference/osdi20/presentation/cho) | Server-issued credits keep clients from sending what would be dropped, because at µs scale dropping costs about as much as serving | CAST measured exactly this effect: a refusal costs 165 µs against 600 µs to serve, which is the 21% goodput loss at 2× in H3. Credits through `CastClient` (a window in response headers) are the next step. |
+| SEDA: Welsh, Culler & Brewer, SOSP 2001, [doi:10.1145/502034.502057](https://doi.org/10.1145/502034.502057) | Bounded queues between stages, with admission control per stage | CAST's stages (socket → admission → engine, and Tier0's AI queue) each have explicit bounds (H2, H7). |
 | Google SRE book, Beyer et al. (eds), 2016, ch. 21–22, [sre.google/sre-book/handling-overload](https://sre.google/sre-book/handling-overload/) | Client-side throttling, retry budgets, and criticality | `CastClient` uses a retry budget of 0 (H5) and a per-shard cooldown, a simple form of client throttling. |
-| Bronson et al., "Metastable Failures in Distributed Systems", HotOS 2021, [doi:10.1145/3458336.3465286](https://doi.org/10.1145/3458336.3465286); Huang et al., OSDI 2022, [usenix.org/conference/osdi22/presentation/huang-lexiang](https://www.usenix.org/conference/osdi22/presentation/huang-lexiang) | Failures that persist after the trigger is gone, sustained by work amplification | cast has no retries, short-circuits dead shards, and PIE decays. The recovery run shows no lingering state (H5). |
+| Bronson et al., "Metastable Failures in Distributed Systems", HotOS 2021, [doi:10.1145/3458336.3465286](https://doi.org/10.1145/3458336.3465286); Huang et al., OSDI 2022, [usenix.org/conference/osdi22/presentation/huang-lexiang](https://www.usenix.org/conference/osdi22/presentation/huang-lexiang) | Failures that persist after the trigger is gone, sustained by work amplification | CAST has no retries, short-circuits dead shards, and PIE decays. The recovery run shows no lingering state (H5). |
 | Dean & Barroso, "The Tail at Scale", CACM 56(2), 2013, [doi:10.1145/2408776.2408794](https://doi.org/10.1145/2408776.2408794) | Tail latency dominates at scale; report high percentiles | Every latency table here reports p50, p99, p99.9 and max. |
-| Armstrong, PhD thesis, KTH, 2003, [erlang.org/download/armstrong_thesis_2003.pdf](https://erlang.org/download/armstrong_thesis_2003.pdf) | Supervision trees with a restart-intensity limit | cast caps the restart *rate* with backoff instead of giving up (H8). |
+| Armstrong, PhD thesis, KTH, 2003, [erlang.org/download/armstrong_thesis_2003.pdf](https://erlang.org/download/armstrong_thesis_2003.pdf) | Supervision trees with a restart-intensity limit | CAST caps the restart *rate* with backoff instead of giving up (H8). |
 | Candea & Fox, "Crash-Only Software", HotOS IX, 2003, [usenix.org/conference/hotos-ix/crash-only-software](https://usenix.org/conference/hotos-ix/crash-only-software) | Stop only by crashing, start only by recovery | An uncaught exception logs one line and exits 1, and the supervisor or systemd restarts the process. The `state_reset` log makes the lost state explicit. |
 | Nygard, *Release It!* 2nd ed., 2018, [pragprog.com](https://pragprog.com/titles/mnee2/release-it-second-edition/) (practitioner source) | Circuit breakers, timeouts, bulkheads | Tier0's breaker, timeouts, and bounded queue and concurrency (H7). |
-| Lamping & Veach, jump consistent hash, 2014, [arXiv:1406.2294](https://arxiv.org/abs/1406.2294) | Minimal-movement key → bucket mapping | cast's channel routing (unchanged by this work). |
+| Lamping & Veach, jump consistent hash, 2014, [arXiv:1406.2294](https://arxiv.org/abs/1406.2294) | Minimal-movement key → bucket mapping | CAST's channel routing (unchanged by this work). |
 | Mirrokni, Thorup & Zadimoghaddam, "Consistent Hashing with Bounded Loads", SODA 2018, [doi:10.1137/1.9781611975031.39](https://doi.org/10.1137/1.9781611975031.39) | Caps each bin at (1+ε)× the average *number of keys* | Analysis, not implemented. A raid is a *traffic* hotspot on one key, which a key-count bound cannot split. The bound would move other channels off the hot shard, but placement then depends on arrival order, so replay would need a placement log. Rejected for now; see [§3](#3-what-was-not-done-and-why). |
 | Kingman, "The single server queue in heavy traffic", Proc. Camb. Phil. Soc. 57(4), 1961, [doi:10.1017/S0305004100036094](https://doi.org/10.1017/S0305004100036094); Kleinrock, *Queueing Systems* Vol. 1, Wiley, 1975, ISBN 978-0-471-49110-1 | Waiting time grows like ρ/(1−ρ) as utilisation ρ → 1 | The reason [OPERATIONS.md §5](OPERATIONS.md#5-capacity-and-cost) sizes for 50% utilisation, and the knee measured at 83% load. |
 | Tene, "How NOT to Measure Latency", QCon SF 2012, [slides](https://qconsf.com/sf2012/dl/qcon-sanfran-2012/slides/GilTene_HowNotToMeasureLatency.pdf) (practitioner talk) | Coordinated omission: closed-loop load generators hide stalls | `bench/load.ts` is open-loop and measures from intended send times. |
@@ -275,7 +275,7 @@ This is partial progress on the open problem "deterministic, replayable overload
 
 - **Shared, noisy machine.** Up to five other benchmark workloads ran at the same time, and a long soak ran alongside the later measurements. Medians of 3 runs reduce this but don't remove it. Absolute numbers are conservative; the ratios and knees are the findings. No CPU pinning was used, and Windows P-core/E-core scheduling adds variance.
 - **Windows timer granularity (15.6 ms).** The lag controller's target (20 ms) is set above the measured idle noise (p50 5.6 ms, p99 6.8 ms at a 10 ms period). Linux would allow a tighter target; it was not measured here. The per-turn queue signal (H3) uses no timer.
-- **Loopback only.** Every latency excludes real network round trips. A remote client adds its RTT and kernel buffering, which cast cannot see.
+- **Loopback only.** Every latency excludes real network round trips. A remote client adds its RTT and kernel buffering, which CAST cannot see.
 - **The generator shares the host.** It competes with the server for memory bandwidth and caches. At 3.6M msgs/s it sends 3,600 requests/s from pre-encoded bodies, a small fraction of the server's cost.
 - **The definition of capacity.** "2×" means 2 × 1.8M msgs/s, the measured single-core saturation for 1000-message TSV batches. Smaller batches saturate earlier, because per-request cost dominates (see the B=1 rows in OPERATIONS.md).
 - **Synthetic traffic.** Load and chaos use the simulated stream (`tools/simulate.ts`) and adversarial generators, not recorded chat. Engine cost per message depends on the mix.
@@ -298,6 +298,6 @@ Build first with `npm run build`.
 
 ## Next steps
 
-- [OPERATIONS.md](OPERATIONS.md): run cast in production, with flags, recipes, metrics and a runbook.
+- [OPERATIONS.md](OPERATIONS.md): run CAST in production, with flags, recipes, metrics and a runbook.
 - [DESIGN.md](DESIGN.md): the engine whose verdicts this layer protects.
 - [literature.html](literature.html): the literature map these citations come from.
