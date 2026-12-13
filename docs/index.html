@@ -104,6 +104,12 @@ input.say { background: var(--panel2); border-color: var(--line); color: var(--i
 .node.pulse { animation: pulse 1.2s ease-out 2 } @keyframes pulse { 40% { box-shadow: 0 0 0 7px rgba(23, 24, 28, .12) } }
 .node .tag { position: absolute; right: 8px; top: -11px; font: 700 11.5px var(--mono); color: #fff; background: var(--accent); border-radius: 10px; padding: 2px 8px }
 .node .tag.hit { background: var(--block) } .node .tag.esc { background: var(--esc) }
+#res { height: 64px; align-content: flex-start; overflow: hidden } #res .saw { min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.agent { max-width: 1100px; margin: 0 auto 40px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px } 
+.more { font: 700 14px var(--body); color: var(--accent); background: none; border: 0; padding: 8px 0 0; cursor: pointer; text-decoration: underline }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px } .tabs button { font: 600 13.5px var(--body); color: var(--ink); background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer } .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink) }
+.agent pre.code { background: var(--panel); font: 14px/1.55 var(--body) !important; overflow-wrap: break-word } .agent-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px }
+.copy { margin-left: auto; display: grid; place-items: center; width: 38px; height: 38px; color: #fff; background: var(--accent); border: 0; border-radius: 10px; cursor: pointer }
 .tree-note { margin: 4px 2px 6px; font-size: 14px; color: var(--muted) }
 .tree-why { margin: 6px 2px 0; font-size: 15px; min-height: 1.5em }
 .tryrow { display: flex; gap: 10px } .tryrow input { flex: 1; min-width: 0 }
