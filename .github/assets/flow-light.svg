@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" width="1000" height="300" role="img" aria-label="Every message gets one answer in about a microsecond: allow posts it, escalate hands it to your AI or your moderators, block removes it.">
+  <rect x="1" y="1" width="998" height="298" rx="18" fill="#f3f5f8" stroke="#d9dfe7" stroke-width="2"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <text x="40" y="52" font-size="20" font-weight="700" fill="#151a22">Every message gets one answer, in about a microsecond</text>
+  <rect x="40" y="80" width="900" height="56" rx="28" fill="#e2f4e9"/>
+  <rect x="40" y="80" width="150" height="56" rx="28" fill="#4cc47a"/><text x="115" y="115" text-anchor="middle" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="18" font-weight="800" fill="#0d1a12">allow</text>
+  <text x="214" y="114" font-size="18" fill="#151a22"><tspan font-weight="700">post it.</tspan><tspan fill="#5b6676">  Most chat ends here.</tspan></text>
+  <rect x="60" y="146" width="900" height="56" rx="28" fill="#fbefd9"/>
+  <rect x="60" y="146" width="150" height="56" rx="28" fill="#e3a02c"/><text x="135" y="181" text-anchor="middle" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="18" font-weight="800" fill="#1f1606">escalate</text>
+  <text x="234" y="180" font-size="18" fill="#151a22"><tspan font-weight="700">your AI or your moderators decide.</tspan><tspan fill="#5b6676">  It needs context.</tspan></text>
+  <rect x="80" y="212" width="900" height="56" rx="28" fill="#fbe4e9"/>
+  <rect x="80" y="212" width="150" height="56" rx="28" fill="#d6456b"/><text x="155" y="247" text-anchor="middle" font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="18" font-weight="800" fill="#24070f">block</text>
+  <text x="254" y="246" font-size="18" fill="#151a22"><tspan font-weight="700">remove it.</tspan><tspan fill="#5b6676">  A word or link on your list, even disguised.</tspan></text>
+  </g>
+</svg>
