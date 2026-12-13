@@ -87,22 +87,23 @@ input.say { background: var(--panel2); border-color: var(--line); color: var(--i
 .trycard > div:first-child { display: grid; gap: 12px; align-content: start }
 .tree { background: var(--panel2); border-radius: 16px; padding: 16px 18px 12px }
 .tree-h { font: 700 13px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.tree-wrap { overflow-x: auto } .tree svg { display: block; width: 100%; min-width: 760px; height: auto }
-.tree .edge { fill: none; stroke: #dcd8ce; stroke-width: 2.5 }
-.tree .lit { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset .26s ease-out }
-.tree .lit.hit { stroke: var(--block) } .tree .lit.esc { stroke: var(--esc) } .tree .lit.allow { stroke: var(--allow) }
-.tree .box rect { fill: var(--panel); stroke: #cfcabd; stroke-width: 2; transition: fill .3s, stroke .3s }
-.tree .box text.t { font: 700 14.5px var(--body); fill: var(--ink) } .tree .box text.sub { font: 500 13px var(--body); fill: var(--muted) }
-.tree .box.on rect, .tree .box.pts rect { stroke: var(--accent); fill: #eef1fc } .tree .box.hit rect { stroke: var(--block); fill: #fbe4ec }
-.tree .box.esc rect { stroke: var(--esc); fill: #fdf1da } .tree .box.allow rect { stroke: var(--allow); fill: #e3f3e7 }
-.tree .box.skip rect { stroke-dasharray: 6 5 }
-.tree text.phase { font: 700 13px var(--body); fill: var(--muted); text-transform: uppercase; letter-spacing: .08em }
-.tree circle.num { fill: var(--panel); stroke: #cfcabd; stroke-width: 2 } .tree text.num { font: 700 12px var(--mono); fill: var(--muted); text-anchor: middle }
-.tree .box.on circle.num, .tree .box.pts circle.num, .tree .box.think circle.num { fill: var(--accent); stroke: var(--accent) } .tree .box.on text.num, .tree .box.pts text.num, .tree .box.think text.num { fill: #fff }
-.tree .box.hit circle.num { fill: var(--block); stroke: var(--block) } .tree .box.esc circle.num { fill: var(--esc); stroke: var(--esc) } .tree .box.hit text.num, .tree .box.esc text.num { fill: #fff }
-.tree .box.think rect { stroke: var(--accent); stroke-dasharray: 10 6; animation: think .5s linear infinite } @keyframes think { to { stroke-dashoffset: -32 } } .tree .box.dim { opacity: .35 }
-.tree .box.pulse rect { animation: pulse 1.2s ease-out 2 } .tree .box.dim { opacity: .35 } @keyframes pulse { 40% { stroke-width: 7 } }
-.tree .tag rect { fill: var(--accent) } .tree .tag text { font: 700 12.5px var(--mono); fill: #fff } .tree .tag.hit rect { fill: var(--block) } .tree .tag.esc rect { fill: var(--esc) }
+.flow { position: relative; display: grid; grid-template-columns: 56px repeat(4, minmax(0, 1fr)); gap: 22px 28px; margin-top: 12px; padding-bottom: 22px }
+.flow svg { position: absolute; inset: 0; pointer-events: none; overflow: visible }
+.flow .edge { fill: none; stroke: #dcd8ce; stroke-width: 2.5 }
+.flow .lit { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke-dashoffset .2s ease-out }
+.flow .lit.hit { stroke: var(--block) } .flow .lit.esc { stroke: var(--esc) } .flow .lit.allow { stroke: var(--allow) }
+.flow .ph { align-self: center; font: 700 11.5px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .07em }
+.node { position: relative; z-index: 1; background: var(--panel); border: 2px solid #cfcabd; border-radius: 12px; padding: 7px 10px 8px 16px; transition: background .3s, border-color .3s, box-shadow .3s }
+.node b { display: block; font: 700 14px/1.3 var(--body) } .node .s { display: block; font-size: 13px; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; opacity: 0; transition: opacity .25s }
+.node.done .s { opacity: 1 }
+.node .n { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--mono); background: var(--panel); color: var(--muted); border: 2px solid #cfcabd }
+.node.on, .node.pts { border-color: var(--accent); background: #eef1fc } .node.hit { border-color: var(--block); background: #fbe4ec } .node.esc { border-color: var(--esc); background: #fdf1da } .node.allow { border-color: var(--allow); background: #e3f3e7 }
+.node.on .n, .node.pts .n, .node.think .n { background: var(--accent); border-color: var(--accent); color: #fff } .node.hit .n { background: var(--block); border-color: var(--block); color: #fff } .node.esc .n { background: var(--esc); border-color: var(--esc); color: #fff }
+.node.skip { border-style: dashed } .node.dim { opacity: .35 }
+.node.think { border-color: var(--accent); box-shadow: 0 0 0 5px rgba(45, 69, 166, .15) }
+.node.pulse { animation: pulse 1.2s ease-out 2 } @keyframes pulse { 40% { box-shadow: 0 0 0 7px rgba(23, 24, 28, .12) } }
+.node .tag { position: absolute; right: 8px; top: -11px; font: 700 11.5px var(--mono); color: #fff; background: var(--accent); border-radius: 10px; padding: 2px 8px }
+.node .tag.hit { background: var(--block) } .node .tag.esc { background: var(--esc) }
 .tree-note { margin: 4px 2px 6px; font-size: 14px; color: var(--muted) }
 .tree-why { margin: 6px 2px 0; font-size: 15px; min-height: 1.5em }
 .tryrow { display: flex; gap: 10px } .tryrow input { flex: 1; min-width: 0 }
@@ -117,7 +118,7 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
 .byo pre { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 12px/1.45 var(--mono); color: var(--ink); overflow: auto; white-space: pre }
 .byo code { font-family: var(--mono); color: var(--ink) }
 @media (max-width: 920px) { .intro, .pair, .cards { grid-template-columns: 1fr } .stats { grid-template-columns: 1fr 1fr } }
-@media (prefers-reduced-motion: reduce) { .tree .lit, .tree .box rect { transition: none } .tree .box.think rect { animation: none } .tree .box.pulse rect { animation: none } .row { animation: none } .barline div, .row.star mark { transition: none } }
+@media (prefers-reduced-motion: reduce) { .flow .lit, .node, .node .s { transition: none } .node.pulse { animation: none } .row { animation: none } .barline div, .row.star mark { transition: none } }
 </style></head><body>
 <div class="wrap">
   <header class="top"><i></i><b>CAST</b><span>Chat Analysis &amp; Safety Triage · open source, TypeScript, MIT</span>
@@ -162,7 +163,7 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
     <div class="card trycard"><div><h2>Try to sneak one past it 🔥</h2>
       <p>Hide a word with spaces, dots, numbers or lookalike letters. This page uses a real word list: the English list from the <a href="https://github.com/jo3-l/obscenity">obscenity</a> package (MIT), plus 9 words we added: mild insults like <code>loser</code> and <code>idiot</code>, and adult words like <code>nsfw</code>.</p>
       <div class="tryrow"><input class="say" id="say" placeholder="l o s e r  ·  y0u 1d10t  ·  your account will be suspended" autocomplete="off" spellcheck="false"></div><div class="result" id="res">Start typing: CAST checks every keystroke.</div></div>
-      <div class="tree"><div class="tree-h" id="tree-h">How CAST decides: every step, for what you type</div><p class="tree-note">A hit never stops the run: every step still happens, because a later allow rule can cancel a hit or soften it to "ask an AI", and points from several rules add up.</p><div class="tree-wrap"><svg id="tree" viewBox="0 0 1100 640" role="img" aria-label="CAST's decision tree for the typed message"></svg></div><p class="tree-why" id="tree-why">Type something above to watch it decide. Hover a box for the details.</p></div>
+      <div class="tree"><div class="tree-h" id="tree-h">How CAST decides: every step, for what you type</div><p class="tree-note">A hit never stops the run: every step still happens, because a later allow rule can cancel a hit or soften it to "ask an AI", and points from several rules add up.</p><div class="flow" id="tree" aria-live="polite"></div><p class="tree-why" id="tree-why">Type something above to watch it decide. Hover a box for the details.</p></div>
     </div>
     <div class="card appcard"><h2>Use it in your app</h2>
       <p><b>CAST ships with no word list.</b> The list on this page is for the demo only. You bring yours:</p>
@@ -390,70 +391,68 @@ function decisionWhy(e) {
     .replace(" and no floor", "").replace(/>=/g, "≥").replace("escalate threshold", "ask-an-AI line").replace("block threshold", "remove line");
 }
 
-// Layout: the steps in the engine's order, read like text: each row left to right, one row per
-// phase, wrapping to the next row. content() is steps 3-11, evaluate() is 12-15.
+// Layout: the steps in the engine's order, read like text: one row per phase, left to right,
+// wrapping to the next row. content() is steps 3-11, evaluate() is 12-15. The boxes are HTML so
+// every result shows in full; the wires are drawn from where the boxes actually landed.
 const ORDER = ["msg", "cache", "tidy", "strip", "words", "shape", "links", "nums", "combine", "long", "odd", "trusted", "linkpts", "beh", "res"];
-const PHASES = [["Read", ["msg", "cache", "tidy", "strip"]], ["Check", ["words", "shape", "links", "nums"]], ["Add up", ["combine", "long", "odd"]], ["Sender", ["trusted", "linkpts", "beh"]], ["Decide", ["res"]]];
-const W = 1100, H = 640, BH = 60, COLS = [130, 370, 610, 850], LANES = [16, 120, 224, 328, 432];
-const POS = {};
-PHASES.forEach(([, ks], row) => ks.forEach((k, col) => (POS[k] = [COLS[col], LANES[row], 220])));
-Object.assign(POS, { allow: [370, 556, 220], escalate: [610, 556, 220], block: [850, 556, 220] });
-const P = {
-  r: (k) => [POS[k][0] + POS[k][2], POS[k][1] + BH / 2], l: (k) => [POS[k][0], POS[k][1] + BH / 2],
-  b: (k) => [POS[k][0] + POS[k][2] / 2, POS[k][1] + BH], t: (k) => [POS[k][0] + POS[k][2] / 2, POS[k][1]],
-};
-function edge(a, b) {
-  if (POS[a][1] === POS[b][1]) { const [x1, y1] = P.r(a), [x2, y2] = P.l(b); return `M${x1} ${y1} L${x2} ${y2}`; }
-  if (a === "res") { const [x1, y1] = P.b(a), [x2, y2] = P.t(b); return `M${x1} ${y1} C${x1} ${y1 + 40}, ${x2} ${y2 - 40}, ${x2} ${y2}`; }
-  // Row wrap, like a line of text: down from the row's last step, back left, down into the next row.
-  const [x1, y1] = P.b(a), [x2, y2] = P.t(b), mid = (y1 + y2) / 2, r = 12;
-  return `M${x1} ${y1} V${mid - r} Q${x1} ${mid} ${x1 - r} ${mid} H${x2 + r} Q${x2} ${mid} ${x2} ${mid + r} V${y2}`;
-}
+const PHASES = [["Read", ["msg", "cache", "tidy", "strip"]], ["Check", ["words", "shape", "links", "nums"]], ["Add up", ["combine", "long", "odd"]], ["Sender", ["trusted", "linkpts", "beh"]], ["Decide", ["res", "allow", "escalate", "block"]]];
 const EDGES = [...ORDER.slice(1).map((k, i) => [ORDER[i], k]), ["res", "allow"], ["res", "escalate"], ["res", "block"]];
+const OUTCOME = { allow: ["Posted", "goes to chat"], escalate: ["Ask an AI", "needs context"], block: ["Removed", "nobody sees it"] };
 
-let treeRun = 0;
+function wire(flow, a, b) {
+  const f = flow.getBoundingClientRect(), R = (k) => { const r = flow.querySelector(`[data-k="${k}"]`).getBoundingClientRect(); return { l: r.left - f.left, r: r.right - f.left, t: r.top - f.top, b: r.bottom - f.top, cx: (r.left + r.right) / 2 - f.left, cy: (r.top + r.bottom) / 2 - f.top }; };
+  const A = R(a), B = R(b), c = 10;
+  if (a === "res" && b !== "allow") { // under the row, then up into the outcome
+    const y = A.b + (b === "escalate" ? 10 : 16);
+    return `M${A.cx} ${A.b} V${y - c} Q${A.cx} ${y} ${A.cx + c} ${y} H${B.cx - c} Q${B.cx} ${y} ${B.cx} ${y - c} V${B.b}`;
+  }
+  if (Math.abs(A.cy - B.cy) < 2) return `M${A.r} ${A.cy} H${B.l}`;
+  const y = (A.b + B.t) / 2; // row wrap, like a line of text
+  return `M${A.cx} ${A.b} V${y - c} Q${A.cx} ${y} ${A.cx - c} ${y} H${B.cx + c} Q${B.cx} ${y} ${B.cx} ${y + c} V${B.t}`;
+}
+function rewire(flow) {
+  const svg = flow.querySelector("svg"); svg.setAttribute("width", flow.clientWidth); svg.setAttribute("height", flow.clientHeight);
+  for (const p of svg.querySelectorAll("path")) { const [a, b] = p.dataset.e.split(">"); p.setAttribute("d", wire(flow, a, b)); if (p.classList.contains("lit") && p.dataset.done) p.style.strokeDasharray = "none"; }
+}
+
+let treeRun = 0, flowObs = null;
 async function drawTree(text) {
-  const run = ++treeRun, m = treeModel(text), svgEl = $("tree");
+  const run = ++treeRun, m = treeModel(text), flow = $("tree");
   $("tree-h").textContent = "How CAST decided “" + cut(text, 40) + "”, step by step";
   $("tree-why").textContent = "";
-  const outcome = { allow: ["Posted", "goes to chat"], escalate: ["Ask an AI", "needs context"], block: ["Removed", "nobody sees it"] };
-  const all = [...m.nodes, ...Object.entries(outcome).map(([k, [title, sub]]) => ({ k, title, sub, ran: true, fx: [], full: title }))];
-  let s = "";
-  for (const [a, b] of EDGES) s += `<path class="edge" d="${edge(a, b)}"/>`;
-  PHASES.forEach(([name], row) => (s += `<text class="phase" x="20" y="${LANES[row] + BH / 2 + 5}">${name}</text>`));
-  s += `<g class="lits"></g>`;
-  for (const n of all) {
-    const [x, y, w] = POS[n.k], step = ORDER.indexOf(n.k) + 1;
-    s += `<g class="box" data-k="${n.k}"><title></title><rect x="${x}" y="${y}" width="${w}" height="${BH}" rx="12"/>` +
-      (step ? `<circle class="num" cx="${x + 4}" cy="${y + 4}" r="12"/><text class="num" x="${x + 4}" y="${y + 8.5}">${step}</text>` : "") +
-      `<text class="t" x="${x + 22}" y="${y + 27}"></text><text class="sub" x="${x + 22}" y="${y + 47}"></text></g>`;
-  }
-  svgEl.innerHTML = s + `<g class="tags"></g>`;
-  const box = (k) => svgEl.querySelector(`.box[data-k="${k}"]`);
-  for (const n of all) { const g = box(n.k); g.querySelector("title").textContent = n.title + ": " + n.full; g.querySelector(".t").textContent = n.title; }
-  const setSub = (n) => { box(n.k).querySelector(".sub").textContent = cut(n.sub, Math.floor((POS[n.k][2] - 34) / 6.6)); };
+  const all = Object.fromEntries([...m.nodes.map((n) => [n.k, n]), ...Object.entries(OUTCOME).map(([k, [title, sub]]) => [k, { k, title, sub, ran: true, fx: [], full: title }])]);
+  flow.replaceChildren();
+  const svg = document.createElementNS(NS, "svg"); svg.innerHTML = `<g class="base"></g><g class="lits"></g>`; flow.append(svg);
+  PHASES.forEach(([name, ks], row) => {
+    const ph = document.createElement("div"); ph.className = "ph"; ph.textContent = name; ph.style.gridRow = row + 1; flow.append(ph);
+    ks.forEach((k, col) => {
+      const n = all[k], el = document.createElement("div"), step = ORDER.indexOf(k) + 1;
+      el.className = "node" + (OUTCOME[k] ? " out" : ""); el.dataset.k = k; el.title = n.title + ": " + n.full; el.style.gridRow = row + 1; el.style.gridColumn = col + 2;
+      el.innerHTML = (step ? `<span class="n">${step}</span>` : "") + "<b></b><span class='s'></span>";
+      el.querySelector("b").textContent = n.title; el.querySelector(".s").textContent = n.sub; flow.append(el);
+    });
+  });
+  for (const [a, b] of EDGES) { const p = document.createElementNS(NS, "path"); p.dataset.e = a + ">" + b; p.setAttribute("class", "edge"); svg.firstChild.append(p); }
+  rewire(flow);
+  flowObs?.disconnect(); flowObs = new ResizeObserver(() => rewire(flow)); flowObs.observe(flow);
+  const box = (k) => flow.querySelector(`[data-k="${k}"]`);
   const draw = async (a, b, cls) => {
-    const p = document.createElementNS(NS, "path");
-    p.setAttribute("d", edge(a, b)); p.setAttribute("class", "lit " + (cls === "on" || cls === "pts" ? "" : cls)); svgEl.querySelector(".lits").append(p);
+    const p = document.createElementNS(NS, "path"); p.dataset.e = a + ">" + b;
+    p.setAttribute("d", wire(flow, a, b)); p.setAttribute("class", "lit " + (cls === "on" || cls === "pts" ? "" : cls)); svg.lastChild.append(p);
     const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len; p.getBoundingClientRect(); p.style.strokeDashoffset = 0;
-    await wait(200);
+    await wait(200); p.dataset.done = 1;
   };
-  const tag = (k, text, cls) => {
-    const [x, y, w] = POS[k], tw = text.length * 7.6 + 14, t = document.createElementNS(NS, "g");
-    t.setAttribute("class", "tag " + cls);
-    t.innerHTML = `<rect x="${x + w - tw - 10}" y="${y - 10}" width="${tw}" height="20" rx="10"/><text x="${x + w - tw - 3}" y="${y + 4}"></text>`;
-    t.lastChild.textContent = text; svgEl.querySelector(".tags").append(t);
-  };
-  // One step: the path reaches the box, CAST "thinks" for a beat, then the result appears.
+  // One step: the wire reaches the box, CAST "thinks" for a beat, then the result appears.
   const step = async (n) => {
-    const g = box(n.k); g.classList.add("think"); await wait(240); g.classList.remove("think");
-    setSub(n);
-    if (!n.ran) { g.classList.add("skip"); return "on"; }
-    const tone = toneOf(n.fx); g.classList.add(tone); if (n.fx.length) tag(n.k, [...new Set(n.fx)].join(" "), tone); return tone;
+    const el = box(n.k); el.classList.add("think"); await wait(240); el.classList.remove("think");
+    el.classList.add("done");
+    if (!n.ran) { el.classList.add("skip"); return "on"; }
+    const tone = toneOf(n.fx); el.classList.add(tone);
+    if (n.fx.length) { const t = document.createElement("span"); t.className = "tag " + tone; t.textContent = [...new Set(n.fx)].join(" "); el.append(t); }
+    return tone;
   };
-  const final = m.verdict === "block" ? "hit" : m.verdict === "escalate" ? "esc" : "allow";
-  // The path carries the strongest signal so far: once a remove rule fires, the rest is checked anyway.
-  const rank = { on: 0, pts: 0, esc: 1, hit: 2 };
+  // The wire carries the strongest signal so far: once a remove rule fires, the rest is checked anyway.
+  const rank = { on: 0, pts: 0, esc: 1, hit: 2 }, final = m.verdict === "block" ? "hit" : m.verdict === "escalate" ? "esc" : "allow";
   let carry = await step(m.nodes[0]);
   for (let i = 1; i < m.nodes.length; i++) {
     if (run !== treeRun) return;
@@ -463,10 +462,11 @@ async function drawTree(text) {
   }
   box("res").classList.remove("on"); box("res").classList.add(final);
   await draw("res", m.verdict, final); if (run !== treeRun) return;
-  for (const o of ["allow", "escalate", "block"]) { box(o).classList.add(o === m.verdict ? final : "dim"); setSub(all.find((n) => n.k === o)); }
+  for (const o of Object.keys(OUTCOME)) box(o).classList.add("done", o === m.verdict ? final : "dim");
   box(m.verdict).classList.add("pulse");
   $("tree-why").textContent = "Why: " + decisionWhy(m.e) + ".";
 }
+
 let pathTimer = 0;
 const PROMPT = "You are adding CAST (the npm package castmod) to this codebase. CAST is a fast, deterministic chat-moderation layer: for each message it returns \"allow\", \"block\" or \"escalate\" in microseconds, with no network calls.\n\n<goal>\nEvery chat message in this app is checked by CAST before anyone else can see it. Clean messages post, clear violations are removed, and uncertain ones go to a moderator or an AI instead of being silently posted or dropped.\n</goal>\n\n<platform>\n{{P}}\n</platform>\n\n<read_first>\n1. https://raw.githubusercontent.com/jcari-dev/castmod/main/llms.txt\n2. https://raw.githubusercontent.com/jcari-dev/castmod/main/AGENTS.md\nThese are the source of truth for the API. If you need something they don't cover, read docs/API.md in the same repository. Never guess a function name or an option.\n</read_first>\n\n<steps>\n1. Explore. Find where messages arrive and where they are stored, shown or broadcast. Note the language, framework, chat platform (Discord, Twitch, YouTube or your own) and test setup.\n2. Plan. Show me a short plan before you edit: files to change, where the check goes, where escalations go. Ask me first if:\n   - there is more than one message path and the right one isn't obvious;\n   - there is no moderator queue or AI to send escalations to;\n   - you don't know my link policy: trusted sites pass and unknown links escalate by default, or blockLinks: true removes every link.\n3. Implement.\n   - Create one Cast instance at startup and reuse it.\n   - Check before the message is stored or broadcast, never after.\n   - Act only on result.verdict, never on result.reasons.\n   - allow: post it. block: don't post it; log reasons and cast.fingerprint for appeals. escalate: hold it for my AI or moderator queue (use CAST's Tier0 if I have an AI).\n   - Pass userId, channelId and the platform's timestamp; pass trusted: true for moderators.\n   - Load my word list from a private file that is not committed. If I have none, create a placeholder with three harmless example words and tell me. Use forms [\"normalized\", \"compact\"] so disguised spellings are caught.\n   - If CAST runs in a separate process (cast serve), treat a timeout or an error as escalate.\n   - If CAST has an adapter for my platform, use it instead of writing glue code.\n4. Verify. Add tests with fixed timestamps for:\n   - a clean message (allow);\n   - a word from my list spaced out (\"l o s e r\") and with digits for vowels (\"l0s3r\") (block);\n   - \"your account will be suspended\" (escalate);\n   - a link to an unknown site from a regular user (escalate) and from a trusted moderator (allow).\n   Run the tests and the build, and fix what fails. You're done only when they pass.\n</steps>\n\n<rules>\n- Smallest change that works: no refactors outside the message path, no new dependencies besides castmod.\n- Never call CAST \"compliant\", \"certified\", \"safe\" or \"guaranteed\" in code, docs or UI.\n- Never commit a real word list.\n</rules>\n\n<report>\nWhen you finish, reply with:\n- each changed file, with one line on why;\n- where escalations go;\n- the test command and its output;\n- anything you couldn't do or verify.\n</report>";
 const USES = {
