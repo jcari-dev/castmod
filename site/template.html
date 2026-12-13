@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CAST · Chat Analysis & Safety Triage</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <style>
 :root {
   --display: "Segoe UI Variable Display", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -19,11 +20,15 @@ input.say { width: 100%; font: 17px var(--body); color: var(--ink); background: 
 :root { --bg: #f6f5f2; --panel: #ffffff; --panel2: #f1efe9; --ink: #17181c; --muted: #4c4e54; --line: #e3e0d8;
   --accent: #2d45a6; --allow: #1c5a28; --esc: #704600; --block: #902249; }
 .wrap { max-width: 1160px; margin: 0 auto; padding: 26px 32px 70px; display: grid; gap: 40px }
-.top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; row-gap: 8px; font: 700 19px var(--display) } .top i { width: 10px; height: 10px; border-radius: 50%; background: var(--allow) }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; row-gap: 8px; font: 700 19px var(--display) } .top .mark { display: block }
 .top span { font: 500 13px var(--body); color: var(--muted); margin-left: 6px }
 .top nav { margin-left: auto; display: flex; gap: 16px; align-items: center; font: 600 14px var(--body) } .top nav a { color: var(--ink); text-decoration: none } .top nav a:hover { text-decoration: underline }
 .inst { background: var(--ink); color: #fff; border-radius: 8px; padding: 6px 10px; font: 13px var(--mono) }
 .foot.paused { font-weight: 700; color: var(--ink) }
+.pair .win { transition: box-shadow .2s } .pair .win.paused { box-shadow: 0 0 0 3px var(--esc), 0 30px 80px rgba(30, 30, 50, .12) }
+.pair .win.paused .live { color: var(--esc) } .pair .win.paused .live::before { background: var(--esc); border-radius: 1px }
+.pair .feed { position: relative; cursor: pointer } .pair .win.paused .feed::after { content: "Paused"; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font: 700 12px var(--body); letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--esc); padding: 4px 12px; border-radius: 999px }
+.ft { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted) } .ft a { color: var(--muted) }
 .pill.allow, .pill.escalate, .pill.block { color: #fff }
 .intro { display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; align-items: end }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: -8px }
@@ -111,6 +116,8 @@ input.say { background: var(--panel2); border-color: var(--line); color: var(--i
 .agent pre.code { background: var(--panel); font: 14px/1.55 var(--body) !important; overflow-wrap: break-word } .agent-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px }
 .copy { margin-left: auto; display: grid; place-items: center; width: 38px; height: 38px; color: #fff; background: var(--accent); border: 0; border-radius: 10px; cursor: pointer }
 .tree-note { margin: 4px 2px 6px; font-size: 14px; color: var(--muted) }
+.node { cursor: pointer } .node.sel { outline: 3px solid rgba(45, 69, 166, .35); outline-offset: 2px } .node:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+.tree-tip { margin: 2px 2px 0; font-size: 14px; color: var(--muted); min-height: 1.4em; white-space: pre-line }
 .tree-why { margin: 6px 2px 0; font-size: 15px; min-height: 1.5em }
 .tryrow { display: flex; gap: 10px } .tryrow input { flex: 1; min-width: 0 }
 .result { font-size: 14px; min-height: 30px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--muted) } .result .saw { color: var(--muted) } .result code { color: var(--ink) }
@@ -127,7 +134,7 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
 @media (prefers-reduced-motion: reduce) { .flow .lit, .node, .node .s { transition: none } .node.pulse { animation: none } .row { animation: none } .barline div, .row.star mark { transition: none } }
 </style></head><body>
 <div class="wrap">
-  <header class="top"><i></i><b>CAST</b><span>Chat Analysis &amp; Safety Triage · open source, TypeScript, MIT</span>
+  <header class="top"><img class="mark" src="assets/mark.svg" alt="" width="34" height="34"><b>CAST</b><span>Chat Analysis &amp; Safety Triage · open source, TypeScript, MIT</span>
     <nav><a href="docs.html">Docs</a><a href="https://github.com/jcari-dev/castmod">GitHub</a><a href="https://www.npmjs.com/package/castmod">npm</a><code class="inst">npm install castmod</code></nav></header>
 
   <div class="intro">
@@ -153,7 +160,7 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
   <div class="stats">
     <div class="stat"><div class="n" id="s-tot">0</div><div class="l">messages checked so far</div></div>
     <div class="stat"><div class="n b" id="s-b">0</div><div class="l">removed</div></div>
-    <div class="stat"><div class="n e" id="s-e">0</div><div class="l">sent to an AI for a second look</div></div>
+    <div class="stat"><div class="n e" id="s-e">0</div><div class="l">sent to AI</div></div>
     <div class="stat"><div class="n a" id="s-d">-</div><div class="l">decided with no AI call</div></div>
   </div>
 
@@ -169,7 +176,7 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
     <div class="card trycard"><div><h2>Try to sneak one past it 🔥</h2>
       <p>Hide a word with spaces, dots, numbers or lookalike letters. This page uses a real word list: the English list from the <a href="https://github.com/jo3-l/obscenity">obscenity</a> package (MIT), plus 9 words we added: mild insults like <code>loser</code> and <code>idiot</code>, and adult words like <code>nsfw</code>.</p>
       <div class="tryrow"><input class="say" id="say" placeholder="l o s e r  ·  y0u 1d10t  ·  your account will be suspended" autocomplete="off" spellcheck="false"></div><div class="result" id="res">Start typing: CAST checks every keystroke.</div></div>
-      <div class="tree"><div class="tree-h" id="tree-h">How CAST decides: every step, for what you type</div><p class="tree-note">A hit never stops the run: every step still happens, because a later allow rule can cancel a hit or soften it to "ask an AI", and points from several rules add up.</p><div class="flow" id="tree" aria-live="polite"></div><p class="tree-why" id="tree-why">Type something above to watch it decide. Hover a box for the details.</p></div>
+      <div class="tree"><div class="tree-h" id="tree-h">How CAST decides: every step, for what you type</div><p class="tree-note">CAST never stops at the first hit: a later rule can cancel or soften it, and points from several rules add up.</p><div class="flow" id="tree" aria-live="polite"></div><p class="tree-why" id="tree-why">Type something above to watch it decide.</p><p class="tree-tip" id="tree-tip"></p></div>
     </div>
     <div class="card appcard"><h2>Use it in your app</h2>
       <p><b>CAST ships with no word list.</b> The list on this page is for the demo only. You bring yours:</p>
@@ -193,7 +200,7 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
 });</pre></li>
         <li><span class="k">Check each message</span><pre class="code"><i class="kw">const</i> result = cast.check({ text: <i class="st">"y0u l o s e r"</i> });
 
-result.verdict;  <i class="cm">// "block", "allow" or "escalate" (ask an AI)</i>
+result.verdict;  <i class="cm">// "block", "allow" or "escalate" (send to AI)</i>
 result.reasons;  <i class="cm">// ["my.words"]</i></pre></li>
       </ol>
       <div class="side">
@@ -202,14 +209,14 @@ result.reasons;  <i class="cm">// ["my.words"]</i></pre></li>
       </div>
     </div>
   </div>
-  <section class="cta-end"><h2>Try CAST in your own chat</h2><p>Free and open source (MIT). No word list, no network calls, no dependencies.</p>
+  <section class="cta-end"><h2>Try CAST in your own chat</h2><p>Free and open source (MIT). Bring your own word list. No network calls, no dependencies.</p>
     <div><a class="go" href="https://github.com/jcari-dev/castmod">View on GitHub</a> <a class="go ghost" href="https://www.npmjs.com/package/castmod">Get it on npm</a> <code class="inst">npm install castmod</code></div></section>
 
   <section class="cmp">
     <h2>How CAST fits next to the word filters you know</h2>
     <p>bad-words, obscenity, leo-profanity, @2toad/profanity and glin-profanity are good, widely used libraries, and CAST takes the same word lists they do. We gave all six one shared list (badwords-list, MIT, 450 words) and ran them on the same machine. Each one does well somewhere:</p>
     <div class="tbl"><table><thead><tr><th></th><th>CAST</th><th>bad-words</th><th>obscenity</th><th>leo-profanity</th><th>@2toad/profanity</th><th>glin-profanity</th></tr></thead><tbody>
-<tr><td>What you get back<span class="sub">the call each library was tested with</span></td><td class="cast"><span class="best">✓ allow, ask an AI, or block, with the reason step by step</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td></tr>
+<tr><td>What you get back<span class="sub">the call each library was tested with</span></td><td class="cast"><span class="best">✓ allow, send to AI, or block, with the reason step by step</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td></tr>
 <tr><td>Every listed word, plainly spelled<span class="sub">all 450 entries</span></td><td class="cast"><span class="best">✓ 100%</span></td><td class=""><span class="">99.1%</span></td><td class=""><span class="">89.6%</span></td><td class=""><span class="">98.4%</span></td><td class=""><span class="">99.1%</span></td><td class=""><span class="">99.8%</span></td></tr>
 <tr><td>Disguise tricks caught 90%+ of the time<span class="sub">spacing, l33t, lookalike letters, invisible characters…</span></td><td class="cast"><span class="best">✓ 49 of 57</span></td><td class=""><span class="">3</span></td><td class=""><span class="">13</span></td><td class=""><span class="">1</span></td><td class=""><span class="">4</span></td><td class=""><span class="">28</span></td></tr>
 <tr><td>Normal chat flagged by mistake<span class="sub">402,578 real messages moderators left up; lower is better</span></td><td class="cast"><span class="">0.29%</span></td><td class=""><span class="">0.22%</span></td><td class=""><span class="">0.22%</span></td><td class=""><span class="best">✓ 0.20%</span></td><td class=""><span class="">0.22%</span></td><td class=""><span class="">0.66%</span></td></tr>
@@ -221,6 +228,7 @@ result.reasons;  <i class="cm">// ["my.words"]</i></pre></li>
   </section>
         <section class="agent"><div class="agent-h"><b>Using an AI coding agent?</b> Pick your platform and copy one prompt: it reads the docs, plans, adds CAST, tests it and reports back.<button class="copy" id="copy" type="button" aria-label="Copy the prompt" title="Copy the prompt"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
 <div class="tabs" id="tabs" hidden></div><pre class="code" id="agent-prompt" hidden></pre><button class="more" id="more" type="button">See the prompt</button></section>
+  <footer class="ft"><span>CAST · MIT license</span><a href="https://github.com/jcari-dev/castmod">GitHub</a><a href="https://www.npmjs.com/package/castmod">npm</a><a href="docs.html">Docs</a></footer>
 </div>
 <script>
 // Minimal AMD loader for the TypeScript --outFile bundle below.
@@ -241,7 +249,7 @@ const castLib = __req("src/browser");
 const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion ? 0 : ms));
 const NAMES = ["#204b93", "#7a2a8e", "#085765", "#931c46", "#375808", "#863307", "#13518a", "#5b2a8e"];
 const color = (u) => NAMES[[...u].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % NAMES.length];
-const NOTE = { block: "Removed by CAST: ", escalate: "Held for an AI to check: " };
+const NOTE = { block: "Removed by CAST: ", escalate: "Sent to AI: " };
 function row(m) {
   const d = document.createElement("div"); d.className = "row " + m.v;
   const b = document.createElement("b"); b.textContent = m.u; b.style.color = color(m.u);
@@ -264,7 +272,14 @@ function setReal(on) {
   for (const b of document.querySelectorAll("[data-speed]")) b.textContent = on ? "Back to a calm pace" : "Show me CAST at full speed";
 }
 for (const b of document.querySelectorAll("[data-speed]")) b.onclick = () => { setReal(!real); flowing = true; if (innerWidth > 920) return; $("feed").scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" }); };
-for (const f of [feed, vfeed]) { f.onmouseenter = () => { paused = true; }; f.onmouseleave = () => { paused = false; }; }
+// Hover pauses (mouse only); a tap or click pins the pause until the next tap.
+let hover = false, pinned = false, wasPaused = false;
+const syncPause = () => (paused = hover || pinned);
+for (const f of [feed, vfeed]) {
+  f.onpointerenter = (e) => { if (e.pointerType === "mouse") { hover = true; syncPause(); } };
+  f.onpointerleave = (e) => { if (e.pointerType === "mouse") { hover = false; syncPause(); } };
+  f.onclick = () => { pinned = !pinned; syncPause(); };
+}
 function stats() { const t = live.total, n = live.checked; $("s-tot").textContent = fmt(n); $("s-b").textContent = fmt(t.block); $("s-e").textContent = fmt(t.escalate); $("s-d").textContent = n ? pct(t.allow + t.block, n) : "-"; }
 setInterval(() => {
   const now = performance.now(), dt = Math.min(now - last, 2000); last = now;
@@ -283,7 +298,8 @@ setInterval(() => {
   if (!paused && queue.length && ++tick % CALM_EVERY === 0) { let i = queue.findIndex((m) => (m.v !== "allow") === wantBad); if (i < 0) i = 0; const q = queue.splice(i, 1)[0]; add(row(q), q); wantBad = !wantBad; shown++; } }
   stats();
   $("foot").classList.toggle("paused", paused);
-  $("foot").textContent = paused ? "Paused while your mouse is over the chat." : real ? "Full speed: about " + Math.round(seen / Math.max(1, secs)) + " messages a second, every one checked the moment it arrives. Hover to pause." : "This chat moves at about " + Math.round(seen / Math.max(1, secs)) + " messages a second. CAST checks all of them; both sides show a slowed-down sample (about 1 in " + Math.max(1, Math.round(seen / Math.max(1, shown))) + "). Hover to pause.";
+  if (paused !== wasPaused) { wasPaused = paused; for (const w of document.querySelectorAll(".pair .win")) w.classList.toggle("paused", paused); for (const l of document.querySelectorAll(".pair .live")) l.textContent = paused ? "PAUSED" : "LIVE"; }
+  $("foot").textContent = paused ? (pinned ? "Paused. Tap the chat again to resume." : "Paused while your mouse is over the chat. Click to keep it paused.") : real ? "Full speed: about " + Math.round(seen / Math.max(1, secs)) + " messages a second, every one checked the moment it arrives. Hover to pause." : "This chat moves at about " + Math.round(seen / Math.max(1, secs)) + " messages a second. CAST checks all of them; both sides show a slowed-down sample (about 1 in " + Math.max(1, Math.round(seen / Math.max(1, shown))) + "). Hover to pause.";
 }, 100);
 
 // The opener: a few normal lines, then a phishing message everyone recognises. CAST's built-in rules
@@ -343,11 +359,11 @@ const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 const DEFAULT_POINTS = { block: 100, escalate: 40, log: 0 };
 function effect(id) {
   const r = RULE.get(id);
-  if (!r) return "ask AI"; // homograph links, overlong input, odd letters: escalate-only, no points
+  if (!r) return "to AI"; // homograph links, overlong input, odd letters: escalate-only, no points
   const pts = r.score ?? DEFAULT_POINTS[r.severity] ?? 0;
-  return r.severity === "block" ? "remove" : r.severity === "escalate" ? "ask AI +" + pts : "+" + pts;
+  return r.severity === "block" ? "remove" : r.severity === "escalate" ? "to AI +" + pts : "+" + pts;
 }
-const toneOf = (fx) => (fx.some((f) => f === "remove") ? "hit" : fx.some((f) => f.startsWith("ask AI")) ? "esc" : fx.length ? "pts" : "on");
+const toneOf = (fx) => (fx.some((f) => f === "remove") ? "hit" : fx.some((f) => f.startsWith("to AI")) ? "esc" : fx.length ? "pts" : "on");
 
 function treeModel(text) {
   const before = tryCast.stats.cacheHits;
@@ -379,11 +395,11 @@ function treeModel(text) {
         regexRan.map((s) => s.name.replace("regex: ", "") + ": " + (s.ran ? "ran" : "skipped, " + s.why)).join("\n")),
       node("odd", "Odd letters", odd.length ? odd.map(reasonText).join(", ") : "letters look normal", true, odd, "Mixed alphabets, styled letters, glitch text and drawn letters always go to an AI, never straight to removal."),
       node("long", "Length", text.length > LIMITS.maxInput ? "too long: rest not scanned" : text.length.toLocaleString("en-US") + " of 4,096 max", true, R.filter((r) => r === "input.truncated"), "Past 4,096 characters CAST stops scanning and asks an AI, so padding can't hide a word."),
-      node("combine", "Allow rules + points", (suppress.length || demote.length ? [...suppress.map((s) => s.replace(">", " cancels ")), ...demote.map((s) => s.replace("~", " softens "))].join(", ") + "; " : "") + "score " + contentScore, true, [], "An allow rule can cancel the rules it names; a counter-speech marker turns a remove into ask-an-AI. Then the points and the strongest rule are added up."),
+      node("combine", "Allow rules + points", (suppress.length || demote.length ? [...suppress.map((s) => s.replace(">", " cancels ")), ...demote.map((s) => s.replace("~", " softens "))].join(", ") + "; " : "") + "score " + contentScore, true, [], "An allow rule can cancel the rules it names; a counter-speech marker turns a remove into send-to-AI. Then the points and the strongest rule are added up."),
       node("trusted", "Trusted sender?", "no: full checks", true, [], "Messages marked trusted (mods, the streamer) skip link points and behaviour. This box sends untrusted messages."),
-      node("linkpts", "Unknown-link points", R.includes("link.unknown") ? "+30 → score " + e.score : "no unknown sites", true, [], "A link to a site no rule lists adds 30 points, enough to ask an AI. blockLinks would remove every link; it is off here.", R.includes("link.unknown") ? ["+" + LIMITS.unknownLink] : []),
+      node("linkpts", "Unknown-link points", R.includes("link.unknown") ? "+30 → score " + e.score : "no unknown sites", true, [], "A link to a site no rule lists adds 30 points, enough to send it to an AI. blockLinks would remove every link; it is off here.", R.includes("link.unknown") ? ["+" + LIMITS.unknownLink] : []),
       node("beh", "Behaviour", "no user to track, skipped", false, [], "Flooding, repeats and raids need a user and a channel. In the live chat above it runs on every message."),
-      node("res", "Score + rules", "score " + e.score + " → " + (e.verdict === "block" ? "remove" : e.verdict === "escalate" ? "ask an AI" : "post"), true, [], e.decision),
+      node("res", "Score + rules", "score " + e.score + " → " + (e.verdict === "block" ? "remove" : e.verdict === "escalate" ? "send to AI" : "post"), true, [], e.decision),
   ];
   const byK = Object.fromEntries(nodes.map((n) => [n.k, n]));
   return { e, cached, verdict: e.verdict, nodes: ORDER.map((k) => byK[k]) };
@@ -393,8 +409,8 @@ function decisionWhy(e) {
   return e.decision.replace(/^\w+: /, "")
     .replace(/\(([^)]+)\)/, (_, ids) => "(" + ids.split(", ").map(reasonText).join(", ") + ")")
     .replace("a block-severity rule fired", "a remove-always rule fired")
-    .replace("an escalate-severity rule fired and no allow rule suppressed it", "an ask-an-AI rule fired")
-    .replace(" and no floor", "").replace(/>=/g, "≥").replace("escalate threshold", "ask-an-AI line").replace("block threshold", "remove line");
+    .replace("an escalate-severity rule fired and no allow rule suppressed it", "a send-to-AI rule fired")
+    .replace(" and no floor", "").replace(/>=/g, "≥").replace("escalate threshold", "send-to-AI line").replace("block threshold", "remove line");
 }
 
 // Layout: the steps in the engine's order, read like text: one row per phase, left to right,
@@ -403,7 +419,7 @@ function decisionWhy(e) {
 const ORDER = ["msg", "cache", "tidy", "strip", "words", "shape", "links", "nums", "combine", "long", "odd", "trusted", "linkpts", "beh", "res"];
 const PHASES = [["Read", ["msg", "cache", "tidy", "strip"]], ["Check", ["words", "shape", "links", "nums"]], ["Add up", ["combine", "long", "odd"]], ["Sender", ["trusted", "linkpts", "beh"]], ["Decide", ["res", "allow", "escalate", "block"]]];
 const EDGES = [...ORDER.slice(1).map((k, i) => [ORDER[i], k]), ["res", "allow"], ["res", "escalate"], ["res", "block"]];
-const OUTCOME = { allow: ["Posted", "goes to chat"], escalate: ["Ask an AI", "needs context"], block: ["Removed", "nobody sees it"] };
+const OUTCOME = { allow: ["Posted", "goes to chat"], escalate: ["Sent to AI", "needs context"], block: ["Removed", "nobody sees it"] };
 
 function wire(flow, a, b) {
   const f = flow.getBoundingClientRect(), R = (k) => { const r = flow.querySelector(`[data-k="${k}"]`).getBoundingClientRect(); return { l: r.left - f.left, r: r.right - f.left, t: r.top - f.top, b: r.bottom - f.top, cx: (r.left + r.right) / 2 - f.left, cy: (r.top + r.bottom) / 2 - f.top }; };
@@ -422,10 +438,19 @@ function rewire(flow) {
 }
 
 let treeRun = 0, flowObs = null;
+// Tap, click or Enter on a box: show its full detail under the path (hover alone doesn't exist on phones).
+function showTip(el) {
+  if (!el) return;
+  for (const s of $("tree").querySelectorAll(".node.sel")) s.classList.remove("sel");
+  el.classList.add("sel"); const step = ORDER.indexOf(el.dataset.k) + 1;
+  $("tree-tip").textContent = (step ? "Step " + step + " · " : "") + el.title;
+}
+$("tree").addEventListener("click", (e) => showTip(e.target.closest(".node")));
+$("tree").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showTip(e.target.closest(".node")); } });
 async function drawTree(text) {
   const run = ++treeRun, m = treeModel(text), flow = $("tree");
   $("tree-h").textContent = "How CAST decided “" + cut(text, 40) + "”, step by step";
-  $("tree-why").textContent = "";
+  $("tree-why").textContent = ""; $("tree-tip").textContent = "Tap or hover any box for its details.";
   const all = Object.fromEntries([...m.nodes.map((n) => [n.k, n]), ...Object.entries(OUTCOME).map(([k, [title, sub]]) => [k, { k, title, sub, ran: true, fx: [], full: title }])]);
   flow.replaceChildren();
   const svg = document.createElementNS(NS, "svg"); svg.innerHTML = `<g class="base"></g><g class="lits"></g>`; flow.append(svg);
@@ -433,7 +458,7 @@ async function drawTree(text) {
     const ph = document.createElement("div"); ph.className = "ph"; ph.textContent = name; ph.style.gridRow = row + 1; flow.append(ph);
     ks.forEach((k, col) => {
       const n = all[k], el = document.createElement("div"), step = ORDER.indexOf(k) + 1;
-      el.className = "node" + (OUTCOME[k] ? " out" : ""); el.dataset.k = k; el.title = n.title + ": " + n.full; el.style.gridRow = row + 1; el.style.gridColumn = col + 2;
+      el.className = "node" + (OUTCOME[k] ? " out" : ""); el.dataset.k = k; el.title = n.title + ": " + n.sub + (n.full && n.full !== n.sub && n.full !== n.title ? ". " + n.full.trim() : ""); el.tabIndex = 0; el.setAttribute("role", "button"); el.style.gridRow = row + 1; el.style.gridColumn = col + 2;
       el.innerHTML = (step ? `<span class="n">${step}</span>` : "") + "<b></b><span class='s'></span>";
       el.querySelector("b").textContent = n.title; el.querySelector(".s").textContent = n.sub; flow.append(el);
     });
