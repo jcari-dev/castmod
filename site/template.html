@@ -19,7 +19,7 @@ input.say { width: 100%; font: 17px var(--body); color: var(--ink); background: 
 :root { --bg: #f6f5f2; --panel: #ffffff; --panel2: #f1efe9; --ink: #17181c; --muted: #4c4e54; --line: #e3e0d8;
   --accent: #2d45a6; --allow: #1c5a28; --esc: #704600; --block: #902249; }
 .wrap { max-width: 1160px; margin: 0 auto; padding: 26px 32px 70px; display: grid; gap: 40px }
-.top { display: flex; align-items: center; gap: 10px; font: 700 19px var(--display) } .top i { width: 10px; height: 10px; border-radius: 50%; background: var(--allow) }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; row-gap: 8px; font: 700 19px var(--display) } .top i { width: 10px; height: 10px; border-radius: 50%; background: var(--allow) }
 .top span { font: 500 13px var(--body); color: var(--muted); margin-left: 6px }
 .top nav { margin-left: auto; display: flex; gap: 16px; align-items: center; font: 600 14px var(--body) } .top nav a { color: var(--ink); text-decoration: none } .top nav a:hover { text-decoration: underline }
 .inst { background: var(--ink); color: #fff; border-radius: 8px; padding: 6px 10px; font: 13px var(--mono) }
@@ -96,12 +96,14 @@ input.say { background: var(--panel2); border-color: var(--line); color: var(--i
 .tree .box.on rect, .tree .box.pts rect { stroke: var(--accent); fill: #eef1fc } .tree .box.hit rect { stroke: var(--block); fill: #fbe4ec }
 .tree .box.esc rect { stroke: var(--esc); fill: #fdf1da } .tree .box.allow rect { stroke: var(--allow); fill: #e3f3e7 }
 .tree .box.skip rect { stroke-dasharray: 6 5 }
+.tree text.phase { font: 700 13px var(--body); fill: var(--muted); text-transform: uppercase; letter-spacing: .08em }
 .tree circle.num { fill: var(--panel); stroke: #cfcabd; stroke-width: 2 } .tree text.num { font: 700 12px var(--mono); fill: var(--muted); text-anchor: middle }
 .tree .box.on circle.num, .tree .box.pts circle.num, .tree .box.think circle.num { fill: var(--accent); stroke: var(--accent) } .tree .box.on text.num, .tree .box.pts text.num, .tree .box.think text.num { fill: #fff }
 .tree .box.hit circle.num { fill: var(--block); stroke: var(--block) } .tree .box.esc circle.num { fill: var(--esc); stroke: var(--esc) } .tree .box.hit text.num, .tree .box.esc text.num { fill: #fff }
 .tree .box.think rect { stroke: var(--accent); stroke-dasharray: 10 6; animation: think .5s linear infinite } @keyframes think { to { stroke-dashoffset: -32 } } .tree .box.dim { opacity: .35 }
 .tree .box.pulse rect { animation: pulse 1.2s ease-out 2 } .tree .box.dim { opacity: .35 } @keyframes pulse { 40% { stroke-width: 7 } }
 .tree .tag rect { fill: var(--accent) } .tree .tag text { font: 700 12.5px var(--mono); fill: #fff } .tree .tag.hit rect { fill: var(--block) } .tree .tag.esc rect { fill: var(--esc) }
+.tree-note { margin: 4px 2px 6px; font-size: 14px; color: var(--muted) }
 .tree-why { margin: 6px 2px 0; font-size: 15px; min-height: 1.5em }
 .tryrow { display: flex; gap: 10px } .tryrow input { flex: 1; min-width: 0 }
 .result { font-size: 14px; min-height: 30px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--muted) } .result .saw { color: var(--muted) } .result code { color: var(--ink) }
@@ -119,7 +121,7 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
 </style></head><body>
 <div class="wrap">
   <header class="top"><i></i><b>CAST</b><span>Chat Analysis &amp; Safety Triage · open source, TypeScript, MIT</span>
-    <nav><a href="docs.html">Docs</a> <a href="https://github.com/jcari-dev/castmod">GitHub</a><a href="https://www.npmjs.com/package/castmod">npm</a><code class="inst">npm install castmod</code></nav></header>
+    <nav><a href="docs.html">Docs</a><a href="https://github.com/jcari-dev/castmod">GitHub</a><a href="https://www.npmjs.com/package/castmod">npm</a><code class="inst">npm install castmod</code></nav></header>
 
   <div class="intro">
     <h1>Bad messages gone <em>before anyone reads them.</em></h1>
@@ -160,7 +162,7 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
     <div class="card trycard"><div><h2>Try to sneak one past it 🔥</h2>
       <p>Hide a word with spaces, dots, numbers or lookalike letters. This page uses a real word list: the English list from the <a href="https://github.com/jo3-l/obscenity">obscenity</a> package (MIT), plus 9 words we added: mild insults like <code>loser</code> and <code>idiot</code>, and adult words like <code>nsfw</code>.</p>
       <div class="tryrow"><input class="say" id="say" placeholder="l o s e r  ·  y0u 1d10t  ·  your account will be suspended" autocomplete="off" spellcheck="false"></div><div class="result" id="res">Start typing: CAST checks every keystroke.</div></div>
-      <div class="tree"><div class="tree-h" id="tree-h">How CAST decides: every step, for what you type</div><div class="tree-wrap"><svg id="tree" viewBox="0 0 1100 600" role="img" aria-label="CAST's decision tree for the typed message"></svg></div><p class="tree-why" id="tree-why">Type something above to watch it decide. Hover a box for the details.</p></div>
+      <div class="tree"><div class="tree-h" id="tree-h">How CAST decides: every step, for what you type</div><p class="tree-note">A hit never stops the run: every step still happens, because a later allow rule can cancel a hit or soften it to "ask an AI", and points from several rules add up.</p><div class="tree-wrap"><svg id="tree" viewBox="0 0 1100 640" role="img" aria-label="CAST's decision tree for the typed message"></svg></div><p class="tree-why" id="tree-why">Type something above to watch it decide. Hover a box for the details.</p></div>
     </div>
     <div class="card appcard"><h2>Use it in your app</h2>
       <p><b>CAST ships with no word list.</b> The list on this page is for the demo only. You bring yours:</p>
@@ -388,22 +390,24 @@ function decisionWhy(e) {
     .replace(" and no floor", "").replace(/>=/g, "≥").replace("escalate threshold", "ask-an-AI line").replace("block threshold", "remove line");
 }
 
-// Layout: the steps in the engine's order, as a numbered path that snakes down the box, then the
-// verdict branching into the three outcomes. Order: content() (steps 3-11), then evaluate() (12-15).
+// Layout: the steps in the engine's order, read like text: each row left to right, one row per
+// phase, wrapping to the next row. content() is steps 3-11, evaluate() is 12-15.
 const ORDER = ["msg", "cache", "tidy", "strip", "words", "shape", "links", "nums", "combine", "long", "odd", "trusted", "linkpts", "beh", "res"];
-const W = 1100, H = 600, BH = 62, COLS = [30, 300, 570, 840], LANES = [24, 150, 276, 402];
+const PHASES = [["Read", ["msg", "cache", "tidy", "strip"]], ["Check", ["words", "shape", "links", "nums"]], ["Add up", ["combine", "long", "odd"]], ["Sender", ["trusted", "linkpts", "beh"]], ["Decide", ["res"]]];
+const W = 1100, H = 640, BH = 60, COLS = [130, 370, 610, 850], LANES = [16, 120, 224, 328, 432];
 const POS = {};
-ORDER.slice(0, 14).forEach((k, i) => { const row = Math.floor(i / 4), col = row % 2 ? 3 - (i % 4) : i % 4; POS[k] = [COLS[col], LANES[row], 230]; });
-POS.res = [30, LANES[3], 500];
-Object.assign(POS, { allow: [60, 530, 200], escalate: [450, 530, 200], block: [840, 530, 200] });
+PHASES.forEach(([, ks], row) => ks.forEach((k, col) => (POS[k] = [COLS[col], LANES[row], 220])));
+Object.assign(POS, { allow: [370, 556, 220], escalate: [610, 556, 220], block: [850, 556, 220] });
 const P = {
   r: (k) => [POS[k][0] + POS[k][2], POS[k][1] + BH / 2], l: (k) => [POS[k][0], POS[k][1] + BH / 2],
   b: (k) => [POS[k][0] + POS[k][2] / 2, POS[k][1] + BH], t: (k) => [POS[k][0] + POS[k][2] / 2, POS[k][1]],
 };
 function edge(a, b) {
-  if (POS[a][1] === POS[b][1]) { const [x1, y1] = POS[b][0] > POS[a][0] ? P.r(a) : P.l(a), [x2, y2] = POS[b][0] > POS[a][0] ? P.l(b) : P.r(b); return `M${x1} ${y1} L${x2} ${y2}`; }
-  const [x1, y1] = P.b(a), [x2, y2] = P.t(b), dy = (y2 - y1) / 2;
-  return `M${x1} ${y1} C${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+  if (POS[a][1] === POS[b][1]) { const [x1, y1] = P.r(a), [x2, y2] = P.l(b); return `M${x1} ${y1} L${x2} ${y2}`; }
+  if (a === "res") { const [x1, y1] = P.b(a), [x2, y2] = P.t(b); return `M${x1} ${y1} C${x1} ${y1 + 40}, ${x2} ${y2 - 40}, ${x2} ${y2}`; }
+  // Row wrap, like a line of text: down from the row's last step, back left, down into the next row.
+  const [x1, y1] = P.b(a), [x2, y2] = P.t(b), mid = (y1 + y2) / 2, r = 12;
+  return `M${x1} ${y1} V${mid - r} Q${x1} ${mid} ${x1 - r} ${mid} H${x2 + r} Q${x2} ${mid} ${x2} ${mid + r} V${y2}`;
 }
 const EDGES = [...ORDER.slice(1).map((k, i) => [ORDER[i], k]), ["res", "allow"], ["res", "escalate"], ["res", "block"]];
 
@@ -416,6 +420,7 @@ async function drawTree(text) {
   const all = [...m.nodes, ...Object.entries(outcome).map(([k, [title, sub]]) => ({ k, title, sub, ran: true, fx: [], full: title }))];
   let s = "";
   for (const [a, b] of EDGES) s += `<path class="edge" d="${edge(a, b)}"/>`;
+  PHASES.forEach(([name], row) => (s += `<text class="phase" x="20" y="${LANES[row] + BH / 2 + 5}">${name}</text>`));
   s += `<g class="lits"></g>`;
   for (const n of all) {
     const [x, y, w] = POS[n.k], step = ORDER.indexOf(n.k) + 1;
