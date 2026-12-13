@@ -83,31 +83,26 @@ input.say { background: var(--panel2); border-color: var(--line); color: var(--i
 .appcard .side { display: grid; gap: 16px; background: var(--panel2); border-radius: 16px; padding: 18px } .appcard .side p { margin: 0; line-height: 1.55 }
 .appcard pre.code { font-size: 13.5px !important; line-height: 1.6 !important; padding: 12px 14px !important }
 @media (max-width: 920px) { .appcard { grid-template-columns: minmax(0, 1fr) } }
-.trycard { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px }
+.trycard { grid-column: 1 / -1; gap: 18px }
 .trycard > div:first-child { display: grid; gap: 12px; align-content: start }
-.path { background: var(--panel2); border-radius: 16px; padding: 16px 18px; align-self: start }
-.path b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-#res { height: 64px; align-content: flex-start; overflow: hidden } #res .saw { min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.agent { max-width: 1100px; margin: 0 auto 40px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px } 
-.more { font: 700 14px var(--body); color: var(--accent); background: none; border: 0; padding: 8px 0 0; cursor: pointer; text-decoration: underline }
-.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px } .tabs button { font: 600 13.5px var(--body); color: var(--ink); background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer } .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink) }
-.agent pre.code { background: var(--panel); font: 14px/1.55 var(--body) !important; overflow-wrap: break-word } .agent-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px }
-.copy { margin-left: auto; display: grid; place-items: center; width: 38px; height: 38px; color: #fff; background: var(--accent); border: 0; border-radius: 10px; cursor: pointer }
-.path-h { font: 700 13px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px }
-.path ol { list-style: none; margin: 0; padding: 0; position: relative }
-.path li { position: relative; padding: 6px 0 10px 30px; opacity: 0; transform: translateY(4px); transition: opacity .35s, transform .35s }
-.path li.on { opacity: 1; transform: none }
-.path li::before { content: ""; position: absolute; left: 6px; top: 10px; width: 12px; height: 12px; border-radius: 50%; background: var(--panel); box-shadow: inset 0 0 0 2px var(--muted) }
-.path li::after { content: ""; position: absolute; left: 11px; top: 24px; bottom: -6px; width: 2px; background: var(--line) }
-.path li:last-child::after { display: none }
-.path li.ran::before { background: var(--accent); box-shadow: none }
-.path li.hit::before { background: var(--block); box-shadow: 0 0 0 4px #fbd3e0 }
-.path li.esc::before { background: var(--esc); box-shadow: 0 0 0 4px #fde9c2 }
-.path li.skip { color: var(--muted) }
-.path b { display: block; font-size: 14.5px } .path .d { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.path-h { white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .path .d code { color: var(--ink); background: var(--panel); padding: 1px 5px; border-radius: 4px }
-.path li.final b { font-size: 16px }
-@media (max-width: 920px) { .trycard { grid-template-columns: minmax(0, 1fr) } }
+.tree { background: var(--panel2); border-radius: 16px; padding: 16px 18px 12px }
+.tree-h { font: 700 13px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.tree-wrap { overflow-x: auto } .tree svg { display: block; width: 100%; min-width: 760px; height: auto }
+.tree .edge { fill: none; stroke: #dcd8ce; stroke-width: 2.5 }
+.tree .lit { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset .26s ease-out }
+.tree .lit.hit { stroke: var(--block) } .tree .lit.esc { stroke: var(--esc) } .tree .lit.allow { stroke: var(--allow) }
+.tree .box rect { fill: var(--panel); stroke: #cfcabd; stroke-width: 2; transition: fill .3s, stroke .3s }
+.tree .box text.t { font: 700 14.5px var(--body); fill: var(--ink) } .tree .box text.sub { font: 500 13px var(--body); fill: var(--muted) }
+.tree .box.on rect, .tree .box.pts rect { stroke: var(--accent); fill: #eef1fc } .tree .box.hit rect { stroke: var(--block); fill: #fbe4ec }
+.tree .box.esc rect { stroke: var(--esc); fill: #fdf1da } .tree .box.allow rect { stroke: var(--allow); fill: #e3f3e7 }
+.tree .box.skip rect { stroke-dasharray: 6 5 }
+.tree circle.num { fill: var(--panel); stroke: #cfcabd; stroke-width: 2 } .tree text.num { font: 700 12px var(--mono); fill: var(--muted); text-anchor: middle }
+.tree .box.on circle.num, .tree .box.pts circle.num, .tree .box.think circle.num { fill: var(--accent); stroke: var(--accent) } .tree .box.on text.num, .tree .box.pts text.num, .tree .box.think text.num { fill: #fff }
+.tree .box.hit circle.num { fill: var(--block); stroke: var(--block) } .tree .box.esc circle.num { fill: var(--esc); stroke: var(--esc) } .tree .box.hit text.num, .tree .box.esc text.num { fill: #fff }
+.tree .box.think rect { stroke: var(--accent); stroke-dasharray: 10 6; animation: think .5s linear infinite } @keyframes think { to { stroke-dashoffset: -32 } } .tree .box.dim { opacity: .35 }
+.tree .box.pulse rect { animation: pulse 1.2s ease-out 2 } .tree .box.dim { opacity: .35 } @keyframes pulse { 40% { stroke-width: 7 } }
+.tree .tag rect { fill: var(--accent) } .tree .tag text { font: 700 12.5px var(--mono); fill: #fff } .tree .tag.hit rect { fill: var(--block) } .tree .tag.esc rect { fill: var(--esc) }
+.tree-why { margin: 6px 2px 0; font-size: 15px; min-height: 1.5em }
 .tryrow { display: flex; gap: 10px } .tryrow input { flex: 1; min-width: 0 }
 .result { font-size: 14px; min-height: 30px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--muted) } .result .saw { color: var(--muted) } .result code { color: var(--ink) }
 .steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 12px }
@@ -120,7 +115,7 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
 .byo pre { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 12px/1.45 var(--mono); color: var(--ink); overflow: auto; white-space: pre }
 .byo code { font-family: var(--mono); color: var(--ink) }
 @media (max-width: 920px) { .intro, .pair, .cards { grid-template-columns: 1fr } .stats { grid-template-columns: 1fr 1fr } }
-@media (prefers-reduced-motion: reduce) { .path li { transition: none } .row { animation: none } .barline div, .row.star mark { transition: none } }
+@media (prefers-reduced-motion: reduce) { .tree .lit, .tree .box rect { transition: none } .tree .box.think rect { animation: none } .tree .box.pulse rect { animation: none } .row { animation: none } .barline div, .row.star mark { transition: none } }
 </style></head><body>
 <div class="wrap">
   <header class="top"><i></i><b>CAST</b><span>Chat Analysis &amp; Safety Triage · open source, TypeScript, MIT</span>
@@ -165,7 +160,7 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
     <div class="card trycard"><div><h2>Try to sneak one past it 🔥</h2>
       <p>Hide a word with spaces, dots, numbers or lookalike letters. This page uses a real word list: the English list from the <a href="https://github.com/jo3-l/obscenity">obscenity</a> package (MIT), plus 9 words we added: mild insults like <code>loser</code> and <code>idiot</code>, and adult words like <code>nsfw</code>.</p>
       <div class="tryrow"><input class="say" id="say" placeholder="l o s e r  ·  y0u 1d10t  ·  your account will be suspended" autocomplete="off" spellcheck="false"></div><div class="result" id="res">Start typing: CAST checks every keystroke.</div></div>
-      <div class="path"><div class="path-h" id="path-h">How CAST decided, step by step</div><ol id="path"></ol></div>
+      <div class="tree"><div class="tree-h" id="tree-h">How CAST decides: every step, for what you type</div><div class="tree-wrap"><svg id="tree" viewBox="0 0 1100 600" role="img" aria-label="CAST's decision tree for the typed message"></svg></div><p class="tree-why" id="tree-why">Type something above to watch it decide. Hover a box for the details.</p></div>
     </div>
     <div class="card appcard"><h2>Use it in your app</h2>
       <p><b>CAST ships with no word list.</b> The list on this page is for the demo only. You bring yours:</p>
@@ -328,35 +323,144 @@ function check() {
   const s = document.createElement("span"); s.className = "saw"; s.innerHTML = " in <b></b> µs · CAST read it as <code></code>"; s.querySelector("b").textContent = r.us.toFixed(1); s.querySelector("code").textContent = r.saw;
   $("res").append(p, s);
 }
-// The decision path: CAST's own explain() trace, grouped into plain-language steps and shown slowed down.
-function steps(text) {
-  const e = tryCast.explain({ text }), L = (n) => e.ladder.find((s) => s.level === n) || { ran: false, why: "" };
-  const hits = e.matches.filter((m) => m.accepted && !/^(link|pii)\./.test(m.rule)), regex = e.ladder.filter((s) => s.level === 11);
-  const fired = (re) => e.reasons.filter((r) => re.test(r));
-  const out = [
-    { t: "Read the message", d: text.length + " characters", ran: true },
-    { t: "Tidy it up", d: "case, accents and fancy letters made plain: <code></code>", code: e.surfaces.normalized, ran: L(3).ran },
-    { t: "Strip the disguise", d: "numbers to letters, spaces, dots and repeats removed: <code></code>", code: e.surfaces.compact, ran: L(4).ran },
-    { t: "Look for listed words and phrases", d: hits.length ? "found <code></code>" : "nothing on the lists", code: hits.map((m) => m.text).join(", "), ran: true, hit: hits.length > 0, sev: hits.length && e.verdict },
-    { t: "Check for lookalike letters", d: L(8).ran ? (fired(/mixed_script|styled|zalgo/).length ? "suspicious letters: " + fired(/mixed_script|styled|zalgo/).map(reasonText).join(", ") : "letters look normal") : "plain letters only, skipped", ran: L(8).ran, hit: fired(/mixed_script|styled|zalgo/).length > 0 },
-    { t: "Check the shape", d: fired(/^shape\.(caps|char_flood|wall|repeated)/).length ? fired(/^shape\./).map(reasonText).join(", ") : "no shouting or flooding", ran: L(9).ran, hit: fired(/^shape\.(caps|char_flood|wall|repeated)/).length > 0 },
-    { t: "Check links", d: L(10).ran ? (fired(/^link\./).length ? fired(/^link\./).map(reasonText).join(", ") : "links look fine") : "no links, skipped", ran: L(10).ran, hit: fired(/^link\.(blocked|shortener|unknown)/).length > 0 },
-    { t: "Check for phone, card, email and wallet numbers", d: fired(/^(pii|scam\.wallet)/).length ? fired(/^(pii|scam\.wallet)/).map(reasonText).join(", ") : regex.some((s) => s.ran) ? "none found" : "can't be there (too short or no digits), skipped", ran: regex.some((s) => s.ran), hit: fired(/^(pii|scam\.wallet)/).length > 0 },
-    { t: e.verdict === "block" ? "Removed" : e.verdict === "escalate" ? "Sent to an AI for a second look" : "Posted", d: e.verdict === "allow" ? "nothing fired, so it goes to chat" : "because of: " + [...new Set(e.reasons.map(reasonText))].join(", "), ran: true, final: e.verdict },
-  ];
-  return out;
+// The decision tree: every stage of CAST's check, in the engine's own order, for the typed text.
+// Each node reads the real run: check() for the cache, explain() for everything else.
+const NS = "http://www.w3.org/2000/svg";
+const RULE = new Map(RULES.map((r) => [r.id, r]));
+const LIMITS = { escalate: 30, block: 80, unknownLink: 30, maxInput: 4096 }; // engine defaults (tryCast sets none)
+const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+// What one fired rule does, as the engine scores it: a block rule removes; an escalate rule asks an AI
+// and adds its points (default 40, so two can reach the remove line); a log rule only adds points.
+const DEFAULT_POINTS = { block: 100, escalate: 40, log: 0 };
+function effect(id) {
+  const r = RULE.get(id);
+  if (!r) return "ask AI"; // homograph links, overlong input, odd letters: escalate-only, no points
+  const pts = r.score ?? DEFAULT_POINTS[r.severity] ?? 0;
+  return r.severity === "block" ? "remove" : r.severity === "escalate" ? "ask AI +" + pts : "+" + pts;
 }
-let pathRun = 0;
-async function drawPath(text) {
-  const run = ++pathRun, ol = $("path"); ol.replaceChildren();
-  $("path-h").textContent = "How CAST decided “" + (text.length > 40 ? text.slice(0, 40) + "…" : text) + "”, step by step";
-  const items = steps(text).map((s) => {
-    const li = document.createElement("li");
-    li.className = (s.ran ? "ran" : "skip") + (s.hit || (s.final && s.final === "block") ? (s.sev === "escalate" || s.final === "escalate" ? " esc" : " hit") : "") + (s.final === "escalate" ? " esc" : "") + (s.final ? " final" : "");
-    li.innerHTML = "<b></b><div class='d'></div>"; li.firstChild.textContent = s.t; li.lastChild.innerHTML = s.d; const c = li.querySelector("code"); if (c) c.textContent = s.code;
-    ol.append(li); return li;
-  });
-  for (const li of items) { await wait(30); if (run !== pathRun) return; li.classList.add("on"); await wait(260); if (run !== pathRun) return; }
+const toneOf = (fx) => (fx.some((f) => f === "remove") ? "hit" : fx.some((f) => f.startsWith("ask AI")) ? "esc" : fx.length ? "pts" : "on");
+
+function treeModel(text) {
+  const before = tryCast.stats.cacheHits;
+  tryCast.check({ text });
+  const cached = tryCast.stats.cacheHits > before;
+  const e = tryCast.explain({ text }), L = (n) => e.ladder.find((s) => s.level === n) || { ran: false, why: "" };
+  const R = e.reasons, kind = (k) => R.filter((r) => RULE.get(r)?.kind === k && !/^(pii|scam\.wallet|spam\.phrase_url)/.test(r));
+  const regexRan = e.ladder.filter((s) => s.level === 11), regexHits = e.matches.filter((m) => m.stage === "regex").map((m) => m.rule);
+  const domains = e.matches.filter((m) => m.stage === "domain");
+  const phraseHits = e.matches.filter((m) => m.accepted && (m.stage === "normalized" || m.stage === "compact"));
+  const rejected = e.matches.filter((m) => !m.accepted).length;
+  const words = kind("phrase"), shapes = kind("shape").filter((r) => !/mixed_script|styled|zalgo|ascii_art/.test(r));
+  const odd = R.filter((r) => /^shape\.(mixed_script|styled|zalgo|ascii_art)$/.test(r));
+  const linkRules = R.filter((r) => /^link\./.test(r) && r !== "link.unknown" || (RULE.get(r)?.kind === "domain"));
+  const suppress = R.filter((r) => r.includes(">")), demote = R.filter((r) => r.includes("~"));
+  const contentScore = e.score - (R.includes("link.unknown") ? LIMITS.unknownLink : 0);
+  const node = (k, title, sub, ran, fired, full, fx) => ({ k, title, sub, ran, fx: fx || fired.map(effect), full: full || sub });
+  const nodes = [
+      node("msg", "Message", text.length + " characters", true, [], "The text exactly as typed: " + text),
+      node("cache", "Seen this text before?", cached ? "yes: reuse the saved result" : "no: scan it", true, [], cached ? "CAST keeps the content result of recent texts, so a repeat skips the scan. The steps below are that saved result." : "First time CAST sees this exact text, so it runs every content check below."),
+      node("tidy", "Tidy", e.surfaces.normalized, L(3).ran, [], "One pass makes both surfaces. Lowercase, accents and fancy or lookalike letters folded to plain ones: " + e.surfaces.normalized),
+      node("strip", "Strip disguise", e.surfaces.compact, L(4).ran, [], "Numbers read as letters, spaces, dots and repeats removed: " + e.surfaces.compact),
+      node("words", "Listed words", phraseHits.length ? "found " + [...new Set(phraseHits.map((m) => m.text))].join(", ") : L(5).ran || L(6).ran ? "nothing listed" + (rejected ? ` (${rejected} inside a longer word)` : "") : "too short, skipped", L(5).ran || L(6).ran, words,
+        "Both surfaces scanned in one pass against every listed word and phrase. " + (rejected ? rejected + " hit(s) rejected because they sit inside a longer word." : "")),
+      node("shape", "Shape", shapes.length ? shapes.map(reasonText).join(", ") : "no shouting or floods", true, shapes, L(9).why),
+      node("links", "Links", !L(10).ran ? "no links, skipped" : domains.length ? domains.map((d) => (d.rule === "link.unknown" ? "unknown: " : d.rule === "link.homograph" ? "lookalike: " : RULE.get(d.rule)?.severity === "allow" ? "trusted: " : "listed: ") + d.text).join(", ") : "no real links", L(10).ran, linkRules,
+        L(10).ran ? domains.map((d) => d.text + ": " + d.why).join("; ") || "Link-shaped text, but no real host." : "Nothing link-shaped (no dot between words, no ://), so the link check never runs."),
+      node("nums", "Phone, card, wallet", regexHits.length ? regexHits.map(reasonText).join(", ") : regexRan.some((s) => s.ran) ? regexRan.filter((s) => s.ran).length + " of " + regexRan.length + " ran, none hit" : "can't be there, skipped", regexRan.some((s) => s.ran), regexHits,
+        regexRan.map((s) => s.name.replace("regex: ", "") + ": " + (s.ran ? "ran" : "skipped, " + s.why)).join("\n")),
+      node("odd", "Odd letters", odd.length ? odd.map(reasonText).join(", ") : "letters look normal", true, odd, "Mixed alphabets, styled letters, glitch text and drawn letters always go to an AI, never straight to removal."),
+      node("long", "Length", text.length > LIMITS.maxInput ? "too long: rest not scanned" : text.length.toLocaleString("en-US") + " of 4,096 max", true, R.filter((r) => r === "input.truncated"), "Past 4,096 characters CAST stops scanning and asks an AI, so padding can't hide a word."),
+      node("combine", "Allow rules + points", (suppress.length || demote.length ? [...suppress.map((s) => s.replace(">", " cancels ")), ...demote.map((s) => s.replace("~", " softens "))].join(", ") + "; " : "") + "score " + contentScore, true, [], "An allow rule can cancel the rules it names; a counter-speech marker turns a remove into ask-an-AI. Then the points and the strongest rule are added up."),
+      node("trusted", "Trusted sender?", "no: full checks", true, [], "Messages marked trusted (mods, the streamer) skip link points and behaviour. This box sends untrusted messages."),
+      node("linkpts", "Unknown-link points", R.includes("link.unknown") ? "+30 → score " + e.score : "no unknown sites", true, [], "A link to a site no rule lists adds 30 points, enough to ask an AI. blockLinks would remove every link; it is off here.", R.includes("link.unknown") ? ["+" + LIMITS.unknownLink] : []),
+      node("beh", "Behaviour", "no user to track, skipped", false, [], "Flooding, repeats and raids need a user and a channel. In the live chat above it runs on every message."),
+      node("res", "Score + rules", "score " + e.score + " → " + (e.verdict === "block" ? "remove" : e.verdict === "escalate" ? "ask an AI" : "post"), true, [], e.decision),
+  ];
+  const byK = Object.fromEntries(nodes.map((n) => [n.k, n]));
+  return { e, cached, verdict: e.verdict, nodes: ORDER.map((k) => byK[k]) };
+}
+
+function decisionWhy(e) {
+  return e.decision.replace(/^\w+: /, "")
+    .replace(/\(([^)]+)\)/, (_, ids) => "(" + ids.split(", ").map(reasonText).join(", ") + ")")
+    .replace("a block-severity rule fired", "a remove-always rule fired")
+    .replace("an escalate-severity rule fired and no allow rule suppressed it", "an ask-an-AI rule fired")
+    .replace(" and no floor", "").replace(/>=/g, "≥").replace("escalate threshold", "ask-an-AI line").replace("block threshold", "remove line");
+}
+
+// Layout: the steps in the engine's order, as a numbered path that snakes down the box, then the
+// verdict branching into the three outcomes. Order: content() (steps 3-11), then evaluate() (12-15).
+const ORDER = ["msg", "cache", "tidy", "strip", "words", "shape", "links", "nums", "combine", "long", "odd", "trusted", "linkpts", "beh", "res"];
+const W = 1100, H = 600, BH = 62, COLS = [30, 300, 570, 840], LANES = [24, 150, 276, 402];
+const POS = {};
+ORDER.slice(0, 14).forEach((k, i) => { const row = Math.floor(i / 4), col = row % 2 ? 3 - (i % 4) : i % 4; POS[k] = [COLS[col], LANES[row], 230]; });
+POS.res = [30, LANES[3], 500];
+Object.assign(POS, { allow: [60, 530, 200], escalate: [450, 530, 200], block: [840, 530, 200] });
+const P = {
+  r: (k) => [POS[k][0] + POS[k][2], POS[k][1] + BH / 2], l: (k) => [POS[k][0], POS[k][1] + BH / 2],
+  b: (k) => [POS[k][0] + POS[k][2] / 2, POS[k][1] + BH], t: (k) => [POS[k][0] + POS[k][2] / 2, POS[k][1]],
+};
+function edge(a, b) {
+  if (POS[a][1] === POS[b][1]) { const [x1, y1] = POS[b][0] > POS[a][0] ? P.r(a) : P.l(a), [x2, y2] = POS[b][0] > POS[a][0] ? P.l(b) : P.r(b); return `M${x1} ${y1} L${x2} ${y2}`; }
+  const [x1, y1] = P.b(a), [x2, y2] = P.t(b), dy = (y2 - y1) / 2;
+  return `M${x1} ${y1} C${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+}
+const EDGES = [...ORDER.slice(1).map((k, i) => [ORDER[i], k]), ["res", "allow"], ["res", "escalate"], ["res", "block"]];
+
+let treeRun = 0;
+async function drawTree(text) {
+  const run = ++treeRun, m = treeModel(text), svgEl = $("tree");
+  $("tree-h").textContent = "How CAST decided “" + cut(text, 40) + "”, step by step";
+  $("tree-why").textContent = "";
+  const outcome = { allow: ["Posted", "goes to chat"], escalate: ["Ask an AI", "needs context"], block: ["Removed", "nobody sees it"] };
+  const all = [...m.nodes, ...Object.entries(outcome).map(([k, [title, sub]]) => ({ k, title, sub, ran: true, fx: [], full: title }))];
+  let s = "";
+  for (const [a, b] of EDGES) s += `<path class="edge" d="${edge(a, b)}"/>`;
+  s += `<g class="lits"></g>`;
+  for (const n of all) {
+    const [x, y, w] = POS[n.k], step = ORDER.indexOf(n.k) + 1;
+    s += `<g class="box" data-k="${n.k}"><title></title><rect x="${x}" y="${y}" width="${w}" height="${BH}" rx="12"/>` +
+      (step ? `<circle class="num" cx="${x + 4}" cy="${y + 4}" r="12"/><text class="num" x="${x + 4}" y="${y + 8.5}">${step}</text>` : "") +
+      `<text class="t" x="${x + 22}" y="${y + 27}"></text><text class="sub" x="${x + 22}" y="${y + 47}"></text></g>`;
+  }
+  svgEl.innerHTML = s + `<g class="tags"></g>`;
+  const box = (k) => svgEl.querySelector(`.box[data-k="${k}"]`);
+  for (const n of all) { const g = box(n.k); g.querySelector("title").textContent = n.title + ": " + n.full; g.querySelector(".t").textContent = n.title; }
+  const setSub = (n) => { box(n.k).querySelector(".sub").textContent = cut(n.sub, Math.floor((POS[n.k][2] - 34) / 6.6)); };
+  const draw = async (a, b, cls) => {
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", edge(a, b)); p.setAttribute("class", "lit " + (cls === "on" || cls === "pts" ? "" : cls)); svgEl.querySelector(".lits").append(p);
+    const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len; p.getBoundingClientRect(); p.style.strokeDashoffset = 0;
+    await wait(200);
+  };
+  const tag = (k, text, cls) => {
+    const [x, y, w] = POS[k], tw = text.length * 7.6 + 14, t = document.createElementNS(NS, "g");
+    t.setAttribute("class", "tag " + cls);
+    t.innerHTML = `<rect x="${x + w - tw - 10}" y="${y - 10}" width="${tw}" height="20" rx="10"/><text x="${x + w - tw - 3}" y="${y + 4}"></text>`;
+    t.lastChild.textContent = text; svgEl.querySelector(".tags").append(t);
+  };
+  // One step: the path reaches the box, CAST "thinks" for a beat, then the result appears.
+  const step = async (n) => {
+    const g = box(n.k); g.classList.add("think"); await wait(240); g.classList.remove("think");
+    setSub(n);
+    if (!n.ran) { g.classList.add("skip"); return "on"; }
+    const tone = toneOf(n.fx); g.classList.add(tone); if (n.fx.length) tag(n.k, [...new Set(n.fx)].join(" "), tone); return tone;
+  };
+  const final = m.verdict === "block" ? "hit" : m.verdict === "escalate" ? "esc" : "allow";
+  // The path carries the strongest signal so far: once a remove rule fires, the rest is checked anyway.
+  const rank = { on: 0, pts: 0, esc: 1, hit: 2 };
+  let carry = await step(m.nodes[0]);
+  for (let i = 1; i < m.nodes.length; i++) {
+    if (run !== treeRun) return;
+    await draw(ORDER[i - 1], ORDER[i], carry === "pts" ? "on" : carry);
+    if (run !== treeRun) return;
+    const tone = await step(m.nodes[i]); if (rank[tone] > rank[carry]) carry = tone;
+  }
+  box("res").classList.remove("on"); box("res").classList.add(final);
+  await draw("res", m.verdict, final); if (run !== treeRun) return;
+  for (const o of ["allow", "escalate", "block"]) { box(o).classList.add(o === m.verdict ? final : "dim"); setSub(all.find((n) => n.k === o)); }
+  box(m.verdict).classList.add("pulse");
+  $("tree-why").textContent = "Why: " + decisionWhy(m.e) + ".";
 }
 let pathTimer = 0;
 const PROMPT = "You are adding CAST (the npm package castmod) to this codebase. CAST is a fast, deterministic chat-moderation layer: for each message it returns \"allow\", \"block\" or \"escalate\" in microseconds, with no network calls.\n\n<goal>\nEvery chat message in this app is checked by CAST before anyone else can see it. Clean messages post, clear violations are removed, and uncertain ones go to a moderator or an AI instead of being silently posted or dropped.\n</goal>\n\n<platform>\n{{P}}\n</platform>\n\n<read_first>\n1. https://raw.githubusercontent.com/jcari-dev/castmod/main/llms.txt\n2. https://raw.githubusercontent.com/jcari-dev/castmod/main/AGENTS.md\nThese are the source of truth for the API. If you need something they don't cover, read docs/API.md in the same repository. Never guess a function name or an option.\n</read_first>\n\n<steps>\n1. Explore. Find where messages arrive and where they are stored, shown or broadcast. Note the language, framework, chat platform (Discord, Twitch, YouTube or your own) and test setup.\n2. Plan. Show me a short plan before you edit: files to change, where the check goes, where escalations go. Ask me first if:\n   - there is more than one message path and the right one isn't obvious;\n   - there is no moderator queue or AI to send escalations to;\n   - you don't know my link policy: trusted sites pass and unknown links escalate by default, or blockLinks: true removes every link.\n3. Implement.\n   - Create one Cast instance at startup and reuse it.\n   - Check before the message is stored or broadcast, never after.\n   - Act only on result.verdict, never on result.reasons.\n   - allow: post it. block: don't post it; log reasons and cast.fingerprint for appeals. escalate: hold it for my AI or moderator queue (use CAST's Tier0 if I have an AI).\n   - Pass userId, channelId and the platform's timestamp; pass trusted: true for moderators.\n   - Load my word list from a private file that is not committed. If I have none, create a placeholder with three harmless example words and tell me. Use forms [\"normalized\", \"compact\"] so disguised spellings are caught.\n   - If CAST runs in a separate process (cast serve), treat a timeout or an error as escalate.\n   - If CAST has an adapter for my platform, use it instead of writing glue code.\n4. Verify. Add tests with fixed timestamps for:\n   - a clean message (allow);\n   - a word from my list spaced out (\"l o s e r\") and with digits for vowels (\"l0s3r\") (block);\n   - \"your account will be suspended\" (escalate);\n   - a link to an unknown site from a regular user (escalate) and from a trusted moderator (allow).\n   Run the tests and the build, and fix what fails. You're done only when they pass.\n</steps>\n\n<rules>\n- Smallest change that works: no refactors outside the message path, no new dependencies besides castmod.\n- Never call CAST \"compliant\", \"certified\", \"safe\" or \"guaranteed\" in code, docs or UI.\n- Never commit a real word list.\n</rules>\n\n<report>\nWhen you finish, reply with:\n- each changed file, with one line on why;\n- where escalations go;\n- the test command and its output;\n- anything you couldn't do or verify.\n</report>";
@@ -376,8 +480,8 @@ function drawTabs() {
 drawTabs();
 $("more").onclick = () => { const p = $("agent-prompt"); p.hidden = $("tabs").hidden = !p.hidden; $("more").textContent = p.hidden ? "See the prompt" : "Hide the prompt"; };
 $("copy").onclick = () => navigator.clipboard.writeText($("agent-prompt").textContent).then(() => { const c = $("copy"), icon = c.innerHTML; c.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>"; c.setAttribute("aria-label", "Copied"); setTimeout(() => { c.innerHTML = icon; c.setAttribute("aria-label", "Copy the prompt"); }, 1500); });
-$("say").oninput = () => { check(); clearTimeout(pathTimer); const t = $("say").value; if (t.trim()) pathTimer = setTimeout(() => drawPath(t), 350); };
-drawPath("y0u l o s e r");
+$("say").oninput = () => { check(); clearTimeout(pathTimer); const t = $("say").value; if (t.trim()) pathTimer = setTimeout(() => drawTree(t), 350); };
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting && !$("say").value) { o.disconnect(); drawTree("y0u l o s e r"); } }, { threshold: 0.4 }).observe($("tree"));
 opener();
 </script>
 </body></html>
