@@ -64,6 +64,9 @@ test("mask: regex matches are masked by whole words", () => {
   assert.equal(cast.mask("go kill yourself now"), "go **** ******** now");
   assert.equal(cast.mask("KILL YOURSELF lol", { keep: "first" }), "K*** Y******* lol");
   assert.equal(cast.mask("kill self, then kill yourself"), "**** ****, then **** ********");
+  // With $, only the match at the real end of the text is masked.
+  const end = new Cast({ rules: [{ id: "e", kind: "regex", severity: "block", pattern: "buy now$" }] });
+  assert.equal(end.mask("buy now buy now"), "buy now *** ***");
 });
 
 test("mask: shape and behaviour signals never mask", () => {

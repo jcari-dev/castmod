@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Cast, defaultRules, type Rule } from "../src/index.js";
+import { Cast, defaultRules, FEAT_OBFUSCATED, type Rule } from "../src/index.js";
 
 const content = () => new Cast({ rules: defaultRules, rate: false, repeat: false });
 
@@ -201,6 +201,9 @@ test("compactSeverity: obfuscated-only hits use their own severity; normalized h
   assert.deepEqual([c.check({ text: "placeholderbadword" }).verdict, c.check({ text: "placeholderbadword" }).reasons], ["block", ["hard"]]);
   const o = c.check({ text: "p l a c e h o l d e r b a d w o r d" });
   assert.deepEqual([o.verdict, o.reasons], ["escalate", ["hard@compact"]]);
+  // Only the disguised hit counts as obfuscated.
+  assert.equal(c.check({ text: "placeholderbadword" }).features & FEAT_OBFUSCATED, 0);
+  assert.notEqual(o.features & FEAT_OBFUSCATED, 0);
 });
 
 test("fingerprint: stable for equal configs, changes with semantics, ignores sizes and key order", () => {

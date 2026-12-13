@@ -1,19 +1,15 @@
 /**
- * Performance work must never change a result. These digests were computed on the code BEFORE
- * the perf optimizations and pin the exact output of long, hostile message streams:
- * user and channel churn far beyond the tracked-key caps (eviction paths), out-of-order and
- * duplicate timestamps, repeats, raids, mixed scripts, cache hits and misses. Any semantic drift
- * in behaviour state, the automata or the regex engine changes the digest.
+ * Performance work must never change a result. These digests pin the exact output of long,
+ * hostile message streams: user and channel churn far beyond the tracked-key caps (eviction
+ * paths), out-of-order and duplicate timestamps, repeats, raids, mixed scripts, cache hits and
+ * misses. Any semantic drift in behaviour state, the automata or the regex engine changes the
+ * digest. They were first computed on code without the performance work and reproduced with it.
  *
  * The expected digests depend on the rule set and the Unicode tables, so they are keyed by the
- * engine fingerprint of `new Cast({ rules: defaultRules })`. Every entry was computed on code
- * WITHOUT the performance changes, and the code with them
- * reproduces it bit for bit:
- *  - an upstream change (Unicode folds such as small capitals change surfaces, hence verdicts).
- *    Reproduced after combining both changes.
- *  - the new default rule packs. Reproduced by a trial combination with the performance work.
- * (First pinned on an earlier build, before both; those values no longer apply.)
- * A rule-set change needs a new entry, computed the same way: on the code before the change, without perf code.
+ * engine fingerprint of `new Cast({ rules: defaultRules })`. A rule-set change needs a new entry.
+ * A deliberate behaviour fix re-pins only the digests it changes, after a message-by-message diff
+ * against the previous code shows every changed result is the fix: the third digest was re-pinned
+ * when regex rules stopped matching across the bidi display seam (4 changed results, all bidi).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -24,10 +20,7 @@ import { Rng } from "../tools/rng.js";
 const seen: Record<string, number> = {};
 
 const EXPECTED: Record<string, [string, string, string]> = {
-  // an upstream change
-  "cast-0.1.0/unicode-16.0-55dac82d/b03cd0fee5cef8f1": ["300000:ea2f991c:b56ab67d", "200000:99142847:68c1a9dc", "100000:59f949ba:19a63167"],
-  // new default rule packs
-  "cast-0.1.0/unicode-16.0-55dac82d/b720bc8ece5776f3": ["300000:abb6b4fb:a5f7f544", "200000:fb19717c:b7c44739", "100000:b99e8895:efccc26"],
+  "cast-0.1.0/unicode-16.0-55dac82d/b720bc8ece5776f3": ["300000:abb6b4fb:a5f7f544", "200000:fb19717c:b7c44739", "100000:31e14bac:c5c2ec97"],
 };
 const fp = new Cast({ rules: defaultRules }).fingerprint;
 function expected(i: number): string {

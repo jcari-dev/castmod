@@ -106,7 +106,7 @@ function collect(src: MaskSource, nz: Normalizer, hit: Uint8Array, spans: number
       const start = end - ac.patternLen[id];
       const ok = !m.wholeWord || ((cf[start] & C_START) !== 0 && (cf[end - 1] & C_END) !== 0);
       // Same letter-run rule as check(): what doesn't count as a match isn't masked either.
-      if (ok && !compactRunsAgree(m.runs, nz.compactRuns, start)) return;
+      if (ok && !compactRunsAgree(m.runs, nz, start)) return;
       const rule = ok ? m.rule : m.embed;
       if (rule === -1) return;
       hit[rule] = 1;
@@ -140,7 +140,8 @@ function regexSpans(re: CompiledRegex, buf: Uint16Array, n: number, emit: (s: nu
       if (p + 1 === n || buf[p + 1] === SPACE) ends.push(p + 1);
     }
     if (ends.length === 0) return;
-    let lo = 0, hi = ends.length - 1;
+    // With $, a cut prefix fakes an end of text: the match can only end at the real end.
+    let lo = re.endAnchored ? ends.length - 1 : 0, hi = ends.length - 1;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
       if (re.test(buf.subarray(base), ends[mid] - base)) hi = mid;
@@ -154,7 +155,7 @@ function regexSpans(re: CompiledRegex, buf: Uint16Array, n: number, emit: (s: nu
       if (re.test(buf.subarray(starts[mid]), e - starts[mid])) a = mid;
       else b = mid - 1;
     }
-    const s = starts[a] ?? base;
+    const s = starts[a];
     // A regex anchored by $ or \b can fail on a cut prefix: fall back to the rest of the surface.
     if (re.test(buf.subarray(s), e - s)) emit(s, e);
     else {

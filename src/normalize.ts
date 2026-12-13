@@ -397,7 +397,7 @@ export function displayOrder(text: string): string | null {
 }
 
 /**
- * One character of a host name, folded: lowercase a-z / 0-9 / '.' / '-', 0 if the character
+ * One code point of a host name, folded: lowercase a-z / 0-9 / '.' / '-', 0 if the character
  * cannot be part of a host, -1 if it is invisible or -2 if it is a combining mark (skip it, keep
  * the host). Non-ASCII goes through the same frozen FOLD table (lookalikes, fullwidth) and the
  * ideographic / fullwidth / halfwidth full stops count as dots (UTS #46).
@@ -405,8 +405,8 @@ export function displayOrder(text: string): string | null {
 export function hostUnit(c: number): number {
   if (c < 128) return ASCII_NORM[c] || (c === 46 || c === 45 ? c : 0);
   if (c === 0x3002 || c === 0xff0e || c === 0xff61) return 46;
-  if (c >= 0xd800 && c <= 0xdfff) return 0;
-  const v = FOLD[c];
+  if (c >= 0xd800 && c <= 0xdfff) return 0; // a lone surrogate; callers pass pairs as one code point
+  const v = foldEntry(c);
   // Invisible and combining characters are dropped by the normalizer, so they must not split a
   // host either: "ev\u200Bil.com", "e\u00ADvil.com", "evi\u0301l.com" are all "evil.com".
   if (v === 2 || v === 3) return v === 2 ? -1 : -2;
@@ -422,13 +422,25 @@ export function hostUnit(c: number): number {
  * ones, where a doubled letter is a typo or a disguise). Used by check() and mask() alike, so
  * masking covers exactly what matched.
  */
-export function compactRunsAgree(pattern: Uint8Array | undefined, text: Uint8Array, start: number): boolean {
+export function compactRunsAgree(pattern: Uint8Array | undefined, nz: Normalizer, start: number): boolean {
   if (pattern === undefined) return true;
-  for (let k = 0; k < pattern.length; k++) {
-    const t = text[start + k];
+  const runs = nz.compactRuns, edges = nz.compactEdges, cf = nz.compactFlags, last = pattern.length - 1;
+  for (let k = 0; k <= last; k++) {
+    let t = runs[start + k];
+    // A unit collapsed across a word edge: the match owns only the letters inside it.
+    if (t !== 255) {
+      if (k === 0 && (cf[start] & C_START) !== 0) t -= edges[start] & 0x0f;
+      if (k === last && (cf[start + k] & C_END) !== 0) t -= edges[start + k] >> 4;
+    }
     if (t !== pattern[k] && t < 3) return false;
   }
   return true;
+}
+
+/** One more letter in a collapsed unit: bump the high nibble, and the low one while no word has started in it. */
+function countEdges(e: number, beforeStart: boolean): number {
+  if (beforeStart && (e & 0x0f) !== 0x0f) e++;
+  return (e & 0xf0) === 0xf0 ? e : e + 0x10;
 }
 
 const ENC = new TextEncoder();
@@ -437,7 +449,7 @@ const ENC = new TextEncoder();
  * allocates), measured on real chat. The probe also stops at the first non-ASCII unit, so text in
  * other scripts never pays for an encodeInto copy it would throw away.
  */
-const ENCODE_MIN = 32;
+export const ENCODE_MIN = 32;
 
 export class Normalizer {
   readonly norm: Uint16Array;
@@ -449,7 +461,19 @@ export class Normalizer {
    * not match "bet", while a stretched letter ("fuuuuun", 3 or more) still matches.
    */
   readonly compactRuns: Uint8Array;
+  /**
+   * Where a collapsed unit meets word edges: low nibble = letters before its first word start,
+   * high nibble = letters after its last word end (saturating at 15). In "bus s.c.a.m" the s unit
+   * counts 2 letters, but a match starting there ("scam") owns only the one after the word start.
+   */
+  readonly compactEdges: Uint8Array;
   normLen = 0;
+  /**
+   * Where the display-order copy starts on the normalized surface, after the barrier " \n "
+   * (stored order is norm[0, displayAt - 3)); -1 when there is no second copy. A regex must test
+   * each copy on its own: its anchors and classes like \s would otherwise see the barrier.
+   */
+  displayAt = -1;
   compactLen = 0;
   flags = 0;
   /**
@@ -499,19 +523,21 @@ export class Normalizer {
     this.compact = new Uint16Array(maxLen * 4 + 32);
     this.compactFlags = new Uint8Array(maxLen * 4 + 32);
     this.compactRuns = new Uint8Array(maxLen * 4 + 32);
+    this.compactEdges = new Uint8Array(maxLen * 4 + 32);
     this.bytes = new Uint8Array(maxLen * 3 + 8);
   }
 
   /**
    * Routing by composition: each message takes the cheapest path that is safe for its characters.
-   *   pure ASCII  -> scanAscii over bytes (most chat): copied by encodeInto (>= 8 units) or by a
-   *                  tiny probe loop (< 8 units, where the native call overhead loses)
+   *   pure ASCII  -> scanAscii over bytes (most chat): copied by encodeInto (>= ENCODE_MIN units) or by
+   *                  a tiny probe loop (shorter, where the native call overhead loses)
    *   otherwise   -> scanString(): fused per-code-point fold + emit
    * encodeInto both copies the string out and answers "is it ASCII?" in one native call
    * (UTF-8 bytes written == UTF-16 units read). Byte loops beat charCodeAt on sliced/cons
    * strings by ~2x (measured). 
    */
   run(text: string): void {
+    this.displayAt = -1;
     const src = text.length > this.maxLen ? text.slice(0, this.maxLen) : text;
     let len = src.length;
     // Probe + copy the first ENCODE_MIN units: short ASCII ("W", "gg", "LUL") stays off the
@@ -569,6 +595,7 @@ export class Normalizer {
       this.compactTo = new Int32Array(L);
     }
     const src = text.length > this.maxLen ? text.slice(0, this.maxLen) : text;
+    this.displayAt = -1;
     this.route = 1;
     this.tracking = true;
     try {
@@ -592,6 +619,7 @@ export class Normalizer {
     const compact = this.compact;
     const cflags = this.compactFlags;
     const runs = this.compactRuns;
+    const edges = this.compactEdges;
     let inTok = false;
     let n = 0;
     let h = 0x811c9dc5; // FNV-1a of the normalized surface, fused into the scan
@@ -650,18 +678,21 @@ export class Normalizer {
         if (m === 0 || compact[m - 1] !== cp) {
           compact[m] = cp;
           runs[m] = 1;
+          edges[m] = inTok ? 0x11 : 0x10;
           cflags[m++] = inTok ? 0 : 1 /* C_START */;
         } else {
           if (runs[m - 1] !== 255) runs[m - 1]++;
+          edges[m - 1] = countEdges(edges[m - 1], inTok && (cflags[m - 1] & 1) === 0);
           if (!inTok) cflags[m - 1] |= 1;
         }
         inTok = true;
       } else if (inTok) {
         cflags[m - 1] |= 2 /* C_END */;
+        edges[m - 1] &= 0x0f;
         inTok = false;
       }
     }
-    if (inTok) cflags[m - 1] |= 2 /* C_END */;
+    if (inTok) (cflags[m - 1] |= 2 /* C_END */), (edges[m - 1] &= 0x0f);
     if (n > 0 && norm[n - 1] === 32) {
       n--;
       h = hSpace;
@@ -688,6 +719,7 @@ export class Normalizer {
     const compact = this.compact;
     const cflags = this.compactFlags;
     const runs = this.compactRuns;
+    const edges = this.compactEdges;
     const NORM = ASCII_NORM;
     const LEET = ASCII_LEET;
     const F = FOLD;
@@ -901,9 +933,11 @@ export class Normalizer {
             if (T) (cF[m] = cs), (cT[m] = i + 1);
             compact[m] = cp;
             runs[m] = 1;
+            edges[m] = inTok ? 0x11 : 0x10;
             cflags[m++] = inTok ? 0 : 1 /* C_START */;
           } else {
             if (runs[m - 1] !== 255) runs[m - 1]++;
+            edges[m - 1] = countEdges(edges[m - 1], inTok && (cflags[m - 1] & 1) === 0);
             if (!inTok) cflags[m - 1] |= 1;
             // A collapsed run. Within one word the unit grows to cover this character. A run that
             // crosses words ("a.b badword") keeps two ends instead: compactTo stays at the end of
@@ -917,6 +951,7 @@ export class Normalizer {
           inTok = true;
         } else if (inTok) {
           cflags[m - 1] |= 2 /* C_END */;
+          edges[m - 1] &= 0x0f;
           inTok = false;
         }
         // ---- next unit of an expansion ----
@@ -924,7 +959,7 @@ export class Normalizer {
         u = EXP[at + 1 + j];
       }
     }
-    if (inTok) cflags[m - 1] |= 2 /* C_END */;
+    if (inTok) (cflags[m - 1] |= 2 /* C_END */), (edges[m - 1] &= 0x0f);
     if (n > 0 && norm[n - 1] === 32) {
       n--;
       h = hSpace;
@@ -980,12 +1015,13 @@ export class Normalizer {
     const n1 = this.normLen;
     const m1 = this.compactLen;
     const L = norm.length;
-    if (this.scratch === null) this.scratch = new Uint16Array(L * 4);
+    if (this.scratch === null) this.scratch = new Uint16Array(L * 5);
     const sc = this.scratch;
     sc.set(norm.subarray(0, n1), 0);
     sc.set(compact.subarray(0, m1), L);
     sc.set(cf.subarray(0, m1), 2 * L);
     sc.set(this.compactRuns.subarray(0, m1), 3 * L);
+    sc.set(this.compactEdges.subarray(0, m1), 4 * L);
     const { flags, maxRun, letters, upper, scripts, anomaly, foreignScript, foreignLetters, capped, asciiUnits } = this;
     this.scanString(shown);
     this.asciiUnits += asciiUnits; // both orders are on the surfaces now
@@ -1000,12 +1036,14 @@ export class Normalizer {
     compact.copyWithin(mOff, 0, m2);
     cf.copyWithin(mOff, 0, m2);
     this.compactRuns.copyWithin(mOff, 0, m2);
+    this.compactEdges.copyWithin(mOff, 0, m2);
     norm.set(sc.subarray(0, n1), 0);
     compact.set(sc.subarray(L, L + m1), 0);
     cf.set(sc.subarray(2 * L, 2 * L + m1), 0);
     this.compactRuns.set(sc.subarray(3 * L, 3 * L + m1), 0);
-    if (nOff > n1) (norm[n1] = 32), (norm[n1 + 1] = 10), (norm[n1 + 2] = 32);
-    if (mOff > m1) (compact[m1] = 10), (cf[m1] = 3 /* C_START | C_END */), (this.compactRuns[m1] = 1);
+    this.compactEdges.set(sc.subarray(4 * L, 4 * L + m1), 0);
+    if (nOff > n1) (norm[n1] = 32), (norm[n1 + 1] = 10), (norm[n1 + 2] = 32), (this.displayAt = nOff);
+    if (mOff > m1) (compact[m1] = 10), (cf[m1] = 3 /* C_START | C_END */), (this.compactRuns[m1] = 1), (this.compactEdges[m1] = 0);
     this.normLen = nOff + n2;
     this.compactLen = mOff + m2;
     let h = 0x811c9dc5;

@@ -64,7 +64,6 @@ export class Admission {
   private readonly maxHeap: number;
   private readonly heap: () => { used: number; limit: number };
   private aboveSince = 0;
-  private lastSampleAt = 0;
   private readonly queueTarget: number;
   private turnStart = -1;
   private shedInTurn = 0;
@@ -116,7 +115,6 @@ export class Admission {
     const now = performance.now();
     const lag = Math.max(0, now - this.expected);
     this.expected = now + this.sampleMs;
-    this.lastSampleAt = now;
     this.noteLag(lag, now);
     if (this.maxHeap > 0) {
       const h = this.heap();

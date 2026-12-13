@@ -227,15 +227,13 @@ class Parser {
       s.neg = true;
       this.i++;
     }
-    let first = true;
     for (;;) {
       const c = this.peek();
       if (c === -1) this.fail("missing ]");
-      if (c === 93 && !(first && false)) {
+      if (c === 93) {
         this.i++;
         return s;
       }
-      first = false;
       const lo = this.classAtom();
       if (lo instanceof CharSet) {
         s.addSet(lo);
@@ -438,6 +436,8 @@ export class CompiledRegex {
   /** Fewest characters any match consumes: a shorter input can't match (sound skip for callers). */
   readonly minLength: number;
   readonly source: string;
+  /** The pattern uses $: a match found on a cut input may not be one on the whole input. */
+  readonly endAnchored: boolean;
 
   constructor(pattern: string) {
     this.source = pattern;
@@ -452,13 +452,16 @@ export class CompiledRegex {
       return op.length - 1;
     };
     const match = add(OP_MATCH, 0, -1);
+    let eol = false;
     // Build backwards from the continuation k: compile(node, k) = state that matches node, then k.
     const compile = (node: Node, k: number): number => {
       switch (node.t) {
         case "char": return add(OP_CHAR, node.c, k);
         case "any": return add(OP_ANY, 0, k);
         case "set": return add(OP_SET, sets.push(node.set) - 1, k);
-        case "assert": return add(OP_ASSERT, node.kind, k);
+        case "assert":
+          if (node.kind === A_EOL) eol = true;
+          return add(OP_ASSERT, node.kind, k);
         case "cat": {
           let s = k;
           for (let i = node.items.length - 1; i >= 0; i--) s = compile(node.items[i], s);
@@ -485,6 +488,7 @@ export class CompiledRegex {
       }
     };
     this.start = compile(ast, match);
+    this.endAnchored = eol;
     this.n = op.length;
     this.op = Int32Array.from(op);
     this.arg = Int32Array.from(arg);

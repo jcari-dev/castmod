@@ -62,14 +62,6 @@ export class Histogram {
     s.sum += v;
     s.n++;
   }
-  /** Approximate quantile from the buckets (upper bound of the bucket holding rank q). */
-  quantile(q: number, labels?: Labels): number {
-    const s = this.series.get(labelStr(labels));
-    if (!s || s.n === 0) return 0;
-    const rank = q * s.n;
-    for (let i = 0; i < this.bounds.length; i++) if (s.counts[i] >= rank) return this.bounds[i];
-    return Infinity;
-  }
   count(labels?: Labels): number {
     return this.series.get(labelStr(labels))?.n ?? 0;
   }

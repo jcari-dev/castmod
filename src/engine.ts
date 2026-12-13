@@ -5,9 +5,9 @@ import { TABLES_SHA256, UNICODE_VERSION } from "./unicode-tables.js";
 import { CompiledRegex } from "./regex.js";
 import {
   describeFeatures, FEAT_CAPS, FEAT_NON_ASCII, FEAT_CHAR_RUN, FEAT_EMPTY, FEAT_LONG, FEAT_OBFUSCATED, FEAT_PHRASE_HIT,
-  FEAT_MIXED_SCRIPT, FEAT_RAID, FEAT_RATE, FEAT_REGEX_RAN, FEAT_REPEAT, FEAT_STYLED, FEAT_TRUNCATED, FEAT_TRUSTED, FEAT_UNKNOWN_LINK, FEAT_ZALGO,
+  FEAT_MIXED_SCRIPT, FEAT_RATE, FEAT_REGEX_RAN, FEAT_STYLED, FEAT_TRUNCATED, FEAT_TRUSTED, FEAT_UNKNOWN_LINK, FEAT_ZALGO,
 } from "./features.js";
-import { A_ART, A_MIXED_SCRIPT, A_STYLED, A_WIDE, A_ZALGO, C_END, C_START, compactRunsAgree, F_LINK, Normalizer, SPACE } from "./normalize.js";
+import { A_ART, A_MIXED_SCRIPT, A_STYLED, A_WIDE, A_ZALGO, C_END, C_START, compactRunsAgree, ENCODE_MIN, F_LINK, Normalizer, SPACE } from "./normalize.js";
 import type { AnomalyAction, CastConfig, ChatMessage, Form, RateConfig, RepeatConfig, CheckResult, ExplainMatch, ExplainResult, LadderStep, Rule, Severity, ShapeRule, Verdict } from "./types.js";
 import { asciiLower, ConfigError, validateConfig, validateRules } from "./validate.js";
 import { defaultRules } from "./defaults.js";
@@ -388,7 +388,7 @@ export class Cast {
     const cf = this.normalizer.compactFlags;
     const ok = !m.wholeWord || ((cf[start] & C_START) !== 0 && (cf[end - 1] & C_END) !== 0);
     // Letter runs must agree, unless the text stretches a letter (3+): "coot" is not "cot".
-    const runsOk = !ok || compactRunsAgree(m.runs, this.normalizer.compactRuns, start);
+    const runsOk = !ok || compactRunsAgree(m.runs, this.normalizer, start);
     if (this.trace !== null) this.traceHit("compact", m, start, end, ok && runsOk, ok && !runsOk ? "rejected: a doubled or single letter differs from the pattern (\"coot\" is not \"cot\"); stretch a letter 3+ times to count" : undefined);
     if (!ok) {
       if (m.embed !== -1) this.fire(m.embed);
@@ -523,11 +523,8 @@ export class Cast {
   }
 
   /**
-   * Time for behaviour state: the message timestamp if it is a finite number, else the clock.
-   * A non-finite timestamp (JSON 1e400 parses to Infinity) would otherwise poison a user's state
-   * forever (found in a code review).
-   */
-  /**
+   * Time for behaviour state: the message timestamp if it is a finite number, else the clock (a
+   * non-finite timestamp, as JSON 1e400 parses, would otherwise poison a user's state forever).
    * Writes the message time into behavior.clock (see Behavior.clock: a timestamp passed as an
    * argument is boxed in a new HeapNumber per message). Two separate stores, not `c[0] = now(msg)`:
    * merging the raw double with the clock() call result in one expression boxes it too.
@@ -536,11 +533,6 @@ export class Cast {
     const t = msg.timestamp;
     if (typeof t === "number" && Number.isFinite(t)) b.clock[0] = t;
     else b.clock[0] = this.clock();
-  }
-
-  private now(msg: ChatMessage): number {
-    const t = msg.timestamp;
-    return typeof t === "number" && Number.isFinite(t) ? t : this.clock();
   }
 
   private evaluate(msg: ChatMessage, reasons: string[] | null): Verdict {
@@ -707,7 +699,12 @@ export class Cast {
     else if (scanCompact) c.compactAc!.scan(nz.compact, nz.compactLen, this.onCompact);
     if (this.fired.length > 0) {
       features |= FEAT_PHRASE_HIT;
-      for (const r of this.fired) if (this.compactStamp[r] === this.epoch && this.normStamp[r] !== this.epoch) features |= FEAT_OBFUSCATED;
+      for (const r of this.fired) {
+        // A compactSeverity shadow ("<id>@compact") never matches the normalized surface itself:
+        // its plain counterpart is the base rule.
+        const base = c.rules[r].shadowOf === -1 ? r : c.rules[r].shadowOf;
+        if (this.compactStamp[r] === this.epoch && this.normStamp[r] !== this.epoch && this.normStamp[base] !== this.epoch) features |= FEAT_OBFUSCATED;
+      }
     }
 
     // Shape: counters already collected by the normalizer pass, so this is a few comparisons.
@@ -789,7 +786,8 @@ export class Cast {
           });
         if (!run) continue;
         features |= FEAT_REGEX_RAN;
-        if (re.test(nz.norm, nz.normLen)) {
+        const at = nz.displayAt;
+        if (at < 0 ? re.test(nz.norm, nz.normLen) : re.test(nz.norm, at - 3) || re.test(nz.norm.subarray(at), nz.normLen - at)) {
           this.fire(rule);
           if (this.trace !== null) this.trace.matches.push({ rule: c.rules[rule].id, stage: "regex", text: nz.normString(), accepted: true, why: `regex /${re.source}/ matched the normalized surface` });
         }
@@ -920,13 +918,14 @@ export class Cast {
         : `explain always recomputes; check() would ${cached ? "hit the cache" : "miss the cache"}`);
     step(1, "metadata", true, `length ${text.length}${text.length > this.maxInput ? ` (truncated to ${this.maxInput})` : ""}, user ${msg.userId ?? "none"}, channel ${msg.channelId ?? "none"}, trusted ${trusted}`);
     step(2, "byte scan + routing", true,
-      ascii ? "pure ASCII and >= 8 units: one native encodeInto copy, then a single byte loop (no Unicode work)"
+      ascii ? `pure ASCII and >= ${ENCODE_MIN} units: one native encodeInto copy, then a single byte loop (no Unicode work)`
         : features & FEAT_NON_ASCII ? "non-ASCII present: per-code-point fold table (NFKD + confusables + lowercase, precomputed per code point)"
-        : "shorter than 8 units: a plain loop beats the encodeInto call overhead");
+        : `shorter than ${ENCODE_MIN} units: a plain loop beats the encodeInto call overhead`);
     step(3, "normalized surface", true, `"${surfaces.normalized}"`);
     step(4, "compact surface", true, `"${surfaces.compact}" (leet folded, separators removed, runs collapsed)`);
-    step(5, "Aho-Corasick: normalized", c.normAc !== null && nz.normLen >= c.normMin, c.normAc === null ? "no normalized-form patterns or triggers in the rule set" : nz.normLen < c.normMin ? `early exit: ${nz.normLen} units is shorter than the shortest pattern or gated regex match (${c.normMin}), nothing can match` : `one DFA pass over ${nz.normLen} units`);
-    step(6, "Aho-Corasick: compact", c.compactAc !== null && nz.compactLen >= c.compactAc.minLen, c.compactAc === null ? "no compact-form patterns in the rule set" : nz.compactLen < c.compactAc.minLen ? `early exit: ${nz.compactLen} units is shorter than the shortest pattern (${c.compactAc.minLen})` : `interleaved with level 5, ${nz.compactLen} units`);
+    const noAscii = "early exit: every pattern is ASCII and the text has no ASCII letter, digit or leet symbol";
+    step(5, "Aho-Corasick: normalized", c.normAc !== null && nz.normLen >= c.normMin && (nz.asciiUnits !== 0 || !c.normAc.asciiOnly), c.normAc === null ? "no normalized-form patterns or triggers in the rule set" : nz.normLen < c.normMin ? `early exit: ${nz.normLen} units is shorter than the shortest pattern or gated regex match (${c.normMin}), nothing can match` : nz.asciiUnits === 0 && c.normAc.asciiOnly ? noAscii : `one DFA pass over ${nz.normLen} units`);
+    step(6, "Aho-Corasick: compact", c.compactAc !== null && nz.compactLen >= c.compactAc.minLen && (nz.asciiUnits !== 0 || !c.compactAc.asciiOnly), c.compactAc === null ? "no compact-form patterns in the rule set" : nz.compactLen < c.compactAc.minLen ? `early exit: ${nz.compactLen} units is shorter than the shortest pattern (${c.compactAc.minLen})` : nz.asciiUnits === 0 && c.compactAc.asciiOnly ? noAscii : `interleaved with level 5, ${nz.compactLen} units`);
     const rejected = trace.matches.filter((m) => !m.accepted).length;
     step(7, "word-boundary verification", trace.rawHits > 0, trace.rawHits === 0 ? "no automaton hits to verify" : `${trace.rawHits} raw hits, ${rejected} rejected by boundaries`);
     step(8, "Unicode fold / confusables", !ascii && (features & FEAT_NON_ASCII) !== 0, ascii || (features & FEAT_NON_ASCII) === 0 ? "ASCII-only text: nothing to fold" : "non-ASCII folded via the precomputed per-code-point table (part of level 2/3)");

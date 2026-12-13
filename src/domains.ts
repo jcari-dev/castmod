@@ -77,7 +77,7 @@ function scanHosts(text: string, rules: Map<string, number>, onHost: OnHost): bo
   let i = 0;
   while (i < n) {
     const c0 = text.charCodeAt(i);
-    if ((c0 < 128 ? H[c0] : hostUnit(c0)) <= 0) {
+    if ((c0 < 128 ? H[c0] : hostUnit(c0 >= 0xd800 && c0 <= 0xdbff ? text.codePointAt(i)! : c0)) <= 0) {
       if (c0 >= 0x200e && isBidiControl(c0)) bidi = true;
       i++;
       continue;
@@ -88,9 +88,11 @@ function scanHosts(text: string, rules: Map<string, number>, onHost: OnHost): bo
     let folded = false;
     hostBuf.length = 0;
     for (; i < n; i++) {
-      const c = text.charCodeAt(i);
+      let c = text.charCodeAt(i);
+      if (c >= 0xd800 && c <= 0xdbff) c = text.codePointAt(i)!; // styled letters (math bold) live in plane 1
       const u = c < 128 ? H[c] : hostUnit(c);
       if (u === 0) break;
+      if (c > 0xffff) i++;
       if (u !== c) {
         verbatim = false;
         // IDNA maps fullwidth forms, the full-stop variants and invisibles away; anything else is a disguise.
@@ -181,7 +183,7 @@ function decodeHost(host: string): string {
     let folded = cps === null ? null : "";
     if (cps !== null) {
       for (const cp of cps) {
-        const u = cp < 0x10000 ? hostUnit(cp) : 0;
+        const u = hostUnit(cp);
         if (u === 0 || u === 46) {
           folded = null;
           break;

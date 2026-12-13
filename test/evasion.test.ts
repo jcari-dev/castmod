@@ -59,6 +59,18 @@ test("bidi display surface: the seam never joins the two surfaces into a phrase"
   // Stored "ateb alpha" displays "beta alpha": the stored surface ends with "alpha" and the
   // display surface starts with "beta", but no one sees "alpha beta".
   assert.equal(c.check({ text: "\u202eateb\u202c alpha" }).verdict, "allow");
+  // Regex rules test each order on its own: no \s across the seam, and anchors work in both.
+  const re = new Cast({ rules: [
+    { id: "s", kind: "regex", severity: "block", pattern: "alpha\\s+beta" },
+    { id: "a", kind: "regex", severity: "block", pattern: "^gamma delta$" },
+  ], rate: false, repeat: false });
+  assert.equal(re.check({ text: "\u202eateb\u202c alpha" }).verdict, "allow");
+  assert.deepEqual(re.check({ text: "\u202eatled ammag" }).reasons, ["a"]); // displays "gamma delta"
+});
+
+test("links: styled letters outside the BMP fold into the host like any other lookalike", () => {
+  const c = new Cast({ rules: [{ id: "d", kind: "domain", severity: "block", domains: ["evil.com"] }], rate: false, repeat: false });
+  for (const t of ["see evil.com", "see \u{1D41E}\u{1D42F}\u{1D422}\u{1D425}.com"]) assert.equal(c.check({ text: t }).verdict, "block", t);
 });
 
 test("punycode decoder agrees with node:url (ICU) on random labels", () => {
@@ -107,6 +119,12 @@ test("compact matching keeps letter runs for short patterns: coot is not cot, be
   assert.equal(new Cast({ rules: defaultRules, rate: false, repeat: false }).check({ text: "placeholderbaddword" }).verdict, "block");
   const why = c.explain({ text: "coot" }).matches.find((m) => m.stage === "compact");
   assert.ok(why && !why.accepted && /doubled or single letter/.test(why.why));
+  // A neighbouring word that ends or starts with the same letter is not part of the run.
+  for (const t of ["tic c.o.t", "c.o.t today", "tic c o t too", "cab b.e.e.t"]) {
+    assert.equal(c.check({ text: t }).verdict, "block", t);
+    assert.notEqual(c.mask(t), t, t);
+  }
+  for (const t of ["c.o.t t", "tic co ot"]) assert.equal(c.check({ text: t }).verdict, "allow", t);
 });
 
 test("mask() follows the same letter-run rule as check(): coot is not masked when the list has cot", () => {

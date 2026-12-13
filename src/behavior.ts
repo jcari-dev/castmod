@@ -348,7 +348,6 @@ export class Behavior {
     userId: string | undefined, channelId: string | undefined, hash: number, normLen: number,
     newUser: boolean | undefined, command: boolean, scripts: number, foreignScript: number, foreignLetters: number,
   ): number {
-    const now = this.clock[0];
     let sig = 0;
     let total = 0;
     if (userId !== undefined) {
