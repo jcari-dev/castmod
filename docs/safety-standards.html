@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cast Safety Standards</title>
+<title>CAST Safety Standards</title>
 <style>
 :root{--bg:#fbfaf7;--fg:#1d1d1b;--mut:#62605a;--line:#e3e0d8;--card:#fff;--acc:#2f5d8a;--ok:#2d7a46;--warn:#9a6a10;--bad:#a33a2a;--code:#f1efe9}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ebe9e4;--mut:#a29f97;--line:#33322f;--card:#1f1f1d;--acc:#7fb0e0;--ok:#6cc48a;--warn:#e0b55a;--bad:#e88070;--code:#2a2a27}}
@@ -24,23 +24,23 @@ ul,ol{padding-left:22px}li{margin:4px 0}.ok{color:var(--ok)}.bad{color:var(--bad
 </head>
 <body>
 <main>
-<h1>Can cast be "PG-13 safe"? Standards it can align with</h1>
+<h1>Can CAST be "PG-13 safe"? Standards it can align with</h1>
 <p class="sub">Oct 26, 2026 · checked against official pages, or a mirror of the official text where the entry says "mirror".</p>
 
 <div class="card">
 <b>Short answer.</b> <b>No body certifies a chat filter as "PG-13" or "kid-safe."</b> Film and game ratings rate fixed content, and they explicitly leave user chat unrated. Child-safety laws (COPPA in the US, the UK Online Safety Act, the EU Digital Services Act) put the duty on the <i>platform operator</i>, not on a library it uses.
 <br><br>
-What cast <b>can</b> do is still strong and checkable:
+What CAST <b>can</b> do is still strong and checkable:
 <ol>
 <li>Map every rule to published category schemes.</li>
 <li>Offer age-tiered presets whose language levels are modelled on public rating guidance.</li>
 <li>Emit exactly the fields regulators ask platforms to record.</li>
 <li>Publish pass/fail results on public test suites.</li>
 </ol>
-That makes cast <i>the tool a platform uses to comply</i>. It is a stronger and safer position than claiming to be compliant itself.
+That makes CAST <i>a tool that can help a platform meet its obligations</i>. It is a stronger and safer position than claiming to be compliant itself.
 </div>
 
-<h2>1. What cast may and may not claim</h2>
+<h2>1. What CAST may and may not claim</h2>
 <div class="two">
 <div class="card"><b class="ok">Can say</b><ul>
 <li>"Rules carry category labels aligned to UK Online Safety Act s.61/62, the EU DSA statement-of-reasons categories, Llama Guard and OpenAI moderation."</li>
@@ -53,21 +53,21 @@ That makes cast <i>the tool a platform uses to comply</i>. It is a stronger and 
 <li>"COPPA / OSA / DSA / Children's Code compliant." Those duties belong to the operator.</li>
 <li>"PG-13 certified," "ESRB / PEGI / kidSAFE approved," or any use of their names or marks as branding.</li>
 <li>"Safe for kids." No filter can guarantee that.</li>
-<li>That cast performs Ofcom's CSAM URL measure, unless it is actually wired to an expert-maintained list such as the IWF's.</li>
+<li>That CAST performs Ofcom's CSAM URL measure, unless it is actually wired to an expert-maintained list such as the IWF's.</li>
 </ul></div>
 </div>
-<p>This is why cast does not use "PG-13" in any preset name. Research confirmed that no certification exists to back it, and that the MPA's guidance is written for whole films, not individual chat messages.</p>
+<p>This is why CAST does not use "PG-13" in any preset name. Research confirmed that no certification exists to back it, and that the MPA's guidance is written for whole films, not individual chat messages.</p>
 
 <h2>2. The five standards worth aligning with</h2>
 <div class="tbl"><table>
-<tr><th>#</th><th>Standard</th><th>What it asks for</th><th>Concrete cast feature that shows alignment</th></tr>
-<tr><td>1</td><td><b>EU Digital Services Act</b>, Reg. 2022/2065: Art. 17 statement of reasons, Art. 15(1)(e) transparency, and the Transparency Database categories. <a href="https://transparency.dsa.ec.europa.eu/page/documentation">docs</a> · <a href="https://www.springlex.eu/en/packages/dsa/dsa-regulation/article-17/">Art. 17 (mirror)</a></td><td>Every moderation decision states whether it used automated means, what it was based on, and how to appeal. Transparency reports give accuracy and error rates for automated tools. A published category taxonomy (for example "Protection of minors", "Scams and/or fraud", "Cyber violence").</td><td><code>PolicyEngine.statementOfReasons()</code> sets <code>automated_detection</code> and <code>automated_decision: fully | partially</code> (partially when escalated), plus rule ID, category code and appeal hint. Measured precision and recall per category feeds the operator's Art. 15 report.</td></tr>
-<tr><td>2</td><td><b>UK Online Safety Act 2023</b> s.61/62 categories, plus the Ofcom Protection of Children Codes (Apr 2025, in force Jul 2025). <a href="https://www.legislation.gov.uk/ukpga/2023/50/section/61">s.61</a> · <a href="https://www.legislation.gov.uk/ukpga/2023/50/section/62">s.62</a></td><td>s.61 "primary priority" harms: pornography, and suicide, self-harm and eating-disorder content. s.62 "priority" harms: hate, violence, bullying, dangerous stunts, harmful substances. The codes require a content-moderation function that acts swiftly.</td><td>Every rule labelled with its OSA category. The <code>kids-u13</code> preset blocks every s.61 and s.62 category; the <code>teen</code> preset blocks s.61 and blocks or escalates s.62. (The codes were confirmed through techUK.)</td></tr>
-<tr><td>3</td><td><b>US COPPA Rule</b>, 16 CFR 312 (amended Jan 2025; full compliance by Apr 22, 2026). <a href="https://www.law.cornell.edu/cfr/text/16/312.2">§312.2 (mirror)</a> · <a href="https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-finalizes-changes-childrens-privacy-rule-limiting-companies-ability-monetize-kids-data">FTC</a></td><td>An operator has not "collected" a child's personal information if it takes "reasonable measures to delete all or virtually all personal information from a child's postings before they are made public" and deletes it from its records.</td><td>A <b>COPPA delete-before-posting mode</b>: the PII detector blocks or masks phone numbers, emails, addresses, ages, schools and handles, including spelled-out digits ("five five five…"). <b>The raw text is never kept or logged</b> (hashed or dropped from explain()). A published PII recall test suite.</td></tr>
-<tr><td>4</td><td><b>Language bands</b> from the MPA ratings guide, ESRB and PEGI. <a href="https://www.filmratings.com/RatingsGuide">MPA</a> · <a href="https://www.esrb.org/ratings-guide/">ESRB</a> · <a href="https://pegi.info/news/pegi-expands-age-rating-criteria-interactive-risk-categories">PEGI 2026</a></td><td>Public descriptions of what language each age band allows: PG-13 permits limited strong words, ESRB T allows "infrequent strong language". The ESRB states that ratings don't cover chat. <b>New in 2026:</b> PEGI rates games with entirely unrestricted communication (no blocking, reporting or moderation) PEGI 18.</td><td>Preset language tiers modelled on those bands, adapted from whole-film counts to individual messages. Every word list stays in a private, operator-supplied file. Cast can also output a "moderation is active" record (explain logs) that a game publisher can show PEGI.</td></tr>
+<tr><th>#</th><th>Standard</th><th>What it asks for</th><th>Concrete CAST feature that shows alignment</th></tr>
+<tr><td>1</td><td><b>EU Digital Services Act</b>, Reg. 2022/2065: Art. 17 statement of reasons, Art. 15(1)(e) transparency, and the Transparency Database categories. <a href="https://transparency.dsa.ec.europa.eu/page/documentation">docs</a> · <a href="https://www.springlex.eu/en/packages/dsa/dsa-regulation/article-17/">Art. 17 (mirror)</a></td><td>Every moderation decision states whether it used automated means, what it was based on, and how to appeal. Transparency reports give accuracy and error rates for automated tools. A published category taxonomy (for example "Protection of minors", "Scams and/or fraud", "Cyber violence").</td><td><code>PolicyEngine.statementOfReasons(msg, result, opts)</code> fills <code>automated_detection</code> and <code>automated_decision</code> (fully for a CAST block or a removal by the AI tier, partially when a person removed an escalated message), plus rule IDs, category code and appeal text. Audit records carry each decision's category, so the operator can count decisions per category for its Art. 15 report. Per-category precision and recall are measured only on the conformance suite's test cases, not on real chat.</td></tr>
+<tr><td>2</td><td><b>UK Online Safety Act 2023</b> s.61/62 categories, plus the Ofcom Protection of Children Codes (Apr 2025, in force Jul 2025). <a href="https://www.legislation.gov.uk/ukpga/2023/50/section/61">s.61</a> · <a href="https://www.legislation.gov.uk/ukpga/2023/50/section/62">s.62</a></td><td>s.61 "primary priority" harms: pornography, and suicide, self-harm and eating-disorder content. s.62 "priority" harms: hate, violence, bullying, dangerous stunts, harmful substances. The codes require a content-moderation function that acts swiftly.</td><td>Rules carry their OSA category label where one applies. The <code>kids-u13</code> preset has rules for these categories and sets them to block, except threats, which escalate; the <code>teen</code> preset blocks or escalates them. A list-backed rule blocks only when the operator marks its word list unambiguous and escalates otherwise, so what is caught depends on the operator's lists. (The codes were confirmed through techUK.)</td></tr>
+<tr><td>3</td><td><b>US COPPA Rule</b>, 16 CFR 312 (amended Jan 2025; full compliance by Apr 22, 2026). <a href="https://www.law.cornell.edu/cfr/text/16/312.2">§312.2 (mirror)</a> · <a href="https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-finalizes-changes-childrens-privacy-rule-limiting-companies-ability-monetize-kids-data">FTC</a></td><td>An operator has not "collected" a child's personal information if it takes "reasonable measures to delete all or virtually all personal information from a child's postings before they are made public" and deletes it from its records.</td><td>A <b>COPPA delete-before-posting mode</b>: the PII detector blocks or masks phone numbers, emails, addresses, ages, schools and handles, including spelled-out digits ("five five five…"). In this mode the content cache is off and explain() redacts the message text; audit records and statements of reasons never contain it. A published PII recall test suite.</td></tr>
+<tr><td>4</td><td><b>Language bands</b> from the MPA ratings guide, ESRB and PEGI. <a href="https://www.filmratings.com/RatingsGuide">MPA</a> · <a href="https://www.esrb.org/ratings-guide/">ESRB</a> · <a href="https://pegi.info/news/pegi-expands-age-rating-criteria-interactive-risk-categories">PEGI 2026</a></td><td>Public descriptions of what language each age band allows: PG-13 permits limited strong words, ESRB T allows "infrequent strong language". The ESRB states that ratings don't cover chat. <b>New in 2026:</b> PEGI rates games with entirely unrestricted communication (no blocking, reporting or moderation) PEGI 18.</td><td>Preset language tiers modelled on those bands, adapted from whole-film counts to individual messages. Every word list stays in a private, operator-supplied file.</td></tr>
 <tr><td>5</td><td><b>AI moderation category schemes</b>: Llama Guard 3 (S1–S14, based on MLCommons), OpenAI omni-moderation. <a href="https://huggingface.co/meta-llama/Llama-Guard-3-8B">Llama Guard</a> · <a href="https://developers.openai.com/api/docs/guides/moderation">OpenAI</a></td><td>Standard labels such as hate, harassment, sexual/minors, self-harm and violence.</td><td>Rules emit <code>labels: {osa, dsa, llamaGuard, openai}</code>, so escalating to any of these AI moderators works without translation, and results can be benchmarked against them.</td></tr>
 </table></div>
-<p>Close sixth: <b>ISO/IEC 25389:2025, the "Safe Framework"</b> (the DTSP trust-and-safety framework, adopted by ISO). It is organisation-level, so cast can document how its features support its practices. Confirmed through a national standards catalogue.</p>
+<p>Close sixth: <b>ISO/IEC 25389:2025, the "Safe Framework"</b> (the DTSP trust-and-safety framework, adopted by ISO). It is organisation-level, so CAST can document how its features support its practices. Confirmed through a national standards catalogue.</p>
 
 <h2>3. Recommended presets (neutral names, documented mappings)</h2>
 <div class="tbl"><table>
@@ -82,7 +82,7 @@ That makes cast <i>the tool a platform uses to comply</i>. It is a stronger and 
 
 <h2>4. How we'd prove it: a published conformance suite</h2>
 <div class="card">
-<p>No external certification exists for chat filters, so cast publishes its own, in a form anyone can re-run:</p>
+<p>No external certification exists for chat filters, so CAST publishes its own, in a form anyone can re-run:</p>
 <ul>
 <li><b>One test file per preset</b>, giving each case's expected allow, escalate or block, tagged with the framework clause it represents (OSA s.62 bullying, DSA scam, COPPA PII and so on). Placeholder terms only; real word lists stay private.</li>
 <li><b>HateCheck</b> (Röttger et al., ACL 2021, 3,728 cases across 29 functions), reporting per-function results so over-blocking of counter-speech and reclaimed words is visible. <a href="https://github.com/paul-rottger/hate-functional-tests">data</a></li>
@@ -100,12 +100,12 @@ That makes cast <i>the tool a platform uses to comply</i>. It is a stronger and 
 <li><b>Twitch AutoMod</b> combines an overall level with per-category levels in its API. <a href="https://dev.twitch.tv/docs/api/reference/#get-automod-settings">link</a></li>
 </ul>
 
-<h2>6. Platform-level only (cast helps, can't claim)</h2>
+<h2>6. Platform-level only (CAST helps, can't claim)</h2>
 <ul>
-<li>The UK ICO Children's Code: cast supports its data-minimisation standard by working in memory and keeping traces only as long as configured. <a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/">link</a></li>
+<li>The UK ICO Children's Code: CAST supports its data-minimisation standard by working in memory and keeping traces only as long as configured. <a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/">link</a></li>
 <li>IEEE 2089-2021 (age-appropriate services) and IEEE 2089.1-2024 / ISO/IEC 27566-1:2025 (age assurance). An age check's result could be an <i>input</i> that picks the preset. <a href="https://standards.ieee.org/ieee/2089/7633/">IEEE 2089</a></li>
 <li>Australia's Basic Online Safety Expectations (2024 amendment) and Phase 2 industry codes (in force March 2026).</li>
-<li>COPPA safe-harbor seals (kidSAFE, PRIVO, ESRB Privacy Certified, among others) certify operators. Cast can only be a component a certified operator uses.</li>
+<li>COPPA safe-harbor seals (kidSAFE, PRIVO, ESRB Privacy Certified, among others) certify operators. CAST can only be a component a certified operator uses.</li>
 <li><b>Skip:</b> the GARM brand-safety framework (discontinued in 2024 and legally contested) and IAB content taxonomies (a weak fit for chat).</li>
 </ul>
 

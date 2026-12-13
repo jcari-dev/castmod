@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAST Docs</title>
+<meta name="description" content="cast: the cheap check before the AI. Deterministic chat moderation for live chat (Twitch, YouTube Live, Discord and others). Every guide, reference and report on one page.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<meta property="og:title" content="cast: the cheap check before the AI">
+<meta property="og:description" content="Deterministic chat moderation for live chat (Twitch, YouTube Live, Discord and others). Decide the obvious, escalate the rest.">
+<meta property="og:image" content="assets/social-preview.png">
+<style>
+/* Docs hub: same identity as the playground and reports (console blue, semantic verdict colors).
+   One column of grouped link cards; works offline (fonts fall back to system faces). */
+:root {
+  --bg: #f3f5f8; --paper: #ffffff; --ink: #151a22; --muted: #5b6676; --line: #d9dfe7;
+  --accent: #2f5bea; --accent-soft: #e5ebfd;
+  --allow: #1f8a4c; --esc: #a86400; --block: #c4302b;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1117; --paper: #151b24; --ink: #e6ebf2; --muted: #96a2b4; --line: #273142;
+  --accent: #7c9cff; --accent-soft: #1d2741; --allow: #4cc883; --esc: #f0b04d; --block: #ff6b63; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d1117; --paper: #151b24; --ink: #e6ebf2; --muted: #96a2b4; --line: #273142;
+  --accent: #7c9cff; --accent-soft: #1d2741; --allow: #4cc883; --esc: #f0b04d; --block: #ff6b63; color-scheme: dark }
+* { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--body) }
+main { max-width: 1000px; margin: 0 auto; padding: 36px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 34px }
+a { color: var(--accent) }
+code { font: 13.5px var(--mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px }
+header { display: grid; gap: 10px }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+button.theme { font: 500 12px/1 var(--mono); color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 99px; padding: 7px 12px; cursor: pointer }
+button.theme:hover { color: var(--ink) }
+h1 { font: 700 clamp(34px, 6vw, 54px)/1.03 var(--display); letter-spacing: -0.02em; margin: 0; text-wrap: balance }
+h1 span { color: var(--accent) }
+h1 .mark { vertical-align: -0.12em; margin-right: 12px; width: 0.9em; height: 0.9em }
+.lede { font-size: 18px; margin: 0; max-width: 64ch }
+.flow { font: 13px/1.5 var(--mono); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; white-space: pre; margin: 0 }
+.flow .a { color: var(--allow) } .flow .e { color: var(--esc) } .flow .b { color: var(--block) }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+@media (max-width: 720px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 2px; min-width: 0; text-decoration: none; color: inherit }
+.stat:hover { border-color: var(--accent) }
+.stat .n { font: 700 26px/1.1 var(--display); font-variant-numeric: tabular-nums; color: var(--accent) }
+.stat .l { font-size: 13px; color: var(--muted) }
+section { display: grid; gap: 12px }
+h2 { font: 700 22px/1.2 var(--display); letter-spacing: -0.01em; margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap }
+h2 small { font: 400 14px var(--body); color: var(--muted); letter-spacing: 0 }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; text-decoration: none; color: inherit; min-width: 0; transition: border-color .12s }
+.card:hover, .card:focus-visible { border-color: var(--accent); outline: none }
+.card b { font-weight: 600; color: var(--ink) }
+.card .path { font: 12px var(--mono); color: var(--accent); overflow-wrap: anywhere }
+.card p { margin: 0; font-size: 14px; color: var(--muted) }
+.tag { justify-self: start; font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 4px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent) }
+.card.start { border-color: var(--accent) }
+.why p { margin: 0; max-width: 72ch; color: var(--muted) }
+.why ul { margin: 0; padding-left: 20px; max-width: 72ch; color: var(--muted) }
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px }
+footer p { margin: 0 0 6px }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top"><span class="eyebrow">castmod · documentation</span><button class="theme" type="button" id="theme">theme: auto</button></div>
+  <h1><img class="mark" src="assets/mark.svg" alt="" width="52" height="52">CAST <span>docs</span></h1>
+  <p class="lede"><b>CAST checks chat messages in about a microsecond, so your AI moderator only sees the ones that need judgement.</b> Each message gets one answer: allow, block, or escalate to your AI or a person. It's one layer, designed to work alongside AI moderation and your moderators, and it makes no guarantees.</p>
+<pre class="flow">chat message ──► cast (~1 µs, deterministic) ──┬─ <span class="a">allow</span>     clean: no AI call
+                                               ├─ <span class="b">block</span>     a rule you wrote fired: no AI call
+                                               └─ <span class="e">escalate</span>  needs context ──► your AI tier (Tier0)</pre>
+  <div class="stats">
+    <a class="stat" href="https://github.com/jcari-dev/castmod/blob/main/docs/EVASION.md"><span class="n">74 of 87</span><span class="l">disguise tricks seen through (synthetic tests; 8 known misses)</span></a>
+    <a class="stat" href="https://github.com/jcari-dev/castmod/blob/main/docs/PERFORMANCE.md"><span class="n">5.78M/s</span><span class="l">messages a second on one core (measured, synthetic traffic mix)</span></a>
+    <a class="stat" href="https://github.com/jcari-dev/castmod/blob/main/reports/cost.md"><span class="n">53× fewer</span><span class="l">messages sent to paid AI (simulated stream, synthetic; 95% range 48× to 58×)</span></a>
+    <a class="stat" href="real-chat.html"><span class="n">0</span><span class="l">of 402,578 real chat messages wrongly blocked (real data)</span></a>
+  </div>
+</header>
+
+<section class="why">
+  <h2>How these docs are organised</h2>
+  <p><b>New here?</b> Start with the <a href="https://github.com/jcari-dev/castmod/blob/main/docs/GETTING_STARTED.md">5-minute tutorial</a>, or open the <a href="./">playground</a> to try it in your browser.</p>
+  <p>The docs follow <a href="https://diataxis.fr/">Diátaxis</a> (Procida), which sorts every page by what the reader needs at that moment. Learning and working are different needs, and so are acting and understanding. That makes four kinds of page, each kept to one job.</p>
+  <ul>
+    <li><b>Tutorial:</b> one tested path for a newcomer.</li>
+    <li><b>How-to guides:</b> steps for one real task.</li>
+    <li><b>Reference:</b> complete facts, checked against the code by tests.</li>
+    <li><b>Explanation:</b> context, trade-offs and citations.</li>
+  </ul>
+  <p>Keeping them apart lets the reference be drift-tested, and lets the explanations carry evidence without cluttering the how-tos. Rules for writers: <a href="https://github.com/jcari-dev/castmod/blob/main/docs/STYLE.md">STYLE.md</a>.</p>
+</section>
+
+<section>
+  <h2>Tutorial <small>learn by doing, one path</small></h2>
+  <div class="cards">
+    <a class="card start" href="https://github.com/jcari-dev/castmod/blob/main/docs/GETTING_STARTED.md"><b>Getting started</b><span class="path">docs/GETTING_STARTED.md</span><p>Install, first verdicts, a Discord bot, the AI step and your own rules. Run from an empty folder by a test on every <code>npm test</code>.</p><span class="tag">start here</span></a>
+    <a class="card" href="./"><b>Playground</b><span class="path">playground/cast-playground.html</span><p>The real engine in one offline page. Type a message, ban your own word, watch a live chat get moderated.</p><span class="tag">try it</span></a>
+  </div>
+</section>
+
+<section>
+  <h2>How-to guides <small>a real task, done</small></h2>
+  <div class="cards">
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/INTEGRATIONS.md"><b>Integrations</b><span class="path">docs/INTEGRATIONS.md</span><p>Discord, Twitch (tmi.js, raw IRC, EventSub), YouTube, HTTP, Express/Fastify, browser and AI cascade. Every block is run or excerpted from a tested file.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/examples/README.md"><b>Examples</b><span class="path">examples/</span><p>Ten copy-paste recipes, each tested against platform-shaped fixtures with no network.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/RULES.md"><b>Writing rules</b><span class="path">docs/RULES.md</span><p>Rule packs, severities, overrides, private lists.</p><span class="tag">trust &amp; safety</span></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/OPERATIONS.md"><b>Operations</b><span class="path">docs/OPERATIONS.md</span><p>Deploying, monitoring, sharding, reloads and incident runbooks.</p><span class="tag">sre</span></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/AGE_TIERS.md"><b>Choosing an age-tier preset</b><span class="path">docs/AGE_TIERS.md</span><p>kids-u9, kids-u13, teen, general, floor: what each changes, and the layers a preset can't replace.</p><span class="tag">trust &amp; safety</span></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/MIGRATING.md"><b>Migrating from a profanity filter</b><span class="path">docs/MIGRATING.md</span><p>bad-words, obscenity, @2toad/profanity, leo-profanity, glin-profanity: the calls you use and their CAST equivalents.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/RELEASING.md"><b>Releasing</b><span class="path">docs/RELEASING.md</span><p>Release checklist: tests, numbers, transparency card, derived files, security reporting.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/AGENTS.md"><b>AGENTS.md</b><span class="path">AGENTS.md</span><p>For AI coding assistants: the canonical integration, verdict handling, common mistakes.</p><span class="tag">for LLMs</span></a>
+  </div>
+</section>
+
+<section>
+  <h2>Reference <small>look it up; checked against the code</small></h2>
+  <div class="cards">
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/API.md"><b>API reference</b><span class="path">docs/API.md</span><p>Every export with types, runnable examples and determinism notes. A test fails on any undocumented export.</p></a>
+    <a class="card" href="config.schema.json"><b>Config schema</b><span class="path">docs/config.schema.json</span><p>JSON Schema for rules and settings; editors validate as you type. Kept in sync with the code by a test.</p></a>
+    <a class="card" href="llms-full.txt"><b>llms-full.txt</b><span class="path">docs/llms-full.txt</span><p>All user docs in one plain-text file for language models. Regenerated and checked by a test.</p><span class="tag">for LLMs</span></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/llms.txt"><b>llms.txt</b><span class="path">llms.txt</span><p>The llmstxt.org index of these docs.</p><span class="tag">for LLMs</span></a>
+  </div>
+</section>
+
+<section>
+  <h2>Explanation <small>why it works this way, with evidence</small></h2>
+  <div class="cards">
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/RATIONALE.md"><b>Design rationale and related work</b><span class="path">docs/RATIONALE.md</span><p>Cascades (Viola–Jones), the reject option (Chow), LLM routers, adversarial text, transparency. Verified citations.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/LIMITATIONS.md"><b>Known limitations</b><span class="path">docs/LIMITATIONS.md</span><p>What CAST can't do, what isn't measured yet, and where a lexicon filter causes harm.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/FAQ.md"><b>FAQ</b><span class="path">docs/FAQ.md</span><p>Why not just AI? Will it ban my viewers? Languages? Cost? Sourced answers.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/TRANSPARENCY.md"><b>Transparency card</b><span class="path">docs/TRANSPARENCY.md</span><p>Intended and out-of-scope use, evaluation data, results with 95% intervals, failure modes, verdict changelog.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/SCOPE.md"><b>Scope</b><span class="path">docs/SCOPE.md</span><p>What CAST decides, what it hands to the AI, non-goals.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/DESIGN.md"><b>Design record</b><span class="path">docs/DESIGN.md</span><p>Every engine stage, justified by measurement.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/POLICY.md"><b>Moderation policy</b><span class="path">docs/POLICY.md</span><p>What should block, what should escalate, appeals.</p><span class="tag">trust &amp; safety</span></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/EVASION.md"><b>Evasion and Unicode</b><span class="path">docs/EVASION.md</span><p>The evasion catalogue: caught, escalated or documented miss.</p><span class="tag">unicode</span></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/PERFORMANCE.md"><b>Performance</b><span class="path">docs/PERFORMANCE.md</span><p>Benchmark method, confidence intervals, proven limits.</p><span class="tag">perf</span></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/EVALUATION.md"><b>Evaluation</b><span class="path">docs/EVALUATION.md</span><p>How accuracy is measured; intervals; threats to validity.</p><span class="tag">eval</span></a>
+
+  </div>
+</section>
+
+<section>
+  <h2>Evidence <small>where the numbers come from</small></h2>
+  <div class="cards">
+    <a class="card" href="safety-standards.html"><b>Safety standards</b><span class="path">docs/safety-standards.html</span><p>Which frameworks CAST is designed to support (DSA, UK OSA, COPPA), and the claims it must never make.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/SECURITY.md"><b>Security</b><span class="path">SECURITY.md</span><p>Report evasions and vulnerabilities privately.</p></a>
+    <a class="card" href="literature.html"><b>Literature map</b><span class="path">docs/literature.html</span><p>About 130 sources, and what each means for CAST.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/COMPARISON.md"><b>Comparison with other filters</b><span class="path">docs/COMPARISON.md</span><p>Against the 5 most-used npm filters, with the same word list: CAST flags 49 of 57 disguise tricks (next best: 28); the plain filters flag slightly less normal chat.</p></a>
+    <a class="card" href="numbers.html"><b>Where every number comes from</b><span class="path">docs/numbers.html</span><p>Each headline claim with its calculation, source file and trust level.</p></a>
+    <a class="card" href="real-chat.html"><b>Real chat replay</b><span class="path">docs/real-chat.html</span><p>805,156 real YouTube live-chat messages.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/reports/accuracy.md"><b>Accuracy</b><span class="path">reports/accuracy.md</span><p>Output of <code>npm run eval</code>.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/reports/bench-latest.md"><b>Benchmarks</b><span class="path">reports/bench-latest.md</span><p>Output of <code>npm run bench</code>.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/reports/soak.md"><b>Soak test</b><span class="path">reports/soak.md</span><p>10 minutes of hostile churn, flat heap.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/reports/shards.md"><b>Shards</b><span class="path">reports/shards.md</span><p>1 to 8 shard processes.</p></a>
+  </div>
+</section>
+
+<footer>
+  <p>Markdown documents link to their page on GitHub, which renders them; the HTML pages open directly.</p>
+  <p>Not affiliated with Twitch, YouTube or Discord.</p>
+</footer>
+</main>
+<script>
+(() => {
+  const root = document.documentElement, btn = document.getElementById("theme");
+  const order = ["auto", "light", "dark"];
+  let mode = "auto";
+  try { mode = localStorage.getItem("cast-docs-theme") || "auto"; } catch {}
+  const apply = () => {
+    if (mode === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", mode);
+    btn.textContent = `theme: ${mode}`;
+  };
+  btn.addEventListener("click", () => {
+    mode = order[(order.indexOf(mode) + 1) % order.length];
+    try { localStorage.setItem("cast-docs-theme", mode); } catch {}
+    apply();
+  });
+  apply();
+})();
+</script>
+</body>
+</html>

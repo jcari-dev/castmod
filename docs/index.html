@@ -9,6 +9,7 @@
 * { box-sizing: border-box }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility }
 button { font: inherit; cursor: pointer }
+input.say { width: 100%; font: 17px var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--accent); border-radius: 10px; padding: 12px 14px; outline: none }
 .result { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; min-height: 34px }
 .pill { font: 800 14px var(--display); text-transform: uppercase; letter-spacing: .06em; padding: 6px 12px; border-radius: 8px }
 .pill.allow { background: var(--allow); color: #04140b } .pill.block { background: var(--block); color: #fff } .pill.escalate { background: var(--esc); color: #1b1300 }
@@ -123,7 +124,7 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
 </style></head><body>
 <div class="wrap">
   <header class="top"><i></i><b>CAST</b><span>Chat Analysis &amp; Safety Triage · open source, TypeScript, MIT</span>
-    <nav><a href="https://github.com/jcari-dev/castmod">GitHub</a><a href="https://www.npmjs.com/package/castmod">npm</a><code class="inst">npm install castmod</code></nav></header>
+    <nav><a href="docs.html">Docs</a> <a href="https://github.com/jcari-dev/castmod">GitHub</a><a href="https://www.npmjs.com/package/castmod">npm</a><code class="inst">npm install castmod</code></nav></header>
 
   <div class="intro">
     <h1>Bad messages gone <em>before anyone reads them.</em></h1>

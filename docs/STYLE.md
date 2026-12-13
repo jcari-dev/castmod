@@ -19,7 +19,7 @@ Don't mix types. If a how-to starts explaining why, link to the explanation page
 
 - **First line after the title:** `**What you'll get:**` followed by one or two sentences on what the reader can do or will know after reading.
 - **Last section:** `## Next steps`, with 2–4 links to the logical next pages.
-- Register the page in the docs hub ([index.html](index.html)) under its Diátaxis type.
+- Register the page in the docs hub ([docs.html](docs.html)) under its Diátaxis type.
 
 ## 3. Every claim links to its evidence
 
@@ -72,6 +72,6 @@ CAST is a **helper**: one layer, designed to be combined with AI moderation, hum
 
 ## Next steps
 
-- [index.html](index.html): the docs hub, organised by Diátaxis type.
+- [docs.html](docs.html): the docs hub, organised by Diátaxis type.
 - [RATIONALE.md](RATIONALE.md): an example of an explanation page with sourced citations.
 - [GETTING_STARTED.md](GETTING_STARTED.md): an example of a tutorial.

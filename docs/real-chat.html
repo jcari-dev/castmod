@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cast Real Chat Replay</title>
+<title>CAST Real Chat Replay</title>
 <style>
 :root{--bg:#fbfaf7;--fg:#1d1d1b;--mut:#62605a;--line:#e3e0d8;--card:#fff;--acc:#2f5d8a;--ok:#2d7a46;--warn:#9a6a10;--bad:#a33a2a;--code:#f1efe9}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ebe9e4;--mut:#a29f97;--line:#33322f;--card:#1f1f1d;--acc:#7fb0e0;--ok:#6cc48a;--warn:#e0b55a;--bad:#e88070;--code:#2a2a27}}
@@ -30,20 +30,20 @@ ul,ol{padding-left:22px}li{margin:4px 0}
 </head>
 <body>
 <main>
-<h1>Cast on real chat: replay and fixes</h1>
+<h1>CAST on real chat: replay and fixes</h1>
 <p class="sub">Oct 26, 2026 · 805,156 real YouTube live-chat messages · default rules, content checks only · i9-13900K, Node 22</p>
 
-<div class="card"><b>Later versions.</b> This page records the Oct 26 replay. The rule packs added since then escalate more on the same data: 82 normal messages with a channel profile and 180 without, still 0 blocked; 1.3% of removals flagged. Current counts: <a href="../reports/real-sensai.md">reports/real-sensai.md</a>.</div>
+<div class="card"><b>Later versions.</b> Sections 2 to 5 record the Oct 26 replay and its fixes. The rule packs added since then escalate more on the same data. The short answer and headline numbers below use the current counts from <a href="https://github.com/jcari-dev/castmod/blob/main/reports/real-sensai.md">reports/real-sensai.md</a>.</div>
 
 <div class="card">
-<b>Short answer.</b> On 402,578 real, normal YouTube live-chat messages cast <b>blocks nothing</b>. With a channel profile it now sends only <b>42 messages to the AI (0.01%)</b>, down from 1,494 in the first replay: <b>36× fewer</b> false escalations. Without channel information it sends 140. Two rounds of fixes got here. In round 1: The first replay found two false-alarm causes:
+<b>Short answer.</b> On 402,578 real, normal YouTube live-chat messages CAST <b>blocks nothing</b>. With a channel profile the current rules send <b>82 messages to the AI (0.02%)</b>, down from 1,494 in the first replay: <b>about 18× fewer</b> false escalations. Without channel information they send 180. Two rounds of fixes on Oct 26 brought it to 42; the rule packs added since then account for the rest. In round 1, the first replay found two false-alarm causes:
 <ul>
-<li>Japanese chat types letters and digits in fullwidth (ｗｗｗ, ８８８), and cast was reading that as disguised styled letters.</li>
+<li>Japanese chat types letters and digits in fullwidth (ｗｗｗ, ８８８), and CAST was reading that as disguised styled letters.</li>
 <li>Hype such as "NOOOOOOOO" was escalating on its own.</li>
 </ul>
 Round 2 made fullwidth English depend on the channel (normal in a mostly-Japanese chat, still suspicious elsewhere) and stopped kaomoji faces like (ФωФ) counting as mixed-script words. The synthetic test results are unchanged.
 <br><br>
-The flip side, stated plainly: cast now flags only <b>0.15%</b> of messages moderators removed. Most of what it "caught" before was the same hype and fullwidth text, so it was never real catching. Catching real abuse needs real word lists and user IDs (sections 4 and 6).
+The flip side, stated plainly: CAST now flags only <b>1.30%</b> of messages moderators removed (5,245 of 402,578), mostly through shape signals; after round 2 it was 0.15%. Most of what it "caught" in the first replay was the same hype and fullwidth text, so it was never real catching. Catching real abuse needs real word lists and user IDs (sections 4 and 6).
 </div>
 
 <div class="kpis">
@@ -70,7 +70,7 @@ The flip side, stated plainly: cast now flags only <b>0.15%</b> of messages mode
 </div>
 
 <h2>2. Results across the rounds</h2>
-<p>The "with channel" column treats the whole dataset as one channel, which is mostly Japanese (the data has no real channel IDs). That is how cast would see a single Hololive stream. The channel profile ran in log-only mode, so it doesn't add escalations for foreign scripts.</p>
+<p>The "with channel" column treats the whole dataset as one channel, which is mostly Japanese (the data has no real channel IDs). That is how CAST would see a single VTuber stream. The channel profile ran in log-only mode, so it doesn't add escalations for foreign scripts.</p>
 <div class="tbl"><table>
 <tr><th>Set</th><th>Messages</th><th>First replay</th><th>Round 1</th><th>Round 2, no channel</th><th>Round 2, with channel</th><th>Blocked</th></tr>
 <tr><td>Normal chat</td><td class="n">402,578</td><td class="n">1,494 (0.37%)</td><td class="n">159</td><td class="n">140</td><td class="n ok">42 (0.010%)</td><td class="n ok">0</td></tr>
@@ -126,7 +126,7 @@ The flip side, stated plainly: cast now flags only <b>0.15%</b> of messages mode
 <h2>7. Reproduce</h2>
 <pre>npm test
 npm run eval</pre>
-<p>To replay the Sensai files yourself, convert them to JSONL and follow <a href="REPLAY.md">REPLAY.md</a>. The data is not included in this repository.</p>
+<p>To replay the Sensai files yourself, convert them to JSONL and follow <a href="https://github.com/jcari-dev/castmod/blob/main/docs/REPLAY.md">REPLAY.md</a>. The data is not included in this repository.</p>
 </main>
 </body>
 </html>

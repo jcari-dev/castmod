@@ -209,7 +209,7 @@ These are starting points for different audiences, modelled on public guidance. 
 
 ## Documentation
 
-Grouped by what you need right now: learning, doing, looking something up, or understanding why. All of it is also on the [docs hub](docs/index.html).
+Grouped by what you need right now: learning, doing, looking something up, or understanding why. All of it is also on the [docs hub](https://jcari-dev.github.io/castmod/docs.html).
 
 | learn | do | look up | understand |
 |---|---|---|---|

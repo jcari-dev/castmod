@@ -19,7 +19,7 @@
 7. Make sure no real word lists are in the package or the repository; placeholders only.
 8. **Enable private vulnerability reporting in the repository settings** (GitHub → Settings → Security → Private vulnerability reporting). [SECURITY.md](../SECURITY.md) sends reporters there. Confirm the repository URL in `.github/ISSUE_TEMPLATE/config.yml`.
 9. Apply `.github/labels.yml` (optional), and move the Unreleased section of `CHANGELOG.md` under the new version. The repository uses no GitHub Actions, Codespaces or bots; GitHub Pages serves `docs/` (next step).
-10. Optional, later: GitHub Pages can serve `docs/index.html`, which is a plain file and works without it. Not part of the release.
+10. GitHub Pages serves `docs/` from `main`: `docs/index.html` is the live demo (built from `site/` by `npm run build:playground`) and `docs/docs.html` is the docs hub.
 11. Publishing to npm and pushing tags need the maintainer's approval.
 
 ## Next steps
