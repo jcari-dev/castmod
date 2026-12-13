@@ -85,7 +85,7 @@ W4.H5 is the 0-GC result in the scorecard. W5 changed a stats expectation in `te
 
 ### 3.1 Fast paths on normal chat
 
-**In short:** on the bake-off's normal-chat workload CAST now runs about **1.7× as fast** as before, and its worst hostile input about **1.5× as fast**, with every decision unchanged. In the bake-off run of 2026-10-31 ([reports/bakeoff.md](../reports/bakeoff.md), one pinned core, busy machine) that is 337 ns per message on normal chat (about 3.0M msgs/s; interval 312 to 383 ns) and 136 µs on the worst 2,000-character input (interval 132 to 206 µs), down from 460 ns and 273 µs in the previous run.
+**In short:** on the bake-off's normal-chat workload CAST now runs about **1.7× as fast** as before, and its worst hostile input about **1.5× as fast**, with every decision unchanged. In the bake-off run of 2026-10-31 (one pinned core, busy machine) that was 337 ns per message on normal chat (about 3.0M msgs/s; interval 312 to 383 ns) and 136 µs on the worst 2,000-character input (interval 132 to 206 µs), down from 460 ns and 273 µs in the previous run. The current run ([reports/bakeoff.md](../reports/bakeoff.md), 2026-12-13, not pinned) measures 248 ns (about 4.0M msgs/s) and 123 µs.
 
 The workload is the speed row of [COMPARISON.md](COMPARISON.md): the first 100,000 messages of the Sensai not-moderated chat (75% Japanese, mean 10 characters), default rules plus a 450-word list as one block rule, cache and behaviour off (`bakechat` in `bench/profile.ts`). **Measured**, `bench/ab.ts`, 8 processes × 7 pairs, P-core pinned, other load up to 98% (absolute ns are inflated by that load; the ratios are what the A/B design protects).
 
