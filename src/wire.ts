@@ -183,14 +183,21 @@ export function tsvResponse(results: CheckResult[]): string {
   return bytes.toString("latin1") + "\n" + tail;
 }
 
-/** Client-side encoder (reference implementation; byte lengths are UTF-8, not UTF-16). */
+/** Ids go on the wire as printable ASCII: anything else is percent-encoded (a stable key per id). */
+const wireId = (s: string | undefined) => (s === undefined ? "" : /^[\x20-\x7e]*$/.test(s) ? s : encodeURIComponent(s));
+
+/**
+ * Client-side encoder (reference implementation; byte lengths are UTF-8, not UTF-16). The format
+ * carries whole milliseconds, so timestamps are rounded.
+ */
 export function encodeTsv(messages: ChatMessage[], baseMs?: number): Buffer {
-  const parts: Buffer[] = [Buffer.from(baseMs === undefined ? "-\n" : `${baseMs}\n`)];
+  const base = baseMs === undefined ? undefined : Math.round(baseMs);
+  const parts: Buffer[] = [Buffer.from(base === undefined ? "-\n" : `${base}\n`)];
   for (const m of messages) {
     const text = Buffer.from(m.text, "utf8");
     const flags = (m.trusted ? "t" : "") + (m.newUser ? "n" : "");
-    const dt = m.timestamp === undefined || baseMs === undefined ? "" : String(m.timestamp - baseMs);
-    parts.push(Buffer.from(`${flags}\t${m.userId ?? ""}\t${m.channelId ?? ""}\t${dt}\t${text.length}\t`, "latin1"), text, Buffer.from("\n"));
+    const dt = m.timestamp === undefined || base === undefined ? "" : String(Math.round(m.timestamp) - base);
+    parts.push(Buffer.from(`${flags}\t${wireId(m.userId)}\t${wireId(m.channelId)}\t${dt}\t${text.length}\t`, "latin1"), text, Buffer.from("\n"));
   }
   return Buffer.concat(parts);
 }

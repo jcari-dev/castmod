@@ -50,6 +50,8 @@ const MAX_BODY = 1 << 20;
 const BYTE_VERDICT: Record<string, Verdict> = { a: "allow", e: "escalate", b: "block" };
 
 class Overloaded extends Error {}
+/** A 4xx answer: this request was bad, the shard is fine (no cooldown). */
+class Rejected extends Error {}
 
 export class CastClient {
   private readonly host: string;
@@ -126,6 +128,7 @@ export class CastClient {
         signal: AbortSignal.timeout(this.timeoutMs),
       });
       if (res.status === 503) throw new Overloaded(`shard ${shard}: shed (${res.headers.get("x-cast-shed") ?? "503"})`);
+      if (res.status >= 400 && res.status < 500) throw new Rejected(`shard ${shard}: HTTP ${res.status}: ${await res.text()}`);
       if (!res.ok) throw new Error(`shard ${shard}: HTTP ${res.status}`);
       const text = await res.text();
       // Validate the whole response before using any of it: a truncated or garbled answer
@@ -152,7 +155,7 @@ export class CastClient {
       if (overloaded) this.stats.overloaded++;
       else {
         this.stats.failures++;
-        this.downUntil[shard] = Date.now() + this.cooldownMs;
+        if (!(e instanceof Rejected)) this.downUntil[shard] = Date.now() + this.cooldownMs;
       }
       failed(overloaded ? "overloaded" : "unavailable", (e as Error).message);
     }

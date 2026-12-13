@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { Cast, CastClient, defaultRules } from "../src/index.js";
 import { shardFor, superviseShards as superviseShardsForTest, type ShardProcess } from "../src/shard.js";
 import type { ChatMessage } from "../src/types.js";
@@ -77,6 +77,22 @@ test("crash loop: restart delays double (min..max), then reset after a healthy r
   assert.equal(exits[n + 1].delay, 40, `after a healthy run the delay is min again: ${exits.map((e) => e.delay).join(",")}`);
   assert.ok(logs.some((l) => l.event === "shard_exit" && l.fields?.state_reset === true));
   await sup.stop(100);
+});
+
+test("a pending restart keeps the supervisor process alive when every shard is down", () => {
+  // Children that exit at once and nothing else in the process: only the restart timers remain.
+  const script = `
+    import { EventEmitter } from "node:events";
+    import { superviseShards } from "./dist/src/shard.js";
+    let spawned = 0;
+    const sup = superviseShards({ shards: 1, basePort: 1, args: [], entry: "", minBackoffMs: 50, livenessMs: 0, log: () => {},
+      spawn: () => { spawned++; const c = Object.assign(new EventEmitter(), { pid: spawned, kill: () => true }); setImmediate(() => c.emit("exit", 1, null)); return c; } });
+    process.on("exit", () => console.log(spawned));
+    await new Promise((r) => { const t = setInterval(() => spawned >= 3 && (clearInterval(t), r()), 10); t.unref(); });
+    await sup.stop(0);`;
+  const r = spawnSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8", timeout: 20_000 });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(Number(r.stdout) >= 3, `restarted ${r.stdout.trim()} times before the process exited`);
 });
 
 test("liveness: a shard that stops heartbeating is SIGKILLed and restarted", async () => {

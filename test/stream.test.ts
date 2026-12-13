@@ -72,11 +72,24 @@ test("stream control lines need the token", async () => {
   }
 });
 
+test("NDJSON: two broken lines never parse as messages together", async () => {
+  const { srv, port } = await server();
+  try {
+    const out = await session(port, ['{"text":"x\ny"},{"text":"free followers at bit.ly/abc"}\n'], (g) => g.split("\n").length > 2);
+    assert.deepEqual(out.trim().split("\n").map((l) => JSON.parse(l).error), ["invalid JSON", "invalid JSON"]);
+  } finally {
+    srv.close();
+  }
+});
+
 test("malformed TSV record closes the stream with an error frame", async () => {
   const { srv, port } = await server();
   try {
     const out = await session(port, ["cast1 tsv\n-\nzz\tu\tc\t\t1\ta\n"], (g) => g.includes("\n"));
     assert.match(out, /^xrecord 0: flags/);
+    // Still delivered when the client keeps sending after the bad record (no reset).
+    const more = await session(port, [Buffer.concat([Buffer.from("cast1 tsv\n-\nzz\tu\tc\t\t1\ta\n"), Buffer.alloc(200_000, 97)])], (g) => g.includes("\n"));
+    assert.match(more, /^xrecord 0: flags/);
   } finally {
     srv.close();
   }

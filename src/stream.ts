@@ -130,13 +130,17 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): CastSt
         socket.once("drain", () => socket.resume());
       }
     };
+    let closing = false;
     const fail = (msg: string) => {
       stats.failed++;
       if (partialTimer !== null) partialTimer.cancel();
       partialTimer = null;
-      if (socket.destroyed) return;
+      if (socket.destroyed || closing) return;
+      // End our side and discard what still arrives: destroying a socket with unread input makes
+      // the OS send a reset, which can drop the error line before the client reads it.
+      closing = true;
       socket.end(mode === "tsv" ? `x${msg.replace(/\n/g, " ")}\n` : JSON.stringify({ error: msg }) + "\n");
-      socket.destroy();
+      setTimer(() => socket.destroy(), partialMs);
     };
     const control = (o: Record<string, unknown>): string => {
       if (o.op === "ping") return '{"op":"pong"}';
@@ -161,28 +165,17 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): CastSt
     };
 
     const ndjson = (chunk: Buffer, upTo: number) => {
-      const s = chunk.toString("utf8", 0, upTo);
-      const lines = s.split("\n");
-      // One parse for the whole chunk when it is safe; checked against the line count.
-      let parsed: unknown[] | null = null;
-      try {
-        const a = JSON.parse("[" + lines.join(",") + "]") as unknown;
-        if (Array.isArray(a) && a.length === lines.length) parsed = a;
-      } catch {
-        parsed = null;
-      }
+      const lines = chunk.toString("utf8", 0, upTo).split("\n");
       let out = "";
-      for (let i = 0; i < lines.length; i++) {
+      // Each line on its own: joining lines into one array lets two broken lines parse as valid ones.
+      for (const line of lines) {
         let v: unknown;
-        if (parsed !== null) v = parsed[i];
-        else {
-          try {
-            v = JSON.parse(lines[i]);
-          } catch {
-            stats.malformed++;
-            out += '{"error":"invalid JSON"}\n';
-            continue;
-          }
+        try {
+          v = JSON.parse(line);
+        } catch {
+          stats.malformed++;
+          out += '{"error":"invalid JSON"}\n';
+          continue;
         }
         out += lineOut(v) + "\n";
       }
@@ -218,7 +211,7 @@ export function createStreamServer(cast: Cast, opts: StreamOptions = {}): CastSt
     };
 
     socket.on("data", (chunk: Buffer) => {
-      if (socket.destroyed) return;
+      if (socket.destroyed || closing) return;
       stats.bytes += chunk.length;
       let buf = pending.length ? Buffer.concat([pending, chunk]) : chunk;
       try {

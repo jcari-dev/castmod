@@ -53,6 +53,19 @@ test("shed (503) -> escalate with shard.overloaded, and the shard is not short-c
   }
 });
 
+test("a rejected request (4xx) escalates its messages but does not mark the shard down", async () => {
+  const { srv, port, hits } = await fake(() => ({ status: 400, body: "xrecord 0: bad" }));
+  try {
+    const c = new CastClient({ port });
+    assert.ok((await c.check(three)).every((x) => x.verdict === "escalate"));
+    await c.check(three);
+    assert.equal(hits(), 2, "the next batch still reaches the shard");
+    assert.equal(c.stats.shortCircuited, 0);
+  } finally {
+    srv.close();
+  }
+});
+
 test("timeout -> escalate; then the dead shard is short-circuited for cooldownMs (no waiting)", async () => {
   const { srv, port, hits } = await fake(() => "hang");
   try {

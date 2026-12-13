@@ -42,7 +42,10 @@ const VALUE_FLAGS = new Set(["--config", "--port", "--host", "--token", "--max-c
 const argv = process.argv.slice(2);
 const flag = (name: string): string | undefined => {
   const i = argv.indexOf(name);
-  return i === -1 ? undefined : argv[i + 1];
+  if (i === -1) return undefined;
+  const v = argv[i + 1];
+  if (v === undefined || v.startsWith("--")) die(`${name} needs a value.`);
+  return v;
 };
 const positional = argv.filter((a, i) => !a.startsWith("--") && !VALUE_FLAGS.has(argv[i - 1]));
 
@@ -137,6 +140,10 @@ switch (cmd) {
       } catch {
         msg = { text: line };
       }
+      if (typeof msg?.text !== "string") {
+        process.stdout.write(JSON.stringify({ error: "each JSON line needs a string \"text\"" }) + "\n");
+        return;
+      }
       if (typeof msg.timestamp === "number") lastTs = msg.timestamp;
       process.stdout.write(JSON.stringify({ text: msg.text, ...cast.check(msg) }) + "\n");
     });
@@ -149,7 +156,14 @@ switch (cmd) {
     const port = intFlag("--port", 0, 65535) ?? 8787;
     const shards = intFlag("--shards", 1, 256) ?? 1;
     const drainMs = intFlag("--drain-ms", 0, 600_000) ?? 10_000;
+    // Check every value here, so a typo fails once instead of in each shard on every restart.
+    const num = (name: string) => (name === "--max-heap-ratio" ? ratioFlag(name) : intFlag(name, 0, 1_000_000));
+    for (const f of ["--max-conn-per-ip", "--max-inflight", "--shed-lag-ms", "--shed-queue-ms", "--max-heap-ratio"]) num(f);
+    intFlag("--max-connections", 1, 1_000_000);
+    intFlag("--stream-port", 1, 65535);
     if (shards > 1) {
+      if (flag("--stream-port") !== undefined || flag("--socket") !== undefined) die("--stream-port and --socket serve one process; use them without --shards.");
+      if (port + shards - 1 > 65535) die(`--port ${port} with --shards ${shards} needs ports up to ${port + shards - 1}; the highest is 65535.`);
       // Supervisor: N independent shard processes; pass through everything except --shards.
       const pass: string[] = [];
       for (let i = 0; i < argv.length; i++) {
@@ -187,7 +201,6 @@ switch (cmd) {
     const token = flag("--token") ?? process.env.CAST_TOKEN;
     const maxConnections = intFlag("--max-connections", 1, 1_000_000) ?? 256;
     const registry = new Registry();
-    const num = (name: string) => (name === "--max-heap-ratio" ? ratioFlag(name) : intFlag(name, 0, 1_000_000));
     const server = createHttpServer(cast, {
       token,
       maxConnections,

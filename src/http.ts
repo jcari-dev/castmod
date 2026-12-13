@@ -230,9 +230,12 @@ export function createHttpServer(cast: Cast, opts: HttpOptions = {}): CastHttpSe
           const list = body !== null && typeof body === "object" ? (body as { messages?: unknown }).messages : undefined;
           if (!Array.isArray(list) || list.length > MAX_BATCH) return json(400, { error: `expected {messages: [...]} with <= ${MAX_BATCH} items` });
           batchSize.observe(list.length, { route: path });
+          // Convert every item first: an oversized id rejects the whole batch before any item
+          // changes behaviour state (never half-applied, like /v1/tsv).
+          const msgs = list.map(toMessage);
           const parts = new Array<string>(list.length);
           for (let i = 0; i < list.length; i++) {
-            const msg = toMessage(list[i]);
+            const msg = msgs[i];
             if (!msg) {
               parts[i] = '{"error":"expected {text: string}"}';
               continue;
@@ -269,7 +272,7 @@ export function createHttpServer(cast: Cast, opts: HttpOptions = {}): CastHttpSe
     const url = req.url ?? "";
     const q = url.indexOf("?");
     const path = q === -1 ? url : url.slice(0, q);
-    const timing = q !== -1 && url.includes("timing=1", q);
+    const timing = q !== -1 && new URLSearchParams(url.slice(q + 1)).get("timing") === "1";
     const route = ROUTES.has(path) ? path : "other";
     res.on("finish", () => {
       requests.inc({ route, code: String(res.statusCode) });

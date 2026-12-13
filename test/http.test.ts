@@ -20,6 +20,10 @@ test("HTTP API: check, batch, explain, raid, healthz, metrics, errors", async ()
 
     const batch = await post("/v1/batch", { messages: [{ text: "hi" }, { text: "bit.ly/x" }, { nope: 1 }] });
     assert.deepEqual((batch.body.results as { verdict?: string; error?: string }[]).map((r) => r.verdict ?? r.error), ["allow", "escalate", "expected {text: string}"]);
+    // An oversized id rejects the whole batch before any item is checked.
+    const checks = cast.stats.checks;
+    assert.equal((await post("/v1/batch", { messages: [{ text: "hi" }, { text: "x", user_id: "u".repeat(129) }] })).status, 400);
+    assert.equal(cast.stats.checks, checks);
 
     const ex = await post("/v1/explain", { text: "free followers" });
     assert.ok(Array.isArray(ex.body.ladder));

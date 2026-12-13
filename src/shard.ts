@@ -109,6 +109,8 @@ export function superviseShards(o: SupervisorOptions): Supervisor {
   const restarts = new Array<number>(o.shards).fill(0);
   const lastBeat = new Array<number>(o.shards).fill(0);
   const exited: (Promise<void> | null)[] = new Array(o.shards).fill(null);
+  // Not unref'd: pending restarts keep the supervisor alive even when every shard is down.
+  const restartTimers = new Set<ReturnType<typeof setTimeout>>();
   let stopping = false;
 
   const start = (i: number) => {
@@ -127,7 +129,11 @@ export function superviseShards(o: SupervisorOptions): Supervisor {
         const delay = backoff[i];
         restarts[i]++;
         log("warn", "shard_exit", { shard: i, port, code, signal, ran_ms: ranMs, restart_in_ms: delay, restarts: restarts[i], state_reset: true });
-        setTimeout(() => !stopping && start(i), delay).unref();
+        const t = setTimeout(() => {
+          restartTimers.delete(t);
+          if (!stopping) start(i);
+        }, delay);
+        restartTimers.add(t);
         backoff[i] = Math.min(maxB, backoff[i] * 2);
       });
     });
@@ -165,6 +171,8 @@ export function superviseShards(o: SupervisorOptions): Supervisor {
     async stop(graceMs = 10_000) {
       stopping = true;
       if (watchdog !== null) clearInterval(watchdog);
+      for (const t of restartTimers) clearTimeout(t);
+      restartTimers.clear();
       const live = children.map((c, i) => (c !== null ? { c, done: exited[i]! } : null)).filter((x) => x !== null);
       for (const { c } of live) {
         // IPC works on every platform; on Windows kill("SIGTERM") is an immediate hard kill.

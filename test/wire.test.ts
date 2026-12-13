@@ -25,6 +25,7 @@ test("TSV round trip: tabs, newlines, emoji, CRLF, empty text, flags, timestamps
     { text: "😂 naïve 你好", userId: "u2", timestamp: 990, trusted: true, newUser: true },
     { text: "", channelId: "c9" },
     { text: "plain" },
+    { text: "ids", userId: "Jos\u00e9\tx", timestamp: 1000.6 }, // non-ASCII ids are percent-encoded; ms rounded
   ];
   const out = parseTsv(encodeTsv(msgs, 1000)).messages;
   assert.deepEqual(out, [
@@ -32,6 +33,7 @@ test("TSV round trip: tabs, newlines, emoji, CRLF, empty text, flags, timestamps
     { text: "😂 naïve 你好", userId: "u2", timestamp: 990, trusted: true, newUser: true },
     { text: "", channelId: "c9" },
     { text: "plain" },
+    { text: "ids", userId: "Jos%C3%A9%09x", timestamp: 1001 },
   ]);
 });
 
