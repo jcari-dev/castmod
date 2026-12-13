@@ -21,7 +21,7 @@ In short:
 - **CAST is ahead on disguised words**: lookalike letters, invisible and bidi characters, styled Unicode letters, spacing and leetspeak.
 - **The plain word-list filters are ahead on false flags in normal chat**: bad-words, @2toad/profanity, leo-profanity and obscenity flag fewer innocent messages.
 - **@2toad/profanity and leo-profanity are ahead on speed**, on normal chat and on hostile input.
-- **Of the libraries compared here, only CAST has an "escalate" verdict and a per-decision explanation trace**, and the only one checked here for identical verdicts across runtimes.
+- **Of the libraries compared here, only CAST has an "escalate" verdict and a per-decision explanation trace**, and it is the only one checked here for identical verdicts across runtimes.
 
 ## Method
 
