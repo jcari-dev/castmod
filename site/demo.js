@@ -44,7 +44,7 @@ const BAD = [
   // Disguised words from the demo list
   "y0u 1d10t", "l o s e r lmao", "ｍｏｒｏｎ", "ur such a dumb4ss", "what a j.e.r.k", "WHAT A LOSER", "1mb3c1l3", "you absolute m0r0n",
   "i d i o t streamer", "l0s3r", "stop being a j3rk", "imbéc1le", "you're an idiot lol",
-  "s.e.x pics in my bio", "check my 0nlyf4ns", "n u d e s in my bio", "p0rn link in bio", "free n.s.f.w content",
+  "s.e.x pics in my bio", "n u d e s in my bio", "p0rn link in bio", "free n.s.f.w content",
   // Scams and phishing
   "Your account will be suspended! Verify now → spam-domain.example", "verify your account at secure-login.example",
   "your account has been flagged, log in to fix it", "i am twitch staff, send me your login", "i work for twitch, dm me",
