@@ -83,7 +83,7 @@ input.say { background: var(--panel2); border-color: var(--line); color: var(--i
 .appcard .side { display: grid; gap: 16px; background: var(--panel2); border-radius: 16px; padding: 18px } .appcard .side p { margin: 0; line-height: 1.55 }
 .appcard pre.code { font-size: 13.5px !important; line-height: 1.6 !important; padding: 12px 14px !important }
 @media (max-width: 920px) { .appcard { grid-template-columns: minmax(0, 1fr) } }
-.trycard { grid-column: 1 / -1; gap: 18px }
+.trycard { grid-column: 1 / -1; gap: 18px } .trycard > * { min-width: 0 }
 .trycard > div:first-child { display: grid; gap: 12px; align-content: start }
 .tree { background: var(--panel2); border-radius: 16px; padding: 16px 18px 12px }
 .tree-h { font: 700 13px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
