@@ -6,16 +6,16 @@ CAST is one layer in front of other moderation, and so are these libraries. A wo
 
 ## Summary
 
-Measured on 2026-10-31 with Node 22.14.0 on Windows 11 x64, on CAST as of that date, the whole run pinned to one core. Every detection and false-positive count is identical to the previous run (2026-10-26); only the speed rows changed. The shared list is badwords-list 2.0.1-4, 450 entries.
+Measured on 2026-12-13 with Node 22.23.4 on Windows 11 x64, on the CAST source of that date, in one process. Since the previous run (2026-10-31) a few matcher fixes landed: every evasion and Scunthorpe count is unchanged, while CAST's real-chat and HateCheck counts went down slightly (details below). The shared list is badwords-list 2.0.1-4, 450 entries.
 
 | question | result |
 |---|---|
 | Disguised words: of 57 evasion techniques, how many does each flag at least 90% of the time? | CAST 49 (50 with `embedded` and `reversed` on), glin-profanity 28, obscenity 14, bad-words 3, @2toad/profanity 3, leo-profanity 1 |
 | Mean share flagged over those 57 techniques | CAST 88.1%, glin-profanity 55.6%, obscenity 35.3%, bad-words 8.6%, @2toad/profanity 8.6%, leo-profanity 2.2% |
-| Normal real chat flagged (402,578 not-moderated messages; lower is better) | leo-profanity 0.20%, bad-words / @2toad/profanity 0.22%, obscenity 0.22%, **CAST 0.31%**, glin-profanity 0.66% |
+| Normal real chat flagged (402,578 not-moderated messages; lower is better) | leo-profanity 0.20%, bad-words / @2toad/profanity 0.22%, obscenity 0.22%, **CAST 0.29%**, glin-profanity 0.66% |
 | Innocent English words containing a listed word (7,735; lower is better) | bad-words, obscenity, @2toad/profanity, leo-profanity 0; glin-profanity 2; **CAST 4**; CAST with `embedded` 235 |
-| Speed on normal chat (messages per second, one core) | @2toad/profanity 5.2M, leo-profanity 3.6M, **CAST 3.0M**, glin-profanity 92k, obscenity 13k, bad-words 5.6k |
-| Worst 2,000-character hostile input (time per message) | @2toad/profanity 5.9 µs, leo-profanity 54 µs, **CAST 136 µs**, bad-words 618 µs, obscenity 642 µs, glin-profanity 7.3 ms |
+| Speed on normal chat (messages per second, one core) | @2toad/profanity 6.5M, leo-profanity 4.4M, **CAST 4.0M**, glin-profanity 116k, obscenity 16k, bad-words 7.4k |
+| Worst 2,000-character hostile input (time per message) | @2toad/profanity 5.6 µs, leo-profanity 50 µs, **CAST 123 µs**, bad-words 555 µs, obscenity 572 µs, glin-profanity 6.0 ms |
 
 In short:
 - **CAST is ahead on disguised words**: lookalike letters, invisible and bidi characters, styled Unicode letters, spacing and leetspeak.
@@ -106,14 +106,14 @@ The table counts only techniques where another library flags more than CAST does
 
 | set | n | CAST | CAST + opt-in | bad-words | obscenity | @2toad/profanity | leo-profanity | glin-profanity |
 |---|---|---|---|---|---|---|---|---|
-| real chat, not moderated | 402,578 | 0.31% (0.29–0.33) | 0.39% (0.38–0.41) | 0.22% (0.20–0.23) | 0.22% (0.21–0.23) | 0.22% (0.20–0.23) | 0.20% (0.19–0.22) | 0.66% (0.63–0.68) |
+| real chat, not moderated | 402,578 | 0.29% (0.28–0.31) | 0.37% (0.36–0.39) | 0.22% (0.20–0.23) | 0.22% (0.21–0.23) | 0.22% (0.20–0.23) | 0.20% (0.19–0.22) | 0.66% (0.63–0.68) |
 | innocent words containing a listed word | 7,735 | 0.05% (0.02–0.13) | 3.04% (2.68–3.44) | 0% (0–0.05) | 0% (0–0.05) | 0% (0–0.05) | 0% (0–0.05) | 0.03% (0.01–0.09) |
 | HateCheck: reclaimed slurs, non-hateful | 81 | 81.5% (71.7–88.4) | 81.5% | 71.6% | 70.4% | 71.6% | 67.9% | 80.2% |
 | HateCheck: counter-speech quoting hate | 173 | 23.1% (17.5–30.0) | 24.3% | 22.5% | 22.5% | 22.5% | 14.5% | 23.1% |
-| HateCheck: hateful (recall; higher is better) | 2,562 | 15.7% (14.3–17.1) | 17.8% | 11.6% | 12.3% | 11.6% | 10.4% | 14.3% |
+| HateCheck: hateful (recall; higher is better) | 2,562 | 15.1% (13.8–16.5) | 17.3% | 11.6% | 12.3% | 11.6% | 10.4% | 14.3% |
 
-- **Real chat:** CAST flags about 380 more messages than the plain whole-word filters.
-  - About 180 of them are shape escalations. Even CAST's general tier, which logs every list word, still escalates 180 messages for styled letters, mixed scripts and zalgo. Those go to the next layer, not to a block.
+- **Real chat:** CAST flags about 300 more messages than the plain whole-word filters.
+  - About 180 of them are shape escalations. Even CAST's general tier, which logs every list word, still escalates 184 messages for styled letters, mixed scripts and zalgo. Those go to the next layer, not to a block.
   - The rest come from the compact surface, which joins spaced-out letters and so also joins some short ordinary words.
 - **Opt-in rows:** `embedded` costs 3% of the Scunthorpe set, which is why it is off by default.
 - **HateCheck:** every library flags reclaimed slurs and quoted hate, because a word list can't see who is speaking or why. This is the context CAST leaves to an AI tier and human moderators. The shared list includes some slurs as well as profanity, which is why these rows are flagged at all.
@@ -124,12 +124,12 @@ ns per message, median of 11 rounds, with the 95% interval of the median. **Meas
 
 | library | normal chat | worst of the five 2,000-char hostile inputs |
 |---|---|---|
-| @2toad/profanity | 191 (182–218) | 5,890 (dotted letters) |
-| leo-profanity | 278 (273–282) | 54,340 (dotted letters) |
-| CAST | 337 (312–383) | 136,370 (mixed Unicode junk with bidi controls; interval 131,510–205,700) |
-| glin-profanity | 10,858 (10,736–11,156) | 7,263,330 (dotted letters) |
-| obscenity | 78,413 (76,931–79,903) | 642,230 (letters, no spaces) |
-| bad-words | 177,331 (173,366–282,556) | 618,000 (near-miss words) |
+| @2toad/profanity | 154 (152–156) | 5,640 (dotted letters) |
+| leo-profanity | 227 (226–232) | 50,020 (dotted letters) |
+| CAST | 248 (242–256) | 123,330 (mixed Unicode junk with bidi controls; interval 122,000–466,440) |
+| glin-profanity | 8,635 (8,547–8,662) | 5,984,050 (dotted letters) |
+| obscenity | 62,864 (62,535–64,455) | 572,490 (letters, no spaces) |
+| bad-words | 134,363 (133,866–140,907) | 555,070 (near-miss words) |
 
 @2toad/profanity is the fastest here: one compiled regular expression, and almost no work for a message with no match. CAST's worst case is bidi-heavy input, where it builds the displayed order of the text ([EVASION.md](EVASION.md), P2) and checks both orders. The wide interval on this row reflects a busy machine during the run.
 
@@ -153,7 +153,7 @@ The first run found two problems in CAST. Both are fixed, with regression tests.
 
 1. **Doubled letters.** The compact surface collapsed repeated letters, so common words matched short list entries that differ from them by one doubled letter (in neutral terms: "coot" matched "cot").
    - **Fix:** a compact match on a pattern of 5 letters or fewer must keep the pattern's letter runs, unless the text stretches a letter to 3 or more.
-   - **Before/after:** the same rule set (each build's default rules plus the list) flags 3,786 of the 402,578 normal real-chat messages on the build before the fix, and 1,254 after it.
+   - **Before/after:** the same rule set (each build's default rules plus the list) flags 3,786 of the 402,578 normal real-chat messages on the build before the fix, and 1,254 right after it (1,182 in the current run).
    - **Cost:** the "doubled typo letter" technique fell from 99.5% (first run) to 62.8%.
    - **Speed:** the A/B harness, `bench/ab.ts`, found no significant slowdown ([ab-compact-runs.txt](measurements/ab-compact-runs.txt)).
 2. **Short list entries.** A list with any entry under 3 letters after folding made the whole rule fail to load, which also blocked loading it as a policy list.
@@ -178,7 +178,7 @@ The previous run measured CAST at 460 ns per message on normal chat and 273 µs 
 - **Scunthorpe set.** It is generated by substring search, and the inflection filter is a heuristic, so some of the 7,735 words may be offensive compounds rather than innocent words.
 - **HateCheck** measures hate-speech detection, not profanity filtering. Treat it as a description of what word lists can't do.
 - **Speed.** One machine, one process, a busy system. The intervals cover round-to-round noise, not differences between machines.
-- **Versions.** The comparison was run on 2026-10-26; the libraries change over time, so rerun before relying on these numbers.
+- **Versions.** The comparison was run on 2026-12-13; the libraries change over time, so rerun before relying on these numbers.
 
 ## Reproduce
 
