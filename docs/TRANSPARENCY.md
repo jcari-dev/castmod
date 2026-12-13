@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | version | 0.1.0 (unreleased, not on npm) |
-| engine fingerprint, default rules | `cast-0.1.0/unicode-16.0-c0ce2445/b03cd0fee5cef8f1` |
+| engine fingerprint, default rules | `cast-0.1.0/unicode-16.0-55dac82d/b720bc8ece5776f3` |
 | runtime | Node 20+ and browsers (`castmod/web`); tested on Node 22.14, Windows 11, plus a browser bundle equivalence test |
 
 ## Intended use
@@ -44,18 +44,18 @@ Don't use cast:
 | measure | result | 95% interval | data |
 |---|---|---|---|
 | normal real messages **blocked** | 0 of 402,578 | 0 to 0.0010% | real |
-| normal real messages **escalated**, with a channel profile | 42 of 402,578 (0.0104%) | 0.0077% to 0.0141% | real |
-| normal real messages escalated, no channel | 140 of 402,578 (0.0348%) | 0.0295% to 0.0410% | real |
-| removed real messages **flagged** (escalated or blocked), with a channel | 610 of 402,578 (0.15%) | 0.140% to 0.164% | real, placeholder lists: **effectively no real catch rate yet** |
-| of which deleted by a moderator | 245 of 27,837 (0.88%) | 0.78% to 1.00% | real |
-| known-bad messages allowed | 0 of 11,500 | 0 to 0.033% | synthetic |
+| normal real messages **escalated**, with a channel profile | 82 of 402,578 (0.0204%) | 0.0164% to 0.0253% | real |
+| normal real messages escalated, no channel | 180 of 402,578 (0.0447%) | 0.0386% to 0.0517% | real |
+| removed real messages **flagged** (escalated or blocked), with a channel | 5,245 of 402,578 (1.30%), mostly shape signals | 1.268% to 1.338% | real, placeholder lists: **effectively no real catch rate yet** |
+| of which deleted by a moderator | 2,219 of 27,837 (7.97%) | 7.66% to 8.30% | real |
+| known-bad messages allowed | 0 of 13,000 | 0 to 0.030% | synthetic |
 | clean messages blocked | 0 of 22,000 | 0 to 0.018% | synthetic |
 | clean messages flagged (all escalate, none block) | 159 of 22,000 (0.72%) | 0.62% to 0.84% | synthetic |
 | simulated stream escalated to AI | 422 of 22,319 (1.89%) | 1.72% to 2.08% | synthetic |
 | flood flags on real users (default limit) | 0 of 1,997,014 messages | 0 to about 1.5 per million (never-banned users) | real |
-| known-hard evasions caught | about 100 of 400 (25%) | 21% to 29% | synthetic, reported, not gated |
+| known-hard evasions caught exactly | 100 of 550 (18.2%); 200 (36.4%) flagged | 15.2% to 21.6% | synthetic, reported, not gated |
 
-The intervals are computed from the counts in [real-chat.html](real-chat.html) and [numbers.html](numbers.html), using the Wilson score method. The removed-message rate measures catch on moderator-removed text, which includes harmless messages from banned authors. It is neither recall nor precision. Speed: about 2.1–3.7 M msgs/s per core on real text, cache off ([real-chat.html](real-chat.html) §5), measured on one i9-13900K. Confidence intervals for speed are in [PERFORMANCE.md](PERFORMANCE.md).
+The intervals are computed from the counts in [real-sensai.md](../reports/real-sensai.md) and [accuracy.md](../reports/accuracy.md), using the Wilson score method. The removed-message rate measures catch on moderator-removed text, which includes harmless messages from banned authors. It is neither recall nor precision. Speed: about 2.1–3.7 M msgs/s per core on real text, cache off ([real-chat.html](real-chat.html) §5), measured on one i9-13900K. Confidence intervals for speed: [PERFORMANCE.md](PERFORMANCE.md).
 
 ## Known failure modes
 
@@ -76,7 +76,6 @@ Changes that alter verdicts for the same input and config:
 | Fullwidth-only styling depends on the channel (normal in mostly-CJK channels); letters right after `(` or `（` don't count toward mixed script | real-chat false escalations 159 → 42 | `src/normalize.ts`, `src/engine.ts` |
 | `new Cast()` with no rules uses `defaultRules` | previously threw `ConfigError`; no verdict changes for any config that was valid before | `src/engine.ts` |
 
-Later work (rule packs and policy, Unicode, performance) will add entries here.
 
 ## Next steps
 

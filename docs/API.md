@@ -29,7 +29,7 @@ So this page can't silently drift. New to cast? Start with [GETTING_STARTED.md](
 - the sequence of messages it has seen
 - their timestamps
 
-Pass `timestamp` on every message, or inject `clock`, and the same input gives the same output on every machine, Node version and run. The cache never changes a result. Behaviour state (rate, repeat, raid, channel script profile) is the only memory, and it depends only on the messages and their timestamps. Things that are *not* deterministic are called out below: the AI half of `Tier0`, network calls, and wall-clock defaults.
+Pass `timestamp` on every message, or inject `clock`, and the same input gives the same output on every run (checked on Node 22 and the browser bundle). The cache never changes a result. Behaviour state (rate, repeat, raid, channel script profile) is the only memory, and it depends only on the messages and their timestamps. Things that are *not* deterministic are called out below: the AI half of `Tier0`, network calls, and wall-clock defaults.
 
 Contents:
 - [Core](#core): `Cast`, `createCast`, `defaultRules`, `presets`, `ConfigError`
@@ -65,7 +65,7 @@ custom.check({ text: "hello chat" }); // { verdict: "allow" ... }
 - Without `rules`, cast uses `defaultRules`, whose abuse terms are **placeholders**. Pass your own lists for real moderation.
 - Throws `ConfigError` on an invalid config. The message names the rule and field.
 - Single-threaded: don't share one instance across worker threads. To use more cores, run shards (`cast serve --shards N`).
-- Memory is bounded by `maxTrackedKeys` (about 260 bytes per tracked user) and `cacheSize`.
+- Memory is bounded by `maxTrackedKeys` (at most 237 bytes per tracked user, measured) and `cacheSize`.
 
 #### `cast.check(msg)`
 
@@ -92,7 +92,7 @@ cast.check({ text: "FR33 f.o.l.l.o.w.e.r.s", userId: "u1", channelId: "c1", time
 verdictOf(msg: ChatMessage): Verdict
 ```
 
-The same decision as `check`, but it allocates nothing: no result object, no reasons array. The score and features of the last call are in `cast.lastScore` and `cast.lastFeatures`. Use it on the hottest paths; it measured about 20% faster on the production mix ([numbers.html](numbers.html)).
+The same decision as `check`, but it allocates nothing: no result object, no reasons array. The score and features of the last call are in `cast.lastScore` and `cast.lastFeatures`. Use it on the hottest paths; on the production mix it measured within a few percent of `check` (most messages there hit the cache).
 
 ```ts
 if (cast.verdictOf(msg) !== "allow") queue.push({ msg, score: cast.lastScore });
@@ -210,7 +210,7 @@ Atomically swaps in a new rule set. If the new set is invalid it throws `ConfigE
 #### `cast.fingerprint`
 
 ```ts signature
-fingerprint: string  // e.g. "cast-0.1.0/unicode-16.0-c0ce2445/b03cd0fee5cef8f1" (defaultRules)
+fingerprint: string  // e.g. "cast-0.1.0/unicode-16.0-55dac82d/b720bc8ece5776f3" (defaultRules)
 ```
 
 Identifies everything that can change a verdict:
@@ -633,7 +633,7 @@ interface Tier0Options {
 
 ```ts signature
 interface Tier0Result extends CheckResult {
-  decidedBy: "cast" | "ai" | "ai-cached" | "over-budget" | "ai-error";
+  decidedBy: "cast" | "ai" | "ai-cached" | "over-budget" | "ai-error" | "ai-unavailable";
   castVerdict: Verdict;   // cast's own verdict before the AI
   aiReason?: string;
 }
@@ -692,7 +692,7 @@ Google Perspective API, one request per message (it has no batch endpoint). Mess
 ### `createHttpServer`
 
 ```ts signature
-function createHttpServer(cast: Cast, opts?: { token?: string; maxConnections?: number }): http.Server
+function createHttpServer(cast: Cast, opts?: HttpOptions): CastHttpServer // an http.Server with drain(graceMs)
 ```
 
 The language-agnostic API, also available as `cast serve` and from the `castmod/http` subpath. You call `.listen()` yourself.
@@ -715,7 +715,16 @@ Embedding it: [examples/http-sidecar.mjs](../examples/http-sidecar.mjs). Running
 #### `HttpOptions`
 
 ```ts signature
-interface HttpOptions { token?: string; maxConnections?: number /* default 256 */ }
+interface HttpOptions {
+  token?: string;               // required for /v1/raid when set
+  maxConnections?: number;      // default 256
+  maxConnectionsPerIp?: number; // default off
+  headersTimeoutMs?: number;    // default 5000
+  requestTimeoutMs?: number;    // default 10000
+  admission?: AdmissionOptions; // load shedding: maxInFlight, lagTargetMs, queueTargetMs, maxHeapRatio
+  log?: Logger;
+  registry?: Registry;          // Prometheus metrics
+}
 ```
 
 Exported from `castmod/http`.
@@ -723,7 +732,7 @@ Exported from `castmod/http`.
 ### `createStreamServer`
 
 ```ts signature
-function createStreamServer(cast: Cast, opts?: { token?: string; maxConnections?: number }): net.Server
+function createStreamServer(cast: Cast, opts?: StreamOptions): CastStreamServer // a net.Server with drain(graceMs); options: token, maxConnections, partialMs, idleMs, log, registry
 ```
 
 A persistent connection (TCP, Unix socket or Windows named pipe) for a firehose. It speaks NDJSON by default: one JSON object per line in, exactly one result line out, in order. Control lines:

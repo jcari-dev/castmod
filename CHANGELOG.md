@@ -16,11 +16,18 @@
 ### Changed
 - The YouTube poller takes optional `fetch` and `sleep` functions. It no longer polls in a tight loop when the API omits the polling interval.
 - tmi.js chatters on their first message (`first-msg`) are passed to cast as new users, which only affects raid scoring.
-- Japanese and other CJK chat: fullwidth letters and repeated styled characters no longer escalate on their own, and hype like "NOOOOOO" stays allowed. On a real YouTube sample, false escalations went from 1,494 to 42.
+- Japanese and other CJK chat: fullwidth letters and repeated styled characters no longer escalate on their own, and hype like "NOOOOOO" stays allowed. On a real YouTube sample, false escalations went from 1,494 to 42 at the time (82 with the rule packs added since).
+
+### Fixed
+- Short disguised words next to a word that ends or starts with the same letter ("bus s.c.a.m", "s.c.a.m me") are matched and masked.
+- Regex rules no longer match across the bidi display seam, and `^` / `$` anchor in both reading orders.
+- Styled letters outside the BMP (math bold and similar) fold into link hosts like other lookalikes.
+- `mask()` with a `$`-anchored regex masks only the match at the end of the text.
+- Servers: `/v1/batch` never half-applies; NDJSON lines are parsed one by one; TSV stream errors reach the client; `CastClient` no longer marks a healthy shard down after a 400 and encodes non-ASCII ids; the shard supervisor stays up while shards restart; `cast serve` and `cast stdin` reject bad input with a message instead of looping or crashing.
 
 ### Not changed
-- Verdicts for any config that was valid before, apart from the CJK and hype changes above.
-- The HTTP API, the CLI and the wire formats.
+- Verdicts for any config that was valid before, apart from the CJK, hype and Fixed changes above.
+- The HTTP API and the wire formats.
 - There are still no runtime dependencies.
 
 ## Next steps

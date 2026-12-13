@@ -195,14 +195,14 @@ Keep `--drain-ms` below your stop timeout (systemd `TimeoutStopSec`, `docker sto
 **Worked table** (an estimate built from measured inputs):
 
 - `e` = 1.89% is the planning share on the synthetic production-like stream ([reports/accuracy.md](../reports/accuracy.md)).
-- `e` = 0.01% is the share on 42 of 402,578 real messages ([real-chat.html](real-chat.html)).
+- `e` = 0.02% is the share on 82 of 402,578 real messages ([real-sensai.md](../reports/real-sensai.md)).
 - `p` = $1 per 1,000 calls is illustrative (`tools/eval.ts`).
 
-| Load | Batch | cast CPU | Processes | RAM | AI $/day at 1.89% | at 0.01% | All to AI |
+| Load | Batch | cast CPU | Processes | RAM | AI $/day at 1.89% | at 0.02% | All to AI |
 |---|---|---|---|---|---|---|---|
-| 1k msgs/s | 5 | 0.019 cores | 1 | 200 MB | $1,633 | $8.64 | $86,400 |
-| 10k msgs/s | 50 | 0.024 cores | 1 | 200 MB | $16,330 | $86.40 | $864,000 |
-| 100k msgs/s | 500 | 0.073 cores | 2 (failover) | 400 MB | $163,296 | $864 | $8,640,000 |
+| 1k msgs/s | 5 | 0.019 cores | 1 | 200 MB | $1,633 | $17.28 | $86,400 |
+| 10k msgs/s | 50 | 0.024 cores | 1 | 200 MB | $16,330 | $172.80 | $864,000 |
+| 100k msgs/s | 500 | 0.073 cores | 2 (failover) | 400 MB | $163,296 | $1,728 | $8,640,000 |
 
 Check the model against measurement:
 
@@ -256,7 +256,7 @@ WantedBy=multi-user.target
 - `TimeoutStopSec` must be longer than `--drain-ms`.
 - Put `CAST_TOKEN=...` in `/etc/cast/env`.
 
-### Docker (described; the image was not built in this work)
+### Docker (not yet built or tested)
 
 The `Dockerfile` has two stages:
 

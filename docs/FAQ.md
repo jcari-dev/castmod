@@ -41,7 +41,7 @@ It's also built to be cautious about blocking:
 - **But your block list decides.** Word lists over-block reclaimed and educational uses: an audit found Twitch AutoMod blocked up to 89.5% of benign examples that use sensitive words in pedagogical or empowering contexts. Put ambiguous terms on `escalate`, not `block` ([LIMITATIONS.md](LIMITATIONS.md) §5).
 - **Mods skip some checks.** Mark mods and VIPs `trusted`, and they skip the flood and repeat checks.
 
-Before turning on deletes, replay your own chat logs and read what would have happened ([GETTING_STARTED.md](GETTING_STARTED.md#6-tune-on-your-own-logs-before-going-live)).
+Before turning on deletes, replay your own chat logs and read what would have happened ([REPLAY.md](REPLAY.md)).
 
 ### Does it work in other languages?
 
@@ -58,7 +58,7 @@ There are no growing language lists inside cast. Folding is a small fixed table,
 
 ### What does it cost?
 
-**cast itself: effectively nothing.** It's MIT licensed, has no runtime dependencies and no service to pay for. One core handles about 2–5 million messages per second, depending on the message mix ([numbers.html](numbers.html) §3). A 10,000 msgs/s chat, which is very large, uses a fraction of one percent of a core. Memory is bounded at about 253 bytes per active user. The `tiny` preset runs inside a 64 MB heap.
+**cast itself: effectively nothing.** It's MIT licensed, has no runtime dependencies and no service to pay for. One core handles about 2 to 6 million messages per second, depending on the message mix and how many repeats the cache absorbs ([numbers.html](numbers.html) §3). A 10,000 msgs/s chat, which is very large, uses a fraction of one percent of a core. Memory is bounded at about 237 bytes per tracked user ([PERFORMANCE.md](PERFORMANCE.md) §5.3). The `tiny` preset runs inside a 64 MB heap.
 
 **Your AI bill** is (messages × escalation rate × your provider's price). Worked example from [numbers.html](numbers.html) §1, using a made-up price of $1 per 1,000 AI calls:
 
@@ -66,7 +66,7 @@ There are no growing language lists inside cast. Folding is a small fixed table,
 |---|---|---|
 | every message to the AI | 1,000,000 | $1,000 |
 | cast first, simulated stream (1.89% escalated) | 18,900 | $18.91 |
-| cast first, real normal chat with placeholder rules (0.010%) | ~104 | ~$0.10 |
+| cast first, real normal chat with placeholder rules (0.020%) | ~204 | ~$0.20 |
 
 Put in your provider's real price; no live AI call has been priced in this repo yet ([LIMITATIONS.md](LIMITATIONS.md) §8). Real word lists escalate more than placeholders, so measure on your own logs with `node dist/tools/replay.js`. `Tier0`'s per-channel budget caps the worst case.
 
@@ -75,13 +75,13 @@ Put in your provider's real price; no live AI call has been priced in this repo 
 **Speed numbers are solid. Accuracy numbers come with caveats.** Each claim's source and trust level is in [numbers.html](numbers.html):
 
 - **Synthetic corpus (35,550 lines):** 0 of 13,000 known-bad messages allowed, 0 of 22,000 clean messages blocked, all 17 disguise styles caught. But the corpus targets the same placeholder terms the rules use, so this proves the mechanics, not real-world recall.
-- **Real chat:** 0 normal messages blocked and 42 escalated (0.010%). With placeholder rules it flagged only 0.15% of messages real moderators removed, because the rules don't contain the real words.
+- **Real chat:** 0 normal messages blocked and 82 escalated (0.020%, with a channel profile). With placeholder rules it flagged only 1.3% of messages real moderators removed, mostly through shape signals, because the rules don't contain the real words.
 
 Real catch rates need your real word lists. How to measure that yourself: [EVALUATION.md](EVALUATION.md).
 
 ### Where do I put my word list?
 
-In a private JSON config, loaded at startup. Never commit it to a public repo. See [GETTING_STARTED.md](GETTING_STARTED.md#3-bring-your-own-rules) and [RULES.md](RULES.md).
+In a private JSON config, loaded at startup. Never commit it to a public repo. See [GETTING_STARTED.md](GETTING_STARTED.md#step-6-use-your-own-rules) and [RULES.md](RULES.md).
 
 For live updates, `cast serve --watch` reloads when the file changes. An invalid file is rejected and the old rules keep running. In code, `cast.reload(rules)` does the same.
 
@@ -173,7 +173,7 @@ Yes. `import { Cast } from "castmod/web"` has no Node-only imports. `test/web.te
 
 What cast provides, as one layer you combine with human moderators, an AI tier and your platform's own controls:
 - **Age-tier presets** (`kids-u9`, `kids-u13`, `teen`, `general`, `floor`). Their language levels are modelled on public rating guidance (MPA, ESRB, PEGI). This is guidance they were modelled on, not an endorsement ([AGE_TIERS.md](AGE_TIERS.md)).
-- **A delete-before-posting mode for personal information.** It's designed to support COPPA 16 CFR §312.2's "reasonable measures to delete" personal information from a child's postings ([safety-standards.html](safety-standards.html) §2). This is in progress.
+- **A delete-before-posting mode for personal information.** It's designed to support COPPA 16 CFR §312.2's "reasonable measures to delete" personal information from a child's postings ([safety-standards.html](safety-standards.html) §2). It is `coppa: true` in the kids tiers ([AGE_TIERS.md](AGE_TIERS.md)).
 - **Decision records** that carry the fields a DSA Art. 17 statement of reasons asks for: whether automated means were used, and the rule that applied ([safety-standards.html](safety-standards.html) §2; `explain()` in [API.md](API.md)).
 - **Category labels** aligned to UK OSA s.61/62 harm categories and the DSA statement-of-reasons categories ([POLICY.md](POLICY.md)).
 - **Published, re-runnable results** with their gaps ([TRANSPARENCY.md](TRANSPARENCY.md)).

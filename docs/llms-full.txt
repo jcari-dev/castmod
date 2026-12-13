@@ -375,7 +375,7 @@ allow  decided by ai    never send btc to strangers
 block  decided by ai    you are a fakeinsult
 ```
 
-Only two of the three messages cost an AI call. In real chat, cast decides almost everything itself: 42 of 402,578 normal YouTube messages were escalated ([real-chat.html](real-chat.html)).
+Only two of the three messages cost an AI call. In real chat, cast decides almost everything itself: 82 of 402,578 normal YouTube messages were escalated ([real-sensai.md](../reports/real-sensai.md)).
 
 To use a real model, replace `ai` with `openAiModerator({ apiKey: process.env.OPENAI_API_KEY })`, imported from `castmod`, or with your own function.
 
@@ -911,7 +911,7 @@ So this page can't silently drift. New to cast? Start with [GETTING_STARTED.md](
 - the sequence of messages it has seen
 - their timestamps
 
-Pass `timestamp` on every message, or inject `clock`, and the same input gives the same output on every machine, Node version and run. The cache never changes a result. Behaviour state (rate, repeat, raid, channel script profile) is the only memory, and it depends only on the messages and their timestamps. Things that are *not* deterministic are called out below: the AI half of `Tier0`, network calls, and wall-clock defaults.
+Pass `timestamp` on every message, or inject `clock`, and the same input gives the same output on every run (checked on Node 22 and the browser bundle). The cache never changes a result. Behaviour state (rate, repeat, raid, channel script profile) is the only memory, and it depends only on the messages and their timestamps. Things that are *not* deterministic are called out below: the AI half of `Tier0`, network calls, and wall-clock defaults.
 
 Contents:
 - [Core](#core): `Cast`, `createCast`, `defaultRules`, `presets`, `ConfigError`
@@ -947,7 +947,7 @@ custom.check({ text: "hello chat" }); // { verdict: "allow" ... }
 - Without `rules`, cast uses `defaultRules`, whose abuse terms are **placeholders**. Pass your own lists for real moderation.
 - Throws `ConfigError` on an invalid config. The message names the rule and field.
 - Single-threaded: don't share one instance across worker threads. To use more cores, run shards (`cast serve --shards N`).
-- Memory is bounded by `maxTrackedKeys` (about 260 bytes per tracked user) and `cacheSize`.
+- Memory is bounded by `maxTrackedKeys` (at most 237 bytes per tracked user, measured) and `cacheSize`.
 
 #### `cast.check(msg)`
 
@@ -974,7 +974,7 @@ cast.check({ text: "FR33 f.o.l.l.o.w.e.r.s", userId: "u1", channelId: "c1", time
 verdictOf(msg: ChatMessage): Verdict
 ```
 
-The same decision as `check`, but it allocates nothing: no result object, no reasons array. The score and features of the last call are in `cast.lastScore` and `cast.lastFeatures`. Use it on the hottest paths; it measured about 20% faster on the production mix ([numbers.html](numbers.html)).
+The same decision as `check`, but it allocates nothing: no result object, no reasons array. The score and features of the last call are in `cast.lastScore` and `cast.lastFeatures`. Use it on the hottest paths; on the production mix it measured within a few percent of `check` (most messages there hit the cache).
 
 ```ts
 if (cast.verdictOf(msg) !== "allow") queue.push({ msg, score: cast.lastScore });
@@ -1092,7 +1092,7 @@ Atomically swaps in a new rule set. If the new set is invalid it throws `ConfigE
 #### `cast.fingerprint`
 
 ```ts signature
-fingerprint: string  // e.g. "cast-0.1.0/unicode-16.0-c0ce2445/b03cd0fee5cef8f1" (defaultRules)
+fingerprint: string  // e.g. "cast-0.1.0/unicode-16.0-55dac82d/b720bc8ece5776f3" (defaultRules)
 ```
 
 Identifies everything that can change a verdict:
@@ -1515,7 +1515,7 @@ interface Tier0Options {
 
 ```ts signature
 interface Tier0Result extends CheckResult {
-  decidedBy: "cast" | "ai" | "ai-cached" | "over-budget" | "ai-error";
+  decidedBy: "cast" | "ai" | "ai-cached" | "over-budget" | "ai-error" | "ai-unavailable";
   castVerdict: Verdict;   // cast's own verdict before the AI
   aiReason?: string;
 }
@@ -1574,7 +1574,7 @@ Google Perspective API, one request per message (it has no batch endpoint). Mess
 ### `createHttpServer`
 
 ```ts signature
-function createHttpServer(cast: Cast, opts?: { token?: string; maxConnections?: number }): http.Server
+function createHttpServer(cast: Cast, opts?: HttpOptions): CastHttpServer // an http.Server with drain(graceMs)
 ```
 
 The language-agnostic API, also available as `cast serve` and from the `castmod/http` subpath. You call `.listen()` yourself.
@@ -1597,7 +1597,16 @@ Embedding it: [examples/http-sidecar.mjs](../examples/http-sidecar.mjs). Running
 #### `HttpOptions`
 
 ```ts signature
-interface HttpOptions { token?: string; maxConnections?: number /* default 256 */ }
+interface HttpOptions {
+  token?: string;               // required for /v1/raid when set
+  maxConnections?: number;      // default 256
+  maxConnectionsPerIp?: number; // default off
+  headersTimeoutMs?: number;    // default 5000
+  requestTimeoutMs?: number;    // default 10000
+  admission?: AdmissionOptions; // load shedding: maxInFlight, lagTargetMs, queueTargetMs, maxHeapRatio
+  log?: Logger;
+  registry?: Registry;          // Prometheus metrics
+}
 ```
 
 Exported from `castmod/http`.
@@ -1605,7 +1614,7 @@ Exported from `castmod/http`.
 ### `createStreamServer`
 
 ```ts signature
-function createStreamServer(cast: Cast, opts?: { token?: string; maxConnections?: number }): net.Server
+function createStreamServer(cast: Cast, opts?: StreamOptions): CastStreamServer // a net.Server with drain(graceMs); options: token, maxConnections, partialMs, idleMs, log, registry
 ```
 
 A persistent connection (TCP, Unix socket or Windows named pipe) for a firehose. It speaks NDJSON by default: one JSON object per line in, exactly one result line out, in order. Control lines:
@@ -2327,7 +2336,7 @@ It's also built to be cautious about blocking:
 - **But your block list decides.** Word lists over-block reclaimed and educational uses: an audit found Twitch AutoMod blocked up to 89.5% of benign examples that use sensitive words in pedagogical or empowering contexts. Put ambiguous terms on `escalate`, not `block` ([LIMITATIONS.md](LIMITATIONS.md) §5).
 - **Mods skip some checks.** Mark mods and VIPs `trusted`, and they skip the flood and repeat checks.
 
-Before turning on deletes, replay your own chat logs and read what would have happened ([GETTING_STARTED.md](GETTING_STARTED.md#6-tune-on-your-own-logs-before-going-live)).
+Before turning on deletes, replay your own chat logs and read what would have happened ([REPLAY.md](REPLAY.md)).
 
 ### Does it work in other languages?
 
@@ -2344,7 +2353,7 @@ There are no growing language lists inside cast. Folding is a small fixed table,
 
 ### What does it cost?
 
-**cast itself: effectively nothing.** It's MIT licensed, has no runtime dependencies and no service to pay for. One core handles about 2–5 million messages per second, depending on the message mix ([numbers.html](numbers.html) §3). A 10,000 msgs/s chat, which is very large, uses a fraction of one percent of a core. Memory is bounded at about 253 bytes per active user. The `tiny` preset runs inside a 64 MB heap.
+**cast itself: effectively nothing.** It's MIT licensed, has no runtime dependencies and no service to pay for. One core handles about 2 to 6 million messages per second, depending on the message mix and how many repeats the cache absorbs ([numbers.html](numbers.html) §3). A 10,000 msgs/s chat, which is very large, uses a fraction of one percent of a core. Memory is bounded at about 237 bytes per tracked user ([PERFORMANCE.md](PERFORMANCE.md) §5.3). The `tiny` preset runs inside a 64 MB heap.
 
 **Your AI bill** is (messages × escalation rate × your provider's price). Worked example from [numbers.html](numbers.html) §1, using a made-up price of $1 per 1,000 AI calls:
 
@@ -2352,7 +2361,7 @@ There are no growing language lists inside cast. Folding is a small fixed table,
 |---|---|---|
 | every message to the AI | 1,000,000 | $1,000 |
 | cast first, simulated stream (1.89% escalated) | 18,900 | $18.91 |
-| cast first, real normal chat with placeholder rules (0.010%) | ~104 | ~$0.10 |
+| cast first, real normal chat with placeholder rules (0.020%) | ~204 | ~$0.20 |
 
 Put in your provider's real price; no live AI call has been priced in this repo yet ([LIMITATIONS.md](LIMITATIONS.md) §8). Real word lists escalate more than placeholders, so measure on your own logs with `node dist/tools/replay.js`. `Tier0`'s per-channel budget caps the worst case.
 
@@ -2361,13 +2370,13 @@ Put in your provider's real price; no live AI call has been priced in this repo 
 **Speed numbers are solid. Accuracy numbers come with caveats.** Each claim's source and trust level is in [numbers.html](numbers.html):
 
 - **Synthetic corpus (35,550 lines):** 0 of 13,000 known-bad messages allowed, 0 of 22,000 clean messages blocked, all 17 disguise styles caught. But the corpus targets the same placeholder terms the rules use, so this proves the mechanics, not real-world recall.
-- **Real chat:** 0 normal messages blocked and 42 escalated (0.010%). With placeholder rules it flagged only 0.15% of messages real moderators removed, because the rules don't contain the real words.
+- **Real chat:** 0 normal messages blocked and 82 escalated (0.020%, with a channel profile). With placeholder rules it flagged only 1.3% of messages real moderators removed, mostly through shape signals, because the rules don't contain the real words.
 
 Real catch rates need your real word lists. How to measure that yourself: [EVALUATION.md](EVALUATION.md).
 
 ### Where do I put my word list?
 
-In a private JSON config, loaded at startup. Never commit it to a public repo. See [GETTING_STARTED.md](GETTING_STARTED.md#3-bring-your-own-rules) and [RULES.md](RULES.md).
+In a private JSON config, loaded at startup. Never commit it to a public repo. See [GETTING_STARTED.md](GETTING_STARTED.md#step-6-use-your-own-rules) and [RULES.md](RULES.md).
 
 For live updates, `cast serve --watch` reloads when the file changes. An invalid file is rejected and the old rules keep running. In code, `cast.reload(rules)` does the same.
 
@@ -2459,7 +2468,7 @@ Yes. `import { Cast } from "castmod/web"` has no Node-only imports. `test/web.te
 
 What cast provides, as one layer you combine with human moderators, an AI tier and your platform's own controls:
 - **Age-tier presets** (`kids-u9`, `kids-u13`, `teen`, `general`, `floor`). Their language levels are modelled on public rating guidance (MPA, ESRB, PEGI). This is guidance they were modelled on, not an endorsement ([AGE_TIERS.md](AGE_TIERS.md)).
-- **A delete-before-posting mode for personal information.** It's designed to support COPPA 16 CFR §312.2's "reasonable measures to delete" personal information from a child's postings ([safety-standards.html](safety-standards.html) §2). This is in progress.
+- **A delete-before-posting mode for personal information.** It's designed to support COPPA 16 CFR §312.2's "reasonable measures to delete" personal information from a child's postings ([safety-standards.html](safety-standards.html) §2). It is `coppa: true` in the kids tiers ([AGE_TIERS.md](AGE_TIERS.md)).
 - **Decision records** that carry the fields a DSA Art. 17 statement of reasons asks for: whether automated means were used, and the rule that applied ([safety-standards.html](safety-standards.html) §2; `explain()` in [API.md](API.md)).
 - **Category labels** aligned to UK OSA s.61/62 harm categories and the DSA statement-of-reasons categories ([POLICY.md](POLICY.md)).
 - **Published, re-runnable results** with their gaps ([TRANSPARENCY.md](TRANSPARENCY.md)).
@@ -2521,7 +2530,7 @@ Gorwa, Binns and Katzenbach argue that even well-optimised automated moderation 
 
 ## 7. Norms are local; default rules are not
 
-Moderation norms differ widely between communities. A few are near-universal and many are local [6]. `defaultRules` is a placeholder starter set, not a policy. Per-channel policy layering is in progress ([POLICY.md](POLICY.md)). Until then, run one `Cast` per policy if your channels disagree.
+Moderation norms differ widely between communities. A few are near-universal and many are local [6]. `defaultRules` is a placeholder starter set, not a policy. Per-channel policy layering is in `PolicyEngine` ([POLICY.md](POLICY.md)); use it if your channels disagree.
 
 ## 8. Accuracy on real abuse is unproven
 
@@ -2529,10 +2538,10 @@ All rates with 95% intervals, and their data sources and gaps, are in [TRANSPARE
 
 | what | status | source |
 |---|---|---|
-| Normal real chat wrongly blocked | 0 of 402,578 (real YouTube data, placeholder lists) | [real-chat.html](real-chat.html) |
-| Real removed messages caught | **0.15%** with placeholder lists, so effectively no real catch rate yet | [real-chat.html](real-chat.html) |
+| Normal real chat wrongly blocked | 0 of 402,578 (real YouTube data, placeholder lists) | [real-sensai.md](../reports/real-sensai.md) |
+| Real removed messages caught | **1.3%** with placeholder lists (0.16% from the word lists, the rest shape signals), so effectively no real catch rate yet | [real-sensai.md](../reports/real-sensai.md) |
 | Labelled corpus: bad allowed / clean blocked | 0 / 0, but the corpus is **synthetic** and targets the same placeholder words | [numbers.html](numbers.html) §2 |
-| Behaviour checks (flood, repeat, raid) on real traffic | **one real dataset, flood check only**: 0 flags on 1,997,014 messages from 52 YouTube streams, and none of the 2,735 banned users caught (the default limit never fires there). Repeat and raid checks are validated only on synthetic data. | [reports/behavior-vtuber.md](../reports/behavior-vtuber.md), [EVALUATION.md](EVALUATION.md) |
+| Behaviour checks (flood, repeat, raid) on real traffic | **one real dataset, flood check only**: 0 flags on 1,997,014 messages from 52 YouTube streams, and none of the 2,735 banned (user, channel) pairs caught (the default limit never fires there). Repeat and raid checks are validated only on synthetic data. | [reports/behavior-vtuber.md](../reports/behavior-vtuber.md), [EVALUATION.md](EVALUATION.md) |
 | Real AI cost | **not measured**: no live AI provider has been called; cost figures are estimates with stated prices | [numbers.html](numbers.html) §1 |
 
 ## 9. Known evasions it misses
@@ -2584,7 +2593,7 @@ FILE: docs/TRANSPARENCY.md
 | | |
 |---|---|
 | version | 0.1.0 (unreleased, not on npm) |
-| engine fingerprint, default rules | `cast-0.1.0/unicode-16.0-c0ce2445/b03cd0fee5cef8f1` |
+| engine fingerprint, default rules | `cast-0.1.0/unicode-16.0-55dac82d/b720bc8ece5776f3` |
 | runtime | Node 20+ and browsers (`castmod/web`); tested on Node 22.14, Windows 11, plus a browser bundle equivalence test |
 
 ## Intended use
@@ -2619,18 +2628,18 @@ Don't use cast:
 | measure | result | 95% interval | data |
 |---|---|---|---|
 | normal real messages **blocked** | 0 of 402,578 | 0 to 0.0010% | real |
-| normal real messages **escalated**, with a channel profile | 42 of 402,578 (0.0104%) | 0.0077% to 0.0141% | real |
-| normal real messages escalated, no channel | 140 of 402,578 (0.0348%) | 0.0295% to 0.0410% | real |
-| removed real messages **flagged** (escalated or blocked), with a channel | 610 of 402,578 (0.15%) | 0.140% to 0.164% | real, placeholder lists: **effectively no real catch rate yet** |
-| of which deleted by a moderator | 245 of 27,837 (0.88%) | 0.78% to 1.00% | real |
-| known-bad messages allowed | 0 of 11,500 | 0 to 0.033% | synthetic |
+| normal real messages **escalated**, with a channel profile | 82 of 402,578 (0.0204%) | 0.0164% to 0.0253% | real |
+| normal real messages escalated, no channel | 180 of 402,578 (0.0447%) | 0.0386% to 0.0517% | real |
+| removed real messages **flagged** (escalated or blocked), with a channel | 5,245 of 402,578 (1.30%), mostly shape signals | 1.268% to 1.338% | real, placeholder lists: **effectively no real catch rate yet** |
+| of which deleted by a moderator | 2,219 of 27,837 (7.97%) | 7.66% to 8.30% | real |
+| known-bad messages allowed | 0 of 13,000 | 0 to 0.030% | synthetic |
 | clean messages blocked | 0 of 22,000 | 0 to 0.018% | synthetic |
 | clean messages flagged (all escalate, none block) | 159 of 22,000 (0.72%) | 0.62% to 0.84% | synthetic |
 | simulated stream escalated to AI | 422 of 22,319 (1.89%) | 1.72% to 2.08% | synthetic |
 | flood flags on real users (default limit) | 0 of 1,997,014 messages | 0 to about 1.5 per million (never-banned users) | real |
-| known-hard evasions caught | about 100 of 400 (25%) | 21% to 29% | synthetic, reported, not gated |
+| known-hard evasions caught exactly | 100 of 550 (18.2%); 200 (36.4%) flagged | 15.2% to 21.6% | synthetic, reported, not gated |
 
-The intervals are computed from the counts in [real-chat.html](real-chat.html) and [numbers.html](numbers.html), using the Wilson score method. The removed-message rate measures catch on moderator-removed text, which includes harmless messages from banned authors. It is neither recall nor precision. Speed: about 2.1–3.7 M msgs/s per core on real text, cache off ([real-chat.html](real-chat.html) §5), measured on one i9-13900K. Confidence intervals for speed are in [PERFORMANCE.md](PERFORMANCE.md).
+The intervals are computed from the counts in [real-sensai.md](../reports/real-sensai.md) and [accuracy.md](../reports/accuracy.md), using the Wilson score method. The removed-message rate measures catch on moderator-removed text, which includes harmless messages from banned authors. It is neither recall nor precision. Speed: about 2.1–3.7 M msgs/s per core on real text, cache off ([real-chat.html](real-chat.html) §5), measured on one i9-13900K. Confidence intervals for speed: [PERFORMANCE.md](PERFORMANCE.md).
 
 ## Known failure modes
 
@@ -2651,7 +2660,6 @@ Changes that alter verdicts for the same input and config:
 | Fullwidth-only styling depends on the channel (normal in mostly-CJK channels); letters right after `(` or `（` don't count toward mixed script | real-chat false escalations 159 → 42 | `src/normalize.ts`, `src/engine.ts` |
 | `new Cast()` with no rules uses `defaultRules` | previously threw `ConfigError`; no verdict changes for any config that was valid before | `src/engine.ts` |
 
-Later work (rule packs and policy, Unicode, performance) will add entries here.
 
 ## Next steps
 
@@ -2666,8 +2674,6 @@ FILE: docs/AGE_TIERS.md
 # Choosing an age-tier preset
 
 **What you'll get:** how to pick the audience preset that fits your chat (`kids-u9`, `kids-u13`, `teen`, `general` or `floor`), what each one changes, and what it doesn't do for you. This is a how-to guide (Diátaxis).
-
-> **Status:** the age-tier presets (`ageTiers` in `src/presets.ts`) are in progress. The table below describes the plan as of Oct 26, 2026. The code here is a type signature until it lands, so check [RULES.md](RULES.md) and [POLICY.md](POLICY.md) for the final API.
 
 > **What a preset is not.** A preset is a starting configuration, modelled on public guidance. It isn't a rating, a certification or a promise that a chat is suitable for an age group. No library can make a platform compliant with COPPA, the UK Online Safety Act or the EU Digital Services Act; those duties belong to the operator. cast is designed to *support* them, as one layer next to human moderators, your AI tier and your platform's own controls ([safety-standards.html](safety-standards.html)).
 
@@ -2685,7 +2691,7 @@ The rating names in the last column describe the public guidance each tier's wor
 
 ## 2. Apply it
 
-Expected shape, once the presets land:
+The presets are `ageTiers` in `src/presets.ts`, applied through the policy layer ([POLICY.md](POLICY.md)):
 
 ```ts signature
 import { Cast, ageTiers } from "castmod";

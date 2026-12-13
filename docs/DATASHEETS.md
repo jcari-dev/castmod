@@ -36,7 +36,7 @@ This is a reference page. For how the data is used, see [EVALUATION.md](EVALUATI
 | **Sampling** | The split is 50/50 by design. It does not represent the live base rate, so precision computed on it is inflated (EVALUATION §9, H10). The removal files appear to be grouped by author (64% of deleted rows equal their neighbour, against 1.8% of normal rows), but the dataset does not document this. |
 | **Period** | February 2021 included a coordinated troll wave against one channel. 20.5% of deletions are walls of one phrase repeated many times. That share is probably not typical. |
 | **Leakage** | Cast's shape-signal defaults were **tuned on this slice** (two changes cut false escalations from 1,494 to 42). Its normal-chat numbers are in-sample (EVALUATION §14). |
-| **Location** | `<data-dir>/sensai/`, outside the repo. It is never committed. Reports in the repo contain aggregates only. |
+| **Location** | `<data-dir>/sensai/`, outside the repo. A few short messages (public domain, ODC-PDDL) are quoted in tests and rule notes; reports contain aggregates only. |
 | **Hand labels** | `sample-labels.txt` (400 rows, round 1), `labels-h7.txt` (200, blind), `labels-h8.txt` (100, blind re-label). Categories are W/S/X/C/B (EVALUATION §5). The files hold IDs and categories only, no text. |
 
 ## 4. VTuber 1B (real)

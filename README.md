@@ -17,7 +17,7 @@
 <table align="center">
 <tr>
 <td align="center" width="33%"><h2>74 of 87</h2>disguise tricks seen through<br><sub>spacing, leet, lookalike letters, invisible characters<br><a href="docs/EVASION.md">tested, synthetic; 8 known misses listed</a></sub></td>
-<td align="center" width="33%"><h2>5.8 million</h2>messages a second on one core<br><sub>no network, no AI call<br><a href="docs/PERFORMANCE.md">measured, one desktop CPU</a></sub></td>
+<td align="center" width="33%"><h2>5.78 million</h2>messages a second on one core<br><sub>synthetic stream, repeats served from cache; 2.1 to 3.7 million on real chat with the cache off<br><a href="docs/PERFORMANCE.md">measured, one desktop CPU</a></sub></td>
 <td align="center" width="33%"><h2>53× fewer</h2>messages sent to paid AI<br><sub>on a simulated busy stream (95% range 48× to 58×)<br><a href="reports/cost.md">synthetic; your chat will differ</a></sub></td>
 </tr>
 </table>
@@ -74,17 +74,17 @@ You can check every number yourself. "Measured" means timed on real hardware; "s
 | claim | number | kind | check it yourself | evidence |
 |---|---|---|---|---|
 | sees through disguised words | 74 of 87 tricks (60 matched, 14 escalated); 8 known misses | synthetic tests | `npm run build && node dist/tools/evasion.js` | [EVASION.md](docs/EVASION.md) |
-| fast | 5.78 million messages a second on one core (95% range 5.71 to 5.88 million, 10 runs) | measured | `npm run build && node --expose-gc dist/bench/bench.js --procs 10 --only production` | [PERFORMANCE.md](docs/PERFORMANCE.md) |
+| fast | 5.78 million messages a second on one core (95% range 5.71 to 5.88 million, 10 runs); repeats are served from the cache | measured, synthetic stream | `npm run build && node --expose-gc dist/bench/bench.js --procs 10 --only production` | [PERFORMANCE.md](docs/PERFORMANCE.md) |
 | fewer AI calls | 53× fewer than sending everything (95% range 48× to 58×) | synthetic stream | `npm run eval` | [cost report](reports/cost.md), [EVALUATION.md](docs/EVALUATION.md) |
 | doesn't block normal chat | 0 of 402,578 real YouTube messages blocked | real data | `npm run reproduce -- --data <dir>` (public dataset, see the doc) | [EVALUATION.md](docs/EVALUATION.md), [real-chat.html](docs/real-chat.html) |
 | catches more disguised words than popular npm filters | flags 49 of 57 disguise tricks, against 28 for the next best of five (glin-profanity). The plain word-list filters flag slightly less normal chat: 0.20 to 0.22%, against cast's 0.31%. | measured, same word list for all | `node tools/bakeoff.mjs` (setup in the doc) | [COMPARISON.md](docs/COMPARISON.md) |
-| flood check doesn't flag real users | 0 flags on 1,997,014 real messages from 52 YouTube streams. It also caught none of the 2,735 banned users: the default limit never fires on YouTube chat. | real data, with user ids | `npm run reproduce -- --vtuber <dir>` | [EVALUATION.md](docs/EVALUATION.md), [report](reports/behavior-vtuber.md) |
+| flood check doesn't flag real users | 0 flags on 1,997,014 real messages from 52 YouTube streams. It also caught none of the 2,735 banned (user, channel) pairs: the default limit never fires on YouTube chat. | real data, with user ids | `npm run reproduce -- --vtuber <dir>` | [EVALUATION.md](docs/EVALUATION.md), [report](reports/behavior-vtuber.md) |
 | try it on your own chat | a report of what cast would do to your log | your data, stays on your machine | `node dist/tools/replay.js your-chat.jsonl` | [REPLAY.md](docs/REPLAY.md) |
 | AI cost with cast in front | $18.91 instead of $1,000 per million messages | estimate, at an example price of $1 per 1,000 AI calls | `npm run eval` | [cost report](reports/cost.md) |
 | works from a fresh clone | the whole tutorial in 9.5 s of machine time | measured | `npm test` runs it | [GETTING_STARTED.md](docs/GETTING_STARTED.md#measured) |
 | every example here runs | all README and doc code blocks | tested | `npm test` | [docs-snippets test](test/docs-snippets.test.ts) |
 
-The honest gap: with the placeholder word lists that ship, cast flagged only 0.15% of messages real moderators removed. Real catch rates need your real lists ([transparency card](docs/TRANSPARENCY.md)).
+The honest gap: with the placeholder word lists that ship, cast flagged only 1.3% of messages real moderators removed (5,292 of 402,578), mostly through shape signals; the word lists alone caught 0.16%. Real catch rates need your real lists ([transparency card](docs/TRANSPARENCY.md)).
 
 ## Quickstart
 
@@ -170,13 +170,13 @@ The full comparison, with research citations: [RATIONALE.md](docs/RATIONALE.md).
 | claim | number | kind | source |
 |---|---|---|---|
 | normal real chat blocked | 0 of 402,578 YouTube messages (95% upper bound 0.0010%) | measured, real data, placeholder lists | [real-chat.html](docs/real-chat.html), [TRANSPARENCY.md](docs/TRANSPARENCY.md) |
-| normal real chat sent to the AI | 42 of 402,578 (0.010%) with a channel profile | measured, real data | [real-chat.html](docs/real-chat.html) |
-| removed real messages flagged | 0.15%, because the lists are placeholders: **no real catch rate yet** | measured, real data | [real-chat.html](docs/real-chat.html) |
+| normal real chat sent to the AI | 82 of 402,578 (0.020%) with a channel profile; 180 (0.045%) without | measured, real data | [real-sensai.md](reports/real-sensai.md) |
+| removed real messages flagged | 1.3% (0.16% from the word lists), because the lists are placeholders: **no real catch rate yet** | measured, real data | [real-sensai.md](reports/real-sensai.md) |
 | speed on real text | 2.1–3.7M messages/s on one core, cache off | measured, one i9-13900K | [real-chat.html](docs/real-chat.html) §5 |
 | speed, production-like mix | 5.78M messages/s per core, 95% CI [5.71M, 5.88M] | measured, one i9-13900K, 10 processes; synthetic traffic | [PERFORMANCE.md](docs/PERFORMANCE.md) |
 | share decided without AI | 98.1% on a simulated stream | synthetic; real ratios depend on your chat | [numbers.html](docs/numbers.html) §1 |
 | AI cost with cast in front | $18.91 instead of $1,000 per million messages | **estimate**, at a made-up $1 per 1,000 calls | [numbers.html](docs/numbers.html) §1 |
-| memory | ~253 bytes per tracked user, hard-bounded | measured | [numbers.html](docs/numbers.html) §3 |
+| memory | at most 237 bytes per tracked user (measured worst case); users capped by `maxTrackedKeys` | measured | [PERFORMANCE.md](docs/PERFORMANCE.md) §5.3 |
 
 Everything re-runs with `npm run eval` and `npm run bench`. Intervals, data gaps and the verdict changelog are in the [transparency card](docs/TRANSPARENCY.md).
 
@@ -193,7 +193,7 @@ There are also [Express and Fastify middleware](examples/web-middleware.mjs) and
 
 ## Age-tier presets
 
-These are starting points for different audiences, modelled on public guidance. They aren't ratings or certifications ([how to choose](docs/AGE_TIERS.md)). They're in progress.
+These are starting points for different audiences, modelled on public guidance. They aren't ratings or certifications ([how to choose](docs/AGE_TIERS.md)).
 
 | preset | audience | in short |
 |---|---|---|

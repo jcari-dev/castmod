@@ -14,8 +14,8 @@ const stream = simulateStream(7).filter((m) => !m.event).slice(0, 1000);
 const httpPort = 21000 + (process.pid % 400) * 2;
 const port = httpPort + 1;
 
-const child = spawn(process.execPath, ["dist/src/cli.js", "serve", "--port", String(httpPort), "--stream-port", String(port)], { stdio: ["ignore", "pipe", "inherit"] });
-await new Promise<void>((resolve) => child.stdout!.on("data", (d: Buffer) => d.toString().includes("stream on") && resolve()));
+const child = spawn(process.execPath, ["dist/src/cli.js", "serve", "--port", String(httpPort), "--stream-port", String(port)], { stdio: ["ignore", "ignore", "pipe"] });
+await new Promise<void>((resolve) => child.stderr!.on("data", (d: Buffer) => d.toString().includes("stream_listening") && resolve()));
 
 async function run(mode: "tsv" | "ndjson"): Promise<number> {
   const base = stream[0].timestamp!;

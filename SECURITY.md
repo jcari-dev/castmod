@@ -11,9 +11,7 @@ Some reports are a recipe for getting abuse past every cast deployment:
 
 Please don't post these publicly until a fix is released.
 
-**Where to send it:** report privately through GitHub's private vulnerability reporting: the "Report a vulnerability" button on the repository's Security tab (`<REPOSITORY URL>/security`). Please don't open a public issue.
-
-Report privately through the repository's security advisories.
+**Where to send it:** report privately through GitHub's private vulnerability reporting: the "Report a vulnerability" button on the repository's Security tab (https://github.com/jcari-dev/castmod/security). Please don't open a public issue.
 
 ## What to include
 

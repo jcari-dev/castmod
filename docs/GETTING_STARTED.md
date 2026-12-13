@@ -161,7 +161,7 @@ allow  decided by ai    never send btc to strangers
 block  decided by ai    you are a fakeinsult
 ```
 
-Only two of the three messages cost an AI call. In real chat, cast decides almost everything itself: 42 of 402,578 normal YouTube messages were escalated ([real-chat.html](real-chat.html)).
+Only two of the three messages cost an AI call. In real chat, cast decides almost everything itself: 82 of 402,578 normal YouTube messages were escalated ([real-sensai.md](../reports/real-sensai.md)).
 
 To use a real model, replace `ai` with `openAiModerator({ apiKey: process.env.OPENAI_API_KEY })`, imported from `castmod`, or with your own function.
 

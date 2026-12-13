@@ -146,7 +146,7 @@ Refusals are spread with error diffusion: an accumulator adds `p` per request an
 - At 1.1× load it halved goodput (847k against 1.67M msgs/s).
 - A variant without hysteresis left p99 at 1.46 s at 1.65×.
 
-These runs are in [OPERATIONS.md §2](OPERATIONS.md#2-admission-control-load-shedding-slos).
+These runs are described in [OPERATIONS.md §3](OPERATIONS.md#3-load-shedding-and-latency).
 
 ### H5. Overload does not leave a self-sustaining slow state
 

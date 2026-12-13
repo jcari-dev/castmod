@@ -2,8 +2,6 @@
 
 **What you'll get:** how to pick the audience preset that fits your chat (`kids-u9`, `kids-u13`, `teen`, `general` or `floor`), what each one changes, and what it doesn't do for you. This is a how-to guide (Diátaxis).
 
-> **Status:** the age-tier presets (`ageTiers` in `src/presets.ts`) are in progress. The table below describes the plan as of Oct 26, 2026. The code here is a type signature until it lands, so check [RULES.md](RULES.md) and [POLICY.md](POLICY.md) for the final API.
-
 > **What a preset is not.** A preset is a starting configuration, modelled on public guidance. It isn't a rating, a certification or a promise that a chat is suitable for an age group. No library can make a platform compliant with COPPA, the UK Online Safety Act or the EU Digital Services Act; those duties belong to the operator. cast is designed to *support* them, as one layer next to human moderators, your AI tier and your platform's own controls ([safety-standards.html](safety-standards.html)).
 
 ## 1. Pick the tier for your audience
@@ -20,7 +18,7 @@ The rating names in the last column describe the public guidance each tier's wor
 
 ## 2. Apply it
 
-Expected shape, once the presets land:
+The presets are `ageTiers` in `src/presets.ts`, applied through the policy layer ([POLICY.md](POLICY.md)):
 
 ```ts signature
 import { Cast, ageTiers } from "castmod";

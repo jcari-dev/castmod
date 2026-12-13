@@ -4,24 +4,24 @@
     {
       "label": "real normal chat, with channel",
       "rate": {
-        "k": 42,
+        "k": 82,
         "n": 402578,
-        "p": 0.00010432760856281267,
-        "lo": 0.00007718918918400515,
-        "hi": 0.0001410060937984223
+        "p": 0.00020368723576549142,
+        "lo": 0.00016411735952285493,
+        "hi": 0.0002527952816745059
       },
-      "source": "docs/real-chat.html (Sensai Feb 2021)"
+      "source": "reports/real-sensai.md (Sensai Feb 2021)"
     },
     {
       "label": "real normal chat, no channel",
       "rate": {
-        "k": 140,
+        "k": 180,
         "n": 402578,
-        "p": 0.00034775869520937557,
-        "lo": 0.00029473444805759596,
-        "hi": 0.00041031836255141837
+        "p": 0.0004471183224120543,
+        "lo": 0.0003864080435825343,
+        "hi": 0.0005173621252414134
       },
-      "source": "docs/real-chat.html (Sensai Feb 2021)"
+      "source": "reports/real-sensai.md (Sensai Feb 2021)"
     },
     {
       "label": "simulated stream, 3% injected bad",
@@ -69,112 +69,112 @@
   },
   "grid": [
     {
-      "label": "real normal chat (0.010%)",
-      "escalationRate": 0.00010432760856281267,
+      "label": "real normal chat (0.020%)",
+      "escalationRate": 0.00020368723576549142,
       "dedupeHitRate": 0,
       "baselineDedupeHitRate": 0,
       "costAllAi": 1000,
-      "costCascade": 0.10433038634059046,
-      "savingsX": 9584.935272217459
+      "costCascade": 0.20369001354326918,
+      "savingsX": 4909.420852817477
     },
     {
-      "label": "real normal chat (0.010%)",
-      "escalationRate": 0.00010432760856281267,
+      "label": "real normal chat (0.020%)",
+      "escalationRate": 0.00020368723576549142,
       "dedupeHitRate": 0,
       "baselineDedupeHitRate": 0.3,
       "costAllAi": 700,
-      "costCascade": 0.10433038634059046,
-      "savingsX": 6709.454690552221
+      "costCascade": 0.20369001354326918,
+      "savingsX": 3436.594596972234
     },
     {
-      "label": "real normal chat (0.010%)",
-      "escalationRate": 0.00010432760856281267,
+      "label": "real normal chat (0.020%)",
+      "escalationRate": 0.00020368723576549142,
       "dedupeHitRate": 0.3,
       "baselineDedupeHitRate": 0,
       "costAllAi": 1000,
-      "costCascade": 0.07303210377174665,
-      "savingsX": 13692.608433208821
+      "costCascade": 0.14258384281362174,
+      "savingsX": 7013.417370908908
     },
     {
-      "label": "real normal chat (0.010%)",
-      "escalationRate": 0.00010432760856281267,
+      "label": "real normal chat (0.020%)",
+      "escalationRate": 0.00020368723576549142,
       "dedupeHitRate": 0.3,
       "baselineDedupeHitRate": 0.3,
       "costAllAi": 700,
-      "costCascade": 0.07303210377174665,
-      "savingsX": 9584.825903246176
+      "costCascade": 0.14258384281362174,
+      "savingsX": 4909.392159636235
     },
     {
-      "label": "real normal chat (0.010%)",
-      "escalationRate": 0.00010432760856281267,
+      "label": "real normal chat (0.020%)",
+      "escalationRate": 0.00020368723576549142,
       "dedupeHitRate": 0.6,
       "baselineDedupeHitRate": 0,
       "costAllAi": 1000,
-      "costCascade": 0.041733821202902845,
-      "savingsX": 23961.381229343166
+      "costCascade": 0.08147767208397436,
+      "savingsX": 12273.301070376157
     },
     {
-      "label": "real normal chat (0.010%)",
-      "escalationRate": 0.00010432760856281267,
+      "label": "real normal chat (0.020%)",
+      "escalationRate": 0.00020368723576549142,
       "dedupeHitRate": 0.6,
       "baselineDedupeHitRate": 0.3,
       "costAllAi": 700,
-      "costCascade": 0.041733821202902845,
-      "savingsX": 16772.966860540215
+      "costCascade": 0.08147767208397436,
+      "savingsX": 8591.31074926331
     },
     {
-      "label": "real normal chat, no channel (0.035%)",
-      "escalationRate": 0.00034775869520937557,
+      "label": "real normal chat, no channel (0.045%)",
+      "escalationRate": 0.0004471183224120543,
       "dedupeHitRate": 0,
       "baselineDedupeHitRate": 0,
       "costAllAi": 1000,
-      "costCascade": 0.3477614729871534,
-      "savingsX": 2875.5341740714935
+      "costCascade": 0.4471211001898321,
+      "savingsX": 2236.5305497222894
     },
     {
-      "label": "real normal chat, no channel (0.035%)",
-      "escalationRate": 0.00034775869520937557,
+      "label": "real normal chat, no channel (0.045%)",
+      "escalationRate": 0.0004471183224120543,
       "dedupeHitRate": 0,
       "baselineDedupeHitRate": 0.3,
       "costAllAi": 700,
-      "costCascade": 0.3477614729871534,
-      "savingsX": 2012.8739218500452
+      "costCascade": 0.4471211001898321,
+      "savingsX": 1565.5713848056025
     },
     {
-      "label": "real normal chat, no channel (0.035%)",
-      "escalationRate": 0.00034775869520937557,
+      "label": "real normal chat, no channel (0.045%)",
+      "escalationRate": 0.0004471183224120543,
       "dedupeHitRate": 0.3,
       "baselineDedupeHitRate": 0,
       "costAllAi": 1000,
-      "costCascade": 0.24343386442434065,
-      "savingsX": 4107.891900597916
+      "costCascade": 0.3129856034662158,
+      "savingsX": 3195.0351355631656
     },
     {
-      "label": "real normal chat, no channel (0.035%)",
-      "escalationRate": 0.00034775869520937557,
+      "label": "real normal chat, no channel (0.045%)",
+      "escalationRate": 0.0004471183224120543,
       "dedupeHitRate": 0.3,
       "baselineDedupeHitRate": 0.3,
       "costAllAi": 700,
-      "costCascade": 0.24343386442434065,
-      "savingsX": 2875.524330418541
+      "costCascade": 0.3129856034662158,
+      "savingsX": 2236.524594894216
     },
     {
-      "label": "real normal chat, no channel (0.035%)",
-      "escalationRate": 0.00034775869520937557,
+      "label": "real normal chat, no channel (0.045%)",
+      "escalationRate": 0.0004471183224120543,
       "dedupeHitRate": 0.6,
       "baselineDedupeHitRate": 0,
       "costAllAi": 1000,
-      "costCascade": 0.139106255861528,
-      "savingsX": 7188.749303952516
+      "costCascade": 0.1788501067425995,
+      "savingsX": 5591.274269906905
     },
     {
-      "label": "real normal chat, no channel (0.035%)",
-      "escalationRate": 0.00034775869520937557,
+      "label": "real normal chat, no channel (0.045%)",
+      "escalationRate": 0.0004471183224120543,
       "dedupeHitRate": 0.6,
       "baselineDedupeHitRate": 0.3,
       "costAllAi": 700,
-      "costCascade": 0.139106255861528,
-      "savingsX": 5032.124512766761
+      "costCascade": 0.1788501067425995,
+      "savingsX": 3913.8919889348335
     },
     {
       "label": "0.5%",

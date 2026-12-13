@@ -33,6 +33,8 @@ ul,ol{padding-left:22px}li{margin:4px 0}
 <h1>Cast on real chat: replay and fixes</h1>
 <p class="sub">Oct 26, 2026 · 805,156 real YouTube live-chat messages · default rules, content checks only · i9-13900K, Node 22</p>
 
+<div class="card"><b>Later versions.</b> This page records the Oct 26 replay. The rule packs added since then escalate more on the same data: 82 normal messages with a channel profile and 180 without, still 0 blocked; 1.3% of removals flagged. Current counts: <a href="../reports/real-sensai.md">reports/real-sensai.md</a>.</div>
+
 <div class="card">
 <b>Short answer.</b> On 402,578 real, normal YouTube live-chat messages cast <b>blocks nothing</b>. With a channel profile it now sends only <b>42 messages to the AI (0.01%)</b>, down from 1,494 in the first replay: <b>36× fewer</b> false escalations. Without channel information it sends 140. Two rounds of fixes got here. In round 1: The first replay found two false-alarm causes:
 <ul>
@@ -60,7 +62,7 @@ The flip side, stated plainly: cast now flags only <b>0.15%</b> of messages mode
   <li><code>chats_flagged_2021-02.parquet</code> (5.0 MB, 402,578 removed messages)</li>
   <li><code>chats_nonflag_2021-02.parquet</code> (6.4 MB, 402,578 normal messages)</li>
   </ul></li>
-<li><b>Where they live:</b> in a local folder outside the repository, so they are never committed or shipped.</li>
+<li><b>Where they live:</b> in a local folder outside the repository. A few short messages (the dataset is public domain, ODC-PDDL) are quoted in tests and rule notes; everything else here is counts.</li>
 <li><b>Labels:</b> "deleted" means a moderator deleted that one message. "Hidden" means its author was banned or hidden, so all of that person's messages are hidden, including harmless ones.</li>
 <li><b>What's missing:</b> there are no user, channel or time fields, so only the content checks ran.</li>
 <li><b>Language:</b> mostly Japanese, plus English, Indonesian and others.</li>

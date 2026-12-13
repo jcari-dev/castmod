@@ -780,7 +780,6 @@ define("src/behavior", ["require", "exports"], function (require, exports) {
          * `command`: the raw text starts with "!" (bot command) -> never counted toward a raid.
          */
         observe(userId, channelId, hash, normLen, newUser, command, scripts, foreignScript, foreignLetters) {
-            const now = this.clock[0];
             let sig = 0;
             let total = 0;
             if (userId !== undefined) {
@@ -1065,7 +1064,7 @@ define("src/unicode-tables", ["require", "exports"], function (require, exports)
 define("src/normalize", ["require", "exports", "src/unicode-tables"], function (require, exports, unicode_tables_js_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    exports.Normalizer = exports.A_ART = exports.A_WIDE = exports.A_ZALGO = exports.A_STYLED = exports.A_MIXED_SCRIPT = exports.ASCII_LEET = exports.ASCII_NORM = exports.F_INVISIBLE = exports.F_SYMBOL = exports.F_LINK = exports.F_NON_ASCII = exports.C_END = exports.C_START = exports.SPACE = void 0;
+    exports.Normalizer = exports.ENCODE_MIN = exports.A_ART = exports.A_WIDE = exports.A_ZALGO = exports.A_STYLED = exports.A_MIXED_SCRIPT = exports.ASCII_LEET = exports.ASCII_NORM = exports.F_INVISIBLE = exports.F_SYMBOL = exports.F_LINK = exports.F_NON_ASCII = exports.C_END = exports.C_START = exports.SPACE = void 0;
     exports.foldEntry = foldEntry;
     exports.isArt = isArt;
     exports.isBidiControl = isBidiControl;
@@ -1481,7 +1480,7 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
         return decode(out, w);
     }
     /**
-     * One character of a host name, folded: lowercase a-z / 0-9 / '.' / '-', 0 if the character
+     * One code point of a host name, folded: lowercase a-z / 0-9 / '.' / '-', 0 if the character
      * cannot be part of a host, -1 if it is invisible or -2 if it is a combining mark (skip it, keep
      * the host). Non-ASCII goes through the same frozen FOLD table (lookalikes, fullwidth) and the
      * ideographic / fullwidth / halfwidth full stops count as dots (UTS #46).
@@ -1492,8 +1491,8 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
         if (c === 0x3002 || c === 0xff0e || c === 0xff61)
             return 46;
         if (c >= 0xd800 && c <= 0xdfff)
-            return 0;
-        const v = FOLD[c];
+            return 0; // a lone surrogate; callers pass pairs as one code point
+        const v = foldEntry(c);
         // Invisible and combining characters are dropped by the normalizer, so they must not split a
         // host either: "ev\u200Bil.com", "e\u00ADvil.com", "evi\u0301l.com" are all "evil.com".
         if (v === 2 || v === 3)
@@ -1510,15 +1509,29 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
      * ones, where a doubled letter is a typo or a disguise). Used by check() and mask() alike, so
      * masking covers exactly what matched.
      */
-    function compactRunsAgree(pattern, text, start) {
+    function compactRunsAgree(pattern, nz, start) {
         if (pattern === undefined)
             return true;
-        for (let k = 0; k < pattern.length; k++) {
-            const t = text[start + k];
+        const runs = nz.compactRuns, edges = nz.compactEdges, cf = nz.compactFlags, last = pattern.length - 1;
+        for (let k = 0; k <= last; k++) {
+            let t = runs[start + k];
+            // A unit collapsed across a word edge: the match owns only the letters inside it.
+            if (t !== 255) {
+                if (k === 0 && (cf[start] & exports.C_START) !== 0)
+                    t -= edges[start] & 0x0f;
+                if (k === last && (cf[start + k] & exports.C_END) !== 0)
+                    t -= edges[start + k] >> 4;
+            }
             if (t !== pattern[k] && t < 3)
                 return false;
         }
         return true;
+    }
+    /** One more letter in a collapsed unit: bump the high nibble, and the low one while no word has started in it. */
+    function countEdges(e, beforeStart) {
+        if (beforeStart && (e & 0x0f) !== 0x0f)
+            e++;
+        return (e & 0xf0) === 0xf0 ? e : e + 0x10;
     }
     const ENC = new TextEncoder();
     /**
@@ -1526,7 +1539,7 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
      * allocates), measured on real chat. The probe also stops at the first non-ASCII unit, so text in
      * other scripts never pays for an encodeInto copy it would throw away.
      */
-    const ENCODE_MIN = 32;
+    exports.ENCODE_MIN = 32;
     class Normalizer {
         maxLen;
         norm;
@@ -1538,7 +1551,19 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
          * not match "bet", while a stretched letter ("fuuuuun", 3 or more) still matches.
          */
         compactRuns;
+        /**
+         * Where a collapsed unit meets word edges: low nibble = letters before its first word start,
+         * high nibble = letters after its last word end (saturating at 15). In "bus s.c.a.m" the s unit
+         * counts 2 letters, but a match starting there ("scam") owns only the one after the word start.
+         */
+        compactEdges;
         normLen = 0;
+        /**
+         * Where the display-order copy starts on the normalized surface, after the barrier " \n "
+         * (stored order is norm[0, displayAt - 3)); -1 when there is no second copy. A regex must test
+         * each copy on its own: its anchors and classes like \s would otherwise see the barrier.
+         */
+        displayAt = -1;
         compactLen = 0;
         flags = 0;
         /**
@@ -1588,18 +1613,20 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
             this.compact = new Uint16Array(maxLen * 4 + 32);
             this.compactFlags = new Uint8Array(maxLen * 4 + 32);
             this.compactRuns = new Uint8Array(maxLen * 4 + 32);
+            this.compactEdges = new Uint8Array(maxLen * 4 + 32);
             this.bytes = new Uint8Array(maxLen * 3 + 8);
         }
         /**
          * Routing by composition: each message takes the cheapest path that is safe for its characters.
-         *   pure ASCII  -> scanAscii over bytes (most chat): copied by encodeInto (>= 8 units) or by a
-         *                  tiny probe loop (< 8 units, where the native call overhead loses)
+         *   pure ASCII  -> scanAscii over bytes (most chat): copied by encodeInto (>= ENCODE_MIN units) or by
+         *                  a tiny probe loop (shorter, where the native call overhead loses)
          *   otherwise   -> scanString(): fused per-code-point fold + emit
          * encodeInto both copies the string out and answers "is it ASCII?" in one native call
          * (UTF-8 bytes written == UTF-16 units read). Byte loops beat charCodeAt on sliced/cons
          * strings by ~2x (measured).
          */
         run(text) {
+            this.displayAt = -1;
             const src = text.length > this.maxLen ? text.slice(0, this.maxLen) : text;
             let len = src.length;
             // Probe + copy the first ENCODE_MIN units: short ASCII ("W", "gg", "LUL") stays off the
@@ -1607,7 +1634,7 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
             // recognised at its first unit. Longer ASCII is copied by one native encodeInto call.
             const b = this.bytes;
             let ascii = true;
-            const probe = len < ENCODE_MIN ? len : ENCODE_MIN;
+            const probe = len < exports.ENCODE_MIN ? len : exports.ENCODE_MIN;
             for (let i = 0; i < probe; i++) {
                 const c = src.charCodeAt(i);
                 if (c > 127) {
@@ -1658,6 +1685,7 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
                 this.compactTo = new Int32Array(L);
             }
             const src = text.length > this.maxLen ? text.slice(0, this.maxLen) : text;
+            this.displayAt = -1;
             this.route = 1;
             this.tracking = true;
             try {
@@ -1680,6 +1708,7 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
             const compact = this.compact;
             const cflags = this.compactFlags;
             const runs = this.compactRuns;
+            const edges = this.compactEdges;
             let inTok = false;
             let n = 0;
             let h = 0x811c9dc5; // FNV-1a of the normalized surface, fused into the scan
@@ -1744,11 +1773,13 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
                     if (m === 0 || compact[m - 1] !== cp) {
                         compact[m] = cp;
                         runs[m] = 1;
+                        edges[m] = inTok ? 0x11 : 0x10;
                         cflags[m++] = inTok ? 0 : 1 /* C_START */;
                     }
                     else {
                         if (runs[m - 1] !== 255)
                             runs[m - 1]++;
+                        edges[m - 1] = countEdges(edges[m - 1], inTok && (cflags[m - 1] & 1) === 0);
                         if (!inTok)
                             cflags[m - 1] |= 1;
                     }
@@ -1756,11 +1787,12 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
                 }
                 else if (inTok) {
                     cflags[m - 1] |= 2 /* C_END */;
+                    edges[m - 1] &= 0x0f;
                     inTok = false;
                 }
             }
             if (inTok)
-                cflags[m - 1] |= 2 /* C_END */;
+                (cflags[m - 1] |= 2 /* C_END */), (edges[m - 1] &= 0x0f);
             if (n > 0 && norm[n - 1] === 32) {
                 n--;
                 h = hSpace;
@@ -1786,6 +1818,7 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
             const compact = this.compact;
             const cflags = this.compactFlags;
             const runs = this.compactRuns;
+            const edges = this.compactEdges;
             const NORM = exports.ASCII_NORM;
             const LEET = exports.ASCII_LEET;
             const F = FOLD;
@@ -2044,11 +2077,13 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
                                 (cF[m] = cs), (cT[m] = i + 1);
                             compact[m] = cp;
                             runs[m] = 1;
+                            edges[m] = inTok ? 0x11 : 0x10;
                             cflags[m++] = inTok ? 0 : 1 /* C_START */;
                         }
                         else {
                             if (runs[m - 1] !== 255)
                                 runs[m - 1]++;
+                            edges[m - 1] = countEdges(edges[m - 1], inTok && (cflags[m - 1] & 1) === 0);
                             if (!inTok)
                                 cflags[m - 1] |= 1;
                             // A collapsed run. Within one word the unit grows to cover this character. A run that
@@ -2066,6 +2101,7 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
                     }
                     else if (inTok) {
                         cflags[m - 1] |= 2 /* C_END */;
+                        edges[m - 1] &= 0x0f;
                         inTok = false;
                     }
                     // ---- next unit of an expansion ----
@@ -2075,7 +2111,7 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
                 }
             }
             if (inTok)
-                cflags[m - 1] |= 2 /* C_END */;
+                (cflags[m - 1] |= 2 /* C_END */), (edges[m - 1] &= 0x0f);
             if (n > 0 && norm[n - 1] === 32) {
                 n--;
                 h = hSpace;
@@ -2136,12 +2172,13 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
             const m1 = this.compactLen;
             const L = norm.length;
             if (this.scratch === null)
-                this.scratch = new Uint16Array(L * 4);
+                this.scratch = new Uint16Array(L * 5);
             const sc = this.scratch;
             sc.set(norm.subarray(0, n1), 0);
             sc.set(compact.subarray(0, m1), L);
             sc.set(cf.subarray(0, m1), 2 * L);
             sc.set(this.compactRuns.subarray(0, m1), 3 * L);
+            sc.set(this.compactEdges.subarray(0, m1), 4 * L);
             const { flags, maxRun, letters, upper, scripts, anomaly, foreignScript, foreignLetters, capped, asciiUnits } = this;
             this.scanString(shown);
             this.asciiUnits += asciiUnits; // both orders are on the surfaces now
@@ -2156,14 +2193,16 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
             compact.copyWithin(mOff, 0, m2);
             cf.copyWithin(mOff, 0, m2);
             this.compactRuns.copyWithin(mOff, 0, m2);
+            this.compactEdges.copyWithin(mOff, 0, m2);
             norm.set(sc.subarray(0, n1), 0);
             compact.set(sc.subarray(L, L + m1), 0);
             cf.set(sc.subarray(2 * L, 2 * L + m1), 0);
             this.compactRuns.set(sc.subarray(3 * L, 3 * L + m1), 0);
+            this.compactEdges.set(sc.subarray(4 * L, 4 * L + m1), 0);
             if (nOff > n1)
-                (norm[n1] = 32), (norm[n1 + 1] = 10), (norm[n1 + 2] = 32);
+                (norm[n1] = 32), (norm[n1 + 1] = 10), (norm[n1 + 2] = 32), (this.displayAt = nOff);
             if (mOff > m1)
-                (compact[m1] = 10), (cf[m1] = 3 /* C_START | C_END */), (this.compactRuns[m1] = 1);
+                (compact[m1] = 10), (cf[m1] = 3 /* C_START | C_END */), (this.compactRuns[m1] = 1), (this.compactEdges[m1] = 0);
             this.normLen = nOff + n2;
             this.compactLen = mOff + m2;
             let h = 0x811c9dc5;
@@ -2273,7 +2312,7 @@ define("src/domains", ["require", "exports", "src/normalize"], function (require
         let i = 0;
         while (i < n) {
             const c0 = text.charCodeAt(i);
-            if ((c0 < 128 ? H[c0] : (0, normalize_js_1.hostUnit)(c0)) <= 0) {
+            if ((c0 < 128 ? H[c0] : (0, normalize_js_1.hostUnit)(c0 >= 0xd800 && c0 <= 0xdbff ? text.codePointAt(i) : c0)) <= 0) {
                 if (c0 >= 0x200e && (0, normalize_js_1.isBidiControl)(c0))
                     bidi = true;
                 i++;
@@ -2285,10 +2324,14 @@ define("src/domains", ["require", "exports", "src/normalize"], function (require
             let folded = false;
             hostBuf.length = 0;
             for (; i < n; i++) {
-                const c = text.charCodeAt(i);
+                let c = text.charCodeAt(i);
+                if (c >= 0xd800 && c <= 0xdbff)
+                    c = text.codePointAt(i); // styled letters (math bold) live in plane 1
                 const u = c < 128 ? H[c] : (0, normalize_js_1.hostUnit)(c);
                 if (u === 0)
                     break;
+                if (c > 0xffff)
+                    i++;
                 if (u !== c) {
                     verbatim = false;
                     // IDNA maps fullwidth forms, the full-stop variants and invisibles away; anything else is a disguise.
@@ -2390,7 +2433,7 @@ define("src/domains", ["require", "exports", "src/normalize"], function (require
             let folded = cps === null ? null : "";
             if (cps !== null) {
                 for (const cp of cps) {
-                    const u = cp < 0x10000 ? (0, normalize_js_1.hostUnit)(cp) : 0;
+                    const u = (0, normalize_js_1.hostUnit)(cp);
                     if (u === 0 || u === 46) {
                         folded = null;
                         break;
@@ -2750,16 +2793,14 @@ define("src/regex", ["require", "exports"], function (require, exports) {
                 s.neg = true;
                 this.i++;
             }
-            let first = true;
             for (;;) {
                 const c = this.peek();
                 if (c === -1)
                     this.fail("missing ]");
-                if (c === 93 && !(first && false)) {
+                if (c === 93) {
                     this.i++;
                     return s;
                 }
-                first = false;
                 const lo = this.classAtom();
                 if (lo instanceof CharSet) {
                     s.addSet(lo);
@@ -2960,6 +3001,8 @@ define("src/regex", ["require", "exports"], function (require, exports) {
         /** Fewest characters any match consumes: a shorter input can't match (sound skip for callers). */
         minLength;
         source;
+        /** The pattern uses $: a match found on a cut input may not be one on the whole input. */
+        endAnchored;
         constructor(pattern) {
             this.source = pattern;
             const ast = parseRegex(pattern);
@@ -2977,13 +3020,17 @@ define("src/regex", ["require", "exports"], function (require, exports) {
                 return op.length - 1;
             };
             const match = add(OP_MATCH, 0, -1);
+            let eol = false;
             // Build backwards from the continuation k: compile(node, k) = state that matches node, then k.
             const compile = (node, k) => {
                 switch (node.t) {
                     case "char": return add(OP_CHAR, node.c, k);
                     case "any": return add(OP_ANY, 0, k);
                     case "set": return add(OP_SET, sets.push(node.set) - 1, k);
-                    case "assert": return add(OP_ASSERT, node.kind, k);
+                    case "assert":
+                        if (node.kind === A_EOL)
+                            eol = true;
+                        return add(OP_ASSERT, node.kind, k);
                     case "cat": {
                         let s = k;
                         for (let i = node.items.length - 1; i >= 0; i--)
@@ -3015,6 +3062,7 @@ define("src/regex", ["require", "exports"], function (require, exports) {
                 }
             };
             this.start = compile(ast, match);
+            this.endAnchored = eol;
             this.n = op.length;
             this.op = Int32Array.from(op);
             this.arg = Int32Array.from(arg);
@@ -4526,7 +4574,7 @@ define("src/mask", ["require", "exports", "src/normalize", "src/validate"], func
                 const start = end - ac.patternLen[id];
                 const ok = !m.wholeWord || ((cf[start] & normalize_js_2.C_START) !== 0 && (cf[end - 1] & normalize_js_2.C_END) !== 0);
                 // Same letter-run rule as check(): what doesn't count as a match isn't masked either.
-                if (ok && !(0, normalize_js_2.compactRunsAgree)(m.runs, nz.compactRuns, start))
+                if (ok && !(0, normalize_js_2.compactRunsAgree)(m.runs, nz, start))
                     return;
                 const rule = ok ? m.rule : m.embed;
                 if (rule === -1)
@@ -4568,7 +4616,8 @@ define("src/mask", ["require", "exports", "src/normalize", "src/validate"], func
             }
             if (ends.length === 0)
                 return;
-            let lo = 0, hi = ends.length - 1;
+            // With $, a cut prefix fakes an end of text: the match can only end at the real end.
+            let lo = re.endAnchored ? ends.length - 1 : 0, hi = ends.length - 1;
             while (lo < hi) {
                 const mid = (lo + hi) >> 1;
                 if (re.test(buf.subarray(base), ends[mid] - base))
@@ -4587,7 +4636,7 @@ define("src/mask", ["require", "exports", "src/normalize", "src/validate"], func
                 else
                     b = mid - 1;
             }
-            const s = starts[a] ?? base;
+            const s = starts[a];
             // A regex anchored by $ or \b can fail on a cut prefix: fall back to the rest of the surface.
             if (re.test(buf.subarray(s), e - s))
                 emit(s, e);
@@ -5075,7 +5124,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
             const cf = this.normalizer.compactFlags;
             const ok = !m.wholeWord || ((cf[start] & normalize_js_3.C_START) !== 0 && (cf[end - 1] & normalize_js_3.C_END) !== 0);
             // Letter runs must agree, unless the text stretches a letter (3+): "coot" is not "cot".
-            const runsOk = !ok || (0, normalize_js_3.compactRunsAgree)(m.runs, this.normalizer.compactRuns, start);
+            const runsOk = !ok || (0, normalize_js_3.compactRunsAgree)(m.runs, this.normalizer, start);
             if (this.trace !== null)
                 this.traceHit("compact", m, start, end, ok && runsOk, ok && !runsOk ? "rejected: a doubled or single letter differs from the pattern (\"coot\" is not \"cot\"); stretch a letter 3+ times to count" : undefined);
             if (!ok) {
@@ -5202,11 +5251,8 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
             return u === undefined || !this.channelScope ? u : `${boundId(msg.channelId) ?? ""}\u0000${u}`;
         }
         /**
-         * Time for behaviour state: the message timestamp if it is a finite number, else the clock.
-         * A non-finite timestamp (JSON 1e400 parses to Infinity) would otherwise poison a user's state
-         * forever (found in a code review).
-         */
-        /**
+         * Time for behaviour state: the message timestamp if it is a finite number, else the clock (a
+         * non-finite timestamp, as JSON 1e400 parses, would otherwise poison a user's state forever).
          * Writes the message time into behavior.clock (see Behavior.clock: a timestamp passed as an
          * argument is boxed in a new HeapNumber per message). Two separate stores, not `c[0] = now(msg)`:
          * merging the raw double with the clock() call result in one expression boxes it too.
@@ -5217,10 +5263,6 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                 b.clock[0] = t;
             else
                 b.clock[0] = this.clock();
-        }
-        now(msg) {
-            const t = msg.timestamp;
-            return typeof t === "number" && Number.isFinite(t) ? t : this.clock();
         }
         evaluate(msg, reasons) {
             const text = msg.text;
@@ -5399,9 +5441,13 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                 c.compactAc.scan(nz.compact, nz.compactLen, this.onCompact);
             if (this.fired.length > 0) {
                 features |= features_js_1.FEAT_PHRASE_HIT;
-                for (const r of this.fired)
-                    if (this.compactStamp[r] === this.epoch && this.normStamp[r] !== this.epoch)
+                for (const r of this.fired) {
+                    // A compactSeverity shadow ("<id>@compact") never matches the normalized surface itself:
+                    // its plain counterpart is the base rule.
+                    const base = c.rules[r].shadowOf === -1 ? r : c.rules[r].shadowOf;
+                    if (this.compactStamp[r] === this.epoch && this.normStamp[r] !== this.epoch && this.normStamp[base] !== this.epoch)
                         features |= features_js_1.FEAT_OBFUSCATED;
+                }
             }
             // Shape: counters already collected by the normalizer pass, so this is a few comparisons.
             if (nz.letters >= 12 && nz.upper / nz.letters > 0.7)
@@ -5489,7 +5535,8 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                     if (!run)
                         continue;
                     features |= features_js_1.FEAT_REGEX_RAN;
-                    if (re.test(nz.norm, nz.normLen)) {
+                    const at = nz.displayAt;
+                    if (at < 0 ? re.test(nz.norm, nz.normLen) : re.test(nz.norm, at - 3) || re.test(nz.norm.subarray(at), nz.normLen - at)) {
                         this.fire(rule);
                         if (this.trace !== null)
                             this.trace.matches.push({ rule: c.rules[rule].id, stage: "regex", text: nz.normString(), accepted: true, why: `regex /${re.source}/ matched the normalized surface` });
@@ -5635,13 +5682,14 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                 : text.length > CACHE_MAX_KEY ? `not cacheable: longer than ${CACHE_MAX_KEY} units`
                     : `explain always recomputes; check() would ${cached ? "hit the cache" : "miss the cache"}`);
             step(1, "metadata", true, `length ${text.length}${text.length > this.maxInput ? ` (truncated to ${this.maxInput})` : ""}, user ${msg.userId ?? "none"}, channel ${msg.channelId ?? "none"}, trusted ${trusted}`);
-            step(2, "byte scan + routing", true, ascii ? "pure ASCII and >= 8 units: one native encodeInto copy, then a single byte loop (no Unicode work)"
+            step(2, "byte scan + routing", true, ascii ? `pure ASCII and >= ${normalize_js_3.ENCODE_MIN} units: one native encodeInto copy, then a single byte loop (no Unicode work)`
                 : features & features_js_1.FEAT_NON_ASCII ? "non-ASCII present: per-code-point fold table (NFKD + confusables + lowercase, precomputed per code point)"
-                    : "shorter than 8 units: a plain loop beats the encodeInto call overhead");
+                    : `shorter than ${normalize_js_3.ENCODE_MIN} units: a plain loop beats the encodeInto call overhead`);
             step(3, "normalized surface", true, `"${surfaces.normalized}"`);
             step(4, "compact surface", true, `"${surfaces.compact}" (leet folded, separators removed, runs collapsed)`);
-            step(5, "Aho-Corasick: normalized", c.normAc !== null && nz.normLen >= c.normMin, c.normAc === null ? "no normalized-form patterns or triggers in the rule set" : nz.normLen < c.normMin ? `early exit: ${nz.normLen} units is shorter than the shortest pattern or gated regex match (${c.normMin}), nothing can match` : `one DFA pass over ${nz.normLen} units`);
-            step(6, "Aho-Corasick: compact", c.compactAc !== null && nz.compactLen >= c.compactAc.minLen, c.compactAc === null ? "no compact-form patterns in the rule set" : nz.compactLen < c.compactAc.minLen ? `early exit: ${nz.compactLen} units is shorter than the shortest pattern (${c.compactAc.minLen})` : `interleaved with level 5, ${nz.compactLen} units`);
+            const noAscii = "early exit: every pattern is ASCII and the text has no ASCII letter, digit or leet symbol";
+            step(5, "Aho-Corasick: normalized", c.normAc !== null && nz.normLen >= c.normMin && (nz.asciiUnits !== 0 || !c.normAc.asciiOnly), c.normAc === null ? "no normalized-form patterns or triggers in the rule set" : nz.normLen < c.normMin ? `early exit: ${nz.normLen} units is shorter than the shortest pattern or gated regex match (${c.normMin}), nothing can match` : nz.asciiUnits === 0 && c.normAc.asciiOnly ? noAscii : `one DFA pass over ${nz.normLen} units`);
+            step(6, "Aho-Corasick: compact", c.compactAc !== null && nz.compactLen >= c.compactAc.minLen && (nz.asciiUnits !== 0 || !c.compactAc.asciiOnly), c.compactAc === null ? "no compact-form patterns in the rule set" : nz.compactLen < c.compactAc.minLen ? `early exit: ${nz.compactLen} units is shorter than the shortest pattern (${c.compactAc.minLen})` : nz.asciiUnits === 0 && c.compactAc.asciiOnly ? noAscii : `interleaved with level 5, ${nz.compactLen} units`);
             const rejected = trace.matches.filter((m) => !m.accepted).length;
             step(7, "word-boundary verification", trace.rawHits > 0, trace.rawHits === 0 ? "no automaton hits to verify" : `${trace.rawHits} raw hits, ${rejected} rejected by boundaries`);
             step(8, "Unicode fold / confusables", !ascii && (features & features_js_1.FEAT_NON_ASCII) !== 0, ascii || (features & features_js_1.FEAT_NON_ASCII) === 0 ? "ASCII-only text: nothing to fold" : "non-ASCII folded via the precomputed per-code-point table (part of level 2/3)");

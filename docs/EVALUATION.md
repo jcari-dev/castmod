@@ -24,19 +24,19 @@ Without `--data` it runs only the synthetic part. The round-2 hypotheses were wr
 
 | Claim | Number | Data | Source |
 |---|---|---|---|
-| Known-bad lines let through as allow | 0 of 11,500 (95% CI upper bound 0.03%) | synthetic | `reports/accuracy.md` |
+| Known-bad lines let through as allow | 0 of 13,000 (95% CI upper bound 0.03%) | synthetic | `reports/accuracy.md` |
 | Clean lines blocked | 0 of 22,000 (upper bound 0.02%) | synthetic | `reports/accuracy.md` |
 | Simulated stream decided without AI | 98.11% [97.92, 98.28] | synthetic | `reports/accuracy.md` |
 | Fewer AI calls on the simulated stream | 53x (CI 48x to 58x; 30 seeds 50x to 54x) | synthetic | `reports/accuracy.md`, `reports/seed-sweep.md` |
-| Same, across traffic mixes | 7x (corpus worst case) to about 9,600x (real normal chat) | mixed | `reports/cost.md` |
-| Normal real chat escalated | 0.010% [0.008, 0.014] with channel; 0.035% without. **In-sample:** the shape defaults were tuned on this data (§14) | **real** | Sensai Feb 2021, `docs/real-chat.html` |
+| Same, across traffic mixes | 7x (corpus worst case) to about 4,900x (real normal chat) | mixed | `reports/cost.md` |
+| Normal real chat escalated | 0.020% [0.016, 0.025] with channel; 0.045% without. **In-sample:** the shape defaults were tuned on this data (§14) | **real** | Sensai Feb 2021, `reports/real-sensai.md` |
 | Normal real chat blocked | 0 of 402,578. One-sided 95% Clopper-Pearson upper bound: 0.00074% | **real** | same; `reports/ablation.md` (H9) |
-| Precision of a cast flag at a 1% removal base rate | 4.1% (80.8% on Sensai's 50/50 split) | **real** rates, assumed base rate | `reports/real-sensai.md` (H10) |
-| Selective risk at 99.96% coverage, base rate 1% | 0.999% (upper confidence bound 1.001%), against 1.000% for "allow everything" | **real** | `reports/real-sensai.md` (H11) |
-| Moderator removals caught (escalated or blocked) | 0.146% [0.135, 0.158] | **real** | same |
+| Precision of a cast flag at a 1% removal base rate | 22.9% (96.7% on Sensai's 50/50 split) | **real** rates, assumed base rate | `reports/real-sensai.md` (H10) |
+| Selective risk at 99.94% coverage, base rate 1% | 0.987% (upper confidence bound 0.990%), against 1.000% for "allow everything" | **real** | `reports/real-sensai.md` (H11) |
+| Moderator removals caught (escalated or blocked) | 1.315% [1.280, 1.350]; 0.155% without the shape rules | **real** | same |
 | Removals a tier-0 filter could plausibly catch | about 5% from text alone, about 50% with per-user repeat data (section 5) | **real**, hand-labelled sample | `reports/real-sensai.md` |
 | The same ceiling on moderator deletions, blind replication | 18.0% [13.3, 23.9] from text; 53.5% [46.6, 60.3] with repeat | **real**, pre-registered H7 | `reports/real-sensai.md` |
-| Every block names a content rule or a behaviour throttle; runs are deterministic | 0 unexplained of 8,127 blocks | synthetic + real | `reports/ablation.md` (H9) |
+| Every block names a content rule or a behaviour throttle; runs are deterministic | 0 unexplained of 9,627 blocks | synthetic + real | `reports/ablation.md` (H9) |
 | Default rate limit on real users | 0 flags on 1,997,014 messages (52 YouTube streams); 0 of 1,936,800 from never-banned users (upper bound about 1.5 per million) | **real**, with user IDs | VTuber 1B, `reports/behavior-vtuber.md` (H12, §17) |
 | Tuned rate limit (burst 5, 1 per 2 s) vs real bans | flagged pairs 58× as likely to be banned [45.5, 74.7]; recall 1.1% | **real**, exploratory | same |
 
@@ -81,7 +81,7 @@ savings              = (1 - hBase) / (e x (1 - hEsc))
 
 | traffic | e | savings (no cache) |
 |---|---|---|
-| real normal chat, with channel | 0.010% | about 9,600x |
+| real normal chat, with channel | 0.020% | about 4,900x |
 | real normal chat + removals, Sensai 50/50 sample | 0.090% | 1,106x |
 | simulated stream with 0% to 10% injected bad | 0.80% to 4.51% | 125x to 22x |
 | synthetic corpus, about 40% bad | 13.9% | 7.2x |
@@ -93,15 +93,15 @@ Caching moves the ratio by at most 2.5x in the grid, and helps both sides about 
 - The Sensai 50/50 file, replayed in file order, hits 65% on escalations and 53% on all messages. That file is grouped by author, so copies sit together. Treat it as an upper bound.
 - Real hit rates need time-ordered logs.
 
-**The model leaves out quality.** Anything cast allows never reaches the AI, so tier-0's catch rate on bad traffic is a ceiling on the recall of cast and AI together. On Sensai that ceiling is currently 0.15%. Quote savings next to that number until it moves.
+**The model leaves out quality.** Anything cast allows never reaches the AI, so tier-0's catch rate on bad traffic is a ceiling on the recall of cast and AI together. On Sensai that ceiling is currently 1.3%. Quote savings next to that number until it moves.
 
 ## 5. Why recall on real moderator removals is low (Sensai, February 2021)
 
 **Data.** The Sensai dataset (holodata, Hugging Face, ODC-PDDL) has 402,578 removed and 402,578 normal YouTube live-chat messages, text only. "Deleted" means a moderator removed that one message (27,837 rows). "Hidden" means the author was banned or hidden, so all of their messages are hidden, harmless ones included (374,741 rows).
 
 **Measured with the harness** (`tools/replay.ts`, default rules, content checks only):
-- 588 of 402,578 removals were escalated and none were blocked: 0.146% [0.135, 0.158].
-- Every catch came from a shape signal: styled text, mixed scripts, all caps, zalgo.
+- 5,292 of 402,578 removals were escalated and none were blocked: 1.315% [1.280, 1.350] (`reports/real-sensai.md`).
+- Most catches come from shape signals (styled text, mixed scripts, all caps, zalgo): without the shape rules, 625 (0.155%) remain.
 - No word rule matched any real message, because the default rules are placeholders.
 - By script, Latin-script messages make up 59% of removals but only 27% of normal chat.
 
@@ -270,7 +270,7 @@ This is the expected limit of a deterministic layer: free-text PII and counter-s
 
 **Claim 1. The cascade's recall is bounded by tier 0.** Let B be the event "the message is bad", F the event "cast escalates or blocks it", and A the event "the AI marks an escalated message bad". A blocked message is caught without the AI. An allowed message is never seen by the AI. So the cascade catches a bad message only if F happens, which gives
 P(caught | B) = P(F ∧ (blocked ∨ A) | B) ≤ P(F | B).
-The cascade's recall is at most tier 0's flag rate on bad traffic, whatever the AI's quality. On Sensai, P(F | B) = 0.146% [0.135, 0.158]. ∎
+The cascade's recall is at most tier 0's flag rate on bad traffic, whatever the AI's quality. On Sensai, P(F | B) = 1.315% [1.280, 1.350]. ∎
 
 **Claim 2. The cost formula.** Let each of M messages escalate independently with probability e, and let a fraction h of escalations be answered from the cache. Then the expected number of AI judgements is E[N] = M·e·(1 − h), by linearity of expectation. The baseline is M·(1 − h_base). The ratio of expected costs is (1 − h_base)/(e(1 − h)), because the price per judgement cancels. Batching changes the number of requests, not N, so it does not enter. Cast's own CPU is an additive term, c·M, with c ≈ 3·10⁻¹² USD per message (0.2 µs at $0.05 per core-hour), which is negligible next to e·price whenever e ≥ 10⁻⁶. ∎
 
@@ -377,7 +377,7 @@ Rules tuned while looking at the test data count as leakage (Kapoor & Narayanan 
 
 The current count is 82 of 402,578 with a channel profile and 180 without (`reports/real-sensai.md`).
 
-So the normal-chat false-escalation rates (0.035% and 0.010%) are **training-set** figures. The removal-side numbers and the hand-labelled ceilings are less affected, because no fix targeted removals, but they share the same month.
+So the normal-chat false-escalation rates (0.045% and 0.020%) are **training-set** figures. The removal-side numbers and the hand-labelled ceilings are less affected, because no fix targeted removals, but they share the same month.
 
 **What this needs:** freeze the rules (the policy fingerprint), then evaluate on held-out data split by time and channel. The cheapest held-out set is another month of the same Sensai dataset (ODC-PDDL, 0.3–11 MB per month). VTuber 1B (H12) is held out by construction, but it has no text.
 

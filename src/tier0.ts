@@ -93,7 +93,7 @@ class AiUnavailable extends Error {}
  * cast in front of an AI moderator. Use `moderate(msg)` where you would call `cast.check(msg)`:
  * allow / block come straight from cast, only escalations are sent to `opts.ai`.
  *   const tier0 = new Tier0(cast, { ai: openAiModerator({ apiKey }), budgetPerMinute: 60 });
- *   const r = await tier0.moderate(msg); // r.decidedBy: "cast" | "ai" | "ai-cached" | "over-budget" | "ai-error"
+ *   const r = await tier0.moderate(msg); // r.decidedBy: "cast" | "ai" | "ai-cached" | "over-budget" | "ai-error" | "ai-unavailable"
  */
 export class Tier0 {
   /** What the cascade saved: decidedByCast / messages is the share decided without AI. */

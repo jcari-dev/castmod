@@ -43,7 +43,7 @@ Gorwa, Binns and Katzenbach argue that even well-optimised automated moderation 
 
 ## 7. Norms are local; default rules are not
 
-Moderation norms differ widely between communities. A few are near-universal and many are local [6]. `defaultRules` is a placeholder starter set, not a policy. Per-channel policy layering is in progress ([POLICY.md](POLICY.md)). Until then, run one `Cast` per policy if your channels disagree.
+Moderation norms differ widely between communities. A few are near-universal and many are local [6]. `defaultRules` is a placeholder starter set, not a policy. Per-channel policy layering is in `PolicyEngine` ([POLICY.md](POLICY.md)); use it if your channels disagree.
 
 ## 8. Accuracy on real abuse is unproven
 
@@ -51,10 +51,10 @@ All rates with 95% intervals, and their data sources and gaps, are in [TRANSPARE
 
 | what | status | source |
 |---|---|---|
-| Normal real chat wrongly blocked | 0 of 402,578 (real YouTube data, placeholder lists) | [real-chat.html](real-chat.html) |
-| Real removed messages caught | **0.15%** with placeholder lists, so effectively no real catch rate yet | [real-chat.html](real-chat.html) |
+| Normal real chat wrongly blocked | 0 of 402,578 (real YouTube data, placeholder lists) | [real-sensai.md](../reports/real-sensai.md) |
+| Real removed messages caught | **1.3%** with placeholder lists (0.16% from the word lists, the rest shape signals), so effectively no real catch rate yet | [real-sensai.md](../reports/real-sensai.md) |
 | Labelled corpus: bad allowed / clean blocked | 0 / 0, but the corpus is **synthetic** and targets the same placeholder words | [numbers.html](numbers.html) §2 |
-| Behaviour checks (flood, repeat, raid) on real traffic | **one real dataset, flood check only**: 0 flags on 1,997,014 messages from 52 YouTube streams, and none of the 2,735 banned users caught (the default limit never fires there). Repeat and raid checks are validated only on synthetic data. | [reports/behavior-vtuber.md](../reports/behavior-vtuber.md), [EVALUATION.md](EVALUATION.md) |
+| Behaviour checks (flood, repeat, raid) on real traffic | **one real dataset, flood check only**: 0 flags on 1,997,014 messages from 52 YouTube streams, and none of the 2,735 banned (user, channel) pairs caught (the default limit never fires there). Repeat and raid checks are validated only on synthetic data. | [reports/behavior-vtuber.md](../reports/behavior-vtuber.md), [EVALUATION.md](EVALUATION.md) |
 | Real AI cost | **not measured**: no live AI provider has been called; cost figures are estimates with stated prices | [numbers.html](numbers.html) §1 |
 
 ## 9. Known evasions it misses

@@ -108,11 +108,11 @@ export function generate(): { source: string; sha256: string } {
 export const UNICODE_VERSION = ${JSON.stringify(process.versions.unicode)};
 export const ICU_VERSION = ${JSON.stringify(process.versions.icu)};
 export const TABLES_SHA256 = ${JSON.stringify(sha256)};
-export const BMP_RLE = ${JSON.stringify(bmp)};
-export const PLANE1_RLE = ${JSON.stringify(p1)};
-export const EXP_B64 = ${JSON.stringify(exp)};
-export const SCRIPT_BMP_RLE = ${JSON.stringify(sb)};
-export const SCRIPT_PLANE1_RLE = ${JSON.stringify(sp)};
+export const BMP_RLE: string = ${JSON.stringify(bmp)};
+export const PLANE1_RLE: string = ${JSON.stringify(p1)};
+export const EXP_B64: string = ${JSON.stringify(exp)};
+export const SCRIPT_BMP_RLE: string = ${JSON.stringify(sb)};
+export const SCRIPT_PLANE1_RLE: string = ${JSON.stringify(sp)};
 `;
   return { source, sha256 };
 }

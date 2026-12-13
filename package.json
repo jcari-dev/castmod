@@ -18,6 +18,7 @@
   },
   "files": [
     "dist/src",
+    "!dist/src/browser.*",
     "README.md",
     "LICENSE",
     "SECURITY.md",

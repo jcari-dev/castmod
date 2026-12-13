@@ -1,6 +1,6 @@
 # Cast cascade cost model
 
-Generated 2026-10-27T00:17:13.559Z by tools/eval.ts (model: tools/costmodel.ts). AI price $1 per 1,000 messages judged, **illustrative**: savings ratios do not depend on it, dollars scale linearly with it.
+Generated 2026-12-13T03:22:30.236Z by tools/eval.ts (model: tools/costmodel.ts). AI price $1 per 1,000 messages judged, **illustrative**: savings ratios do not depend on it, dollars scale linearly with it.
 
 ```
 AI items, all to AI  = M x (1 - hBase)
@@ -10,14 +10,14 @@ savings              = (1 - hBase) / (e x (1 - hEsc))     (cast CPU adds ~$0.000
 
 e = share cast escalates, hEsc = answer-cache hit rate on escalations (src/tier0.ts dedupes by normalized text), hBase = the same cache in front of an all-to-AI pipeline. A cache is not unique to cast, so the fair baseline has hBase > 0.
 
-**Quality is not in this model.** Anything cast allows never reaches the AI. On real moderator-removed chat cast currently flags 0.15% (docs/real-chat.html), so with today's placeholder rules a cascade would pass almost every real removal unreviewed. The savings are only worth having once tier-0 recall on real removals is acceptable; see docs/EVALUATION.md.
+**Quality is not in this model.** Anything cast allows never reaches the AI. On real moderator-removed chat cast currently flags 1.31% (reports/real-sensai.md), so with today's placeholder rules a cascade would pass almost every real removal unreviewed. The savings are only worth having once tier-0 recall on real removals is acceptable; see docs/EVALUATION.md.
 
 ## Measured escalation rates (the e input)
 
 | traffic | e [95% CI] | savings at hEsc = hBase = 0 (CI) | source |
 |---|---|---|---|
-| real normal chat, with channel | 0.010% [0.008, 0.014] | 9585x (7092x to 12955x) | docs/real-chat.html (Sensai Feb 2021) |
-| real normal chat, no channel | 0.035% [0.029, 0.041] | 2876x (2437x to 3393x) | docs/real-chat.html (Sensai Feb 2021) |
+| real normal chat, with channel | 0.020% [0.016, 0.025] | 4909x (3956x to 6093x) | reports/real-sensai.md (Sensai Feb 2021) |
+| real normal chat, no channel | 0.045% [0.039, 0.052] | 2237x (1933x to 2588x) | reports/real-sensai.md (Sensai Feb 2021) |
 | simulated stream, 3% injected bad | 1.891% [1.720, 2.078] | 52.9x (48.1x to 58.1x) | reports/accuracy.md |
 | synthetic corpus (~40% bad, worst case) | 13.311% [12.960, 13.671] | 7.5x (7.3x to 7.7x) | reports/accuracy.md |
 
@@ -38,8 +38,8 @@ The 53x headline is the simulated-stream row. It depends mostly on how much bad 
 
 | escalation e | cascade $ per 1M (no cache) | hEsc 0%, hBase 0% | hEsc 0%, hBase 30% | hEsc 30%, hBase 0% | hEsc 30%, hBase 30% | hEsc 60%, hBase 0% | hEsc 60%, hBase 30% |
 |---|---|---|---|---|---|---|---|
-| real normal chat (0.010%) | $0.104 | 9585x | 6709x | 13693x | 9585x | 23961x | 16773x |
-| real normal chat, no channel (0.035%) | $0.348 | 2876x | 2013x | 4108x | 2876x | 7189x | 5032x |
+| real normal chat (0.020%) | $0.204 | 4909x | 3437x | 7013x | 4909x | 12273x | 8591x |
+| real normal chat, no channel (0.045%) | $0.447 | 2237x | 1566x | 3195x | 2237x | 5591x | 3914x |
 | 0.5% | $5.000 | 200x | 140x | 286x | 200x | 500x | 350x |
 | simulated stream (1.89%) | $18.91 | 52.9x | 37.0x | 75.6x | 52.9x | 132x | 92.6x |
 | 5% | $50.00 | 20.0x | 14.0x | 28.6x | 20.0x | 50.0x | 35.0x |
