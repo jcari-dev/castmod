@@ -56,6 +56,8 @@ Every message gets one of three answers:
 
 You pay for AI only on the third kind.
 
+**Links:** trusted sites (YouTube, Twitch, Discord, GitHub, Wikipedia) pass, known-bad domains are blocked, and any other link from a regular user escalates. To remove every link instead, set `blockLinks: true`. Moderators you mark `trusted` can always post links.
+
 ```mermaid
 flowchart LR
   M([chat message]) --> C{"cast<br/>about 1 µs, no network"}

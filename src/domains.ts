@@ -116,7 +116,10 @@ function scanHosts(text: string, rules: Map<string, number>, onHost: OnHost): bo
       via = VIA_LOOKALIKE;
     }
     const scheme = start >= 3 && text.startsWith("://", start - 3);
-    if (rule !== -1 || scheme || host.startsWith("www.") || TLDS.has(host.slice(host.lastIndexOf(".") + 1))) onHost(rule, host, via);
+    // The domain of an email address is not a link, unless the "@" sits inside a URL
+    // ("https://twitch.tv@evil.example" sends the reader to evil.example).
+    const email = start > 0 && text.charCodeAt(start - 1) === 64 && !/:\/\/\S*$/.test(text.slice(Math.max(0, start - 300), start));
+    if (rule !== -1 || (!email && (scheme || host.startsWith("www.") || TLDS.has(host.slice(host.lastIndexOf(".") + 1))))) onHost(rule, host, via);
   }
   return bidi;
 }

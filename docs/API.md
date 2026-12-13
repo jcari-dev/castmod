@@ -459,7 +459,7 @@ interface DomainRule {
 }
 ```
 
-Links are found by a linear scanner that folds lookalike characters, so `ｆｒｅｅ-ｎｉｔｒｏ.example` matches `free-nitro.example`. A link to a domain no rule mentions adds `unknownLinkScore`.
+Links are found by a linear scanner that folds lookalike characters, so `ｆｒｅｅ-ｎｉｔｒｏ.example` matches `free-nitro.example`. A link to a domain no rule mentions adds `unknownLinkScore`, which defaults to the escalate threshold, so an unknown link from an untrusted sender escalates. The domain of an email address is not a link, unless the `@` sits inside a URL (`https://twitch.tv@evil.example`). `blockLinks: true` blocks every message with a link from an untrusted sender, trusted domains included (reason `link.any`).
 
 ### `ShapeRule`
 
@@ -478,7 +478,8 @@ interface ShapeRule {
 interface CastConfig {
   rules: Rule[];
   thresholds?: { escalate: number; block: number };  // default 30 / 80
-  unknownLinkScore?: number;                          // default 15
+  unknownLinkScore?: number;                          // default: the escalate threshold
+  blockLinks?: boolean;                               // default false: block every link from untrusted senders
   rate?: RateConfig | false;
   repeat?: RepeatConfig | false;
   anomaly?: AnomalyConfig;

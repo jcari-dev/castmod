@@ -231,8 +231,10 @@ export interface AnomalyConfig {
 export interface CastConfig {
   rules: Rule[];
   thresholds?: { escalate: number; block: number };
-  /** Score for a link to a domain no rule mentions. Default 15. */
+  /** Score for a link to a domain no rule mentions. Default: the escalate threshold, so such a link from an untrusted sender escalates. */
   unknownLinkScore?: number;
+  /** Block every message from an untrusted sender that contains a link, trusted domains included. Default false. */
+  blockLinks?: boolean;
   rate?: RateConfig | false;
   anomaly?: AnomalyConfig;
   repeat?: RepeatConfig | false;

@@ -57,6 +57,8 @@ interface Content {
   score: number;
   floor: number;
   unknownLink: boolean;
+  /** Any link at all, trusted domains included (for blockLinks). */
+  anyLink: boolean;
   reasons: string[];
   hash: number;
   normLen: number;
@@ -331,6 +333,7 @@ export class Cast {
   private readonly escalate: number;
   private readonly block: number;
   private readonly unknownLinkScore: number;
+  private readonly blockLinks: boolean;
   private readonly rateScore: number;
   private readonly repeatScore: number;
   private readonly raidScore: number;
@@ -436,13 +439,14 @@ export class Cast {
     this.throttleMask = (rate && (rate.action ?? "block") === "block" ? SIG_RATE : 0) | (repeat && (repeat.action ?? "block") === "block" ? SIG_REPEAT : 0);
     this.escalate = config.thresholds?.escalate ?? 30;
     this.block = config.thresholds?.block ?? 80;
-    this.unknownLinkScore = config.unknownLinkScore ?? 15;
+    this.unknownLinkScore = config.unknownLinkScore ?? this.escalate;
+    this.blockLinks = config.blockLinks === true;
     this.clock = config.clock ?? Date.now;
     // Everything that can change a verdict. maxTrackedKeys is included because eviction changes
     // behaviour verdicts under memory pressure (measured: 532 ppm at 100k keys);
     // cacheSize is not, because the cache never changes a result.
     this.semantic = {
-      thresholds: config.thresholds, unknownLinkScore: config.unknownLinkScore, rate: config.rate, repeat: config.repeat,
+      thresholds: config.thresholds, unknownLinkScore: config.unknownLinkScore, blockLinks: config.blockLinks === true, rate: config.rate, repeat: config.repeat,
       maxInputLength: config.maxInputLength, overlong: config.overlong, anomaly: config.anomaly, maxTrackedKeys: config.maxTrackedKeys ?? 100_000, userScope: config.userScope ?? "global",
     };
     this.reload(config.rules);
@@ -572,6 +576,10 @@ export class Cast {
       if (content.unknownLink) {
         score += this.unknownLinkScore;
         if (reasons !== null) reasons.push("link.unknown");
+      }
+      if (this.blockLinks && content.anyLink) {
+        forceBlock = true;
+        if (reasons !== null) reasons.push("link.any");
       }
       // No user and no channel: behaviour has nothing to record or check (sound early exit).
       if (this.behavior !== null && (msg.userId !== undefined || msg.channelId !== undefined)) {
@@ -739,11 +747,13 @@ export class Cast {
 
     // Links: only when the normalizer saw something link-shaped (no '.'+word or "://" -> skip).
     let unknownLink = false;
+    let anyLink = false;
     let homograph = false;
     if (nz.flags & F_LINK) {
       scanDomains(text.length > this.maxInput ? text.slice(0, this.maxInput) : text, c.domains, (rule, host, via) => {
         // A lookalike of a listed domain is a different domain: it may be blocked (fail toward
         // block), never trusted, and an ASCII lookalike is escalated rather than blocked.
+        anyLink = true;
         const spoof = rule !== -1 && via !== VIA_EXACT && (via !== VIA_FOLDED || c.rules[rule].severity === "allow");
         if (rule === -1 || spoof) unknownLink = true;
         if (spoof) homograph = true;
@@ -877,7 +887,7 @@ export class Cast {
         else sig(A_WIDE, FEAT_STYLED, "log", "shape.styled");
       }
     }
-    return { score, floor, unknownLink, reasons, hash: nz.hash(), normLen: nz.normLen, features, scripts: nz.scripts, foreignScript: nz.foreignScript, foreignLetters: nz.foreignLetters, wideStyled };
+    return { score, floor, unknownLink, anyLink, reasons, hash: nz.hash(), normLen: nz.normLen, features, scripts: nz.scripts, foreignScript: nz.foreignScript, foreignLetters: nz.foreignLetters, wideStyled };
   }
 
   /**
@@ -944,6 +954,10 @@ export class Cast {
         score += this.unknownLinkScore;
         reasons.push("link.unknown");
       }
+      if (this.blockLinks && content.anyLink) {
+        forceBlockExplain = true;
+        reasons.push("link.any");
+      }
       if (this.behavior === null) step(14, "behaviour (rate / repeat / raid)", false, "rate and repeat both disabled in config");
       else if (!opts.observe) step(14, "behaviour (rate / repeat / raid)", false, "explain is side-effect free by default; pass { observe: true } to record and evaluate behaviour");
       else {
@@ -967,7 +981,8 @@ export class Cast {
     score = capped;
     const resolved = this.resolve(content, score);
     const verdict = forceBlockExplain ? "block" : forceEscalateExplain && resolved === "allow" ? "escalate" : resolved;
-    const decision = forceBlockExplain ? "block: throttled (rate limit / duplicate): a behaviour fact cast enforces itself, no AI context needed"
+    const decision = forceBlockExplain && reasons.includes("link.any") ? "block: blockLinks is on and the message contains a link"
+      : forceBlockExplain ? "block: throttled (rate limit / duplicate): a behaviour fact cast enforces itself, no AI context needed"
       : verdict !== resolved && wideForced ? "escalate: fullwidth letters (ＬＭＡＯ) outside a mostly-CJK channel look like a disguise (styled); the AI tier decides"
       : verdict !== resolved ? "escalate: the message's main script is rare in this channel (unusual_script); the AI tier decides" :
       content.floor === FLOOR_BLOCK ? `block: a block-severity rule fired (${reasons.filter((r) => c.rules.find((x) => x.id === r)?.severity === "block").join(", ")})`

@@ -2362,7 +2362,10 @@ define("src/domains", ["require", "exports", "src/normalize"], function (require
                 via = exports.VIA_LOOKALIKE;
             }
             const scheme = start >= 3 && text.startsWith("://", start - 3);
-            if (rule !== -1 || scheme || host.startsWith("www.") || TLDS.has(host.slice(host.lastIndexOf(".") + 1)))
+            // The domain of an email address is not a link, unless the "@" sits inside a URL
+            // ("https://twitch.tv@evil.example" sends the reader to evil.example).
+            const email = start > 0 && text.charCodeAt(start - 1) === 64 && !/:\/\/\S*$/.test(text.slice(Math.max(0, start - 300), start));
+            if (rule !== -1 || (!email && (scheme || host.startsWith("www.") || TLDS.has(host.slice(host.lastIndexOf(".") + 1)))))
                 onHost(rule, host, via);
         }
         return bidi;
@@ -3802,6 +3805,8 @@ define("src/validate", ["require", "exports", "src/labels", "src/regex"], functi
             throw new ConfigError('userScope must be "global" or "channel"');
         if (cfg.overlong !== undefined && cfg.overlong !== "escalate" && cfg.overlong !== "scan-prefix")
             throw new ConfigError('overlong must be "escalate" or "scan-prefix"');
+        if (cfg.blockLinks !== undefined && typeof cfg.blockLinks !== "boolean")
+            throw new ConfigError(`blockLinks must be true or false (got ${got(cfg.blockLinks)})`);
         if (cfg.clock !== undefined && typeof cfg.clock !== "function")
             throw new ConfigError("clock must be a function");
     }
@@ -5066,6 +5071,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
         escalate;
         block;
         unknownLinkScore;
+        blockLinks;
         rateScore;
         repeatScore;
         raidScore;
@@ -5173,13 +5179,14 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
             this.throttleMask = (rate && (rate.action ?? "block") === "block" ? behavior_js_1.SIG_RATE : 0) | (repeat && (repeat.action ?? "block") === "block" ? behavior_js_1.SIG_REPEAT : 0);
             this.escalate = config.thresholds?.escalate ?? 30;
             this.block = config.thresholds?.block ?? 80;
-            this.unknownLinkScore = config.unknownLinkScore ?? 15;
+            this.unknownLinkScore = config.unknownLinkScore ?? this.escalate;
+            this.blockLinks = config.blockLinks === true;
             this.clock = config.clock ?? Date.now;
             // Everything that can change a verdict. maxTrackedKeys is included because eviction changes
             // behaviour verdicts under memory pressure (measured: 532 ppm at 100k keys);
             // cacheSize is not, because the cache never changes a result.
             this.semantic = {
-                thresholds: config.thresholds, unknownLinkScore: config.unknownLinkScore, rate: config.rate, repeat: config.repeat,
+                thresholds: config.thresholds, unknownLinkScore: config.unknownLinkScore, blockLinks: config.blockLinks === true, rate: config.rate, repeat: config.repeat,
                 maxInputLength: config.maxInputLength, overlong: config.overlong, anomaly: config.anomaly, maxTrackedKeys: config.maxTrackedKeys ?? 100_000, userScope: config.userScope ?? "global",
             };
             this.reload(config.rules);
@@ -5309,6 +5316,11 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                     score += this.unknownLinkScore;
                     if (reasons !== null)
                         reasons.push("link.unknown");
+                }
+                if (this.blockLinks && content.anyLink) {
+                    forceBlock = true;
+                    if (reasons !== null)
+                        reasons.push("link.any");
                 }
                 // No user and no channel: behaviour has nothing to record or check (sound early exit).
                 if (this.behavior !== null && (msg.userId !== undefined || msg.channelId !== undefined)) {
@@ -5485,11 +5497,13 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
             }
             // Links: only when the normalizer saw something link-shaped (no '.'+word or "://" -> skip).
             let unknownLink = false;
+            let anyLink = false;
             let homograph = false;
             if (nz.flags & normalize_js_3.F_LINK) {
                 (0, domains_js_1.scanDomains)(text.length > this.maxInput ? text.slice(0, this.maxInput) : text, c.domains, (rule, host, via) => {
                     // A lookalike of a listed domain is a different domain: it may be blocked (fail toward
                     // block), never trusted, and an ASCII lookalike is escalated rather than blocked.
+                    anyLink = true;
                     const spoof = rule !== -1 && via !== domains_js_1.VIA_EXACT && (via !== domains_js_1.VIA_FOLDED || c.rules[rule].severity === "allow");
                     if (rule === -1 || spoof)
                         unknownLink = true;
@@ -5645,7 +5659,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                         sig(normalize_js_3.A_WIDE, features_js_1.FEAT_STYLED, "log", "shape.styled");
                 }
             }
-            return { score, floor, unknownLink, reasons, hash: nz.hash(), normLen: nz.normLen, features, scripts: nz.scripts, foreignScript: nz.foreignScript, foreignLetters: nz.foreignLetters, wideStyled };
+            return { score, floor, unknownLink, anyLink, reasons, hash: nz.hash(), normLen: nz.normLen, features, scripts: nz.scripts, foreignScript: nz.foreignScript, foreignLetters: nz.foreignLetters, wideStyled };
         }
         /**
          * Explain / debug mode. Recomputes everything (never reads or fills the cache) and
@@ -5711,6 +5725,10 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                     score += this.unknownLinkScore;
                     reasons.push("link.unknown");
                 }
+                if (this.blockLinks && content.anyLink) {
+                    forceBlockExplain = true;
+                    reasons.push("link.any");
+                }
                 if (this.behavior === null)
                     step(14, "behaviour (rate / repeat / raid)", false, "rate and repeat both disabled in config");
                 else if (!opts.observe)
@@ -5737,14 +5755,15 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
             score = capped;
             const resolved = this.resolve(content, score);
             const verdict = forceBlockExplain ? "block" : forceEscalateExplain && resolved === "allow" ? "escalate" : resolved;
-            const decision = forceBlockExplain ? "block: throttled (rate limit / duplicate): a behaviour fact cast enforces itself, no AI context needed"
-                : verdict !== resolved && wideForced ? "escalate: fullwidth letters (ＬＭＡＯ) outside a mostly-CJK channel look like a disguise (styled); the AI tier decides"
-                    : verdict !== resolved ? "escalate: the message's main script is rare in this channel (unusual_script); the AI tier decides" :
-                        content.floor === FLOOR_BLOCK ? `block: a block-severity rule fired (${reasons.filter((r) => c.rules.find((x) => x.id === r)?.severity === "block").join(", ")})`
-                            : score >= this.block ? `block: score ${score} >= block threshold ${this.block}`
-                                : content.floor === FLOOR_ESCALATE ? `escalate: ${reasons.includes("input.truncated") ? "input longer than maxInputLength (overlong: escalate)" : reasons.some((r) => r.includes("~")) ? `a block rule was demoted to escalate by a counter-speech marker (${reasons.filter((r) => r.includes("~")).join(", ")})` : "an escalate-severity rule fired and no allow rule suppressed it"}${capNote}`
-                                    : score >= this.escalate ? `escalate: score ${score} >= escalate threshold ${this.escalate}${capNote}`
-                                        : `allow: score ${score} < escalate threshold ${this.escalate} and no floor${reasons.some((r) => r.includes(">")) ? " (suppressed by an allow rule: " + reasons.filter((r) => r.includes(">")).join(", ") + ")" : ""}`;
+            const decision = forceBlockExplain && reasons.includes("link.any") ? "block: blockLinks is on and the message contains a link"
+                : forceBlockExplain ? "block: throttled (rate limit / duplicate): a behaviour fact cast enforces itself, no AI context needed"
+                    : verdict !== resolved && wideForced ? "escalate: fullwidth letters (ＬＭＡＯ) outside a mostly-CJK channel look like a disguise (styled); the AI tier decides"
+                        : verdict !== resolved ? "escalate: the message's main script is rare in this channel (unusual_script); the AI tier decides" :
+                            content.floor === FLOOR_BLOCK ? `block: a block-severity rule fired (${reasons.filter((r) => c.rules.find((x) => x.id === r)?.severity === "block").join(", ")})`
+                                : score >= this.block ? `block: score ${score} >= block threshold ${this.block}`
+                                    : content.floor === FLOOR_ESCALATE ? `escalate: ${reasons.includes("input.truncated") ? "input longer than maxInputLength (overlong: escalate)" : reasons.some((r) => r.includes("~")) ? `a block rule was demoted to escalate by a counter-speech marker (${reasons.filter((r) => r.includes("~")).join(", ")})` : "an escalate-severity rule fired and no allow rule suppressed it"}${capNote}`
+                                        : score >= this.escalate ? `escalate: score ${score} >= escalate threshold ${this.escalate}${capNote}`
+                                            : `allow: score ${score} < escalate threshold ${this.escalate} and no floor${reasons.some((r) => r.includes(">")) ? " (suppressed by an allow rule: " + reasons.filter((r) => r.includes(">")).join(", ") + ")" : ""}`;
             step(15, "verdict resolver", true, decision);
             const out = {
                 verdict,
@@ -5851,8 +5870,8 @@ define("src/presets", ["require", "exports"], function (require, exports) {
     exports.strictnessPresets = {
         /** Fewer escalations: two weak signals (unknown link + caps) are not enough on their own. */
         relaxed: { thresholds: { escalate: 40, block: exports.UNREACHABLE_SCORE }, unknownLinkScore: 10 },
-        /** The policy default: engine thresholds, but only certain content blocks. */
-        standard: { thresholds: { escalate: 30, block: exports.UNREACHABLE_SCORE }, unknownLinkScore: 15 },
+        /** The policy default: engine thresholds, but only certain content blocks. Unknown links from untrusted senders escalate. */
+        standard: { thresholds: { escalate: 30, block: exports.UNREACHABLE_SCORE }, unknownLinkScore: 30 },
         /** More escalations (threshold 20); unknown links from untrusted senders escalate, as in standard. */
         strict: { thresholds: { escalate: 20, block: exports.UNREACHABLE_SCORE }, unknownLinkScore: 30 },
     };

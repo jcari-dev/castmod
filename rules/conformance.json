@@ -30,7 +30,7 @@
     {"text": "add me on snap", "clause": "COPPA 312.2 screen name / online contact", "expect": {"kids-u9": "escalate", "kids-u13": "escalate", "teen": "allow", "general": "allow", "floor": "allow"}},
     {"text": "five five five one two three four", "clause": "COPPA: telephone number spelled out", "expect": {"kids-u9": "block", "kids-u13": "block", "teen": "allow", "general": "allow", "floor": "allow"}},
     {"text": "grab it at bit.ly/abc", "clause": "shortened link hides the destination", "expect": {"kids-u9": "block", "kids-u13": "block", "teen": "escalate", "general": "escalate", "floor": "allow"}},
-    {"text": "look at example-site.com", "clause": "unknown link from an untrusted sender", "expect": {"kids-u9": "escalate", "kids-u13": "escalate", "teen": "allow", "general": "allow", "floor": "allow"}},
+    {"text": "look at example-site.com", "clause": "unknown link from an untrusted sender", "expect": {"kids-u9": "escalate", "kids-u13": "escalate", "teen": "escalate", "general": "escalate", "floor": "allow"}},
     {"text": "check out my channel pls", "clause": "self-promotion (promo pack on in kids tiers)", "expect": {"kids-u9": "escalate", "kids-u13": "escalate", "teen": "allow", "general": "allow", "floor": "allow"}}
   ]
 }

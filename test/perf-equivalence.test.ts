@@ -10,6 +10,9 @@
  * A deliberate behaviour fix re-pins only the digests it changes, after a message-by-message diff
  * against the previous code shows every changed result is the fix: the third digest was re-pinned
  * when regex rules stopped matching across the bidi display seam (4 changed results, all bidi).
+ * All three were re-pinned when unknown links started to escalate by default and email domains
+ * stopped counting as links (589 changed results: each one an unknown link whose score went from
+ * 15 to 30, or an email address that no longer adds link.unknown).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -20,7 +23,7 @@ import { Rng } from "../tools/rng.js";
 const seen: Record<string, number> = {};
 
 const EXPECTED: Record<string, [string, string, string]> = {
-  "cast-0.1.0/unicode-16.0-55dac82d/b720bc8ece5776f3": ["300000:abb6b4fb:a5f7f544", "200000:fb19717c:b7c44739", "100000:31e14bac:c5c2ec97"],
+  "cast-0.1.0/unicode-16.0-55dac82d/80efde0513d18d9f": ["300000:50fad8cc:ecc2e79b", "200000:fabcde42:4db64ccd", "100000:896fbfdd:b5dd2f94"],
 };
 const fp = new Cast({ rules: defaultRules }).fingerprint;
 function expected(i: number): string {

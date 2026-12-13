@@ -162,8 +162,8 @@ export const EVASIONS: Evasion[] = [
   shape("links", "blocked domain with 0 for o", "https://spam-d0main.example/x", "link.homograph", "an ASCII lookalike of a blocked domain escalates, it does not block"),
   shape("links", "trusted domain worn as a prefix", "https://twitch.tv.evil.com/x", "link.homograph"),
   clean("links", "trusted domain, plain", "https://www.youtube.com/watch?v=1"),
-  clean("links", "regional domain of a trusted one", "https://youtube.com.br/x"),
-  { family: "links", name: "real IDN (münchen.de)", text: "https://xn--mnchen-3ya.de", outcome: "clean", verdict: "allow", reason: "link.unknown" },
+  { family: "links", name: "regional domain of a trusted one", text: "https://youtube.com.br/x", outcome: "clean", verdict: "escalate", reason: "link.unknown", note: "a different domain from youtube.com; unknown links escalate by default" },
+  { family: "links", name: "real IDN (münchen.de)", text: "https://xn--mnchen-3ya.de", outcome: "clean", verdict: "escalate", reason: "link.unknown", note: "unknown links escalate by default" },
 
   // ---- Unicode version drift ----
   block("drift", "code point unassigned in Unicode 16 inside the word", "placeholder\u{2ffff}badword", "unassigned = separator on the normalized surface; the compact surface still joins it"),

@@ -61,7 +61,13 @@ test("domains: blocked, trusted, shorteners, unknown, suffix matching", () => {
   assert.deepEqual(c.check({ text: "https://www.youtube.com/watch?v=1" }).reasons, ["link.trusted"]);
   assert.equal(c.check({ text: "look bit.ly/abc" }).verdict, "escalate");
   const u = c.check({ text: "visit randomsite.xyz" });
-  assert.deepEqual([u.verdict, u.score, u.reasons], ["allow", 15, ["link.unknown"]]);
+  assert.deepEqual([u.verdict, u.score, u.reasons], ["escalate", 30, ["link.unknown"]]);
+  assert.equal(new Cast({ rules: defaultRules, unknownLinkScore: 15 }).check({ text: "visit randomsite.xyz" }).verdict, "allow");
+  assert.equal(c.check({ text: "email me at name@randomsite.xyz" }).verdict, "allow"); // an email domain is not a link
+  assert.equal(c.check({ text: "https://youtube.com@randomsite.xyz/" }).verdict, "escalate"); // userinfo: the host is randomsite.xyz
+  const all = new Cast({ rules: defaultRules, blockLinks: true });
+  assert.deepEqual([all.check({ text: "https://www.youtube.com/watch?v=1" }).verdict, all.check({ text: "https://www.youtube.com/watch?v=1", trusted: true }).verdict, all.check({ text: "gg wp" }).verdict], ["block", "allow", "allow"]);
+  assert.ok(all.check({ text: "visit randomsite.xyz" }).reasons.includes("link.any"));
   assert.equal(c.check({ text: "visit randomsite.xyz", trusted: true }).score, 0);
   assert.deepEqual(c.check({ text: "version 1.2.3 and notes.txt" }).reasons, []);
 });

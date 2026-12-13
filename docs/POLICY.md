@@ -159,7 +159,7 @@ No body rates chat filters by age. Ratings cover whole works, and they say they 
 | scam phrases | · escalate | · escalate | · escalate | · escalate | · escalate |
 | malicious_link | block | block | block | block | block |
 | link_shortener | block | block | · | · | off |
-| unknown links | escalate | escalate | · | · | · |
+| unknown links | escalate | escalate | escalate | escalate | · |
 | strictness (never blocks on a score) | strict | strict | standard | standard | relaxed |
 | COPPA mode | yes | yes | no | no | no |
 

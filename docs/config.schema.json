@@ -14,7 +14,8 @@
         "block": { "type": "integer", "exclusiveMinimum": 0, "description": "Score at which a message blocks. Must be greater than escalate. Default 80." }
       }
     },
-    "unknownLinkScore": { "type": "integer", "description": "Score for a link to a domain no rule mentions. Default 15." },
+    "unknownLinkScore": { "type": "integer", "description": "Score for a link to a domain no rule mentions. Default: the escalate threshold, so such a link from an untrusted sender escalates." },
+    "blockLinks": { "type": "boolean", "description": "Block every message from an untrusted sender that contains a link, trusted domains included. Default false." },
     "rate": {
       "description": "Per-user token bucket, or false to disable. Default { burst: 8, perSecond: 1, score: 40, cooldownMs: 10000 }.",
       "anyOf": [

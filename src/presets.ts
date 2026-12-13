@@ -36,8 +36,8 @@ export const UNREACHABLE_SCORE = 1_000_000;
 export const strictnessPresets: Record<Strictness, Pick<CastConfig, "thresholds" | "unknownLinkScore">> = {
   /** Fewer escalations: two weak signals (unknown link + caps) are not enough on their own. */
   relaxed: { thresholds: { escalate: 40, block: UNREACHABLE_SCORE }, unknownLinkScore: 10 },
-  /** The policy default: engine thresholds, but only certain content blocks. */
-  standard: { thresholds: { escalate: 30, block: UNREACHABLE_SCORE }, unknownLinkScore: 15 },
+  /** The policy default: engine thresholds, but only certain content blocks. Unknown links from untrusted senders escalate. */
+  standard: { thresholds: { escalate: 30, block: UNREACHABLE_SCORE }, unknownLinkScore: 30 },
   /** More escalations (threshold 20); unknown links from untrusted senders escalate, as in standard. */
   strict: { thresholds: { escalate: 20, block: UNREACHABLE_SCORE }, unknownLinkScore: 30 },
 };

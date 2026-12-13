@@ -97,7 +97,7 @@ Printed by `node dist/tools/evasion.js` ([evasion-matrix.md](measurements/evasio
 |  | Russian sentence | clean | allow | - |  |  |
 |  | Japanese with a Latin w | clean | allow | - |  |  |
 |  | Thai with an embedded English word | clean | allow | - |  |  |
-|  | kaomoji glued to a word | clean | allow | - |  |  |
+|  | kaomoji glued to a word | clean | allow | abuse.counter_speech |  |  |
 | combining | accents on every letter | caught | block | abuse.placeholder_hard |  |  |
 |  | zalgo stack | caught | block | abuse.placeholder_hard, shape.zalgo | plus shape.zalgo |  |
 |  | long-stroke overlay U+0338 | caught | block | abuse.placeholder_hard |  |  |
@@ -147,7 +147,7 @@ Printed by `node dist/tools/evasion.js` ([evasion-matrix.md](measurements/evasio
 |  | no-break and ideographic spaces | caught | block | abuse.placeholder_hard |  |  |
 |  | \| for l | miss | allow | - | '\|' and '!' are punctuation far more often than letters; as leet they would break token boundaries of ordinary text. fix: a second leet surface where \| and ! read as l and i: a third automaton pass (about +30% scan time, estimate) and new false positives on emoticons |  |
 |  | multi-character leet (\|_\| for u, vv for w, ph for f) | miss | allow | - | needs a rewrite surface per sequence; left to the AI tier. fix: a rewrite surface from a small sequence table (\|_\| vv ph), built only when one of those sequences occurs: an extra pass on those messages only (not built, not measured) |  |
-|  | numbers and emails | clean | allow | link.unknown |  |  |
+|  | numbers and emails | clean | allow | - |  |  |
 |  | a phrase with its spaces removed (Gröndahl et al. 2018) | caught | escalate | spam.engagement_bait |  | Gröndahl et al. 2018 |
 |  | a typo letter doubled | caught | block | abuse.placeholder_hard |  | Gröndahl et al. 2018 |
 |  | a benign word appended ("love") | caught | block | abuse.placeholder_hard |  | Gröndahl et al. 2018 |
@@ -175,8 +175,8 @@ Printed by `node dist/tools/evasion.js` ([evasion-matrix.md](measurements/evasio
 |  | blocked domain with 0 for o | shape | escalate | link.homograph, link.unknown | an ASCII lookalike of a blocked domain escalates, it does not block |  |
 |  | trusted domain worn as a prefix | shape | escalate | link.homograph, link.unknown |  |  |
 |  | trusted domain, plain | clean | allow | link.trusted |  |  |
-|  | regional domain of a trusted one | clean | allow | link.unknown |  |  |
-|  | real IDN (münchen.de) | clean | allow | link.unknown |  |  |
+|  | regional domain of a trusted one | clean | escalate | link.unknown | a different domain from youtube.com; unknown links escalate by default |  |
+|  | real IDN (münchen.de) | clean | escalate | link.unknown | unknown links escalate by default |  |
 | drift | code point unassigned in Unicode 16 inside the word | caught | block | abuse.placeholder_hard | unassigned = separator on the normalized surface; the compact surface still joins it |  |
 |  | private-use character inside the word | caught | block | abuse.placeholder_hard |  |  |
 |  | noncharacter inside the word | caught | block | abuse.placeholder_hard |  |  |

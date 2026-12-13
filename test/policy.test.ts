@@ -71,12 +71,12 @@ test("locked packs: a channel may tighten them, never loosen them", () => {
 
 test("emoteHeavy, languages and links.unknown change only what they say", () => {
   const hype = "LETS GOOOOOOOOOOOOOOOOO POGGERS CHAT";
-  const pe = new PolicyEngine({ channels: { emotes: { emoteHeavy: true }, multi: { languages: "multilingual" }, strict: { links: { unknown: "escalate" } } } });
+  const pe = new PolicyEngine({ channels: { emotes: { emoteHeavy: true }, multi: { languages: "multilingual" }, strict: { links: { unknown: "ignore" } } } });
   assert.ok(pe.check({ text: hype }).reasons.includes("shape.caps"));
   assert.ok(!pe.check({ text: hype, channelId: "emotes" }).reasons.includes("shape.caps"));
   assert.equal(pe.policyFor("multi").config.anomaly!.unusualScript, "log");
-  assert.equal(pe.check({ text: "look at example-site.com", channelId: "strict", userId: "u", timestamp: 1 }).verdict, "escalate");
-  assert.equal(pe.check({ text: "look at example-site.com", userId: "u", timestamp: 1 }).verdict, "allow");
+  assert.equal(pe.check({ text: "look at example-site.com", channelId: "strict", userId: "u", timestamp: 1 }).verdict, "allow");
+  assert.equal(pe.check({ text: "look at example-site.com", userId: "u", timestamp: 1 }).verdict, "escalate");
 });
 
 test("engines are shared by identical policies, freed when unused, and capped", () => {

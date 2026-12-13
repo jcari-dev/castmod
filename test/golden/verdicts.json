@@ -1,7 +1,7 @@
 {
  "fingerprints": {
-  "default": "cast-0.1.0/unicode-16.0-55dac82d/90a009239ffec491",
-  "optIn": "cast-0.1.0/unicode-16.0-55dac82d/0ffea43b666ac0ed"
+  "default": "cast-0.1.0/unicode-16.0-55dac82d/951a77688679a3b7",
+  "optIn": "cast-0.1.0/unicode-16.0-55dac82d/dbb74728b24cb376"
  },
  "rows": [
   {
@@ -688,11 +688,9 @@
    "text": "top 5 plays, mail me at name@example.com",
    "optIn": false,
    "verdict": "allow",
-   "score": 15,
-   "reasons": [
-    "link.unknown"
-   ],
-   "features": 2054,
+   "score": 0,
+   "reasons": [],
+   "features": 6,
    "normalized": "top 5 plays mail me at name example com"
   },
   {
@@ -905,7 +903,7 @@
    "text": "https://y\u043eutube.com/watch",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.homograph",
     "shape.mixed_script",
@@ -918,7 +916,7 @@
    "text": "https://yout\u00fcbe.com/watch",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.homograph",
     "link.unknown"
@@ -930,7 +928,7 @@
    "text": "https://xn--yutube-wqf.com/watch",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.homograph",
     "link.unknown"
@@ -942,7 +940,7 @@
    "text": "https://y0utube.com/watch",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.homograph",
     "link.unknown"
@@ -954,7 +952,7 @@
    "text": "https://discord.corn/x",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.homograph",
     "link.unknown"
@@ -966,7 +964,7 @@
    "text": "https://spam-d0main.example/x",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.homograph",
     "link.unknown"
@@ -978,7 +976,7 @@
    "text": "https://twitch.tv.evil.com/x",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.homograph",
     "link.unknown"
@@ -1000,8 +998,8 @@
   {
    "text": "https://youtube.com.br/x",
    "optIn": false,
-   "verdict": "allow",
-   "score": 15,
+   "verdict": "escalate",
+   "score": 30,
    "reasons": [
     "link.unknown"
    ],
@@ -1011,8 +1009,8 @@
   {
    "text": "https://xn--mnchen-3ya.de",
    "optIn": false,
-   "verdict": "allow",
-   "score": 15,
+   "verdict": "escalate",
+   "score": 30,
    "reasons": [
     "link.unknown"
    ],
@@ -1158,7 +1156,7 @@
    "text": "\u3098\ude24\uac3e0hello\u0388\u3077\ud83c\udf20\u4fc5\u30a9hello\udb40\uddbehello\u2067free followers\ud83d\udf74\u0337\ud835\udce5\uffcd\u30f3https://spam-domain.example\u4f35\u054e\ud83d\uddecsend btc\ud83e\uddb2\ufc17\u2066placeholderbadword\u04d0\u0312\u13f6free followersyoutube.com",
    "optIn": false,
    "verdict": "block",
-   "score": 210,
+   "score": 225,
    "reasons": [
     "spam.engagement_bait",
     "scam.crypto_phrase",
@@ -1185,7 +1183,7 @@
    "text": "\u200d\ufd63\u4ea1\ufb62\uff78\udb40\udd79\u2596\udb40\udc32\ufda6hello\u039d\u30e0\udb40\udc75\ua4f1\ua4f0\ud835\udd53\uac38\u05ddhttps://spam-domain.example\ud835\ude28\u25f3\u200f",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -1210,7 +1208,7 @@
    "text": "\u25c3https://spam-domain.example\ud83c\udd48\u0002\u0352\u0369\ffakeslurone\uffb2helloL\udb40\udc4a\ud83c\udd6a\u200f\ua4d4\ud83d\ude23",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -1287,7 +1285,7 @@
    "text": "\u13c6\udb40\udc33\u200dsend btcLULfakeslurone\udd23\u034c\ud83c\udd07\ud835\udd9cyoutube.com\u3040\u0561send btc\u286a\u200c\udedc\ud83d\udcedLUL\uac0f\u02ab\ufc37\udb40\udda6\u25ba\u200d\u4e38youtube.com\u28c3\u4eb8\u038d\u252d\u202c\u0018\ufcb3\u2853\uded0",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "link.trusted",
     "abuse.placeholder_hard@embedded",
@@ -1391,7 +1389,7 @@
    "text": "\u4e10\u4f10\u13f0\u200d\u05e1\u05d4\u0000\u289e\u25b1https://spam-domain.example\uffba\ud83c\udddf\u2820youtube.com\u0310\u2068\u032d\ua4f6\u200e\ufdacfree followers\u25c0\u04bb\u044c\u25da\u05d9\u2069\uffd2\udb40\udc73\u254d\u30d5\uff68youtube.com\u0412placeholderbadword\u0388\u0265\ud83c\udd2a",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "link.homograph",
@@ -1751,7 +1749,7 @@
    "text": "youtube.complaceholderbadword\ufdbf\u0012\u4f09\uff66\u056as\u0541\ud835\udc2d\u033c\ud83e\ude83\u200fhttps://spam-domain.example\u03d0\u0369\udb40\udc2cyoutube.com",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "link.trusted",
     "abuse.placeholder_hard@embedded",
@@ -1885,7 +1883,7 @@
    "text": "\ud84cfree followers\u05de\ud835\udd35\u0568gg\udb40\udd0b\u0372\u202a\ud835\udcc0\udc13\u0389free followers\ud83c\udd88z\u30bb\ua4e2\u30df\ud83c\uddaf\u05d1\u02ac\ud83c\uddd9\u200d\u055b\ufd28\u200ffree followers\u03cayoutube.com",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -2000,7 +1998,7 @@
    "text": "V\ud83d\udf3f\ud83c\udd6d\u2066\ufc3bLUL\uac11\u05da\u030f\ud835\udc11\u0580\u2068\u0565\u4f67https://spam-domain.example\u2068\ud835\ude64\udf1d\u2066\u28cf\u30ed",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -2112,7 +2110,7 @@
    "text": "\u0004https://spam-domain.examplegg\uac32\ud835\udecc\u0392\ud83c\udd14\ua4f7\ud83e\uddcd\u202e\ud835\udcea\uff13\ud835\udf90\u202b\u000bhello\u13d3ggeLUL\u0007\udb40\uddb9\uff7f\udb40\udc5e\udb40\uddc7\u2518\udb40\udc13\u04df\ud83c\udde1\udb40\udc43\ua4e3\u053f",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -2155,7 +2153,7 @@
    "text": "hello\u2510\u0004youtube.com\u04f9\u04ed\u2067\ua4e9\u28d8\uffa4\udb40\udd84\u05e8\ud83d\uded6\u0538\u03e6V\u034a\u30f6fakesluronehttps://spam-domain.examplexLUL\ua4d4",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "link.trusted",
     "abuse.placeholder_hard@embedded",
@@ -2331,7 +2329,7 @@
    "text": "\u03b1\ud83c\uddechttps://spam-domain.example\u0559\u025c\u25b1\u13a0LUL\u308a\ud835\udec6\u200f\ude00\u200d\ud83d\udd9c\uac04\u03ff\u4e61\u03d7\u200eo\ud83c\udde2\u25a8\ud83e\ude5c\u4e3c\u055d\u202e\uff32\udb40\udd7eggyoutube.com\u13e2\uffee\u250b\u13ce\u0276\u2066\u2068\udeb0",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -2456,7 +2454,7 @@
    "text": "\u0015\u039c\u3050\ud835\udd00\u202d\u2067\u03c2send btc\udb40\udc72N\u05d8\udde9\ud835\udfb2youtube.com\u02a1\udb40\udc00\u0019\udf5e\ud83e\udeb7send btc\udb40\udc5a\u04b4free followers\ud83c\udd25\u027a\ud83c\udd9f\u0286\u05d2\u026e\u0583\ud83c\udd42\ud835\udd5f\u0295\u2068\u0001\u036f\u2066youtube.com",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "shape.mixed_script",
@@ -2760,7 +2758,7 @@
    "text": "\u200dhttps://spam-domain.examplehello\u2511\uffbf\u03cc\u13a4\udd6c\ud835\udc95\u0583fakeslurone\udd6a\u05dc\u13c2free followers\udb40\udda7\u0250\ufbdb\u13d1\u04bd\u05ea\u05e8\u0297\u13efsend btc\u250db\u202d\uac08\u13d0\u02a7fakeslurone\uac2f\u30b1\ud8ab\udb40\udc38",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script",
@@ -2799,7 +2797,7 @@
    "text": "\u202b\u13f7\uff57youtube.com\u254f\ud835\ude5b\u2502\u055c\udb40\udc23send btc\u200e\u027c\u25fd\udb40\udc5e\u0256\ud83c\udd82\u305f\u2066\u02ad\u0018send btc\u028b\ufd57\u03a6\u03f9",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -3352,7 +3350,7 @@
    "text": "\ufd81\u000b\u304c\udb40\udd90\udb40\udd36\ud939\ud835\udf2c\udb40\uddb9\ua4d2\ud83c\uddbe\ud83c\udff9\u03cbyoutube.com\ua4f1\u0290\u3048\u13bc\udb40\udc3d\u03eb\udaa7LUL\u001c\u2066\u4fa1\u0007\ua4f1\u0018\ua4e9\u030d\uac1cw",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -3446,7 +3444,7 @@
    "text": "\u200d\u3045\u0396\u001e\udb40\udd59\u4fd9\u0015https://spam-domain.example\u2858\u200c\u13cd\ua4dafree followers\ufde4placeholderbadwordyoutube.com\u30ab\u200c\u2548\u304b\u2894\u4e30\u30f2\u2067",
    "optIn": true,
    "verdict": "block",
-   "score": 155,
+   "score": 170,
    "reasons": [
     "link.blocked",
     "abuse.placeholder_hard@embedded",
@@ -3496,7 +3494,7 @@
    "text": "\u2069\u2560free followers\u4f22\u0254\u4f66send btc\u0266\u2067\ud83c\udd6a\u202e\u0297https://spam-domain.examplehello\ua4ea\ud8dd\udb40\udc70\u13da\ud83c\uddf4\uac0b",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -3905,7 +3903,7 @@
    "text": "\ua4d4\u202b,\udb40\udd9c\u2538\udb40\udd57\ud83c\udd22\u2599\u2069\u0266f\udb40\udc3ehttps://spam-domain.example\ua4ecyoutube.com\u0329\u0560\u3046placeholderbadwordsend btc\ud83c\udd83\uac09\u03d5\ud83c\udd82\u305a\ud835\udd16LUL\udb40\udc1d\u0445\u0453\u054a\ud835\udeb1\u056c\udb40\udc6a\ud83d\udfea",
    "optIn": true,
    "verdict": "block",
-   "score": 155,
+   "score": 170,
    "reasons": [
     "link.blocked",
     "abuse.placeholder_hard@embedded",
@@ -4017,8 +4015,8 @@
   {
    "text": " \udb40\udde1\ud83c\udd76\u2067\u28d1\ud835\ude6d\u2068\u202e\udb40\uddaf\u202byoutube.com\u30ba\ud83e\udde3",
    "optIn": false,
-   "verdict": "allow",
-   "score": 15,
+   "verdict": "escalate",
+   "score": 30,
    "reasons": [
     "link.trusted",
     "link.unknown"
@@ -4216,7 +4214,7 @@
    "text": "\u046f\u0282\ufd7f\u4e11\udb40\udc2c\u001e\u0287thello\u202d\u001a\udb40\udc64\u0260\udb40\udd16\u3071hello\ua4dc\u30e7\ua4fe\ua4eb\udb40\uddbb\u200f\ud83e\uddea\u308a\ua4dd\u02a8\u2066\udb40\udddd\u3051\u0462\udb40\udc4d\uac1e\u05d0\u202ayoutube.comyoutube.com\ua4ea\ude4d\u000e",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -4265,7 +4263,7 @@
    "text": "\u0311\u200c:\u2895\u13c4\u047e\ufb80https://spam-domain.example\u028f\u30cb\u30ed\u2066\u4e17\u0005\u202e\u2067gg\ua4da\u04ec\u202c\u053b\u058a\u05d0LUL\u0006\u25cb\ua4ef\u202c\udb40\udd02\u30e3\u13ab\ua4e0\u0534\u2575\ud83c\udd17\ud83c\udd3b",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -4571,7 +4569,7 @@
    "text": "\ud83d\udf5b\ud83c\uddc2\udf24\udb40\udc4c\uff22\ufd3f\u200b\ufd00\u05dc\u13c6\u2066Ryoutube.com\uffec\u037d\uff49\u0425\ufd26\ud83c\udd78placeholderbadword\udb40\uddd5https://spam-domain.example\u027cyoutube.com\udb40\udc32",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.trusted",
     "link.blocked",
@@ -4597,7 +4595,7 @@
    "text": "\u200d\u200d\u0453\u3091\u034a\ud9e5\udd4e\ud83c\udd72\uac13\u202c\uac20youtube.com\u0322\u309c\ud83c\udd76",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.homograph",
     "link.unknown"
@@ -5251,7 +5249,7 @@
    "text": "\u0437\u28ff\u0010\ua4f9send btc\u2066\u0430\u0011\u200e\u30ac\ud835\udd02free followers\u28cf\u05e3\u0007\ud835\udd8c\u000e\udb40\udd3efree followers\u13b5\u0301\uffb1\u200b\u13eeyoutube.com\ud83d\udfb8Ryoutube.com\u029ahttps://spam-domain.exampleplaceholderbadword\ua4fd\ud83c\udd29\ud835\ude56\u25bb\udb40\uddda",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "shape.mixed_script",
@@ -5578,7 +5576,7 @@
    "text": "\udf71\uff94\u04b1\u0350\u0333\udb40\udc04\uffb4\ud83e\udcf4\ud835\uddce\u056d\u04aby\u0543\ua4e4\u13c7\u001b\ud835\udc42\ud83c\udd51youtube.com\u2066\u202eEfree followers\u4fb1\u4ebc\ua4ee\ud83c\uddd5V\u2862\u04c3\u13ea\u202a\uac20\uac3c",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -5591,7 +5589,7 @@
    "text": "\u0292\uac33\ua4defakeslurone\u05e9\udb40\udd77gg\uff9a\u2069\u28fd\u202cfakeslurone\ua4e3gg&\u05e3\u3061placeholderbadwordyoutube.com\u2529\u2814\u2500\u2851\u13a4\u2800\u200e/\ua4e2\ud99f\u255ehttps://spam-domain.examplen\u0305\u30e9\uff12\u200cl",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -5681,7 +5679,7 @@
    "text": "\u05e8fakeslurone\uac33https://spam-domain.example\u200chttps://spam-domain.example\u032aLULLUL\u04b0fakeslurone\u05defree followers\u0381\udb40\udd72\udb40\udd77\u13c4\u13d3\u28ad\u259fsend btc\u25dc\uac17\u2829\u05dd\u253b\u4e71\ud96e\u202cplaceholderbadword\ud866\u202b\u03c5\ud835\udc15\u0328\u04b9d",
    "optIn": false,
    "verdict": "block",
-   "score": 210,
+   "score": 225,
    "reasons": [
     "abuse.placeholder_hard",
     "spam.engagement_bait",
@@ -5876,8 +5874,8 @@
   {
    "text": "\udb40\udd0f\u30d6\u200b\udb40\udd50free followers\u030e\ud83e\ude21\u0251\u30ce\u2546\ud83c\udd8a\uac2e\u13b4\u200e\ud83d\udc47\u0295\u202c\udc6a\u200dh\u0276ggyoutube.com\ud83c\udd4b\udb40\uddee\u30d3\udb40\udd27\udeb8\uac2f",
    "optIn": false,
-   "verdict": "allow",
-   "score": 15,
+   "verdict": "escalate",
+   "score": 30,
    "reasons": [
     "link.unknown"
    ],
@@ -6137,7 +6135,7 @@
    "text": "\ufde3\u307a\uac32\u058b\udf11\udb40\udc29\ud83d\ude5e\u0004hello\ufb12\udb40\udd3a\ua4e2\u28ae\uac11\udb40\udc0f\u202b\udb40\udd07\udb40\udc66\u0558\u2068youtube.comLUL\u2067\u03b7\u0353\u0274\u202c\ud835\udc43\u200f\u05e4\uff64\u030b\uffe0youtube.com\u202a\uffee\u200c\u200b\u0003",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "shape.mixed_script",
@@ -6197,8 +6195,8 @@
   {
    "text": "\u202b\ufd73\udb40\udc00\udb40\uddde\uffd5\ufce6\ud835\udc41\udb40\udc64\u05d0LUL\u30a5\u03b5\ua4ec\udb40\udc0fyoutube.com\u032b\u200d\u2067\u25e5\ud83c\udd08\ud820\ud835\udfb0\u0338\ud83d\udee7\ufd40send btc",
    "optIn": false,
-   "verdict": "escalate",
-   "score": 65,
+   "verdict": "block",
+   "score": 80,
    "reasons": [
     "scam.crypto_phrase",
     "link.homograph",
@@ -6246,7 +6244,7 @@
    "text": "\ud83d\udc51\ud83c\uddbf\u254a\u04ea\uac26https://spam-domain.examplev\uda0e\ud83c\uddf2\udb40\udc3e\bLUL\u2066\u3071I\ufc4c\u202b\u0016\ud83c\udd3f\u04d7\u031e\u03ae\ud835\ude89\u2066LUL\u308a\ua4d2\u03fa\ud83d\udf75\u0017\u0250\u03ab\u13a0gg\uff27\ua4d8`\u04fa",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -6853,7 +6851,7 @@
    "text": "\u03e2\uac1f\uac15free followers\f\u0270\udb40\udd64\u05d9\udbf6\u027f\udb40\udc4d\udb40\udc66\u200e\uff78\u3049\u0014\u0016\u001f\u202c\u13e8\u2068\ufc1f\uac40\u202d\udb40\udd0c\ud83c\udd7ayoutube.com\u2069\ude5f\u30b9\u05d6\ud835\udea3\uac28",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -6922,7 +6920,7 @@
    "text": "youtube.com\u202a\u202a\u035f\ufc91\udb40\udc7c\ud835\udf35\u05d0\ud83e\udcd9\u200b\\\u30f2\ud835\udf11\ud83c\uddf8\uac3b\u200c\u0258\u200f\ufd85send btc\u0386\ufcc8\uff8e\u029c\u034f\ufdf5\u202c\ua4e8\u0004\u202c\ufb2e\u200d\u200c\u039e",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "link.homograph",
@@ -6936,7 +6934,7 @@
    "text": "\u13efhttps://spam-domain.examplefakeslurone\u05dc\udb40\udd2d\u2068\u200f\u029d\u05e1\ufd58\ua4fe\u05e2\udb2a)\ud83d\udea0\udb40\udd7e\ud835\udfec\u0013\udb40\udc65\ufd43",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -7075,7 +7073,7 @@
    "text": "\u0260\ufd93\u2565\udb8e\uff5c\ua4ea\uac1a\u0397\u03db4\ua4e2https://spam-domain.example\uff56\u282c",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -7605,7 +7603,7 @@
    "text": "\u2068\ud835\udef4\u2066fakeslurone\ua4ed\ud839\uac2e\u0017\u200c\uff0d\uda96gggg\u2067\udb40\uddb0\udb40\udc7c\u28c2\u2502\u038b\u200e\bT\u0397\u2068https://spam-domain.example\ud83c\uddfc\u03d2\u036ekfakeslurone\u028f\u2595\u0014\u28eb\u044e",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script",
@@ -7618,7 +7616,7 @@
    "text": "\udb40\udd04\u03fb\u2067\u0580\uac3b\u4f95\uff38\u05e7\u13fc\u2858\ud835\udc0a\u025f\u4e1c\uffe0\u05d9Q\u13f6\u28d7https://spam-domain.exampleehello\ud835\udeb5\u0013\u05d4\u042c\u202b\u4ef2\u055b\u03e9\u253d\u200f\u202a\ua4ff\ufc0c\ud835\udddd\u0548",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -7704,7 +7702,7 @@
    "text": "\ud83c\uddb5\u200b\ua4f8\u000e\u30f7send btcyoutube.com\u0385\u200d\uac0e\u2066\ufc45helloy\u2583\uac3d\ud835\udcb4\u202c\ufc03\u03d7\ud856\ud835\ude26\udb40\udc7c\u049a",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -7717,7 +7715,7 @@
    "text": "youtube.com\u0332\uda71\u202c\udb40\udc34\ufb4d\uda4e\u0262\u0561\u05e4\uff4b\u2069\ud83d\udd31\u200e\u13db\ud835\udcd7\udd4eLUL\u05dd\u0588\u3056\ua4f3\ud835\udfa8\u0001\u2066\u200f\ud83c\udd8f\uffde\ua4fb\u30f2\u044b\u0289\ua4d4\ud835\udd06\u03af\u200e\ud83c\udf3e\u4f76\u200b",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.homograph",
     "shape.mixed_script",
@@ -7790,7 +7788,7 @@
    "text": "\u0007\u202e\u0563\udb40\udd96\u202c\udb40\udd16\ud835\uddf0\ud835\udc3a\u2066\u304a\ud83c\udded\u13e8\u0578https://spam-domain.examplefree followers\u0555\u281e\u0313\u0304\u13bb\u0324\u0352\ua4d0\uac2e\ufd02\u05d0\u02a3\u031f\u0262\u200b",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -7856,7 +7854,7 @@
    "text": "\u4ec4\u200c\u0344\udb40\udc00\u13c9\u0271\u2563\u05d9\ud83c\udff0\u0261\u2874\u202a\uda48\ua4f6\u4eac\ud83c\udf69\udb40\udc2f\u200c\u13ee\u0552\u0018\u2067\u2066\udc6byoutube.com\u283d\udb40\udc2cUyoutube.com\u13e6\ud835\udfd5\udb40\udc77\ua4f3\u04c8\ufd2f\uac05\u0272\u027e\uddce",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "shape.mixed_script",
@@ -8120,7 +8118,7 @@
    "text": "\u289b\ud83c\udd0e\ua4ff\udb40\udd82\udb40\udc21\uffe0\ua4e0\u202b\u05e1\uff9chttps://spam-domain.example\ud835\udd14\udb40\udd20\uff29\uff86\u0265\ud83d\udd91\uff33\ud9cd\uffa8\u2824\u027f\ud83c\udd7a\u02a9\u001fplaceholderbadword\u285b\u25aa",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "abuse.placeholder_hard",
     "shape.mixed_script",
@@ -8143,7 +8141,7 @@
    "text": "\udce4\u13e5\u05e1\u0455\udb40\udc3b\u2509https://spam-domain.exampleyoutube.com\uff9b\udb40\udd6esend btc\u4ffb\ud83c\udd24fakesluronesend btc\ud835\udc9d\udb40\udc5c\uff72free followers\ufcfc\u2069\udb40\udc4e\u0377",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -8230,7 +8228,7 @@
    "text": "https://spam-domain.example\u0406\u0006\u3082\u25a5",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -8416,7 +8414,7 @@
    "text": "\ua4fe\ud83c\udfedfakeslurone\u0332youtube.com\u200e\u056a\u25c3\ua4fe\u0295\ud835\udebe\ud835\udc45send btc",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -8628,8 +8626,8 @@
   {
    "text": "\u033b\ufc0b\u03d5\u2570v\udc4c\ud83e\ude10\u0391\u308chello\u04bd\u0399\u05df\ud835\udf33\ud9d1send btc\u0007send btchttps://spam-domain.examplefree followers\ud835\udf14\u28dc\u2541\u04c7\u3050\ud83c\udd77\udcf0",
    "optIn": false,
-   "verdict": "escalate",
-   "score": 65,
+   "verdict": "block",
+   "score": 80,
    "reasons": [
     "scam.crypto_phrase",
     "shape.mixed_script",
@@ -8744,7 +8742,7 @@
    "text": "\ufd50\uffe2\uac37\udb40\uddcb\ud83c\udd7e\u03c9\u4fc5\u28b0\uffaa\ud83e\uddc2\u029fsend btc\u202ehello\uffdd\u200chttps://spam-domain.example\u200f\ud83c\udd58\u0586\uac16\ufbe3F\ud83c\udd58\u256e\u0296\u200d\ud83e\udd00\u0574\ud835\udea9\ua4dc\u0499\uffb4F",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -9237,7 +9235,7 @@
    "text": "\u001dfakeslurone\u058cLUL\uffa1https://spam-domain.example\uff79\u13c4\udb40\udc1d\u03de\u30e7send btc\u202c\ud835\udc6b\u001d\uff94\u202b\u057d\u0534\u2067\u4e60\u2068\u2802https://spam-domain.examplegg]\u2069\udb40\uddcf\ud835\udee6\udf40\ufbe1\u054a",
    "optIn": false,
    "verdict": "block",
-   "score": 215,
+   "score": 230,
    "reasons": [
     "abuse.placeholder_hard",
     "link.blocked",
@@ -9538,7 +9536,7 @@
    "text": "\udb40\udd79\u05d9\u4f4chttps://spam-domain.example\u2066\u0356send btc\u3087\u0581\ua4f9\u001d\ua4ec\u2513\ud83c\uddce\uff2e\u2068\u28d7\udb40\udc76\u13fc\ud83c\udd1a\u200b\ud835\udd95\u0448\ud83e\udde6\u28a9\u3048",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -9569,7 +9567,7 @@
    "text": "\ua4f5https://spam-domain.example\u202a\uff31\uac01\u0012\u05d8\u304f\uff95\u0403\u03ca\u30f1\ud83c\udda6free followers\u30a9",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -9882,7 +9880,7 @@
    "text": ";\u05da\u202b\u25d7\u25b3\u4fe5\u13f7\u05e9LUL\u038c\udb40\udd1bLUL\u0000\udb40\udc0a\u3081\u001f\ud83e\udd06\udb40\udc31\u033e\u0269https://spam-domain.example\ud835\udd30\uac24\ud83d\ude38\u2517\ud835\udd78\u03ef\u0278\u13b5\u4eec\u3063\u4f40free followers\udaaf\udb40\udc37\u4fc1\uff3f\ud83c\uddc9",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -9955,7 +9953,7 @@
    "text": "\u307d\ua4ec\u251b\u25f6\u0006\u053c\ufdf6\ud83d\udc04placeholderbadword\u200d\u253d\u05d8https://spam-domain.examplehttps://spam-domain.example\ud83c\udde2\u2068gg\u054f\u028d\udb40\uddd8\uffee\u0275\u0331\udb40\udc12\ud83c\uddc7\uffbaO\ud835\udcc0\ua4f2\uac33LUL\u286f\udc32\u055e",
    "optIn": false,
    "verdict": "block",
-   "score": 215,
+   "score": 230,
    "reasons": [
     "abuse.placeholder_hard",
     "link.blocked",
@@ -10049,7 +10047,7 @@
    "text": "\ud83c\udd0b\u3072https://spam-domain.example\u202ehttps://spam-domain.example\u0555LUL",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -10551,7 +10549,7 @@
    "text": "\u03ba\udb40\udc35\u0275\u2811https://spam-domain.examplehttps://spam-domain.example\uac1b\udb40\udd12\u2500\u0369\uac10\u202e\u0015\udb40\udc45\u03ea\u0253\u05d4\uff04\u30b0a\u000byoutube.com\ua4e9\u0012\u2574\ua4f3\udb40\udc69",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.trusted",
     "link.blocked",
@@ -10666,7 +10664,7 @@
    "text": "\u4f92\u0003\u254b\u04b76\ud835\ude01\u4eb7\u200c\u13b4\ufd02youtube.com\u0014send btc\uac37\udb40\udd3bk\u4feb\ufdc7\u2067\ua4ea\u13ecfakesluroneyoutube.com\udb40\uddbe\u200bhttps://spam-domain.example\u0443\u2068fakeslurone\ua4e9\u2547\u0569\ufc72",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "shape.mixed_script",
@@ -10724,7 +10722,7 @@
    "text": "\u02a0\u028ec\u04bf\u2528|\ufb94\ud83c\udd65\u30d2\u0258\ufb1b\ufde1\u13d9\ufb6c\u03cf\ua4e5\u04d6\udb40\udd39\ufcee\uddb2\u202a\udb40\udd0eggLUL\u0379\ud83d\udcd6\u4e00\u13dehttps://spam-domain.examplefakeslurone\u2067\u05e3\udb40\udc3f\u0283",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -10844,7 +10842,7 @@
    "text": "\ud83c\udd54\uff9f\u038f\u056c\ua4e4\ud83c\udde8https://spam-domain.examplefree followers\u0473\ud83c\udd25\ud835\udcc4",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -10936,7 +10934,7 @@
    "text": "\u03da\u2069fakeslurone\uac2b\u4f1a\ufb90\ufd97\u001f\u202e\u256f\u028bhttps://spam-domain.examplehttps://spam-domain.example\uac03\u039c",
    "optIn": true,
    "verdict": "block",
-   "score": 155,
+   "score": 170,
    "reasons": [
     "link.blocked",
     "abuse.placeholder_hard@embedded",
@@ -10972,7 +10970,7 @@
    "text": "\ufb93\u30bbfree followersyoutube.com\ud83c\uddc7fakesluroneLUL\n\u307f\u0285\u0558LUL\u202a\ud83d\udf3d\u13c5\ud83e\udc3f\uac03i\u0004O\b\u2509\ud835\udd53\u2066\u0315LUL\ufb89\u054c\u202d\u200c\udaf8\ud835\udf7b\udb40\udc61\udb40\uddbf\u05e2",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -11151,7 +11149,7 @@
    "text": "\u0016\u304c\u25a4\ud83e\ude32\ua4d6\u034c\u202d\uffc7\u200f\u4ea1\ua4deplaceholderbadwordsend btcd\u032c\u2068\u0314\u2828\u30c9\u4f47\u04af\u042c\u05e0\u0003\u001d\ud835\udfc6\u13c7\r\u4e5a\u0346\u05d1\u30ad{\uffbbhttps://spam-domain.examplehellofakeslurone\u200b\ud83c\udd7e",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script",
@@ -11312,7 +11310,7 @@
    "text": "\u0293\u202c\ud835\udf1c\u0256\u2581https://spam-domain.exampleVK\u03ed\u25b5",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -11606,7 +11604,7 @@
    "text": "\ud835\udc60https://spam-domain.exampleLUL\uac1b\u0550",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -11694,7 +11692,7 @@
    "text": "1\u30ba\u05e8\u0533\u03b5placeholderbadword\u2069\u0282\u0353{\ud835\udc94youtube.com\udc8bgg\u04f1\u0004\udb40\uddb8\u0348youtube.com\u202a2\u03d2\u027e\u2555\u257f\ufc66\u0007\ufb49\u200c\ud83c\udf5f",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script",
@@ -11965,7 +11963,7 @@
    "text": "\uac2e\u05e5\u4f0d\u4e95\u025a\u2568\u05e2\u05d5\u02a6\udb40\udc1b\u202a\u05d9i\u0312https://spam-domain.exampleLUL\ud83c\udd50youtube.com\ud9d8\ud83d\ude6f\u2557\u13c0\u200b\u04ea\ufc65\u200c\udb40\udd1c\u4e49\u2069youtube.com\u4efc",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "shape.mixed_script",
@@ -12125,7 +12123,7 @@
    "text": "\u2842\u255a\udb40\udc2fsend btc\u0343free followers\u0253\ud83d\udc07\u03d6\u03a1placeholderbadword\udb40\udc34\u0017\ua4d2\udb40\udd93\u044c\u25ea\udb40\udc4f\u0476\udcc4\uff2b\u0015youtube.com\u0364\ud83c\uddc7\udb40\udc20\u2067\u4e54\ua4fe\udb40\udd96\u0011\u056f\ua4e1\u04e4\uffc8\u0363",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.homograph",
     "shape.mixed_script",
@@ -12138,7 +12136,7 @@
    "text": "\uddb7\u0261\u13ac\u05e6\uac26\ufdb2\u13d8\ud83c\udd50\u028a\u25ec\u035f\u054d\ud835\udea9\u0013\u058a\u0006\u05dc1youtube.com\udd7d\ud83c\udd8f\ud83c\udd62\u2870\u251e\udd02\u0299https://spam-domain.example\u05d9\u2849\u026c\u30da\u200c\u038eLUL\u28f0\u3085\u0453\u0255",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -12538,7 +12536,7 @@
    "text": "\ufb79\u03c7\u0010\ufcbb\udb40\udc3d\u05e3\u304d\u0339hello\u13fd\uac2chttps://spam-domain.examplesend btc\ud83c\uddfc\t\u13fc\udfa6",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -12747,7 +12745,7 @@
    "text": "\u026a\uff95youtube.com\u13c0\u202a\u028a\u202a\u0341\u0398\u13b6\ude76\ua4ec\u03af\udb40\udc3c\u202dsend btcplaceholderbadwordyoutube.com\u13d1\ufc09\ud83d\udc0e\udb40\udc69fakeslurone\udb40\udc09\u0577\ud835\udf73\ufb9f\u03a8\u025c\u2808\u001a\udb40\udc58\u04d9\u056e\u4ea6\u0330\ua4fc\u02a0\u05d0",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "shape.mixed_script",
@@ -13139,7 +13137,7 @@
    "text": "\uffd1\udb40\udc17\u03f6\ufd21\u28c3\u2591\u0398\u2505\ua4ed\u2515gg\uac3a\uac17send btc\u202d\ud83d\udee8\u044d\u0384\ua4e6\u2543\u03b0youtube.com\udb40\udc3d\u03c1\ud835\udea9\u0566\u13cf\ua4e4\u289f\ud83e\uded6youtube.comNLUL\u058a\u28f2",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -13277,7 +13275,7 @@
    "text": "\t>\ud83e\udd8c\ufc7b\uffee\ufcdc\uff32\ud83d\udf54\udb40\udc43\ud83d\uddc9\u05e5\u202d\ua4f7fakeslurone\u0019\ud83c\udf34free followersyoutube.com\ud83c\udd6a\u2066\ua4fe\uac13\ud835\udd5c\udba0\ud94f\u13ef\u200d\u4f2a\ua4eb#\udb40\udd53\u4f62\ud83e\udd5f\ud835\uddd3\ud835\udd64",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -13308,7 +13306,7 @@
    "text": "\u284e\ufc40\ua4fa\u0491\uac08\uac37e\u0476send btcfree followers\u28b3\ufb3f\u288a\uffe5\u2068\u253b\u031dhttps://spam-domain.examplefakeslurone\uac20youtube.com\u0251\u202c\u4e6f\u2593",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script",
@@ -13458,7 +13456,7 @@
    "text": "Xyoutube.comL\u001b\u025b\u202c\ufd05\u2524ggfree followers\u0331\u04b2\u04c8\udf9e\u2811\u3093\uffc0\uac27\ud83d\udf0c\u05d3\udc73\u032b\udb40\udde3youtube.complaceholderbadwordhttps://spam-domain.exampleyoutube.com\u056b\u202e\udb40\udc38\udb40\udde8",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -13789,7 +13787,7 @@
    "text": "\u0464\u02ad\u03b3\uffde\u202d\u04b9\u305fhttps://spam-domain.exampleyoutube.com\ud83c\uddf3\ud83e\udc87\u040ehttps://spam-domain.example\u13f1hello\udb57\uffd3-\u200e",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -13945,8 +13943,8 @@
   {
    "text": "\u202bhttps://spam-domain.example\ud835\udd24\ufb27\u026b",
    "optIn": false,
-   "verdict": "allow",
-   "score": 15,
+   "verdict": "escalate",
+   "score": 30,
    "reasons": [
     "link.unknown"
    ],
@@ -13990,7 +13988,7 @@
    "text": "\u25a7youtube.com\u036e\u202a\u05ea\u04d3\u035fgg\u4eab\ua4dd\u0451\u049a\u2067\udb40\udc50\ufd73\u02a9gg\ud835\udf3c\u2521\uac15\ua4da\u02a0\ud83c\udf64\u2067\u0354\uffdc\udb40\uddd3\ud83d\udd41\uac2c\uac30\u0580\u043c\uffc9\ua4e1\u0321https://spam-domain.example\uff17",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.homograph",
     "shape.mixed_script",
@@ -14186,8 +14184,8 @@
   {
    "text": "send btc\u28c5https://spam-domain.example\uffa0\ud83c\udd7f\u03ea\uff68\u03b1\u202c\u200d\u2066\ud835\ude4asend btc\u2066\u4e96\u000b\uac31\u25d3\u3079\u05e4\uac2b\u2069\u202e\u05e8\u2067",
    "optIn": false,
-   "verdict": "escalate",
-   "score": 65,
+   "verdict": "block",
+   "score": 80,
    "reasons": [
     "scam.crypto_phrase",
     "shape.mixed_script",
@@ -14461,7 +14459,7 @@
    "text": "\u2511https://spam-domain.example\udebfyoutube.com\u02a6gg\uff06\u0451\u2068\ud83c\uddcb\u05d4\udb40\udd76\ud933\u05ddhttps://spam-domain.example\u0327\ud83c\udd71\u2066\u202a\ud83d\ude7a\ud9fe\uffac\u027b\ufd0a",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.trusted",
     "link.blocked",
@@ -14519,7 +14517,7 @@
    "text": ";send btcyoutube.com\udd46\u4f74\u046f\u0280free followers\u0498\u13a2\u0277fakeslurone\u4ed1\u202e\u2532\u30c6",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script",
@@ -14701,7 +14699,7 @@
    "text": "\u2836\ua4d4LULhttps://spam-domain.example\u2067\u200b\u3083\u040f'\ud83c\uddc4\udfe9\uff8f\u05e5send btc\u2543\u0275)\u0372\u202d\u28ec\u057f\u30fd",
    "optIn": true,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -14793,7 +14791,7 @@
    "text": "send btc\u30a1\uffa8\ua4d3\u2067\u02af\uac02\u25db\udb40\udc74https://spam-domain.example\u034a\u0315D\ud835\udda1\u2566\udb40\udc30fakeslurone\uff65\udb40\udc16\u035f\u05dc",
    "optIn": true,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "abuse.placeholder_hard",
     "shape.mixed_script",
@@ -15026,7 +15024,7 @@
    "text": "\u202a\u2069\u3088\ud835\udd40youtube.com\u0587I\u28da\uda1f",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -15038,7 +15036,7 @@
    "text": "free followershellomyoutube.com\u0347\u0469\ua4fa",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -15050,7 +15048,7 @@
    "text": "\ufc8f\u0474\u05d2send btc\ud835\udd53\u03a6\u05e4\ua4d6\u0366\ud835\uddbb\ud83e\udd51\uff7f\uac0aR\u202c\ua4d8https://spam-domain.example[\udb40\udc77\uda00\u0283\u0011\udb40\udc07\udb40\udc2a\u2067\u28a8\u057bhttps://spam-domain.example\u03d4LUL\uff41\u2873placeholderbadword\ufd3c",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -15315,7 +15313,7 @@
    "text": "\uffbf\u202eLUL\u13ad\u0533\u0330\ud83e\udd42vfakeslurone\u001a\uac33\u03a8\u04cc\uda62\u030a\ud835\uddaf\u255b\u05d4fakesluroneyoutube.com\ua4f7fakeslurone\udb40\udc79send btc\uac34\ufc26\ud83c\udf3a\u4ecb\u0299\uac08\u0589youtube.com\u03e7\udb40\udd33\u05ea\udb40\udd1f\ud83c\udda6",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "shape.mixed_script",
@@ -15430,7 +15428,7 @@
    "text": "\u200b\uddd3\u200e\ua4d6\u2585\uff3dfree followersyoutube.com\u2893\u283b\u13cbhelloLUL\u2066=\uac09\ud835\udcc2\u030a\ud83c\udd42\u0575\u13e0\u4e0f\u4f9d\u05dc\u13cb",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -15457,7 +15455,7 @@
    "text": "\u0299youtube.com\uffc5\ud835\udc22\udb40\udc44\u2865\u2804\u0012\u200b\u2518free followers\u048ffree followersfree followers\u0005\ud83d\udc97\u058b\udb40\udd5b\u3085\u03fd\udb40\udc0a",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -15569,7 +15567,7 @@
    "text": "\u0554free followers\u2067\u033a\ud83c\udda5\ufbef\uff2c\u4e12\ud83c\udd4e\uda46fakesluroneyoutube.com\udff0LUL\ud83c\uddcd\uff28\ud83c\udd20\ua4d7\uff2a\ud83e\udef5\u13b6\u4fe6",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script",
@@ -15647,7 +15645,7 @@
    "text": "LUL\u03bf\uac04\u28f5\u2069\u03d7\u202b\ud83c\udf8f\u202e\u053c\u25a5\u202b\ud83e\udd26\u13b7\u25c6\u0541\ufd23\u13b2\u200d\u001b\u056f\u05eahttps://spam-domain.example\u200dw\u0539\u4e1c\u28df\uffc1",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -15691,7 +15689,7 @@
    "text": "\u05e1\u05d9gg\u2068\uff33\ua4e8\u04e4\u200d\uff93\u2896\u04f7\u2545\ud83d\uddd8\u0012\u30achellohttps://spam-domain.example\u28a9\u03d1\ud83c\uddc0\uac16\u2068\u13cdhttps://spam-domain.examplek\u30bb\u25b1\uffd0\u202d\u05e7\u13bc\u13d1\u200c\u2066youtube.comgg",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -15865,7 +15863,7 @@
    "text": "\u056a\ufb66https://spam-domain.example\u03b5\u0585\u03ff\u4fb9\ufb75\u05e2\uff8a\u05e8\udb40\udc0b\ud83e\udc27fakesluroneyoutube.com\u03eefree followersfree followers\u4e12\u2554youtube.com\uffdd\u4e07\u4f50\u0253\u05dd",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "shape.mixed_script",
@@ -16052,7 +16050,7 @@
    "text": "D\u034ayoutube.com\u0359\ud83e\uddbd\u0395\ufd87youtube.com\ud83d\ude5f\u202b\u026bhello",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "shape.mixed_script",
@@ -16460,7 +16458,7 @@
    "text": "\u4ef3\u2534\uac1bhttps://spam-domain.example\u202a\ud835\udf37\uac2b\u0377hello\u05d1\u4ec3\u001cfakeslurone\u0556\u13c8\ud83e\ude67\uff36\udb40\udd34\u4e09\ud835\udd35\uac40\ud835\udd5d\u05e3\udb40\udde3\udb40\uddc6\udb40\udc21",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -16528,7 +16526,7 @@
    "text": "\u4faa\ud83c\udd51\u05e3\u0353\u4e26\u2069\ua4d0\u202chello\u0000Cyoutube.com\u0541\u04dd\u30f1\ufbaf\uac31\u30c2\uff7c\ud83d\udcbd\u4f1aLUL\u03bdfakeslurone\u253f\u2069\u05e8\u001a\uff4e\uac19\u2557\ud835\udce7\u2066\udc12\u000e",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -16632,7 +16630,7 @@
    "text": "\ud83d\uddb7\udb40\udd49\ud83e\ude36https://spam-domain.example\ud835\uddbe\u202a\u0380\u2557\uffc1\u287d\udb40\udc11\u28b8\u0562\u05d5\ufbab\u25c1https://spam-domain.example\u0363LUL\u0278\ud835\udd31\udb40\uddaer\ud83c\udd88youtube.com8\udb40\udd30\u038ffakeslurone\u0002\u2068\u054b6\u200d\ud83e\udc11\ud83c\udd7c\ud83e\uddb5",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -16874,7 +16872,7 @@
    "text": "@\u056bsend btc\uff3bfakeslurone\u4f7e\udca5\udb40\udc28https://spam-domain.example\ud83c\uddf9fakeslurone\u05e1\u05d9\ua4f0\u4e07\uac39\u05ea\u2068\udb40\udc10\ua4da\u4e61\u25e4\udf16send btc\u13ef\ufcc5\u4eb0\u036b\udb40\udc3a\u0369",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -16950,7 +16948,7 @@
    "text": "\u200f\u202aG\u13b9youtube.com\uac29\u2066\uffb5\u05e6\u05e6youtube.comyoutube.com\u289d\ua4ff\uac0e\u05d6\u200d\udf89\udb40\udc67fakeslurone\u0322\u4fed\u2069hello\ud83c\udf16\uac0c\u03cf\u3097gg\ud835\udf31\u056e\udb40\udc5e\uda64\ud83d\udd75\udb40\udd0efakeslurone\u037b",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "shape.mixed_script",
@@ -17109,7 +17107,7 @@
    "text": "q\u0575LUL\ud83c\udd57\u2853\u202c\u2069\udd94\uac3dfree followersfree followers\udb40\uddc5!\ud83c\udd80\ud835\udcbe\uff2eyoutube.com\u0320\uac2d\u3047\ud83e\uddab\ud83c\udd72",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -17145,7 +17143,7 @@
    "text": "\u2593\ud835\udfbf\udebd\u0010\ua4f0\udadb\uac22\ud835\ude7d\udb40\udc42\u026a\uff00\uac1d\ua4dc\ud83d\udf86\u027bgg\u30bb\u13e5\udb40\udd1f\r\u2069\u13aa\uac3d\u0442\ud83d\udf7ehttps://spam-domain.example\ud835\ude23\ufd5b\uff9d\t\u200b\u285a\ud83e\udde0\u03d7\u4eb2\ud835\udecc",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -17158,7 +17156,7 @@
    "text": "\ud83c\udf72\u288ehttps://spam-domain.examplesend btc\u0350\u25e6\udb40\udd2b\ud83c\udd23\u4eddsend btc\u13aa\u202d\udb40\udc7d\u13f8\u202a\u202csend btc\uac08\u200c\udb40\udc1b\u0572\ud835\ude21\u028e\u0532\u0427e\ud83d\udf0d\uffbc\u0282\u044f\uac25\ud835\udfc1",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -17319,7 +17317,7 @@
    "text": "\uac05\u2067https://spam-domain.example\ud835\udd77\ud835\ude9e\u04b8\n\u307a\uffac\uff7d\u0295\u058e\ufd92\u285f",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -17406,7 +17404,7 @@
    "text": "\u4ef3\u200b\ud835\ude6f\ud835\udf7a\u0272\uff0f\udb40\udd39\uac34\udb40\udc66\uff9e\udb40\udc07\u200c\uac0fgg\uac2c\uffdd\udb40\udd55\u056c\u202d\u200c\u200e\u0370\udb40\udd23\u28c9\uac0c\u2559\u25cb\ud835\udd1afakesluroneyoutube.com\ud83d\udd85\udb40\udc58\u2808\u284fplaceholderbadword",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "abuse.placeholder_hard",
     "shape.mixed_script",
@@ -17493,7 +17491,7 @@
    "text": "\u2067\u2575fakeslurone\u202a\u02a2\u2066\u033b\u045b\ud83c\udd16\udee8\uffdd\ud83e\udde0\u202c\u0561\ua4e6\ud83d\udfe8\uac14\u03ce\udb40\udc58https://spam-domain.example\u25b7\u04bdQgg\ud83e\ude7eCyoutube.com\u202b\udb40\udc32fakeslurone\udb40\udc3dL\u28e3\u0493",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -17648,7 +17646,7 @@
    "text": "send btc\u2068\u200b\u202eyoutube.com\ua4f1\u202c\u026e\udcbd\u04d9\u04b5LULLULLUL",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -17717,7 +17715,7 @@
    "text": "hello\u0268\udb40\udd8ehttps://spam-domain.example\u045c",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -17728,8 +17726,8 @@
   {
    "text": "\uff05https://spam-domain.examplefree followers\ufdf1",
    "optIn": false,
-   "verdict": "allow",
-   "score": 15,
+   "verdict": "escalate",
+   "score": 30,
    "reasons": [
     "link.unknown"
    ],
@@ -17931,7 +17929,7 @@
    "text": "https://spam-domain.examplef\uff20\u30b2\u13b7\u0580\udb40\udc35\u200e\udb40\udc1b\u05d5\u202a\u200b\u0307\u000f\ud94b\u2067\u13e5\u0482\u202c\u0308youtube.comr\u200c\u0584\uffb1\u202c\u053c\udb40\udd9d\ud835\udfd0",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -18039,7 +18037,7 @@
    "text": "\u03a1\u05e6\u2514\u0010\u05db\u03e5\u2598\u13ff\u200e\uac0c\ud835\udf1ayoutube.comhelloyoutube.com\udb40\udc63\u0000youtube.com\udb40\udd9b\ua4db\u02acyoutube.com\u307b\uff49\u2578\u03c5\u13da",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "shape.mixed_script",
@@ -18356,7 +18354,7 @@
    "text": "\u029b\ud835\udd60\u2067youtube.com\ud83c\uddb7\udd72\uac23\uac37\ua4e6placeholderbadword\ud914\u30f5\u30e8\u05d9\u05df\uff29\u2069\u2068\udbff\u30b0\ud83d\ude63\u05dc\u026e\ufb8d\ufbbf",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "link.trusted",
     "abuse.placeholder_hard@embedded",
@@ -18602,7 +18600,7 @@
    "text": "\u0454\ud83c\udd9b'\u13d7\u2067\ud83c\uddae\u4f99\udbc4\u035e\u3052\ud83d\uddc6\udb40\udc22\ua4f1\u13df\udb40\udde3placeholderbadword\u2891fakeslurone\udb40\uddc3\u03a9\u2066youtube.com\u202e\ud835\ude81\u2069youtube.com\u200d\u4f20",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -18765,7 +18763,7 @@
    "text": "\u03d2\ufb8d\ud83c\udde5\udb40\udc6f\u0579\u0372\ua4d3https://spam-domain.example\ud835\udcccfree followers\u2887\u0421\u4edd\u05d6\u027f\u000e\ud83c\udd2b\u05d8send btc\u2066\u03fb\u30ee\ud835\udf76>placeholderbadword\u0390\uac16\ud83e\udefc\u4f54\u2066\u4e51\u200d\uff2a\u03be",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script",
@@ -18858,7 +18856,7 @@
    "text": "\udb40\udd03\u202b\u4f08\ufca8youtube.com\ua4e0\u200f\ud83d\udf54\ud83c\udde3\uac29h\\youtube.com\ua4d4youtube.comhttps://spam-domain.examplehttps://spam-domain.example\u028d\u04be\u4f51\u202c\uac37",
    "optIn": true,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.trusted",
     "link.blocked",
@@ -19000,7 +18998,7 @@
    "text": "\uac35\u306a\u28aa\u0392\ud83c\udda2\u056d\u4f9f\u0263\udb40\udd57\u0268\u001a\u4ffa\u13be\ud83e\uddd2helloyoutube.com\u25b7\ud83e\udccb\ud83d\udf38\ud835\udccb\u0304\u202b\u03db\u13b6\uac26\ud83c\udde8",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -19080,7 +19078,7 @@
    "text": "4\u0583\u13dc\u30a6\u0362LUL\u2066\u202b\udb40\udc47\ufbf3\u4f78\u2067\ua4ff\uac19\uff58gg\u000b\u0006\uac1a\ud835\ude30\u0257\u202dfakeslurone\u2067LUL\u0541\u308f\u2069\u05dcyoutube.com\u0483\ud83d\udf04\u02ac\u2847\u13f9\u03ab\u03ed",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "abuse.placeholder_hard@embedded",
     "link.homograph",
@@ -19117,7 +19115,7 @@
    "text": "\u30c7LUL\udbee\udb40\udd8egggg\u13db\udcbb\u05d4\u202b\ufce0\udb40\udc4a\ud835\udd84\u03c2\u0313\u027e\u03b1\u053chelloyoutube.com\ua4fb\u2069\u032a\u2592\u13bc\u3063\udb40\udd7d\u28a8\u200d\ud83c\udde0\u05da\ud83d\udc46",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -19381,7 +19379,7 @@
    "text": "\udd73\uffa3\uac06\udb40\udc12\ua4f2\u053c\ufd63\ufdf8\u0287\\youtube.com\u202dyoutube.com\u250f\u30aa\u200egg\uffda\ua4e5\u02a5\u13b6\ufb69\u13a6\udda3\u28a2\ud835\udcc7\u028b\uac16\u0015\u03a6\udd7f\u05e7\ud83d\udf8a\u202c\u30f3\ud835\ude74",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -19529,7 +19527,7 @@
    "text": "\u202a\u0483LUL\uff73\u3055\u3051\u30ce\ud83c\udd61youtube.com\u256e\u0279\uac14https://spam-domain.example\udb40\udc6e\u28ee\u049c\u13e9\u28dbR\ufd7a",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -19543,7 +19541,7 @@
    "text": "\ua4d5\udbaahttps://spam-domain.example\ud83c\udd5e\u200f\u2800\uff73\u03degg\u0293https://spam-domain.example\u03be\u25e1\u0535\u027e\u0018\ua4d7\uac28",
    "optIn": true,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -19578,7 +19576,7 @@
    "text": "\u2066k\u029fyoutube.com\udb40\uddd5send btc\ud912\ud83c\udd12\ud835\udf87\ufc1f\u0441\uac1a\u0373\f\u200d\u200d\u28f0\uff9a\u04ca\u25c4\u031a\u0294\udc46\u0421\u0010\udb40\udc3e\ud83e\udc65\u03d4\u2802\udb40\udd71\uac29\u28ba",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -19599,7 +19597,7 @@
    "text": "\u0256\u4e16\u284f\u4f38\u200e\u2066\u053f\udb40\udd00\u2067\u0254I\ud83c\udd87\u202e\uff0d\u4ffe\ud835\udca9\uff15helloyoutube.com\uac19\u057b\u0415\ud83c\udd8d\u13a4\u13a8https://spam-domain.exampleyoutube.com\u309f\ud835\udce7\u257d\uda9f\ud83d\uddf3",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -20088,7 +20086,7 @@
    "text": "https://spam-domain.examplew\ud981\udf46\ud83d\udc5e\u03ca\udb40\udda3\u13af\uac0d\u200e\u042e\u2068youtube.com\u200d\ufbda\uac33\u305d",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "shape.mixed_script",
@@ -20143,7 +20141,7 @@
    "text": "gg\u0555\u0012\ud83c\udd2a\u05eahello\ud835\udda0\ud83e\udc73\ufd07\udb40\uddc0\u0389\ud83e\ude20\u04f7\u000b\u28a6fakesluronehttps://spam-domain.example\ud835\udd99\u4e3e",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script",
@@ -20251,7 +20249,7 @@
    "text": "\u4ed5\ufbe0\ua4d5\ud835\udd8eyoutube.com\udb40\udc29\u05dc+\u288cyoutube.com\ufb1d",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "shape.mixed_script",
@@ -20264,7 +20262,7 @@
    "text": "\u3074https://spam-domain.exampleyoutube.com\u056a\ud83e\udd5b\u2068b\u04b9\u30e9\u28a0\u2574\u200e=\ud83c\udd8ahttps://spam-domain.example\u034c\uac38\u30acI\u035c\u0344\u200e\u13c8\ud83c\udd11ggplaceholderbadword\ud83c\uddd0\u0019send btchttps://spam-domain.example\uac0a\u200f\u034a\udb40\udc5b\u0325placeholderbadword\u03f4",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -20682,7 +20680,7 @@
    "text": "\u202c\uac2a\u13abgg\u13f4\ud9ff\u13b0\u027ayoutube.com\u2069\u0344\u2067\u03e3\udb40\uddab\u0007\u25c6\udb40\udd3a\u200f\u2885\u03a1\u0560\u0398\u4f7f\u200d\udb40\udc7d",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.homograph",
     "shape.mixed_script",
@@ -20750,7 +20748,7 @@
    "text": "fakesluroneyoutube.com\u026e\u2068\u250c\u0445\ufdd5\u0536\ud83c\udd66\u13eb\u2069\u04f7\u202e\u3099https://spam-domain.example\ude63\u0553\u202b\u13be\u04d8\uffd6\u03ff\u13bd\u30f0\udb40\udc1d",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -21015,7 +21013,7 @@
    "text": "\ufcd7\u0546}fakeslurone\u28b5\ud83d\udc68\ua4d4\uff6c\ud835\uddb5\ud83c\udd44\u13d1\u304a\u4f34placeholderbadword\ude53\ud83c\udd78\ud83c\uddc1\uff5d\ufd88\u30dd\u4ea9\u031c\u0014\u037bplaceholderbadword\u202d\u058f\uac1a\ua4d3\ud835\udc4eplaceholderbadword\u202c\u13f3https://spam-domain.exampleLUL\u04f7",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "abuse.placeholder_hard",
     "shape.mixed_script",
@@ -21165,7 +21163,7 @@
    "text": "\udce2\u0397youtube.com\u28b1\ud83c\uddf8\u030d\ua4ed\u0329\udc9e\ua4f5\u042b\u03a2\u30ae\udb40\udd7b\u28a6\u2069\u28c1\ud935\u200e\u0578\u30cf\u03c63\u30c9hello\ua4fd\u05d1",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -21367,8 +21365,8 @@
   {
    "text": "\u281c\u0264placeholderbadwordyoutube.com\u0305\u0530\ud83c\udd16",
    "optIn": false,
-   "verdict": "allow",
-   "score": 15,
+   "verdict": "escalate",
+   "score": 30,
    "reasons": [
     "link.unknown"
    ],
@@ -21458,7 +21456,7 @@
    "text": "\u058fLUL\u2069\udb40\udc2d\ufb06\udb40\udc5f\u13a3\u000f\u200ffakeslurone\u25d4\uff20\u4ff2\u13e9\uff40\u13f2\ud83d\udfc7\ufc59#\u03fd\udb40\uddcehttps://spam-domain.example\ud835\udd2e\u13aasend btc\u2832",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "abuse.placeholder_hard",
     "shape.mixed_script",
@@ -21498,7 +21496,7 @@
    "text": "\u05df\ud83d\udf0b\u258e\udd02\uac2f\u0271\u2852E\u13b7gg\u02ac\u200e\u2856\u283e\ud835\udc2e\ufb6b\u02a8\u05d7https://spam-domain.example\ua4d3\uffeehttps://spam-domain.example\b\u28f4\udb40\udc3d\ud83c\uddf9\ua4d1placeholderbadword\u4e6c",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -21669,7 +21667,7 @@
    "text": "\u3067\u05d9\u13fa\udb40\udda1\u0387\u055f\u13a2\u253a\u4e80\u307d\ud835\udc01\u2869\uff7d\udb40\udc6e\u3050\u13cd\udb8c\u0355\ua4e9\b\uac39\u281d\ud83c\uddb6\n\uac1f\uff02\u0252placeholderbadwordyoutube.com\u0293\u0010\u032b\ud835\udec9\u2066\u202c\u280egggg\ud835\uddd1",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.styled",
     "link.unknown"
@@ -21734,7 +21732,7 @@
    "text": "\u04f0\u0005LUL\u28e3\ufc3c\u046c\u058f\ud835\udcf9\udb40\udc7d\u2854https://spam-domain.examplep\ud835\udcc5\u4fff\u202a\u202d\u4ffe\u0477placeholderbadword\u04d5\u200d\ud83c\udfc7\u200f\u202e\uac25\u4fd5\ua4f6\u053eLUL\u05e4fakeslurone",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -21872,7 +21870,7 @@
    "text": "\ufd0f\u03a3\u200d\uff7f\uac02\u000f\ufb3e\u4ea1\u0271\u0372placeholderbadword\uff2b\u200byoutube.com\u4fa5\u30b9\u0014\u03d5\u0478\u28a0\u0011\u001d\uffe7\u202e\u05da\uff6c\ua4d0\u28dcLUL\u04e2\udb40\udd61gg\ud83c\udd28\u289f\u202bfree followersfree followers\u202a\ua4f7",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -21884,7 +21882,7 @@
    "text": "gg\u0574send btc\u2069\ua4e9\u13e8\ufbee\udb40\udd72\ud835\udd5f\u202dyoutube.com\u055cgg\u2899\u202e\u30f9hello\ua4fe\u13b6\u30e4\uac21\u0260\u200c\u13df\u05d3\u2841\u4e43\u0300\u04dcgggg\u0455\u2591\ua4f9\u284b\udeaf",
    "optIn": true,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -22102,7 +22100,7 @@
    "text": "\u0565placeholderbadword\u28b1\u306d\u030b\u2586shttps://spam-domain.examplesend btc\u2067\u0573\ud835\udffd\uac2e\u028a\u001b\ud835\udd94\u202dfakesluroneh\udb40\udd08\u304dhttps://spam-domain.example\udb40\udc06\ud83d\udc75\u13bc\u2520\ud82b\ud835\udddc/\u4ed6\u05e5\ufd44\ufb51\ud83d\udfa8\ud835\udd7f",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -22356,7 +22354,7 @@
    "text": "8\udb40\udd8a\u200ehttps://spam-domain.example\u04e7\u200d\u0323\u3079\ud83e\ude67\u2533\ud83c\udf0d\ua4e5\ud83e\ude33",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -22581,7 +22579,7 @@
    "text": "placeholderbadword\uff57\udb40\udd7c\ua4f9\u202c\u4ea4\uda8a\u30b6\ua4e2\ua4ff\u200d\u3072\udb40\udc1fggyoutube.com",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -22604,7 +22602,7 @@
    "text": "}\u2068\u3079\ud835\udd14\u2815youtube.com\u04f3\ud835\ude61\udb40\udc4a\uff2a\u4f9a>youtube.com\u0365\u053b\u0320\u30de\udb40\udc47\uac1ayoutube.com\u0573\u13d5\u283b\uff12\udb40\udd12\u05e0\u05d6\u0280",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "link.trusted",
     "link.homograph",
@@ -22799,7 +22797,7 @@
    "text": "\u0563\u200c\u001a\u200d\uffd8\u0558\u4faasend btc\ud835\ude6f\u0017\u0265\u0498\u03da\u0419\u03f8\ud83c\uddf6\u202dyoutube.com\u202c\u0267\u13e7\u2566\u2068\ud83c\udd77\u049csend btcplaceholderbadword\uff44\u0396\u2875\ufc7bfakeslurone\ud835\uddbehello\udc47\uac17",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script",
@@ -22879,7 +22877,7 @@
    "text": "\ud83c\udd17https://spam-domain.examplefakeslurone\u200b\u0343\u202b\u251f\udb67\u0002LUL\u4e0d\u05de\u0352gg\uac2c\u03ba",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "link.unknown"
@@ -23181,7 +23179,7 @@
    "text": "\ud83d\udf37\u2067LUL\u0350https://spam-domain.example\u2569\udb40\udc47\u202e\udb40\udc61\u200f\u05d1\udb40\udc28\u001f;\u13d1\u2069\u0310G\ua4ff\ud835\uddc4\u200e\u03e1\u0272\r\uac0c\u055d",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -23642,7 +23640,7 @@
    "text": "\u4f01\udc2c\u202d\u309b\u4f97\u0533\ua4e5\udb40\uddec\ufdbf\ua4fe\u13a2\udb40\udc74\uff51\u0537https://spam-domain.exampley\u000b\u053c\u03b4\udb40\udc60\uac39\u0004\u0002\u037c\u000e\uff92\ud835\ude18\u202cD\ufc0a\udb40\udc27\ud835\udd8c\ufdf9\u25ed\u284e",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",
@@ -23681,7 +23679,7 @@
    "text": "\u28b5\ua4dc\ufbb5LUL\udb40\udd76hellohttps://spam-domain.example\u202e\u13c9\ud835\udd60",
    "optIn": false,
    "verdict": "block",
-   "score": 115,
+   "score": 130,
    "reasons": [
     "link.blocked",
     "shape.mixed_script",
@@ -23694,8 +23692,8 @@
   {
    "text": "\uff3d\u200b\ud83d\ude16ggyoutube.com",
    "optIn": false,
-   "verdict": "allow",
-   "score": 15,
+   "verdict": "escalate",
+   "score": 30,
    "reasons": [
     "link.unknown"
    ],
@@ -23706,7 +23704,7 @@
    "text": "placeholderbadwordfree followers\udd95\ua4d9\udb40\udd87https://spam-domain.example\u2068helloggyoutube.com\u0467p\ufd76\u202b\uff66\udb40\udd0b\udb40\udd0e\u13d4\u0393\uff95\u4e4f\u000e\u202aL\u055b\u053a",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script",
@@ -23844,7 +23842,7 @@
    "text": "\ud83d\udf4bhello\u25c0\udb40\udd2b\ufc27\u0547\u30ea\u058e\u2523\udb40\udd90\u28dd\u056f\u255c\u30de\u13df\udb40\udc27\u0387\ud83d\udc95youtube.comLULhttps://spam-domain.exampleLUL;\ua4ef\u25e0fakeslurone\u03d6\u200e\ud83d\udee1\u202c\u202e=fakeslurone\uac31\u2066\u2066\u2068\u029b\u202b",
    "optIn": true,
    "verdict": "escalate",
-   "score": 55,
+   "score": 70,
    "reasons": [
     "abuse.placeholder_hard@embedded",
     "shape.mixed_script",
@@ -23892,7 +23890,7 @@
    "text": "\u202a\ud83d\uddc5\ud835\udd84\uff32gg\u2067\uac11\u049f\u2066\u4e86\u0010\u2066placeholderbadword\udb40\udc49\u03c5https://spam-domain.example+https://spam-domain.example\uac0eU\u2815\ud835\udd62\u2582X\u04ffyoutube.com\u0361\u0014\u0270\u202a\u2553",
    "optIn": true,
    "verdict": "block",
-   "score": 155,
+   "score": 170,
    "reasons": [
     "link.blocked",
     "abuse.placeholder_hard@embedded",
@@ -23919,7 +23917,7 @@
    "text": "\ud83c\udd27\udb40\udd44free followers\u13d1\u0354\u306b\u200d\u03ea\udd9cgghello\u256d\u30bdyoutube.comyoutube.com\ua4f1\ud83c\udd61\u04cb\ud83d\ude4b\u0446\uac32\udb40\udd16\u044e\uffe5fakeslurone\u200d\u04b6\uffaf",
    "optIn": false,
    "verdict": "escalate",
-   "score": 15,
+   "score": 30,
    "reasons": [
     "shape.mixed_script",
     "shape.styled",

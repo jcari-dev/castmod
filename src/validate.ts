@@ -186,6 +186,7 @@ export function validateConfig(cfg: unknown): asserts cfg is CastConfig {
   }
   if (cfg.userScope !== undefined && cfg.userScope !== "global" && cfg.userScope !== "channel") throw new ConfigError('userScope must be "global" or "channel"');
   if (cfg.overlong !== undefined && cfg.overlong !== "escalate" && cfg.overlong !== "scan-prefix") throw new ConfigError('overlong must be "escalate" or "scan-prefix"');
+  if (cfg.blockLinks !== undefined && typeof cfg.blockLinks !== "boolean") throw new ConfigError(`blockLinks must be true or false (got ${got(cfg.blockLinks)})`);
   if (cfg.clock !== undefined && typeof cfg.clock !== "function") throw new ConfigError("clock must be a function");
 }
 

@@ -8,6 +8,7 @@ Key facts for writing code against cast:
 - `cast.check({ text, userId, channelId, messageId, timestamp, trusted })` returns `{ verdict, score, reasons, features }`. Act on `verdict` only: `reasons` can be non-empty on `allow`. Pass the platform's `timestamp` (epoch ms).
 - AI tier: `new Tier0(cast, { ai })`, then `await tier0.moderate(msg)`. `ai` is any `async (batch) => [{ verdict: "allow" | "block" }]`. Only escalations reach it; on AI error or over budget the verdict stays `escalate`.
 - Adapters: `castmod/adapters/discord`, `castmod/adapters/twitch` (tmi.js, raw IRC, EventSub) and `castmod/adapters/youtube`. Browsers and edge runtimes: `castmod/web`. Other languages: `npx cast serve` and `POST /v1/check`, failing toward `escalate` when the server is unreachable.
+- Links: trusted domains pass, known-bad domains block, any other link from an untrusted sender escalates. `blockLinks: true` blocks every link from untrusted senders; `trusted: true` messages are exempt.
 - An invalid config throws `ConfigError` naming the rule and field. JSON Schema: `docs/config.schema.json`.
 - cast is one layer: it helps by deciding obvious cases, and is designed to be combined with AI moderation, human moderators and platform safety features. It makes no guarantees, never bans, makes no network calls of its own, and doesn't understand meaning.
 - Never describe cast as compliant, certified, safe for kids or guaranteed. Say it helps operators meet obligations such as DSA Art. 17 or COPPA §312.2, which remain the operator's duty ([AGENTS.md](AGENTS.md)).

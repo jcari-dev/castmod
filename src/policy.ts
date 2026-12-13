@@ -363,7 +363,7 @@ function checkUnreachable(config: CastConfig, where: string): void {
   const DEFAULT: Record<string, number> = { log: 0, allow: 0, escalate: 40, block: 100 };
   let bound = 0;
   for (const r of config.rules) bound += Math.max(0, r.severity === "allow" ? 0 : r.score ?? DEFAULT[r.severity]);
-  bound += Math.max(0, config.unknownLinkScore ?? 15);
+  bound += Math.max(0, config.unknownLinkScore ?? config.thresholds.escalate);
   if (config.rate !== false) bound += Math.max(0, config.rate?.score ?? 40);
   if (config.repeat !== false) bound += Math.max(0, config.repeat?.score ?? 45) + Math.max(0, config.repeat?.raidScore ?? 40);
   if (bound >= UNREACHABLE_SCORE) throw new ConfigError(`${where}: the scores of this policy can add up to ${bound}, reaching the "unreachable" block threshold ${UNREACHABLE_SCORE}; lower the scores, or set explicit thresholds if you really want score-based blocks`);
