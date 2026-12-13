@@ -75,7 +75,7 @@ The honest gap: with the placeholder lists, most of that 1.3% comes from shape s
 
 ## Quickstart
 
-Not on npm yet, so build the package first: run `npm ci && npm run build && npm pack` here, then `npm install ./castmod-0.1.0.tgz` in your app ([tutorial](docs/GETTING_STARTED.md)).
+Install with `npm install castmod`, or follow the five-minute [tutorial](docs/GETTING_STARTED.md).
 
 ```ts
 import { Cast } from "castmod";

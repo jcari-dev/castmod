@@ -15,7 +15,7 @@ You need Node 20 or newer, and a copy of the castmod repository in a folder name
 
 ## Step 1: Build the package
 
-castmod isn't on npm yet, so build a package file from the repository. In the `castmod` folder:
+In your own app you would run `npm install castmod`. This tutorial builds the package from the repository instead, so you can follow it offline and change the code. In the `castmod` folder:
 
 ```bash cwd=castmod
 npm ci

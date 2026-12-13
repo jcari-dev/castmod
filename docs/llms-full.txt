@@ -230,7 +230,7 @@ You need Node 20 or newer, and a copy of the castmod repository in a folder name
 
 ## Step 1: Build the package
 
-castmod isn't on npm yet, so build a package file from the repository. In the `castmod` folder:
+In your own app you would run `npm install castmod`. This tutorial builds the package from the repository instead, so you can follow it offline and change the code. In the `castmod` folder:
 
 ```bash cwd=castmod
 npm ci
@@ -2561,7 +2561,6 @@ The full catalogue, with the status of each technique, is in [EVASION.md](EVASIO
 ## 10. Engineering limits
 
 - **Single-threaded per instance.** To use more cores, run shard processes (`cast serve --shards N`); there are no threads.
-- **Not on npm yet.** You build a tarball ([GETTING_STARTED.md](GETTING_STARTED.md)).
 - **Measured on one machine.** All speed numbers come from one i9-13900K core ([numbers.html](numbers.html) §7). Expect a small VPS core to be several times slower.
 - **Cross-runtime.** Only Node 22 has been checked so far; Node 20 and 24 need someone to run `npm run check` on them (there is no hosted CI). The browser bundle is checked byte-identical to Node in `test/web.test.ts`.
 - **Discord edits** aren't re-checked by the adapter. **YouTube Super Chat** comments aren't checked by the poller ([INTEGRATIONS.md](INTEGRATIONS.md)).
@@ -2596,7 +2595,7 @@ FILE: docs/TRANSPARENCY.md
 
 | | |
 |---|---|
-| version | 0.1.0 (unreleased, not on npm) |
+| version | 0.1.0 (npm package `castmod`) |
 | engine fingerprint, default rules | `cast-0.1.0/unicode-16.0-55dac82d/b720bc8ece5776f3` |
 | runtime | Node 20+ and browsers (`castmod/web`); tested on Node 22.14, Windows 11, plus a browser bundle equivalence test |
 

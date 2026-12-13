@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| version | 0.1.0 (unreleased, not on npm) |
+| version | 0.1.0 (npm package `castmod`) |
 | engine fingerprint, default rules | `cast-0.1.0/unicode-16.0-55dac82d/b720bc8ece5776f3` |
 | runtime | Node 20+ and browsers (`castmod/web`); tested on Node 22.14, Windows 11, plus a browser bundle equivalence test |
 

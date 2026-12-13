@@ -2,7 +2,7 @@
 
 **What you'll get:** what changed for people using CAST, release by release. Verdict changes, with their measured effect, are also listed in [docs/TRANSPARENCY.md](docs/TRANSPARENCY.md).
 
-## Unreleased (0.1.0)
+## 0.1.0 (2026-12-13)
 
 ### New
 - `cast.mask(text)` hides matched words instead of removing the whole message, including disguised spellings, with options for the mask character and keeping the first letter.

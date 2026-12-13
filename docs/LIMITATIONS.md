@@ -69,7 +69,6 @@ The full catalogue, with the status of each technique, is in [EVASION.md](EVASIO
 ## 10. Engineering limits
 
 - **Single-threaded per instance.** To use more cores, run shard processes (`cast serve --shards N`); there are no threads.
-- **Not on npm yet.** You build a tarball ([GETTING_STARTED.md](GETTING_STARTED.md)).
 - **Measured on one machine.** All speed numbers come from one i9-13900K core ([numbers.html](numbers.html) §7). Expect a small VPS core to be several times slower.
 - **Cross-runtime.** Only Node 22 has been checked so far; Node 20 and 24 need someone to run `npm run check` on them (there is no hosted CI). The browser bundle is checked byte-identical to Node in `test/web.test.ts`.
 - **Discord edits** aren't re-checked by the adapter. **YouTube Super Chat** comments aren't checked by the poller ([INTEGRATIONS.md](INTEGRATIONS.md)).
