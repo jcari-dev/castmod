@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
-    <img alt="CAST, Chat Analysis &amp; Safety Triage: the cheap check before the AI. Decide the obvious, escalate the rest." src=".github/assets/banner-light.svg" width="880">
+    <img alt="CAST, Chat Analysis &amp; Safety Triage: the cheap check before your AI and your moderators." src=".github/assets/banner-light.svg" width="880">
   </picture>
 </p>
 
