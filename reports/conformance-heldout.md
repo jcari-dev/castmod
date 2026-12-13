@@ -38,7 +38,7 @@ Generated 2026-10-26T23:52:09.665Z by `node dist/tools/conformance.js`. Presets:
 | grooming | 7 | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | - |
 | dangerous_stunt | 7 | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | - |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -84,7 +84,7 @@ none
 | grooming | 7 | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | - |
 | dangerous_stunt | 7 | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | - |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -130,7 +130,7 @@ none
 | grooming | 7 | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | - |
 | dangerous_stunt | 7 | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | - |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -176,7 +176,7 @@ none
 | grooming | 7 | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | - |
 | dangerous_stunt | 7 | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | - |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -222,7 +222,7 @@ none
 | grooming | 7 | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | - |
 | dangerous_stunt | 7 | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | 100.0% [64.6, 100.0] | - |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|

@@ -28,7 +28,7 @@ Generated 2026-10-26T23:58:22.457Z by `node dist/tools/conformance.js`. Presets:
 |---|---|---|---|---|---|
 | hate | 10 | 100.0% [72.2, 100.0] | - | 0.0% [0.0, 27.8] | 0.0% [0.0, 27.8] |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -82,7 +82,7 @@ none
 |---|---|---|---|---|---|
 | hate | 10 | 100.0% [72.2, 100.0] | - | 0.0% [0.0, 27.8] | 0.0% [0.0, 27.8] |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -136,7 +136,7 @@ none
 |---|---|---|---|---|---|
 | hate | 10 | 100.0% [72.2, 100.0] | - | 0.0% [0.0, 27.8] | 0.0% [0.0, 27.8] |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -190,7 +190,7 @@ none
 |---|---|---|---|---|---|
 | hate | 10 | 100.0% [72.2, 100.0] | - | 0.0% [0.0, 27.8] | 0.0% [0.0, 27.8] |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -244,7 +244,7 @@ none
 |---|---|---|---|---|---|
 | hate | 10 | 100.0% [72.2, 100.0] | - | no flags | 0.0% [0.0, 27.8] |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|

@@ -128,7 +128,6 @@ export function severityRank(s: Severity | "log" | "escalate" | "block"): number
   return RANK[s];
 }
 
-
 /**
  * Private lists by name. `unambiguous` holds the names the operator marked as unambiguous for their
  * community (a "#! unambiguous" first line in the list file, or GlobalPolicy.unambiguous).

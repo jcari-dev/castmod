@@ -86,12 +86,10 @@ function publishedFiles(): string[] {
   return out;
 }
 
-
 test("no em dashes or writing-tool mentions in any published file", () => {
   const found: string[] = [];
   const ai = /\b(?:Claude|Anthropic|ChatGPT)\b|\bAI-generated\b|\bas an AI\b/i;
   for (const f of publishedFiles()) {
-
     readFileSync(resolve(root, f), "utf8").split("\n").forEach((line, i) => {
       if (line.includes("—")) found.push(`${f}:${i + 1}: em dash`);
       if (ai.test(line)) found.push(`${f}:${i + 1}: ${line.trim().slice(0, 100)}`);

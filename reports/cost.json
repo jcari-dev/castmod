@@ -339,7 +339,7 @@
       "savingsX": 34.99999513888957
     },
     {
-      "label": "corpus worst case (13.9%)",
+      "label": "corpus worst case (13.31%)",
       "escalationRate": 0.1331142857142857,
       "dedupeHitRate": 0,
       "baselineDedupeHitRate": 0,
@@ -348,7 +348,7 @@
       "savingsX": 7.512341547463718
     },
     {
-      "label": "corpus worst case (13.9%)",
+      "label": "corpus worst case (13.31%)",
       "escalationRate": 0.1331142857142857,
       "dedupeHitRate": 0,
       "baselineDedupeHitRate": 0.3,
@@ -357,7 +357,7 @@
       "savingsX": 5.258639083224603
     },
     {
-      "label": "corpus worst case (13.9%)",
+      "label": "corpus worst case (13.31%)",
       "escalationRate": 0.1331142857142857,
       "dedupeHitRate": 0.3,
       "baselineDedupeHitRate": 0,
@@ -366,7 +366,7 @@
       "savingsX": 10.731916400398383
     },
     {
-      "label": "corpus worst case (13.9%)",
+      "label": "corpus worst case (13.31%)",
       "escalationRate": 0.1331142857142857,
       "dedupeHitRate": 0.3,
       "baselineDedupeHitRate": 0.3,
@@ -375,7 +375,7 @@
       "savingsX": 7.512341480278868
     },
     {
-      "label": "corpus worst case (13.9%)",
+      "label": "corpus worst case (13.31%)",
       "escalationRate": 0.1331142857142857,
       "dedupeHitRate": 0.6,
       "baselineDedupeHitRate": 0,
@@ -384,7 +384,7 @@
       "savingsX": 18.780853280791856
     },
     {
-      "label": "corpus worst case (13.9%)",
+      "label": "corpus worst case (13.31%)",
       "escalationRate": 0.1331142857142857,
       "dedupeHitRate": 0.6,
       "baselineDedupeHitRate": 0.3,

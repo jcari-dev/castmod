@@ -164,7 +164,6 @@ test("client disconnecting mid-body releases its in-flight slot; server keeps se
     await until(() => server.admission.inFlight === 0, 3000, "in-flight back to 0");
     const r = await fetch(base + "/v1/check", { method: "POST", body: JSON.stringify({ text: "hi" }) });
     assert.equal(r.status, 200);
-
   } finally {
     server.close();
   }

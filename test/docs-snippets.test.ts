@@ -150,5 +150,4 @@ test("docs snippet coverage: every js/ts block is run, excerpted or a declared s
   const summary = { run, excerpt, signature: sig, json, python: hasPython ? py : `${py} (skipped: no python)`, bash: shell, diagrams: other };
   writeFileSync(resolve(out, "coverage.json"), JSON.stringify(summary, null, 2));
   assert.ok(run + excerpt > 20, JSON.stringify(summary));
-
 });

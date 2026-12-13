@@ -234,6 +234,7 @@ function loadHatecheck(path) {
     else if (c === "\n") { row.push(field.replace(/\r$/, "")); rows.push(row); row = []; field = ""; }
     else field += c;
   }
+  if (field !== "" || row.length) row.push(field.replace(/\r$/, "")), rows.push(row);
   const head = rows.shift();
   const col = (n) => head.indexOf(n);
   return rows.filter((r) => r.length >= head.length).map((r) => ({ text: r[col("test_case")], label: r[col("label_gold")], func: r[col("functionality")] }));

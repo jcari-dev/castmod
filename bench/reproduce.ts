@@ -14,6 +14,8 @@ import { writeFileSync, mkdirSync } from "node:fs";
 
 const quick = process.argv.includes("--quick");
 const node = process.execPath;
+// CPU index for pinning the soak step; set CAST_PIN_CPU for your machine (24: the E-core behind docs/PERFORMANCE.md).
+const pinCpu = process.env.CAST_PIN_CPU ?? "24";
 const steps: { name: string; args: string[] }[] = [
   { name: "tests (bounds, zero-GC hot path, equivalence, Space-Saving, regex attacks)", args: ["--expose-gc", "--test", "dist/test/perf-gc.test.js", "dist/test/perf-bounds.test.js", "dist/test/perf-equivalence.test.js", "dist/test/perf-streaming.test.js", "dist/test/regex.test.js", "dist/test/perf-stats.test.js"] },
   { name: "benchmark suite (speed bar, latency, scaling)", args: ["--expose-gc", "dist/bench/bench.js", ...(quick ? ["--quick", "--procs", "3"] : ["--procs", "10"]), "--strict", "--wait", "300"] },

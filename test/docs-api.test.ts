@@ -89,7 +89,6 @@ test("every ### heading in docs/API.md names a real export", () => {
   assert.deepEqual(stale, [], `docs/API.md documents names that don't exist: ${stale.join(", ")}`);
 });
 
-
 test("relative links in README and the developer docs resolve", () => {
   const broken: string[] = [];
   for (const doc of ["README.md", "llms.txt", "AGENTS.md", "docs/RATIONALE.md", "docs/LIMITATIONS.md", "docs/STYLE.md", "docs/TRANSPARENCY.md", "docs/AGE_TIERS.md", "SECURITY.md", "docs/RELEASING.md", "docs/MIGRATING.md", "docs/API.md", "docs/GETTING_STARTED.md", "docs/INTEGRATIONS.md", "docs/FAQ.md", "examples/README.md", "docs/index.html"]) {

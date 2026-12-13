@@ -445,10 +445,9 @@ export class Behavior {
 
   /** Copies of this message from the user, counting while each gap < windowMs. */
   private repeat(u: Float64Array, b: number, h: number): number {
-    // Monotonic per user: platform events can arrive out of order; never let time run backwards
-    // (an earlier timestamp would otherwise refill the bucket a second time). take() advances
-    // U_LAST to this value, so repeat() computes the same one after it. Computed in place, not by a
-    // helper: a helper returning a double boxes it when the JIT doesn't inline it.
+    // Monotonic per user: the same "now" take() computed (never earlier than U_LAST), so an
+    // out-of-order event never moves time backwards. Computed in place, not by a helper: a helper
+    // returning a double boxes it when the JIT doesn't inline it.
     const now = this.clock[0] > u[b + U_LAST] ? this.clock[0] : u[b + U_LAST];
     const w = this.windowMs;
     for (let j = 0; j < 4; j++) {

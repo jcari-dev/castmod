@@ -63,7 +63,6 @@ These get through unless something else looks odd:
 - a banned word buried inside a longer token, and reversed text, unless the phrase rule opts in with `embedded` or `reversed` (both usually escalate)
 - phonetic respellings
 - brand-new coded language
-- ASCII art
 
 The full catalogue, with the status of each technique, is in [EVASION.md](EVASION.md).
 

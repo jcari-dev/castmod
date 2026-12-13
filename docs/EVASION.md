@@ -433,7 +433,6 @@ Following the checklist structure of Runeson & Höst 2009 and the pitfalls of Ar
     - The NoisyHate paper ([arXiv 2303.10430](https://arxiv.org/abs/2303.10430)) is CC BY 4.0, but that covers the paper, not the data. No licence or terms for the data could be found, which the paper says it built from Jigsaw toxicity comments.
     - For ANTHRO ([arXiv 2203.10346](https://arxiv.org/abs/2203.10346); demo at lethaiq.github.io/anthro) no data licence could be found either.
     - Neither should be downloaded or redistributed until the licence is confirmed with the authors or on the dataset card. It would be used locally for measurement only, never committed.
-
   - whether `reversed` (and perhaps `embedded`) should be on by default for the hard-term rules (`src/defaults.ts`)
 
 ## Next steps

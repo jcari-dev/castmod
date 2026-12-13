@@ -22,7 +22,6 @@ Checked Oct 26, 2026 from the Kaggle and Hugging Face APIs (metadata only). Lice
 
 | dataset | bytes | licence | caveat |
 |---|---|---|---|
-
 | Kaggle `alexandersemiletov/toxic-russian-comments` | 39,268,580 | CC BY-NC-SA 4.0 | Russian, 4 labels. Non-commercial: evaluation and aggregates are fine |
 | Kaggle `haithemhermessi/arabic-levantine-hate-speech-detection` | 723,079 | CC0: Public Domain | Levantine Arabic (L-HSAB). Twitter text |
 | Kaggle `simshengxue/league-of-legends-tribunal-chatlogs` | 734,983,843 | Unknown | game chat with report counts, but the licence is unknown |

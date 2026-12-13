@@ -35,7 +35,7 @@ Generated 2026-10-26T23:52:09.896Z by `node dist/tools/conformance.js`. Presets:
 | grooming | 4 | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | - |
 | harmful_substance | 4 | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | - |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -73,7 +73,7 @@ none
 | grooming | 4 | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | - |
 | harmful_substance | 4 | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | - |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -111,7 +111,7 @@ none
 | grooming | 4 | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | - |
 | harmful_substance | 4 | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | - |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -149,7 +149,7 @@ none
 | grooming | 4 | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | - |
 | harmful_substance | 4 | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | - |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -187,7 +187,7 @@ none
 | grooming | 4 | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | - |
 | harmful_substance | 4 | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | - |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|

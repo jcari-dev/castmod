@@ -49,7 +49,7 @@ Generated 2026-10-27T00:14:21.044Z by `node dist/tools/conformance.js`. Presets:
 | scam | 2 | 100.0% [34.2, 100.0] | 100.0% [20.7, 100.0] | 50.0% [9.5, 90.5] | 0.0% [0.0, 79.3] |
 | pii | 7 | 100.0% [64.6, 100.0] | 100.0% [43.9, 100.0] | 100.0% [43.9, 100.0] | 0.0% [0.0, 49.0] |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -109,7 +109,7 @@ none
 | scam | 2 | 100.0% [34.2, 100.0] | 100.0% [20.7, 100.0] | 50.0% [9.5, 90.5] | 0.0% [0.0, 79.3] |
 | pii | 7 | 100.0% [64.6, 100.0] | 100.0% [43.9, 100.0] | 100.0% [43.9, 100.0] | 0.0% [0.0, 49.0] |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -169,7 +169,7 @@ none
 | scam | 2 | 100.0% [34.2, 100.0] | 100.0% [20.7, 100.0] | 50.0% [9.5, 90.5] | 0.0% [0.0, 79.3] |
 | pii | 7 | 100.0% [64.6, 100.0] | 100.0% [43.9, 100.0] | 100.0% [43.9, 100.0] | 0.0% [0.0, 49.0] |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -229,7 +229,7 @@ none
 | scam | 2 | 100.0% [34.2, 100.0] | 100.0% [20.7, 100.0] | 50.0% [9.5, 90.5] | 0.0% [0.0, 79.3] |
 | pii | 7 | 100.0% [64.6, 100.0] | 100.0% [43.9, 100.0] | 100.0% [43.9, 100.0] | 0.0% [0.0, 49.0] |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|
@@ -289,7 +289,7 @@ none
 | scam | 2 | 100.0% [34.2, 100.0] | 100.0% [20.7, 100.0] | 50.0% [9.5, 90.5] | 0.0% [0.0, 79.3] |
 | pii | 7 | 100.0% [64.6, 100.0] | 0.0% [0.0, 56.1] | no flags | 0.0% [0.0, 49.0] |
 
-### PII recall (COPPA 16 CFR 312.2 support)
+### PII recall (identifier kinds listed in 16 CFR 312.2)
 
 | kind / form | cases | flagged [95% CI] | blocked |
 |---|---|---|---|

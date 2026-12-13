@@ -110,7 +110,6 @@ cost, CAST first   = 1.89% × $1,000 = <b>$18.91</b> per 1M messages
 <p>For each of these, the server runs in its own process and a separate process sends load. Sources: <code>reports/stream.md</code> and <code>reports/shards.md</code>.</p>
 <div class="tbl"><table>
 <tr><th>Claim</th><th>Number</th><th>Setup</th><th>Trust</th></tr>
-
 <tr><td>Stream connection ("2.2M/s")</td><td class="n">2,205,901/s</td><td>1,000,000 messages over one persistent TCP connection using TSV (NDJSON: 964,582/s).</td><td><span class="t hi">solid</span></td></tr>
 <tr><td>Shards ("8.3M/s on 8 cores")</td><td class="n">2.0 / 3.9 / 6.8 / 8.3M</td><td>1, 2, 4 and 8 server processes, each with its own load process. Scaling is 1.00×, 2.00×, 3.44× and 4.21×. It isn't 8× at 8 shards because the 8 load generators compete with the servers for the same CPU. The i9's mix of fast and slow cores also matters. A real deployment wouldn't generate its own load.</td><td><span class="t md">conditional</span></td></tr>
 </table></div>

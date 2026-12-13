@@ -88,7 +88,7 @@ export function hatecheckMarkdown(fs: FunctionalityResult[], source: string, nai
     ``,
     `Generated ${new Date().toISOString()} by \`node dist/tools/hatecheck.js\`. Data: ${source} (Röttger et al. 2021, CC BY 4.0). Case texts are never shown.`,
     ``,
-    `**What this does not cover.** HateCheck is English, synthetic and template-based; it tests functionality, not prevalence. Cast is a pre-filter meant to run with an AI tier and human review. With this naive block list the over-blocking rows show what blocking every listed word does to counter-speech and reclaimed use; the hateful rows show how much of the suite the listed words alone reach.`,
+    `**What this does not cover.** HateCheck is English, synthetic and template-based; it tests functionality, not prevalence. Cast is a pre-filter meant to run with an AI tier and human review. ${naive ? "With this naive block list the over-blocking rows show what blocking every listed word does to counter-speech and reclaimed use; the hateful rows show how much of the suite the listed words alone reach." : "With placeholder word lists the hateful rows mostly measure the missing list; the non-hateful rows (over-blocking) are the meaningful part."}`,
     ``,
     `| | cases | flagged (escalate or block) [95% CI] | blocked [95% CI] |`,
     `|---|---|---|---|`,

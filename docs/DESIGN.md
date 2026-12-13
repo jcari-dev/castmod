@@ -123,7 +123,7 @@ Current numbers are in [`reports/`](../reports).
 - Both are out of scope ([SCOPE.md](SCOPE.md)): no ML inside CAST, and no fuzzy matching on the hot path.
 - `explain()` reports them as levels 12/13 with that reason.
 
-### Behaviour (§19)
+### Behaviour
 - **Rate limit:** token bucket plus cooldown. Once a user runs dry, every message stays flagged until the cooldown passes, so a flooder can't slip one message through per refill.
   - Measured: flooder catch rate went from 64% to 90%.
 - **Monotonic time** per user and per channel. Out-of-order platform events can't refill the bucket a second time.
@@ -230,7 +230,6 @@ Every option was measured on one machine, with each finding cross-checked.
 | Native add-ons | Break the zero-dependency rule |
 
 **Deferred:**
-
 - An in-process `CastPool`.
 
 The NDJSON/TSV stream socket (`createStreamServer`) and `userScope: "channel"` were deferred at first and are now built ([API.md](API.md)).

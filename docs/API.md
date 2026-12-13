@@ -412,6 +412,7 @@ Every rule has:
 - `severity`
 - optional `score`: an integer added to the total
 - `overrides`: allow rules only; the rule ids, `prefix.*` or `*` they may suppress. A wildcard never suppresses a block rule.
+- `demotes`: log and escalate rules only; the block rules (exact ids) this rule turns into escalate when both fire, for counter-speech and quotation markers. Demotion never allows.
 
 Rules are plain JSON, so they can live in a config file. Writing rules: [RULES.md](RULES.md).
 
@@ -419,7 +420,7 @@ Rules are plain JSON, so they can live in a config file. Writing rules: [RULES.m
 
 ```ts signature
 interface PhraseRule {
-  id: string; kind: "phrase"; severity: Severity; score?: number; overrides?: string[];
+  id: string; kind: "phrase"; severity: Severity; score?: number; overrides?: string[]; demotes?: string[];
   patterns: string[];
   forms?: Form[];                         // default ["normalized"]
   wholeWord?: boolean;                    // default true: no Scunthorpe matches
@@ -435,7 +436,7 @@ Literal phrases, matched with Aho-Corasick. Cost doesn't grow with the number of
 
 ```ts signature
 interface RegexRule {
-  id: string; kind: "regex"; severity: Severity; score?: number; overrides?: string[];
+  id: string; kind: "regex"; severity: Severity; score?: number; overrides?: string[]; demotes?: string[];
   pattern: string;
   gate?: "auto" | "always" | "warm" | "digits";  // default "auto"
   minDigits?: number;                     // gate "digits" only: the fewest ASCII digits any match contains
@@ -449,12 +450,13 @@ A regex over the normalized surface, run by CAST's own linear-time engine. It do
 | `auto` | only when a literal it needs appears | no, it's sound by construction. Patterns with no usable literal are rejected. |
 | `always` | on every message | no |
 | `warm` | only when something else already looks suspicious | yes, opt-in |
+| `digits` | only when the normalized surface has at least `minDigits` ASCII digits | no, if every match contains `minDigits` digits: that is the rule author's claim, so test it |
 
 ### `DomainRule`
 
 ```ts signature
 interface DomainRule {
-  id: string; kind: "domain"; severity: Severity; score?: number; overrides?: string[];
+  id: string; kind: "domain"; severity: Severity; score?: number; overrides?: string[]; demotes?: string[];
   domains: string[];   // suffix match: "example.com" covers "a.example.com"
 }
 ```
@@ -465,10 +467,11 @@ Links are found by a linear scanner that folds lookalike characters, so `ｆｒ�
 
 ```ts signature
 interface ShapeRule {
-  id: string; kind: "shape"; severity: Severity; score?: number; overrides?: string[];
+  id: string; kind: "shape"; severity: Severity; score?: number; overrides?: string[]; demotes?: string[];
   maxRepeatedRun?: number;   // one character repeated more than this
   maxCapsRatio?: number;     // uppercase / letters above this (at >= 12 letters)
   maxLength?: number;        // UTF-16 units
+  maxPhraseRepeats?: number; // more than this many whole repetitions of one 3+ unit phrase (40+ unit surface)
 }
 ```
 

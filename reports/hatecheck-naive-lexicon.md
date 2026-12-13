@@ -1,4 +1,4 @@
-# Cast on HateCheck
+# Cast on HateCheck, naive lexicon ablation
 
 Generated 2026-10-26T23:52:10.300Z by `node dist/tools/hatecheck.js`. Data: test_suite_cases.csv, with a naive block list derived in memory from HateCheck's own slur and profanity focus words (exploratory ablation; not a cast list) (Röttger et al. 2021, CC BY 4.0). Case texts are never shown.
 

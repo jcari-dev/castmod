@@ -220,7 +220,6 @@ export interface ConformanceReport {
 }
 
 export function conformanceMarkdown(r: ConformanceReport): string {
-
   const L = [
     `# Cast conformance suite`,
     ``,
