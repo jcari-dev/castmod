@@ -14,6 +14,8 @@
 
 <h3 align="center">CAST checks chat messages in about a microsecond, so your AI moderator only sees the ones that need judgement.</h3>
 
+<p align="center"><a href="https://jcari-dev.github.io/castmod/"><b>Try it live in your browser</b></a>: watch it clean a chat stream and try to sneak a message past it.</p>
+
 <table align="center">
 <tr>
 <td align="center" width="33%"><h2>74 of 87</h2>disguise tricks seen through<br><sub>spacing, leet, lookalike letters, invisible characters<br><a href="docs/EVASION.md">tested, synthetic; 8 known misses listed</a></sub></td>

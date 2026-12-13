@@ -1,0 +1,382 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAST · Chat Analysis & Safety Triage</title>
+<style>
+:root {
+  --display: "Segoe UI Variable Display", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --body: "Segoe UI Variable Text", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility }
+button { font: inherit; cursor: pointer }
+.result { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; min-height: 34px }
+.pill { font: 800 14px var(--display); text-transform: uppercase; letter-spacing: .06em; padding: 6px 12px; border-radius: 8px }
+.pill.allow { background: var(--allow); color: #04140b } .pill.block { background: var(--block); color: #fff } .pill.escalate { background: var(--esc); color: #1b1300 }
+.saw { font: 12.5px var(--mono); color: var(--muted) } .saw code { color: var(--ink) }
+</style>
+<style>
+:root { --bg: #f6f5f2; --panel: #ffffff; --panel2: #f1efe9; --ink: #17181c; --muted: #4c4e54; --line: #e3e0d8;
+  --accent: #2d45a6; --allow: #1c5a28; --esc: #704600; --block: #902249; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 26px 32px 70px; display: grid; gap: 40px }
+.top { display: flex; align-items: center; gap: 10px; font: 700 19px var(--display) } .top i { width: 10px; height: 10px; border-radius: 50%; background: var(--allow) }
+.top span { font: 500 13px var(--body); color: var(--muted); margin-left: 6px }
+.top nav { margin-left: auto; display: flex; gap: 16px; align-items: center; font: 600 14px var(--body) } .top nav a { color: var(--ink); text-decoration: none } .top nav a:hover { text-decoration: underline }
+.inst { background: var(--ink); color: #fff; border-radius: 8px; padding: 6px 10px; font: 13px var(--mono) }
+.foot.paused { font-weight: 700; color: var(--ink) }
+.pill.allow, .pill.escalate, .pill.block { color: #fff }
+.intro { display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; align-items: end }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: -8px }
+h1 { font: 800 clamp(40px, 5vw, 64px)/1.02 var(--display); letter-spacing: -.035em; margin: 0 }
+h1 em { font-style: normal; color: var(--accent) }
+.lede { font-size: 18px; color: var(--muted); max-width: 520px; margin: 0 }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: -16px }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px }
+.stat .n { font: 800 30px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.02em } .stat .l { font-size: 13px; color: var(--muted); margin-top: 6px }
+.a { color: var(--allow) } .b { color: var(--block) } .e { color: var(--esc) }
+
+/* the chat window */
+.win { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 30px 80px rgba(30, 30, 50, .12); overflow: hidden; display: grid }
+.win .bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 14px }
+.win .bar .live { font: 600 11px var(--mono); color: var(--block); letter-spacing: .06em } .win .bar .live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--block); margin-right: 6px; vertical-align: 1px }
+.feed { height: 420px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 10px 6px 6px;
+  -webkit-mask-image: linear-gradient(transparent, #000 18%); mask-image: linear-gradient(transparent, #000 18%) }
+.row { flex: none; padding: 5px 12px; border-radius: 10px; font-size: 15px; line-height: 1.4; animation: in .6s ease-out both; overflow-wrap: anywhere }
+.row b { font-weight: 650; margin-right: 6px }
+@keyframes in { from { opacity: 0; transform: translateY(6px) } }
+.row .note { display: block; font: 600 12px var(--body); margin-top: 2px }
+.row.block { background: #fdeef3 } .row.block .t { color: var(--muted); text-decoration: line-through } .row.block .note { color: var(--block) }
+.row.escalate { background: #fff6e3 } .row.escalate .note { color: var(--esc) }
+.row.star { font-size: 19px; padding: 12px 14px; margin: 6px 0; box-shadow: 0 0 0 2px var(--block) inset }
+.row.star mark { background: none; color: inherit; transition: background .4s, color .4s; border-radius: 4px }
+.row.star mark.on { background: #ffd8e4; color: var(--block) }
+.win .bar .live { margin-left: auto }
+.go.cta { margin-top: 22px; background: var(--accent); font-size: 16px; padding: 14px 22px; box-shadow: 0 8px 24px rgba(59, 91, 219, .3) }
+.feed.fast .row { animation: none }
+.win .foot { border-top: 1px solid var(--line); padding: 10px 14px; font-size: 12.5px; color: var(--muted); min-height: 40px }
+
+/* the stress test */
+.test { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 26px 28px; display: grid; gap: 16px }
+.test h2, .card h2 { font: 800 26px/1.1 var(--display); letter-spacing: -.02em; margin: 0 }
+.test .big { font: 800 clamp(30px, 4vw, 46px)/1.05 var(--display); letter-spacing: -.03em } .test .big em { font-style: normal; color: var(--accent) }
+.barline { display: flex; height: 16px; border-radius: 99px; overflow: hidden; background: var(--panel2) }
+.barline div { transition: flex-grow .9s cubic-bezier(.2,.8,.2,1) }
+.legend { display: flex; gap: 22px; flex-wrap: wrap; font-size: 14px; color: var(--muted) } .legend b { color: var(--ink); font-variant-numeric: tabular-nums }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px }
+.go { justify-self: start; background: var(--ink); color: #fff; border: 0; border-radius: 12px; padding: 12px 18px; font: 700 15px var(--body); cursor: pointer }
+.cta-end { text-align: center; display: grid; gap: 12px; justify-items: center; padding: 10px 0 }
+.cta-end h2 { font: 800 30px/1.1 var(--display); letter-spacing: -.02em; margin: 0 } .cta-end p { margin: 0; color: var(--muted) }
+.cta-end div { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center }
+a.go { text-decoration: none; display: inline-block } a.go.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink) }
+.cmp { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 26px 28px; display: grid; gap: 14px }
+.cmp h2 { font: 800 26px/1.1 var(--display); letter-spacing: -.02em; margin: 0 } .cmp p { margin: 0; color: var(--muted); line-height: 1.55 } .cmp .small { font-size: 13px } .cmp a { color: var(--accent) }
+.tbl { overflow-x: auto } .tbl table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 760px }
+.tbl th, .tbl td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top }
+.tbl th { font-size: 12.5px; color: var(--muted); font-weight: 600 } .tbl td:first-child { color: var(--ink); font-weight: 600; width: 26% }
+.tbl td.cast { background: #eef2ff } .tbl .best { color: var(--allow); font-weight: 700 } .tbl .sub { display: block; font-size: 12px; color: var(--muted); font-weight: 400 }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px; display: grid; gap: 12px; align-content: start }
+.card p { margin: 0; color: var(--muted); line-height: 1.55 }
+input.say { background: var(--panel2); border-color: var(--line); color: var(--ink) }
+.appcard { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px 32px; align-items: start }
+.appcard > h2, .appcard > p { grid-column: 1 / -1 } .appcard .steps { gap: 16px }
+.appcard .side { display: grid; gap: 16px; background: var(--panel2); border-radius: 16px; padding: 18px } .appcard .side p { margin: 0; line-height: 1.55 }
+.appcard pre.code { font-size: 13.5px !important; line-height: 1.6 !important; padding: 12px 14px !important }
+@media (max-width: 920px) { .appcard { grid-template-columns: minmax(0, 1fr) } }
+.trycard { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px }
+.trycard > div:first-child { display: grid; gap: 12px; align-content: start }
+.path { background: var(--panel2); border-radius: 16px; padding: 16px 18px; align-self: start }
+.path b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#res { height: 64px; align-content: flex-start; overflow: hidden } #res .saw { min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.agent { max-width: 1100px; margin: 0 auto 40px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px } 
+.more { font: 700 14px var(--body); color: var(--accent); background: none; border: 0; padding: 8px 0 0; cursor: pointer; text-decoration: underline }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px } .tabs button { font: 600 13.5px var(--body); color: var(--ink); background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer } .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink) }
+.agent pre.code { background: var(--panel); font: 14px/1.55 var(--body) !important; overflow-wrap: break-word } .agent-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px }
+.copy { margin-left: auto; display: grid; place-items: center; width: 38px; height: 38px; color: #fff; background: var(--accent); border: 0; border-radius: 10px; cursor: pointer }
+.path-h { font: 700 13px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px }
+.path ol { list-style: none; margin: 0; padding: 0; position: relative }
+.path li { position: relative; padding: 6px 0 10px 30px; opacity: 0; transform: translateY(4px); transition: opacity .35s, transform .35s }
+.path li.on { opacity: 1; transform: none }
+.path li::before { content: ""; position: absolute; left: 6px; top: 10px; width: 12px; height: 12px; border-radius: 50%; background: var(--panel); box-shadow: inset 0 0 0 2px var(--muted) }
+.path li::after { content: ""; position: absolute; left: 11px; top: 24px; bottom: -6px; width: 2px; background: var(--line) }
+.path li:last-child::after { display: none }
+.path li.ran::before { background: var(--accent); box-shadow: none }
+.path li.hit::before { background: var(--block); box-shadow: 0 0 0 4px #fbd3e0 }
+.path li.esc::before { background: var(--esc); box-shadow: 0 0 0 4px #fde9c2 }
+.path li.skip { color: var(--muted) }
+.path b { display: block; font-size: 14.5px } .path .d { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.path-h { white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .path .d code { color: var(--ink); background: var(--panel); padding: 1px 5px; border-radius: 4px }
+.path li.final b { font-size: 16px }
+@media (max-width: 920px) { .trycard { grid-template-columns: minmax(0, 1fr) } }
+.tryrow { display: flex; gap: 10px } .tryrow input { flex: 1; min-width: 0 }
+.result { font-size: 14px; min-height: 30px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--muted) } .result .saw { color: var(--muted) } .result code { color: var(--ink) }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 12px }
+.steps li { counter-increment: s; display: grid; gap: 6px }
+.steps .k { font: 700 14px var(--body); color: var(--ink) } .steps .k::before { content: counter(s); display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; margin-right: 8px }
+pre.code i { font-style: normal } pre.code .kw { color: #7a1fa2 } pre.code .st { color: #185923 } pre.code .cm { color: #4b4d55 }
+pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !important; line-height: 1.65 !important; padding: 16px 18px !important; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: 12.5px/1.5 var(--mono); overflow: auto; margin: 0 }
+.card a { color: var(--accent) }
+.byo { font-size: 13px; color: var(--muted) } .byo summary { cursor: pointer } .byo summary b { color: var(--ink) }
+.byo pre { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 12px/1.45 var(--mono); color: var(--ink); overflow: auto; white-space: pre }
+.byo code { font-family: var(--mono); color: var(--ink) }
+@media (max-width: 920px) { .intro, .pair, .cards { grid-template-columns: 1fr } .stats { grid-template-columns: 1fr 1fr } }
+@media (prefers-reduced-motion: reduce) { .path li { transition: none } .row { animation: none } .barline div, .row.star mark { transition: none } }
+</style></head><body>
+<div class="wrap">
+  <header class="top"><i></i><b>CAST</b><span>Chat Analysis &amp; Safety Triage · open source, TypeScript, MIT</span>
+    <nav><a href="https://github.com/jcari-dev/castmod">GitHub</a><a href="https://www.npmjs.com/package/castmod">npm</a><code class="inst">npm install castmod</code></nav></header>
+
+  <div class="intro">
+    <h1>Bad messages gone <em>before anyone reads them.</em></h1>
+    <div>
+      <p class="lede">CAST checks every chat message in a few millionths of a second, right where your app runs. It removes the obvious stuff and only hands the hard cases to an AI. Both chats below are live: every message goes through CAST in this tab.</p>
+      <button class="go cta" data-speed>Show me CAST at full speed</button>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div class="win">
+      <div class="bar">The chat <span class="live">LIVE</span></div>
+      <div class="feed" id="vfeed"></div>
+      <div class="foot" id="vfoot">Viewers only ever get the clean lines. In your own app, CAST checks each message before it is sent to anyone.</div>
+    </div>
+    <div class="win">
+      <div class="bar">What CAST sees <span class="live">LIVE</span></div>
+      <div class="feed" id="feed"></div>
+      <div class="foot" id="foot">&nbsp;</div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="n" id="s-tot">0</div><div class="l">messages checked so far</div></div>
+    <div class="stat"><div class="n b" id="s-b">0</div><div class="l">removed</div></div>
+    <div class="stat"><div class="n e" id="s-e">0</div><div class="l">sent to an AI for a second look</div></div>
+    <div class="stat"><div class="n a" id="s-d">-</div><div class="l">decided with no AI call</div></div>
+  </div>
+
+  <div class="test">
+    <h2>Now the stress test</h2>
+    <div class="big" id="big">A busy 10-minute stream has about 22,000 messages. How long does CAST need for all of them?</div>
+    <div class="barline"><div class="a" id="bar-a" style="flex-grow:0;background:var(--allow)"></div><div id="bar-b" style="flex-grow:0;background:var(--block)"></div><div id="bar-e" style="flex-grow:0;background:var(--esc)"></div></div>
+    <div class="legend"><span><i style="background:var(--allow)"></i>posted <b id="l-a">-</b></span><span><i style="background:var(--block)"></i>removed <b id="l-b">-</b></span><span><i style="background:var(--esc)"></i>sent to AI <b id="l-e">-</b></span></div>
+    <button class="go" id="go">Run all of them now</button>
+  </div>
+
+  <div class="cards">
+    <div class="card trycard"><div><h2>Try to sneak one past it 🔥</h2>
+      <p>Hide a word with spaces, dots, numbers or lookalike letters. This page uses a real word list: the English list from the <a href="https://github.com/jo3-l/obscenity">obscenity</a> package (MIT), plus 9 words we added: mild insults like <code>loser</code> and <code>idiot</code>, and adult words like <code>nsfw</code>.</p>
+      <div class="tryrow"><input class="say" id="say" placeholder="l o s e r  ·  y0u 1d10t  ·  your account will be suspended" autocomplete="off" spellcheck="false"></div><div class="result" id="res">Start typing: CAST checks every keystroke.</div></div>
+      <div class="path"><div class="path-h" id="path-h">How CAST decided, step by step</div><ol id="path"></ol></div>
+    </div>
+    <div class="card appcard"><h2>Use it in your app</h2>
+      <p><b>CAST ships with no word list.</b> The list on this page is for the demo only. You bring yours:</p>
+      <ol class="steps">
+        <li><span class="k">Install</span><pre class="code">npm install castmod</pre></li>
+        <li><span class="k">Add your words</span><pre class="code"><i class="kw">import</i> { Cast, defaultRules } <i class="kw">from</i> <i class="st">"castmod"</i>;
+
+<i class="kw">const</i> myWords = [<i class="st">"loser"</i>, <i class="st">"idiot"</i>];  <i class="cm">// your list goes here</i>
+
+<i class="kw">const</i> cast = <i class="kw">new</i> Cast({
+  rules: [
+    ...defaultRules,
+    {
+      id: <i class="st">"my.words"</i>,
+      kind: <i class="st">"phrase"</i>,
+      severity: <i class="st">"block"</i>,
+      forms: [<i class="st">"normalized"</i>, <i class="st">"compact"</i>],  <i class="cm">// also catch disguises</i>
+      patterns: myWords,
+    },
+  ],
+});</pre></li>
+        <li><span class="k">Check each message</span><pre class="code"><i class="kw">const</i> result = cast.check({ text: <i class="st">"y0u l o s e r"</i> });
+
+result.verdict;  <i class="cm">// "block", "allow" or "escalate" (ask an AI)</i>
+result.reasons;  <i class="cm">// ["my.words"]</i></pre></li>
+      </ol>
+      <div class="side">
+      <p>Already using bad-words, obscenity or leo-profanity? Keep your list and pass it as <code>patterns</code>. CAST also sees through most disguises, like l33t, <span style="white-space: nowrap">s p a c e s</span> and lookalike letters (49 of 57 tricks in our tests). <a href="https://github.com/jcari-dev/castmod#readme">Full guide on GitHub</a>.</p>
+
+      </div>
+    </div>
+  </div>
+  <section class="cta-end"><h2>Try CAST in your own chat</h2><p>Free and open source (MIT). No word list, no network calls, no dependencies.</p>
+    <div><a class="go" href="https://github.com/jcari-dev/castmod">View on GitHub</a> <a class="go ghost" href="https://www.npmjs.com/package/castmod">Get it on npm</a> <code class="inst">npm install castmod</code></div></section>
+
+  <section class="cmp">
+    <h2>How CAST fits next to the word filters you know</h2>
+    <p>bad-words, obscenity, leo-profanity, @2toad/profanity and glin-profanity are good, widely used libraries, and CAST takes the same word lists they do. We gave all six one shared list (badwords-list, MIT, 450 words) and ran them on the same machine. Each one does well somewhere:</p>
+    <div class="tbl"><table><thead><tr><th></th><th>CAST</th><th>bad-words</th><th>obscenity</th><th>leo-profanity</th><th>@2toad/profanity</th><th>glin-profanity</th></tr></thead><tbody>
+<tr><td>What you get back<span class="sub">the call each library was tested with</span></td><td class="cast"><span class="best">✓ allow, ask an AI, or block, with the reason step by step</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td></tr>
+<tr><td>Every listed word, plainly spelled<span class="sub">all 450 entries</span></td><td class="cast"><span class="best">✓ 100%</span></td><td class=""><span class="">99.1%</span></td><td class=""><span class="">89.6%</span></td><td class=""><span class="">98.4%</span></td><td class=""><span class="">99.1%</span></td><td class=""><span class="">99.8%</span></td></tr>
+<tr><td>Disguise tricks caught 90%+ of the time<span class="sub">spacing, l33t, lookalike letters, invisible characters…</span></td><td class="cast"><span class="best">✓ 49 of 57</span></td><td class=""><span class="">3</span></td><td class=""><span class="">13</span></td><td class=""><span class="">1</span></td><td class=""><span class="">4</span></td><td class=""><span class="">28</span></td></tr>
+<tr><td>Normal chat flagged by mistake<span class="sub">402,578 real messages moderators left up; lower is better</span></td><td class="cast"><span class="">0.29%</span></td><td class=""><span class="">0.22%</span></td><td class=""><span class="">0.22%</span></td><td class=""><span class="best">✓ 0.20%</span></td><td class=""><span class="">0.22%</span></td><td class=""><span class="">0.66%</span></td></tr>
+<tr><td>Everyday words that contain a listed word<span class="sub">of 7,735 like “classic”; lower is better</span></td><td class="cast"><span class="">4</span></td><td class=""><span class="best">✓ 0</span></td><td class=""><span class="best">✓ 0</span></td><td class=""><span class="best">✓ 0</span></td><td class=""><span class="best">✓ 0</span></td><td class=""><span class="">2</span></td></tr>
+<tr><td>Speed on normal chat<span class="sub">messages per second, one core</span></td><td class="cast"><span class="">4.1M/s</span></td><td class=""><span class="">7.5k/s</span></td><td class=""><span class="">16k/s</span></td><td class=""><span class="">4.4M/s</span></td><td class=""><span class="best">✓ 6.5M/s</span></td><td class=""><span class="">118k/s</span></td></tr>
+<tr><td>Slowest 2,000-character attack<span class="sub">time for one message; lower is better</span></td><td class="cast"><span class="">123 µs</span></td><td class=""><span class="">572 µs</span></td><td class=""><span class="">560 µs</span></td><td class=""><span class="">43 µs</span></td><td class=""><span class="best">✓ 5.3 µs</span></td><td class=""><span class="">6.0 ms</span></td></tr>
+</tbody></table></div>
+    <p class="small">Measured Dec 13, 2026 on one Windows PC, Node 22, one core. Each library got the shared list through its own API, with its built-in list off and its documented clean-up options on. ✓ marks the best in each row. Full method, every number and a one-command rerun: <a href="https://github.com/jcari-dev/castmod/blob/main/docs/COMPARISON.md">COMPARISON.md</a>. Maintainers: if we set up your library wrong, please open an issue and we will fix the numbers. Thank you for building these.</p>
+  </section>
+        <section class="agent"><div class="agent-h"><b>Using an AI coding agent?</b> Pick your platform and copy one prompt: it reads the docs, plans, adds CAST, tests it and reports back.<button class="copy" id="copy" type="button" aria-label="Copy the prompt" title="Copy the prompt"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+<div class="tabs" id="tabs" hidden></div><pre class="code" id="agent-prompt" hidden></pre><button class="more" id="more" type="button">See the prompt</button></section>
+</div>
+<script>
+// Minimal AMD loader for the TypeScript --outFile bundle below.
+const __defs = {};
+function define(id, deps, f) { __defs[id] = { deps, f, exports: null }; }
+function __req(id) {
+  const d = __defs[id];
+  if (d.exports) return d.exports;
+  const exports = (d.exports = {});
+  d.f(...d.deps.map((x) => (x === "require" ? __req : x === "exports" ? exports : __req(x))));
+  return exports;
+}
+/*__CAST_BUNDLE__*/
+const castLib = __req("src/browser");
+/*__DEMO__*/
+</script>
+<script>
+const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion ? 0 : ms));
+const NAMES = ["#204b93", "#7a2a8e", "#085765", "#931c46", "#375808", "#863307", "#13518a", "#5b2a8e"];
+const color = (u) => NAMES[[...u].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % NAMES.length];
+const NOTE = { block: "Removed by CAST: ", escalate: "Held for an AI to check: " };
+function row(m) {
+  const d = document.createElement("div"); d.className = "row " + m.v;
+  const b = document.createElement("b"); b.textContent = m.u; b.style.color = color(m.u);
+  const t = document.createElement("span"); t.className = "t"; t.textContent = m.t;
+  d.append(b, t);
+  if (m.v !== "allow") { const n = document.createElement("span"); n.className = "note"; n.textContent = NOTE[m.v] + reasonText(m.r) + (m.to ? ". " + m.u + " is timed out for 60 s." : ""); d.append(n); }
+  return d;
+}
+const feed = $("feed"), vfeed = $("vfeed"), ROWS = 16;
+function put(f, el) { f.append(el); while (f.childElementCount > ROWS) f.firstElementChild.remove(); }
+// The same chat on both sides: everything on the right with CAST's decisions, only what passed on the left.
+function add(el, m) { put(feed, el); if (m && m.v === "allow") put(vfeed, row(m)); }
+
+// The live chat: the stream runs at its real speed through CAST; the window shows a readable trickle,
+// about half posted and half caught, one line at a time. Hovering pauses it.
+const live = new Runner(); let queue = [], seen = 0, shown = 0, secs = 0, paused = false, flowing = false, real = false, tick = 0, wantBad = false, last = performance.now();
+const CALM_EVERY = reducedMotion ? 15 : 7, TIMEOUT_MS = 60000, timedOut = new Map();
+function setReal(on) {
+  real = on; queue = []; seen = shown = secs = 0; feed.classList.toggle("fast", on); vfeed.classList.toggle("fast", on);
+  for (const b of document.querySelectorAll("[data-speed]")) b.textContent = on ? "Back to a calm pace" : "Show me CAST at full speed";
+}
+for (const b of document.querySelectorAll("[data-speed]")) b.onclick = () => { setReal(!real); flowing = true; if (innerWidth > 920) return; $("feed").scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" }); };
+for (const f of [feed, vfeed]) { f.onmouseenter = () => { paused = true; }; f.onmouseleave = () => { paused = false; }; }
+function stats() { const t = live.total, n = live.checked; $("s-tot").textContent = fmt(n); $("s-b").textContent = fmt(t.block); $("s-e").textContent = fmt(t.escalate); $("s-d").textContent = n ? pct(t.allow + t.block, n) : "-"; }
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(now - last, 2000); last = now;
+  if (!flowing) return;
+  const rows = live.advance(dt).filter((m) => {
+    // A timed-out user can't post: their lines never show. A removal starts a 60 s timeout.
+    if ((timedOut.get(m.u) || 0) > live.clock) return false;
+    if (m.v === "block") { timedOut.set(m.u, live.clock + TIMEOUT_MS); m.to = true; }
+    return true;
+  });
+  seen += rows.length; secs += dt / 1000;
+  if (real) { if (!paused) for (const m of rows.slice(-ROWS * 4)) { add(row(m), m); shown++; } }
+  else { for (const m of rows) queue.push(m);
+  if (queue.length > 6) queue = [...queue.filter((m) => m.v === "allow").slice(-3), ...queue.filter((m) => m.v !== "allow").slice(-3)];
+  // Alternate a clean line and a caught one when there is one, so both stay visible.
+  if (!paused && queue.length && ++tick % CALM_EVERY === 0) { let i = queue.findIndex((m) => (m.v !== "allow") === wantBad); if (i < 0) i = 0; const q = queue.splice(i, 1)[0]; add(row(q), q); wantBad = !wantBad; shown++; } }
+  stats();
+  $("foot").classList.toggle("paused", paused);
+  $("foot").textContent = paused ? "Paused while your mouse is over the chat." : real ? "Full speed: about " + Math.round(seen / Math.max(1, secs)) + " messages a second, every one checked the moment it arrives. Hover to pause." : "This chat moves at about " + Math.round(seen / Math.max(1, secs)) + " messages a second. CAST checks all of them; both sides show a slowed-down sample (about 1 in " + Math.max(1, Math.round(seen / Math.max(1, shown))) + "). Hover to pause.";
+}, 100);
+
+// The opener: a few normal lines, then a phishing message everyone recognises. CAST's built-in rules
+// catch it with no word list: the "account will be suspended" phrase and a link on the block list.
+const HERO = { u: "support_team", t: "Your account will be suspended! Verify now → spam-domain.example" };
+async function opener() {
+  for (const m of live.burst(40).filter((m) => m.v === "allow").slice(-4)) { add(row(m), m); await wait(500); }
+  tryText(HERO.t); // warm-up: a running server is never cold
+  const e = tryCast.explain({ text: HERO.t }), r = tryText(HERO.t);
+  const d = document.createElement("div"); d.className = "row star";
+  const b = document.createElement("b"); b.textContent = HERO.u; b.style.color = color(HERO.u);
+  const t = document.createElement("span"); t.className = "t";
+  const phrase = document.createElement("mark"); phrase.textContent = "Your account will be suspended";
+  const link = document.createElement("mark"); link.textContent = "spam-domain.example";
+  t.append(phrase, "! Verify now → ", link); d.append(b, t); put(feed, d);
+  $("foot").textContent = "A message just came in. Watch CAST check it…";
+  await wait(1100); phrase.classList.add("on"); $("foot").textContent = "A scam phrase…";
+  await wait(800); link.classList.add("on"); $("foot").textContent = "…and a link on the block list.";
+  await wait(800);
+  d.classList.add(e.verdict); t.style.textDecoration = "line-through"; t.style.color = "var(--muted)";
+  const n = document.createElement("span"); n.className = "note";
+  n.textContent = (e.verdict === "block" ? "Removed by CAST in " : "Flagged by CAST in ") + r.us.toFixed(1) + " millionths of a second. Nobody else saw it.";
+  d.append(n);
+  $("foot").textContent = "That's faster than your screen draws one frame. Now the rest of the chat…";
+  const vnote = $("vfoot").textContent; $("vfoot").textContent = "Notice anything? No. That message never reached the viewers.";
+  setTimeout(() => { $("vfoot").textContent = vnote; }, reducedMotion ? 0 : 6000);
+  await wait(2200); flowing = true;
+}
+
+// The stress test: a whole simulated 10-minute stream through a fresh CAST, timed in this tab.
+$("go").onclick = () => {
+  const run = new Runner(), n = STREAM.filter((m) => !m.event).length;
+  while (run.checked < n) run.burst(Math.min(4000, STREAM.length - run.i));
+  const t = run.total, ms = run.ms;
+  $("big").innerHTML = 'All <em></em> messages, checked in <em></em>. In your browser, on one thread.<div style="font: 500 13px var(--body); color: var(--muted); margin-top: 8px; letter-spacing: 0">Simulated stream. Chat repeats itself a lot, and CAST answers repeated lines from its cache, as it would on a real server.</div>';
+  $("big").querySelectorAll("em")[0].textContent = fmt(run.checked); $("big").querySelectorAll("em")[1].textContent = ms < 1000 ? Math.round(ms) + " ms" : (ms / 1000).toFixed(2) + " s";
+  $("bar-a").style.flexGrow = t.allow; $("bar-b").style.flexGrow = t.block; $("bar-e").style.flexGrow = t.escalate;
+  $("l-a").textContent = fmt(t.allow) + " (" + pct(t.allow, run.checked) + ")"; $("l-b").textContent = fmt(t.block) + " (" + pct(t.block, run.checked) + ")"; $("l-e").textContent = fmt(t.escalate) + " (" + pct(t.escalate, run.checked) + ")";
+  $("go").textContent = "Run them again";
+};
+// Checks as you type: each keystroke runs the real engine.
+function check() {
+  const text = $("say").value; if (!text.trim()) { $("res").textContent = ""; return; }
+  const r = tryText(text);
+  $("res").innerHTML = ""; const p = document.createElement("span"); p.className = "pill " + r.v; p.textContent = r.v === "block" ? "removed" : r.v === "escalate" ? "sent to AI" : "posted · you got past it";
+  const s = document.createElement("span"); s.className = "saw"; s.innerHTML = " in <b></b> µs · CAST read it as <code></code>"; s.querySelector("b").textContent = r.us.toFixed(1); s.querySelector("code").textContent = r.saw;
+  $("res").append(p, s);
+}
+// The decision path: CAST's own explain() trace, grouped into plain-language steps and shown slowed down.
+function steps(text) {
+  const e = tryCast.explain({ text }), L = (n) => e.ladder.find((s) => s.level === n) || { ran: false, why: "" };
+  const hits = e.matches.filter((m) => m.accepted && !/^(link|pii)\./.test(m.rule)), regex = e.ladder.filter((s) => s.level === 11);
+  const fired = (re) => e.reasons.filter((r) => re.test(r));
+  const out = [
+    { t: "Read the message", d: text.length + " characters", ran: true },
+    { t: "Tidy it up", d: "case, accents and fancy letters made plain: <code></code>", code: e.surfaces.normalized, ran: L(3).ran },
+    { t: "Strip the disguise", d: "numbers to letters, spaces, dots and repeats removed: <code></code>", code: e.surfaces.compact, ran: L(4).ran },
+    { t: "Look for listed words and phrases", d: hits.length ? "found <code></code>" : "nothing on the lists", code: hits.map((m) => m.text).join(", "), ran: true, hit: hits.length > 0, sev: hits.length && e.verdict },
+    { t: "Check for lookalike letters", d: L(8).ran ? (fired(/mixed_script|styled|zalgo/).length ? "suspicious letters: " + fired(/mixed_script|styled|zalgo/).map(reasonText).join(", ") : "letters look normal") : "plain letters only, skipped", ran: L(8).ran, hit: fired(/mixed_script|styled|zalgo/).length > 0 },
+    { t: "Check the shape", d: fired(/^shape\.(caps|char_flood|wall|repeated)/).length ? fired(/^shape\./).map(reasonText).join(", ") : "no shouting or flooding", ran: L(9).ran, hit: fired(/^shape\.(caps|char_flood|wall|repeated)/).length > 0 },
+    { t: "Check links", d: L(10).ran ? (fired(/^link\./).length ? fired(/^link\./).map(reasonText).join(", ") : "links look fine") : "no links, skipped", ran: L(10).ran, hit: fired(/^link\.(blocked|shortener|unknown)/).length > 0 },
+    { t: "Check for phone, card, email and wallet numbers", d: fired(/^(pii|scam\.wallet)/).length ? fired(/^(pii|scam\.wallet)/).map(reasonText).join(", ") : regex.some((s) => s.ran) ? "none found" : "can't be there (too short or no digits), skipped", ran: regex.some((s) => s.ran), hit: fired(/^(pii|scam\.wallet)/).length > 0 },
+    { t: e.verdict === "block" ? "Removed" : e.verdict === "escalate" ? "Sent to an AI for a second look" : "Posted", d: e.verdict === "allow" ? "nothing fired, so it goes to chat" : "because of: " + [...new Set(e.reasons.map(reasonText))].join(", "), ran: true, final: e.verdict },
+  ];
+  return out;
+}
+let pathRun = 0;
+async function drawPath(text) {
+  const run = ++pathRun, ol = $("path"); ol.replaceChildren();
+  $("path-h").textContent = "How CAST decided “" + (text.length > 40 ? text.slice(0, 40) + "…" : text) + "”, step by step";
+  const items = steps(text).map((s) => {
+    const li = document.createElement("li");
+    li.className = (s.ran ? "ran" : "skip") + (s.hit || (s.final && s.final === "block") ? (s.sev === "escalate" || s.final === "escalate" ? " esc" : " hit") : "") + (s.final === "escalate" ? " esc" : "") + (s.final ? " final" : "");
+    li.innerHTML = "<b></b><div class='d'></div>"; li.firstChild.textContent = s.t; li.lastChild.innerHTML = s.d; const c = li.querySelector("code"); if (c) c.textContent = s.code;
+    ol.append(li); return li;
+  });
+  for (const li of items) { await wait(30); if (run !== pathRun) return; li.classList.add("on"); await wait(260); if (run !== pathRun) return; }
+}
+let pathTimer = 0;
+const PROMPT = "You are adding CAST (the npm package castmod) to this codebase. CAST is a fast, deterministic chat-moderation layer: for each message it returns \"allow\", \"block\" or \"escalate\" in microseconds, with no network calls.\n\n<goal>\nEvery chat message in this app is checked by CAST before anyone else can see it. Clean messages post, clear violations are removed, and uncertain ones go to a moderator or an AI instead of being silently posted or dropped.\n</goal>\n\n<platform>\n{{P}}\n</platform>\n\n<read_first>\n1. https://raw.githubusercontent.com/jcari-dev/castmod/main/llms.txt\n2. https://raw.githubusercontent.com/jcari-dev/castmod/main/AGENTS.md\nThese are the source of truth for the API. If you need something they don't cover, read docs/API.md in the same repository. Never guess a function name or an option.\n</read_first>\n\n<steps>\n1. Explore. Find where messages arrive and where they are stored, shown or broadcast. Note the language, framework, chat platform (Discord, Twitch, YouTube or your own) and test setup.\n2. Plan. Show me a short plan before you edit: files to change, where the check goes, where escalations go. Ask me first if:\n   - there is more than one message path and the right one isn't obvious;\n   - there is no moderator queue or AI to send escalations to;\n   - you don't know my link policy: trusted sites pass and unknown links escalate by default, or blockLinks: true removes every link.\n3. Implement.\n   - Create one Cast instance at startup and reuse it.\n   - Check before the message is stored or broadcast, never after.\n   - Act only on result.verdict, never on result.reasons.\n   - allow: post it. block: don't post it; log reasons and cast.fingerprint for appeals. escalate: hold it for my AI or moderator queue (use CAST's Tier0 if I have an AI).\n   - Pass userId, channelId and the platform's timestamp; pass trusted: true for moderators.\n   - Load my word list from a private file that is not committed. If I have none, create a placeholder with three harmless example words and tell me. Use forms [\"normalized\", \"compact\"] so disguised spellings are caught.\n   - If CAST runs in a separate process (cast serve), treat a timeout or an error as escalate.\n   - If CAST has an adapter for my platform, use it instead of writing glue code.\n4. Verify. Add tests with fixed timestamps for:\n   - a clean message (allow);\n   - a word from my list spaced out (\"l o s e r\") and with digits for vowels (\"l0s3r\") (block);\n   - \"your account will be suspended\" (escalate);\n   - a link to an unknown site from a regular user (escalate) and from a trusted moderator (allow).\n   Run the tests and the build, and fix what fails. You're done only when they pass.\n</steps>\n\n<rules>\n- Smallest change that works: no refactors outside the message path, no new dependencies besides castmod.\n- Never call CAST \"compliant\", \"certified\", \"safe\" or \"guaranteed\" in code, docs or UI.\n- Never commit a real word list.\n</rules>\n\n<report>\nWhen you finish, reply with:\n- each changed file, with one line on why;\n- where escalations go;\n- the test command and its output;\n- anything you couldn't do or verify.\n</report>";
+const USES = {
+ "Any app": "Work out from the code where chat messages arrive and where they are shown.",
+ "Discord bot": "A Discord bot on discord.js v14. Use CAST's attachDiscord (Discord section of docs/INTEGRATIONS.md). The bot needs the Message Content intent, Manage Messages and Moderate Members, and its role must sit above the roles it moderates. Members with Manage Messages are trusted.",
+ "Twitch bot": "A Twitch chat bot. Use CAST's attachTwitch for tmi.js, or the raw IRC or EventSub code in docs/INTEGRATIONS.md. The bot account must be a moderator. Twitch removed the IRC /delete command, so delete through the Helix API with a token that has moderator:manage:chat_messages. The broadcaster and moderators are trusted.",
+ "YouTube Live": "YouTube Live chat. Use CAST's pollYouTubeLiveChat (YouTube Live section of docs/INTEGRATIONS.md). Get liveChatId from activeLiveChatId; deleting needs an OAuth token with the youtube.force-ssl scope. The channel owner and moderators are trusted.",
+ "My website": "Chat on my own website. Check on the server before saving or broadcasting (Express and Fastify section of docs/INTEGRATIONS.md, or the same pattern in my framework). A check in the browser with castmod/web can give instant feedback, but the server check is the one that decides.",
+ "Other language": "My backend is not JavaScript. Run CAST as a sidecar with npx cast serve and call POST /v1/check (HTTP sidecar section of docs/INTEGRATIONS.md). Treat a timeout or an error as escalate."
+};
+let use = "Any app";
+function drawTabs() {
+  $("tabs").replaceChildren(...Object.keys(USES).map((k) => { const b = document.createElement("button"); b.type = "button"; b.textContent = k; b.setAttribute("aria-selected", k === use); b.onclick = () => { use = k; drawTabs(); }; return b; }));
+  $("agent-prompt").textContent = PROMPT.replace("{{P}}", USES[use]);
+}
+drawTabs();
+$("more").onclick = () => { const p = $("agent-prompt"); p.hidden = $("tabs").hidden = !p.hidden; $("more").textContent = p.hidden ? "See the prompt" : "Hide the prompt"; };
+$("copy").onclick = () => navigator.clipboard.writeText($("agent-prompt").textContent).then(() => { const c = $("copy"), icon = c.innerHTML; c.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>"; c.setAttribute("aria-label", "Copied"); setTimeout(() => { c.innerHTML = icon; c.setAttribute("aria-label", "Copy the prompt"); }, 1500); });
+$("say").oninput = () => { check(); clearTimeout(pathTimer); const t = $("say").value; if (t.trim()) pathTimer = setTimeout(() => drawPath(t), 350); };
+drawPath("y0u l o s e r");
+opener();
+</script>
+</body></html>

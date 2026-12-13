@@ -82,7 +82,7 @@ function publishedFiles(): string[] {
     }
   };
   for (const f of readdirSync(root)) if (/\.(md|txt)$/.test(f) || f === "LICENSE") out.push(f);
-  for (const d of ["docs", ".github", "examples", "playground", "src", "tools", "bench"]) walk(d);
+  for (const d of ["docs", ".github", "examples", "playground", "site", "src", "tools", "bench"]) walk(d);
   return out;
 }
 
