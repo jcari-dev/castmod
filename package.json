@@ -1,7 +1,11 @@
 {
   "name": "castmod",
   "version": "0.1.0",
-  "description": "CAST (Chat Analysis & Safety Triage): deterministic, allocation-light chat moderation engine for high-volume live chat (Twitch, YouTube Live, Discord, anything).",
+  "description": "CAST (Chat Analysis & Safety Triage): the cheap check before your AI and your moderators. Deterministic chat moderation for live chat (Twitch, YouTube Live, Discord): allow, block or escalate in about a microsecond.",
+  "keywords": ["chat-moderation", "content-moderation", "moderation", "trust-and-safety", "profanity-filter", "spam-filter", "anti-spam", "twitch", "youtube", "discord", "live-chat", "unicode", "homoglyphs", "deterministic"],
+  "homepage": "https://jcari-dev.github.io/castmod/",
+  "repository": { "type": "git", "url": "git+https://github.com/jcari-dev/castmod.git" },
+  "bugs": { "url": "https://github.com/jcari-dev/castmod/issues" },
   "type": "module",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
