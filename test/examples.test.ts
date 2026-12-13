@@ -336,4 +336,6 @@ test("examples/migrate-*: word-list shims block listed words, disguises included
   assert.equal(createProfanity(words).censor("GRUMBLE now", "FirstChar"), "G****** now");
   assert.equal(createLeoFilter(words).clean("snarfwad", "+", 1), "s+++++++");
   assert.equal(gl.isProfane("hello"), false);
+  // Symbol-only entries (bad-words ships "@$") are skipped instead of failing the whole list.
+  assert.equal(createFilter({ list: [...words, "@$", "***"] }).isProfane("you grumble"), true);
 });
