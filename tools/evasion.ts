@@ -1,6 +1,6 @@
 /**
  * The evasion catalogue (docs/EVASION.md): every known way to disguise text from a matcher, with
- * what cast does about it. test/evasion.test.ts asserts every row, and
+ * what castmod does about it. test/evasion.test.ts asserts every row, and
  *   node dist/tools/evasion.js
  * prints the coverage matrix in docs/EVASION.md from the live engine.
  *

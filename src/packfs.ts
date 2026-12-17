@@ -2,7 +2,7 @@
  * Node-only loaders for rule packs and private term lists (docs/RULES.md). Kept out of packs.ts so
  * the composition code stays browser-safe.
  *
- * Private lists live OUTSIDE the repo (CAST_PRIVATE_LISTS or an explicit directory). A list
+ * Private lists live OUTSIDE the repo (CASTMOD_PRIVATE_LISTS or an explicit directory). A list
  * "harassment/hard" is the file <dir>/harassment/hard.txt: UTF-8, one term per line, lines
  * starting with # are comments, blank lines are ignored. Terms are never logged or returned in
  * manifests; only their count and digest are.
@@ -27,7 +27,7 @@ export function loadPackFile(path: string): RulePack {
 }
 
 export interface LoadListsOptions {
-  /** Private list directory. Default: process.env.CAST_PRIVATE_LISTS. */
+  /** Private list directory. Default: process.env.CASTMOD_PRIVATE_LISTS. */
   dir?: string;
   /**
    * What a list a pack names but the directory lacks does:
@@ -43,13 +43,13 @@ export interface LoadListsOptions {
  * (placeholders everywhere) unless missing is "error", which then throws.
  */
 export function loadPrivateLists(packs: RulePack[], opts: LoadListsOptions = {}): ResolvedLists {
-  const dir = opts.dir ?? process.env.CAST_PRIVATE_LISTS;
+  const dir = opts.dir ?? process.env.CASTMOD_PRIVATE_LISTS ?? process.env.CAST_PRIVATE_LISTS;
   const missing = opts.missing ?? (dir ? "error" : "placeholder");
   const names = new Set<string>();
   for (const p of packs) for (const r of p.rules) if (r.list !== undefined) names.add(r.list);
   const out: ResolvedLists = new Map();
   if (!dir) {
-    if (missing === "error" && names.size) throw new ConfigError(`private lists required (${[...names].sort().join(", ")}) but no directory is set (CAST_PRIVATE_LISTS)`);
+    if (missing === "error" && names.size) throw new ConfigError(`private lists required (${[...names].sort().join(", ")}) but no directory is set (CASTMOD_PRIVATE_LISTS)`);
     return out;
   }
   if (!existsSync(dir) || !statSync(dir).isDirectory()) throw new ConfigError(`private list directory ${dir} does not exist`);

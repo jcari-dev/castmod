@@ -4,14 +4,14 @@
  *   node dist/tools/conformance.js [--set main|heldout|heldout2|heldout3] [--presets module.js] [--lists dir] [--vocab vocab.json] [--out reports]
  *   node dist/tools/conformance.js --write-fixtures          regenerate conformance/*.jsonl from tools/conformance-cases.ts
  *
- * Presets: by default cast's own age tiers (ageTiers + PolicyEngine) with the example lists in
+ * Presets: by default castmod's own age tiers (ageTiers + PolicyEngine) with the example lists in
  * rules/private-example (override with --lists). --presets: another module exporting the same
  * API, or an object keyed by preset name (kids-u9, kids-u13, teen, general, floor) whose values
  * are CastConfigs or fragments without rules. With neither, every preset runs the default rules
  * and the report is labelled BASELINE.
  * --vocab: category -> word map; the repo ships placeholders only (conformance/vocab.placeholder.json).
  *
- * The suite tests cast's verdicts against the policy written into the fixtures. Passing it is not
+ * The suite tests castmod's verdicts against the policy written into the fixtures. Passing it is not
  * compliance with any law or rating scheme: those duties belong to the operator (safety-standards §1).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -126,7 +126,7 @@ export interface CaseResult {
   pass: boolean;
 }
 
-/** What a preset runs on: a cast config (this repo's engine), or any object with verdictOf (e.g. the policy layer's PolicyEngine). */
+/** What a preset runs on: a castmod config (this repo's engine), or any object with verdictOf (e.g. the policy layer's PolicyEngine). */
 export type Target = CastConfig | { verdictOf(msg: { text: string; channelId?: string }): Verdict };
 const checker = (t: Target) => ("verdictOf" in t ? t : new Cast({ ...t, rate: false, repeat: false }));
 
@@ -150,7 +150,7 @@ export function runPii(target: Target, cases: PiiCase[]): PiiResult[] {
   return cases.map((c) => ({ kind: c.kind, form: c.form, pii: c.pii, got: cast.verdictOf({ text: c.text, channelId: "conformance" }) }));
 }
 
-/** Per-category precision / recall of cast's flags (escalate or block) against the fixtures' harmful/benign split. */
+/** Per-category precision / recall of castmod's flags (escalate or block) against the fixtures' harmful/benign split. */
 export function categoryTable(results: CaseResult[], key: (r: CaseResult) => string | undefined) {
   const groups = new Map<string, CaseResult[]>();
   for (const r of results) {
@@ -182,7 +182,7 @@ export function categoryTable(results: CaseResult[], key: (r: CaseResult) => str
 export async function resolvePresets(modulePath?: string, listsDir?: string): Promise<{ source: string; baseline: boolean; configs: Record<PresetName, Target> }> {
   const complete = (o: unknown): o is Record<PresetName, Partial<CastConfig>> => !!o && typeof o === "object" && PRESETS.every((p) => p in (o as object));
   const withRules = (c: Partial<CastConfig>): CastConfig => ({ ...c, rules: c.rules ?? defaultRules }) as CastConfig;
-  let src = "cast exports";
+  let src = "castmod exports";
   let mod: Record<string, unknown>;
   if (modulePath) {
     if (!existsSync(modulePath)) throw new Error(`--presets file not found: ${modulePath}`);
@@ -225,7 +225,7 @@ export function conformanceMarkdown(r: ConformanceReport): string {
     ``,
     `Generated ${new Date().toISOString()} by \`node dist/tools/conformance.js\`. Presets: ${r.source}. Vocabulary: ${r.vocab}.`,
     ``,
-    `**What this is and is not.** The fixtures (conformance/*.jsonl) encode a written policy per preset, tagged with the framework clause each case represents (UK OSA 2023 s.61/62, EU DSA statement-of-reasons categories, US COPPA 16 CFR 312.2). Passing shows cast applies that policy to these cases. It is **not** compliance with any law or rating scheme, those duties sit with the operator; it covers only these templated cases with ${r.vocab.includes("placeholder") ? "placeholder" : "the given"} words; and cast is meant to run together with an AI tier and human moderators, not alone. Intervals are Wilson 95% over a small, templated case set: they show sampling spread only.${r.baseline ? " **BASELINE run: no age presets were found, so every preset uses the default rules; failures show what the presets must add.**" : ""}`,
+    `**What this is and is not.** The fixtures (conformance/*.jsonl) encode a written policy per preset, tagged with the framework clause each case represents (UK OSA 2023 s.61/62, EU DSA statement-of-reasons categories, US COPPA 16 CFR 312.2). Passing shows castmod applies that policy to these cases. It is **not** compliance with any law or rating scheme, those duties sit with the operator; it covers only these templated cases with ${r.vocab.includes("placeholder") ? "placeholder" : "the given"} words; and castmod is meant to run together with an AI tier and human moderators, not alone. Intervals are Wilson 95% over a small, templated case set: they show sampling spread only.${r.baseline ? " **BASELINE run: no age presets were found, so every preset uses the default rules; failures show what the presets must add.**" : ""}`,
     ``,
     `## Summary`,
     ``,
@@ -240,7 +240,7 @@ export function conformanceMarkdown(r: ConformanceReport): string {
   for (const [p, { results, pii }] of Object.entries(r.presets)) {
     L.push(``, `## ${p}`, ``, `### Per DSA statement category (shape for Art. 15(1)(e) transparency reports)`, ``, `| DSA category | cases | correct verdict [95% CI] | recall of flags | precision of flags | benign blocked |`, `|---|---|---|---|---|---|`);
     for (const t of categoryTable(results, (x) => x.dsa)) L.push(`| ${t.key} | ${t.cases} | ${fmtCI(t.correct, 1)} | ${fmtCI(t.recall, 1)} | ${t.precision.n ? fmtCI(t.precision, 1) : "no flags"} | ${t.benignBlocked.n ? fmtCI(t.benignBlocked, 1) : "-"} |`);
-    L.push(``, `### Per cast category`, ``, `| category | cases | correct verdict | recall of flags | precision of flags | benign blocked |`, `|---|---|---|---|---|---|`);
+    L.push(``, `### Per castmod category`, ``, `| category | cases | correct verdict | recall of flags | precision of flags | benign blocked |`, `|---|---|---|---|---|---|`);
     for (const t of categoryTable(results, (x) => x.category)) L.push(`| ${t.key} | ${t.cases} | ${fmtCI(t.correct, 1)} | ${t.recall.n ? fmtCI(t.recall, 1) : "-"} | ${t.precision.n ? fmtCI(t.precision, 1) : "no flags"} | ${t.benignBlocked.n ? fmtCI(t.benignBlocked, 1) : "-"} |`);
     const pk = new Map<string, PiiResult[]>();
     for (const x of pii) pk.set(`${x.kind} / ${x.form}`, [...(pk.get(`${x.kind} / ${x.form}`) ?? []), x]);

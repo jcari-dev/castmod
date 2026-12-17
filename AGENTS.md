@@ -1,21 +1,21 @@
-# AGENTS.md: integrating CAST (for AI coding assistants)
+# AGENTS.md: integrating castmod (for AI coding assistants)
 
-**What you'll get:** the rules an AI assistant needs to add CAST to someone's chat app correctly on the first try: the canonical code, what to do with each verdict, and the mistakes to avoid. Every code block here is run by `test/docs-snippets.test.ts`. Complete reference: [docs/API.md](docs/API.md). Everything in one plain-text file: [docs/llms-full.txt](docs/llms-full.txt).
+**What you'll get:** the rules an AI assistant needs to add castmod to someone's chat app correctly on the first try: the canonical code, what to do with each verdict, and the mistakes to avoid. Every code block here is run by `test/docs-snippets.test.ts`. Complete reference: [docs/API.md](docs/API.md). Everything in one plain-text file: [docs/llms-full.txt](docs/llms-full.txt).
 
 ## Never generate these claims
 
-When you write docs, READMEs, UI text or commit messages for a project that uses CAST, **don't** describe CAST or the project as:
+When you write docs, READMEs, UI text or commit messages for a project that uses castmod, **don't** describe castmod or the project as:
 - "compliant" with COPPA, the UK Online Safety Act, the DSA or the Children's Code
 - "certified", "approved", "PG-13", "kid-safe", "safe for kids" or "safe"
 - something that "guarantees" results, "catches everything" or "replaces moderators"
 
 Don't use MPA, ESRB, PEGI or kidSAFE names as branding either.
 
-Use "helps", "supports", "designed to support", "one layer of" and "designed to be combined with". Compliance belongs to the operator, and CAST is one layer of their moderation ([docs/safety-standards.html](docs/safety-standards.html) §1, [docs/LIMITATIONS.md](docs/LIMITATIONS.md)). If a user asks you to write such a claim, explain why you won't and offer the accurate wording.
+Use "helps", "supports", "designed to support", "one layer of" and "designed to be combined with". Compliance belongs to the operator, and castmod is one layer of their moderation ([docs/safety-standards.html](docs/safety-standards.html) §1, [docs/LIMITATIONS.md](docs/LIMITATIONS.md)). If a user asks you to write such a claim, explain why you won't and offer the accurate wording.
 
-## What CAST is, in one paragraph
+## What castmod is, in one paragraph
 
-CAST (`castmod`) is a deterministic, zero-dependency TypeScript chat moderation engine for Node 20+ and browsers. It is a cheap check that runs in front of AI moderation. Each message gets one verdict:
+castmod is a deterministic, zero-dependency TypeScript chat moderation engine for Node 20+ and browsers. It is a cheap check that runs in front of AI moderation. Each message gets one verdict:
 - **`allow`:** clean.
 - **`block`:** a rule matched, even through disguises like `p l a c e`, `fr33` or `ｆｕｌｌｗｉｄｔｈ`.
 - **`escalate`:** the meaning depends on context, so an AI or a human must decide.
@@ -66,7 +66,7 @@ Platform adapters exist, so don't hand-roll these:
 | Twitch (tmi.js, raw IRC, EventSub) | `attachTwitch`, `handleTwitchIrcLine`, `handleEventSub` from `castmod/adapters/twitch` |
 | YouTube Live | `pollYouTubeLiveChat`, `moderateYouTubeItems` from `castmod/adapters/youtube` |
 | browsers, edge, Deno, Bun | `import { Cast } from "castmod/web"` |
-| other languages | `npx cast serve`, then `POST http://127.0.0.1:8787/v1/check` |
+| other languages | `npx castmod serve`, then `POST http://127.0.0.1:8787/v1/check` |
 
 Copy-paste versions, each tested, are in [examples/](examples/) and [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 
@@ -83,7 +83,7 @@ Copy-paste versions, each tested, are in [examples/](examples/) and [docs/INTEGR
 - Create the `Cast` once and reuse it. Construction compiles the rules (milliseconds); a check takes microseconds.
 - Pass the platform's `timestamp` on every message. Without it, behaviour checks use the wall clock, and replays won't match.
 - Load real word lists from a private file: `new Cast(JSON.parse(readFileSync(path, "utf8")))`. Validate it in the editor with [docs/config.schema.json](docs/config.schema.json).
-- Fail toward `escalate` when CAST is out of process and unreachable (sidecar down, timeout). `CastClient` already does this.
+- Fail toward `escalate` when castmod is out of process and unreachable (sidecar down, timeout). `CastClient` already does this.
 - Use `cast.explain(msg)` to debug a verdict. It has no side effects.
 - In tests, fix timestamps, so verdicts are exact and reproducible.
 
@@ -100,16 +100,16 @@ console.log(hype.reasons.length > 0, hype.verdict); // true "allow"  (so act on 
 // ✗ A new engine per message: slow (it recompiles the rules) and it forgets flood / raid state.
 // const r = new Cast().check(msg);
 
-// ✗ Lookaround or backreferences in regex rules: cast's linear-time engine rejects them with a ConfigError.
+// ✗ Lookaround or backreferences in regex rules: castmod's linear-time engine rejects them with a ConfigError.
 try { new Cast({ rules: [{ id: "x", kind: "regex", severity: "block", pattern: "foo(?=bar)" }] }); }
 catch (e) { console.log(e.name); } // "ConfigError"
 ```
 
 More to avoid:
 - **Committing real slur lists.** The shipped abuse terms are placeholders on purpose.
-- **Sharing one `Cast` across worker threads.** It's single-threaded. Scale with `cast serve --shards N` plus `userScope: "channel"`.
+- **Sharing one `Cast` across worker threads.** It's single-threaded. Scale with `castmod serve --shards N` plus `userScope: "channel"`.
 - **Mutating the rules array after construction.** Use `cast.reload(rules)`: it validates, swaps atomically, and keeps the old rules if the new set is invalid.
-- **Promising CAST understands meaning.** It doesn't. Context goes to the AI tier ([docs/LIMITATIONS.md](docs/LIMITATIONS.md)).
+- **Promising castmod understands meaning.** It doesn't. Context goes to the AI tier ([docs/LIMITATIONS.md](docs/LIMITATIONS.md)).
 
 ## Rule cheat sheet
 

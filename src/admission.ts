@@ -2,7 +2,7 @@
  * Admission control for the servers: decide, before any work is done, whether a request is
  * admitted or shed with an explicit, visible answer (HTTP 503 + Retry-After + x-cast-shed).
  *
- * cast's check() is synchronous, so a cast process has exactly two queues: requests whose bodies
+ * castmod's check() is synchronous, so a castmod process has exactly two queues: requests whose bodies
  * are being read (bounded here by maxInFlight; each body is at most 1 MiB, so buffered input is at
  * most maxInFlight MiB) and work waiting for the event loop (kernel socket buffers, not heap).
  * The second queue is invisible to the process except as event-loop lag, so it is controlled the

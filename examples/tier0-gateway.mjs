@@ -1,4 +1,4 @@
-// cast in front of an AI moderator, in your bot's process: allow/block decided in microseconds,
+// castmod in front of an AI moderator, in your bot's process: allow/block decided in microseconds,
 // escalations batched to the AI with a timeout, a circuit breaker, a bounded queue and a budget.
 //
 //   node examples/tier0-gateway.mjs

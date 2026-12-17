@@ -12,16 +12,16 @@ seed 1337, 35550 samples. Generated 2026-12-13T03:22:29.833Z.
 | block precision | 100.00% [99.95, 100.00] |
 | false positive rate (clean+trap) | 0.72% [0.62, 0.84] |
 
-## Tier-0: what cast decides without the AI
+## Tier-0: what castmod decides without the AI
 
 | | value [95% CI] |
 |---|---|
-| production-like stream: decided by cast alone (allow + block) | **98.11% [97.92, 98.28]** (22319 messages, 3.00% injected bad) |
+| production-like stream: decided by castmod alone (allow + block) | **98.11% [97.92, 98.28]** (22319 messages, 3.00% injected bad) |
 | production-like stream: escalated to the AI tier | 1.89% [1.72, 2.08] -> 53x fewer AI calls (CI: 48x to 58x) |
 | cost per 1M messages, everything to AI (at $1/1k calls, illustrative) | $1000.00 |
-| cost per 1M messages, cast first | **$18.91** (+ cast itself: ~0.0002 CPU-seconds per 1k messages) |
-| labelled corpus: bad messages cast let through as allow (missed) | 0.00% [0.00, 0.03] |
-| labelled corpus: clean messages cast blocked (wrong block) | 0.00% [0.00, 0.02] |
+| cost per 1M messages, castmod first | **$18.91** (+ castmod itself: ~0.0002 CPU-seconds per 1k messages) |
+| labelled corpus: bad messages castmod let through as allow (missed) | 0.00% [0.00, 0.03] |
+| labelled corpus: clean messages castmod blocked (wrong block) | 0.00% [0.00, 0.02] |
 | labelled corpus: decided alone / escalated | 86.69% / 13.31% |
 
 The corpus is ~40% bad on purpose (to test detection), so its escalation share is not representative; the stream rows are. 0 of n has a 95% upper bound of about 3.8/n, so "0 missed" means "under 0.03%" for this generator.

@@ -1,5 +1,5 @@
 /**
- * Server soak: hours of steady traffic through a real `cast serve` process over HTTP, sampling
+ * Server soak: hours of steady traffic through a real `castmod serve` process over HTTP, sampling
  * memory once a minute, to test the hypothesis "the server's heap is flat under bounded state"
  * (target: a 24-hour soak shows a flat heap).
  *

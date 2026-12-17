@@ -216,7 +216,7 @@ test("fingerprint: stable for equal configs, changes with semantics, ignores siz
   const a = new Cast({ rules: defaultRules, cacheSize: 10 }).fingerprint;
   const b = new Cast({ cacheSize: 99, rules: defaultRules }).fingerprint;
   assert.equal(a, b);
-  assert.match(a, /^cast-\d+\.\d+\.\d+\/unicode-[\d.]+-[0-9a-f]{8}\/[0-9a-f]{16}$/);
+  assert.match(a, /^castmod-\d+\.\d+\.\d+\/unicode-[\d.]+-[0-9a-f]{8}\/[0-9a-f]{16}$/);
   assert.notEqual(a, new Cast({ rules: defaultRules, thresholds: { escalate: 31, block: 80 } }).fingerprint);
   const c = new Cast({ rules: defaultRules });
   const before = c.fingerprint;

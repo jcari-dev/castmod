@@ -1,6 +1,6 @@
 /**
  * The claims lint from docs/STYLE.md section 6 (test/claims.test.ts applies it to every doc), applied
- * here to docs/RULES.md, docs/POLICY.md and the preset descriptions. cast is a helper: no claims of
+ * here to docs/RULES.md, docs/POLICY.md and the preset descriptions. castmod is a helper: no claims of
  * being compliant, certified, guaranteed or safe; rating marks only as "modelled on" guidance.
  */
 import { test } from "node:test";

@@ -26,7 +26,7 @@ results.push(t.ok ? `npm test ${pass}/${total}` : `npm test FAILED (${pass ?? "?
 // 2. The committed playground matches the current engine.
 const p = run("playground", "npm run build:playground");
 const diff = spawnSync("git", ["diff", "--quiet", "--", "playground/", "docs/index.html"]);
-if (!p.ok || diff.status !== 0) { failed = true; results.push("playground STALE (commit the rebuilt playground/cast-playground.html and docs/index.html)"); }
+if (!p.ok || diff.status !== 0) { failed = true; results.push("playground STALE (commit the rebuilt playground/castmod-playground.html and docs/index.html)"); }
 else results.push("playground up to date");
 
 // 3. The package contains what users and tools need.

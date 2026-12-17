@@ -1,7 +1,7 @@
 /**
- * Tier-0 gateway: cast in front of an AI moderator (docs/SCOPE.md).
+ * Tier-0 gateway: castmod in front of an AI moderator (docs/SCOPE.md).
  *
- *   allow / block   decided by cast in microseconds; the AI is never called
+ *   allow / block   decided by castmod in microseconds; the AI is never called
  *   escalate        risky but ambiguous: handed to the AI, which judges context and intent
  *
  * Cost controls, all deterministic in what they decide:
@@ -29,9 +29,9 @@ import type { ChatMessage, CheckResult, Verdict } from "./types.js";
 
 export interface AiRequest {
   text: string;
-  /** cast's normalized surface (lowercase, folded): useful context for the model. */
+  /** castmod's normalized surface (lowercase, folded): useful context for the model. */
   normalized: string;
-  /** Why cast escalated (rule ids / signals). */
+  /** Why castmod escalated (rule ids / signals). */
   reasons: string[];
 }
 export interface AiDecision {
@@ -72,9 +72,9 @@ export interface Tier0Options {
 }
 
 export interface Tier0Result extends CheckResult {
-  /** Who decided: cast alone, the AI, or a fallback policy (over budget / AI error / AI unavailable). */
+  /** Who decided: castmod alone, the AI, or a fallback policy (over budget / AI error / AI unavailable). */
   decidedBy: "cast" | "ai" | "ai-cached" | "over-budget" | "ai-error" | "ai-unavailable";
-  /** cast's own verdict before the AI (always "escalate" when the AI was involved). */
+  /** castmod's own verdict before the AI (always "escalate" when the AI was involved). */
   castVerdict: Verdict;
   aiReason?: string;
 }
@@ -90,7 +90,7 @@ class AiTimeout extends Error {}
 class AiUnavailable extends Error {}
 
 /**
- * cast in front of an AI moderator. Use `moderate(msg)` where you would call `cast.check(msg)`:
+ * castmod in front of an AI moderator. Use `moderate(msg)` where you would call `cast.check(msg)`:
  * allow / block come straight from cast, only escalations are sent to `opts.ai`.
  *   const tier0 = new Tier0(cast, { ai: openAiModerator({ apiKey }), budgetPerMinute: 60 });
  *   const r = await tier0.moderate(msg); // r.decidedBy: "cast" | "ai" | "ai-cached" | "over-budget" | "ai-error" | "ai-unavailable"
@@ -309,7 +309,7 @@ export function tier0Metrics(t: Tier0, prefix = "cast_tier0"): string {
   const h = t.health;
   return (
     c("messages_total", "Messages moderated.", s.messages) +
-    c("decided_by_cast_total", "Messages decided by cast alone (no AI).", s.decidedByCast) +
+    c("decided_by_cast_total", "Messages decided by castmod alone (no AI).", s.decidedByCast) +
     c("ai_calls_total", "AI provider calls (each carries a batch).", s.aiCalls) +
     c("ai_messages_total", "Escalations sent to the AI.", s.sentToAi) +
     c("ai_deduped_total", "Escalations answered from the dedupe cache or a shared in-flight call.", s.aiDeduped) +

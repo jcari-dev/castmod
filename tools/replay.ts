@@ -244,7 +244,7 @@ export function replayReport(msgs: ReplayMessage[], config: CastConfig, show = 1
 
   // ---- expected-verdict labels (synthetic-style data) ----
   // A file that mixes moderator labels ("flagged") with "allow" is moderator-labelled: its "allow"
-  // means "not removed", not "cast should allow", so the expected-verdict section is skipped.
+  // means "not removed", not "castmod should allow", so the expected-verdict section is skipped.
   const moderatorLabels = msgs.some((m) => m.truth !== undefined && m.label === undefined);
   const labelled = moderatorLabels ? 0 : msgs.filter((m) => m.label !== undefined).length;
   if (labelled) {
@@ -342,7 +342,7 @@ export function replayReport(msgs: ReplayMessage[], config: CastConfig, show = 1
     ["cache on both sides (fair)", e, hEsc.rate, hAll.rate],
   ];
   if (eGood) rows.push(["good messages only, no cache", eGood.k / eGood.m, 0, 0]);
-  L.push(``, `## AI cost (cascade vs all to AI)`, ``, `Escalation rate e = ${fmtCI(wilson(st.verdicts.escalate, n), 3)}. Answer cache: ${cap.toLocaleString()} entries on cast's normalized text, replayed in file order: ${pct(hEsc.hits, hEsc.lookups)} of escalations and ${pct(hAll.hits, hAll.lookups)} of all messages would be answered from it. Price $${price} per 1,000 AI judgements (illustrative). Model: tools/costmodel.ts.`, ``);
+  L.push(``, `## AI cost (cascade vs all to AI)`, ``, `Escalation rate e = ${fmtCI(wilson(st.verdicts.escalate, n), 3)}. Answer cache: ${cap.toLocaleString()} entries on castmod's normalized text, replayed in file order: ${pct(hEsc.hits, hEsc.lookups)} of escalations and ${pct(hAll.hits, hAll.lookups)} of all messages would be answered from it. Price $${price} per 1,000 AI judgements (illustrative). Model: tools/costmodel.ts.`, ``);
   L.push(`| scenario | e | all to AI per 1M | cascade per 1M | savings |`, `|---|---|---|---|---|`);
   for (const [label, rate, h, hb] of rows) {
     const c = cascadeCost({ messages: 1_000_000, escalationRate: rate, aiPricePer1k: price, dedupeHitRate: h, baselineDedupeHitRate: hb });
@@ -388,7 +388,7 @@ const USAGE = `usage: node dist/tools/replay.js <chat.jsonl | twitch.log | chat.
   try it:   node dist/tools/replay.js examples/replay-sample.jsonl
   options:  --out DIR          where to write replay.md and replay.html (default: cast-replay)
             --name NAME        report file name (default: replay)
-            --config FILE      rules or a full cast config (JSON); default: the built-in rules
+            --config FILE      rules or a full castmod config (JSON); default: the built-in rules
             --diff FILE        a second config: list every verdict it would change
             --redact           replace message texts with length, script and hash (for sharing)
             --no-behavior      content checks only (use when your log has no user ids or times)

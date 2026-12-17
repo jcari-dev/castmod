@@ -6,7 +6,7 @@
   <rect x="118.5" y="175.6" width="125" height="46.9" rx="23.4" fill="#4cc47a" />
   <rect x="143.5" y="238.1" width="125" height="46.9" rx="23.4" fill="#e3a02c" />
   <rect x="168.5" y="300.6" width="125" height="46.9" rx="23.4" fill="#d6456b" />
-  <text x="372" y="300" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="150" font-weight="800" letter-spacing="-5" fill="#e6ebf2">CAST</text>
+  <text x="372" y="300" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="150" font-weight="800" letter-spacing="-5" fill="#e6ebf2">castmod</text>
   <text x="378" y="362" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="36" fill="#b9c3d1">The cheap check before your AI</text>
   <text x="378" y="408" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="36" fill="#b9c3d1">and your moderators.</text>
   <rect x="378" y="448" width="103" height="44" rx="22" fill="#12291d" />

@@ -8,9 +8,9 @@ AI items, cascade    = M x e x (1 - hEsc)
 savings              = (1 - hBase) / (e x (1 - hEsc))     (cast CPU adds ~$0.000003 per 1M messages)
 ```
 
-e = share cast escalates, hEsc = answer-cache hit rate on escalations (src/tier0.ts dedupes by normalized text), hBase = the same cache in front of an all-to-AI pipeline. A cache is not unique to cast, so the fair baseline has hBase > 0.
+e = share castmod escalates, hEsc = answer-cache hit rate on escalations (src/tier0.ts dedupes by normalized text), hBase = the same cache in front of an all-to-AI pipeline. A cache is not unique to cast, so the fair baseline has hBase > 0.
 
-**Quality is not in this model.** Anything cast allows never reaches the AI. On real moderator-removed chat cast currently flags 1.31% (reports/real-sensai.md), so with today's placeholder rules a cascade would pass almost every real removal unreviewed. The savings are only worth having once tier-0 recall on real removals is acceptable; see docs/EVALUATION.md.
+**Quality is not in this model.** Anything castmod allows never reaches the AI. On real moderator-removed chat castmod currently flags 1.31% (reports/real-sensai.md), so with today's placeholder rules a cascade would pass almost every real removal unreviewed. The savings are only worth having once tier-0 recall on real removals is acceptable; see docs/EVALUATION.md.
 
 ## Measured escalation rates (the e input)
 
@@ -21,7 +21,7 @@ e = share cast escalates, hEsc = answer-cache hit rate on escalations (src/tier0
 | simulated stream, 3% injected bad | 1.891% [1.720, 2.078] | 52.9x (48.1x to 58.1x) | reports/accuracy.md |
 | synthetic corpus (~40% bad, worst case) | 13.311% [12.960, 13.671] | 7.5x (7.3x to 7.7x) | reports/accuracy.md |
 
-The 53x headline is the simulated-stream row. It depends mostly on how much bad traffic the stream carries (next table) and on what share of that cast escalates rather than blocks.
+The 53x headline is the simulated-stream row. It depends mostly on how much bad traffic the stream carries (next table) and on what share of that castmod escalates rather than blocks.
 
 ## Escalation vs injected bad rate (simulated stream; 3% row at corpus scale 1, others at 0.25)
 

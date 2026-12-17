@@ -6,19 +6,19 @@
  *   savings               = (1 - hBase) / (e * (1 - hEsc))
  *
  *   M      messages in the period
- *   e      share of messages cast escalates (everything else is decided by cast and never seen by the AI)
+ *   e      share of messages castmod escalates (everything else is decided by castmod and never seen by the AI)
  *   hEsc   share of escalations answered without a new AI judgement: Tier0's answer cache plus
- *          identical in-flight requests, both keyed by cast's normalized text (src/tier0.ts)
+ *          identical in-flight requests, both keyed by castmod's normalized text (src/tier0.ts)
  *   hBase  the same cache in front of an all-to-AI pipeline. 0 is the naive baseline; a fair
- *          baseline also caches, because a cache is not something only cast can have.
+ *          baseline also caches, because a cache is not something only castmod can have.
  *
  * Price is per message judged. Micro-batching (32 per call) changes request count, not items,
  * and most providers bill per token or per item, so it is not a cost lever here. The per-channel
  * budget caps spend further but turns the excess into unresolved "over-budget" verdicts; it is
  * not modelled. Cast's own CPU is reported separately and is negligible at any realistic price.
  *
- * The model says nothing about quality: anything cast allows is never seen by the AI, so the
- * cascade's recall is bounded by cast's flag rate on bad traffic (see docs/EVALUATION.md).
+ * The model says nothing about quality: anything castmod allows is never seen by the AI, so the
+ * cascade's recall is bounded by castmod's flag rate on bad traffic (see docs/EVALUATION.md).
  */
 
 export interface CostInputs {
@@ -55,7 +55,7 @@ export function cascadeCost(i: CostInputs): CostResult {
   return { aiItemsAllAi, aiItemsCascade, costAllAi, costCascade, castCpuCost, savingsX: costCascade > 0 ? costAllAi / costCascade : Infinity };
 }
 
-/** A traffic segment: its share of all messages and the share of it cast escalates. */
+/** A traffic segment: its share of all messages and the share of it castmod escalates. */
 export interface Segment {
   name: string;
   share: number;
@@ -124,7 +124,7 @@ export function sensitivity(
 export interface CostMatrix {
   /** A removal-worthy message left up. */
   falseAllow: number;
-  /** A fine message blocked (the harm cast promises to avoid). */
+  /** A fine message blocked (the harm castmod promises to avoid). */
   falseBlock: number;
   /** One AI judgement. */
   aiCall: number;

@@ -1,4 +1,4 @@
-// Moving from bad-words to cast. Only the cast side runs here; bad-words is not installed.
+// Moving from bad-words to castmod. Only the castmod side runs here; bad-words is not installed.
 //
 // bad-words 4.1.5 (README and dist/index.d.ts), the calls this replaces:
 //   import { Filter } from "bad-words";

@@ -1,5 +1,5 @@
 /**
- * Inline-cache audit: which property-access sites in cast's own code end up polymorphic or
+ * Inline-cache audit: which property-access sites in castmod's own code end up polymorphic or
  * megamorphic on a workload (Hölzle, Chambers & Ungar, ECOOP 1991: a polymorphic or megamorphic
  * site costs a map dispatch or a generic lookup instead of one map check).
  *

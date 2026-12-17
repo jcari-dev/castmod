@@ -1,23 +1,23 @@
-# Running CAST in production
+# Running castmod in production
 
-**What you'll get:** CAST running as a service you can deploy, watch and size. You'll know what each failure looks like to your bot, which flags to set, which metrics to alert on, and what to do when an alert fires. For *why* CAST behaves this way, with arguments, ablations and related work, see [RESILIENCE.md](RESILIENCE.md).
+**What you'll get:** castmod running as a service you can deploy, watch and size. You'll know what each failure looks like to your bot, which flags to set, which metrics to alert on, and what to do when an alert fires. For *why* castmod behaves this way, with arguments, ablations and related work, see [RESILIENCE.md](RESILIENCE.md).
 
-CAST is one layer of a moderation stack. Pair it with an AI tier for the messages it escalates and with human moderators for appeals and anything unresolved.
+castmod is one layer of a moderation stack. Pair it with an AI tier for the messages it escalates and with human moderators for appeals and anything unresolved.
 
-When CAST itself is down, overloaded or unreachable, your bot gets `escalate`, not `allow`, so those messages go to the AI tier or a human. The exception is deliberately configuring allow-with-log (§6).
+When castmod itself is down, overloaded or unreachable, your bot gets `escalate`, not `allow`, so those messages go to the AI tier or a human. The exception is deliberately configuring allow-with-log (§6).
 
 ## 1. Start in one minute
 
 Start the server (Node 20 or later, no dependencies):
 
 ```bash
-npx cast serve
+npx castmod serve
 ```
 
 It binds `127.0.0.1:8787` and prints exactly how to call it:
 
 ```text
-cast is ready on http://127.0.0.1:8787
+castmod is ready on http://127.0.0.1:8787
   check one message:  curl -s http://127.0.0.1:8787/v1/check -d '{"text":"hello chat","user_id":"u1","channel_id":"c1"}'
   check a batch:      curl -s http://127.0.0.1:8787/v1/batch -d '{"messages":[{"text":"hi"},{"text":"free followers"}]}'
   health / metrics:   curl -s http://127.0.0.1:8787/readyz   and   curl -s http://127.0.0.1:8787/metrics
@@ -39,9 +39,9 @@ From a Node bot, use `CastClient` with micro-batching. This excerpt is from [exa
 <!-- from: examples/sidecar-client.mjs#batcher -->
 ```js
 const cast = new CastClient({
-  port: Number(process.env.CAST_PORT ?? 8787),
-  timeoutMs: 1000, // a hung cast costs at most 1 s, then escalate
-  onFailure: (shard, why, err, n) => console.error(`cast ${why} (shard ${shard}, ${n} messages): ${err}`),
+  port: Number(process.env.CASTMOD_PORT ?? 8787),
+  timeoutMs: 1000, // a hung castmod costs at most 1 s, then escalate
+  onFailure: (shard, why, err, n) => console.error(`castmod ${why} (shard ${shard}, ${n} messages): ${err}`),
 });
 
 let pending = [];
@@ -68,17 +68,17 @@ async function flush() {
 
 Every failure (a dead shard, a timeout, overload, a garbled answer) reaches `check()` as `escalate`, with reason `shard.unavailable` or `shard.overloaded`. That gives your bot one code path for all of them.
 
-Misused flags exit with one sentence that says what to do. For example, `cast serve --port abc` prints `cast: --port expects a whole number from 0 to 65535, got "abc".`
+Misused flags exit with one sentence that says what to do. For example, `castmod serve --port abc` prints `castmod: --port expects a whole number from 0 to 65535, got "abc".`
 
 ## 2. What each failure looks like (tested behaviour)
 
 Each row is covered by a test or a measurement under the conditions in [RESILIENCE.md §4](RESILIENCE.md#4-threats-to-validity).
 
-| What happens | What your bot sees | What CAST does | Evidence |
+| What happens | What your bot sees | What castmod does | Evidence |
 |---|---|---|---|
 | A shard crashes mid-batch | Its messages: `escalate`, `shard.unavailable`. Other shards answer normally. | Logs `shard_exit` with `state_reset`, then restarts it after 1 s, 2 s, 4 s … up to 30 s | `test/supervisor.test.ts` |
 | A shard hangs (event loop stuck) | `escalate` after `timeoutMs` (default 5 s), then immediately for `cooldownMs` (default 1 s) | Kills the shard after 10 s without a heartbeat, then restarts it | `test/supervisor.test.ts` |
-| CAST is overloaded | Some messages: `escalate`, `shard.overloaded` (HTTP 503 with `x-cast-shed` and `Retry-After`) | Refuses only the excess and keeps admitted latency low; `/readyz` turns 503 | §3; `test/resilience-http.test.ts` |
+| castmod is overloaded | Some messages: `escalate`, `shard.overloaded` (HTTP 503 with `x-cast-shed` and `Retry-After`) | Refuses only the excess and keeps admitted latency low; `/readyz` turns 503 | §3; `test/resilience-http.test.ts` |
 | The AI provider is slow or down (`Tier0`) | The `onError` verdict (default `escalate`) with `ai.timeout`, `ai.circuit_open` or `ai.queue_full` | Times out each call, opens a circuit breaker after 5 failures, caps the queue | `test/tier0-resilience.test.ts` |
 | Rules reload while traffic flows | Each answer comes from exactly one rule set, named in `x-cast-fingerprint` | Validates, then swaps between batches; a bad file keeps the old rules | `test/resilience-http.test.ts`, `test/lifecycle-cli.test.ts` |
 | Malformed or oversized input | 400 / 413 / 431 with a message (TSV errors name the record) | Never runs the engine on it | `test/resilience-http.test.ts` |
@@ -88,7 +88,7 @@ Each row is covered by a test or a measurement under the conditions in [RESILIEN
 
 ## 3. Load shedding and latency
 
-CAST refuses work it can't do in time, instead of queueing it. Refusal is visible to the client:
+castmod refuses work it can't do in time, instead of queueing it. Refusal is visible to the client:
 
 - HTTP 503 with `Retry-After: 1`;
 - an `x-cast-shed` header naming the reason;
@@ -178,7 +178,7 @@ Keep `--drain-ms` below your stop timeout (systemd `TimeoutStopSec`, `docker sto
 
 ### Several cores
 
-`cast serve --shards N` runs N processes on ports `port … port+N−1`, routed by channel. Pass `shards: N` to `CastClient`. The supervisor does three things:
+`castmod serve --shards N` runs N processes on ports `port … port+N−1`, routed by channel. Pass `shards: N` to `CastClient`. The supervisor does three things:
 
 - restarts crashed shards with backoff (1 s doubling to 30 s, reset after 60 s healthy);
 - kills shards that stop heartbeating for 10 s;
@@ -198,7 +198,7 @@ Keep `--drain-ms` below your stop timeout (systemd `TimeoutStopSec`, `docker sto
 - `e` = 0.02% is the share on 82 of 402,578 real messages ([real-sensai.md](../reports/real-sensai.md)).
 - `p` = $1 per 1,000 calls is illustrative (`tools/eval.ts`).
 
-| Load | Batch | CAST CPU | Processes | RAM | AI $/day at 1.89% | at 0.02% | All to AI |
+| Load | Batch | castmod CPU | Processes | RAM | AI $/day at 1.89% | at 0.02% | All to AI |
 |---|---|---|---|---|---|---|---|
 | 1k msgs/s | 5 | 0.019 cores | 1 | 200 MB | $1,633 | $17.28 | $86,400 |
 | 10k msgs/s | 50 | 0.024 cores | 1 | 200 MB | $16,330 | $172.80 | $864,000 |
@@ -209,14 +209,14 @@ Check the model against measurement:
 - 10k msgs/s at batch 100: 0.06 cores measured.
 - 100k msgs/s at batch 100: 0.22 cores measured.
 
-CAST's own cost is small. The bill is the AI tier, which scales with *your* escalate share, so measure it: `cast_verdicts_total{verdict="escalate"} / cast_checks_total`. Then set `Tier0`'s `budgetPerMinute` from what you can afford.
+castmod's own cost is small. The bill is the AI tier, which scales with *your* escalate share, so measure it: `cast_verdicts_total{verdict="escalate"} / cast_checks_total`. Then set `Tier0`'s `budgetPerMinute` from what you can afford.
 
 ## 6. Deploy
 
 ### Plain Node
 
 ```bash
-node dist/src/cli.js serve --port 8787 --config /etc/cast/config.json --watch --token change-me
+node dist/src/cli.js serve --port 8787 --config /etc/castmod/config.json --watch --token change-me
 ```
 
 - Binds `127.0.0.1` by default.
@@ -225,17 +225,17 @@ node dist/src/cli.js serve --port 8787 --config /etc/cast/config.json --watch --
 ### systemd
 
 ```ini
-# /etc/systemd/system/cast.service
+# /etc/systemd/system/castmod.service
 [Unit]
-Description=cast chat moderation (tier 0)
+Description=castmod chat moderation (tier 0)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
-User=cast
+User=castmod
 WorkingDirectory=/opt/cast
-EnvironmentFile=-/etc/cast/env
-ExecStart=/usr/bin/node --max-old-space-size=512 dist/src/cli.js serve --port 8787 --shards 4 --config /etc/cast/config.json --watch --drain-ms 8000
+EnvironmentFile=-/etc/castmod/env
+ExecStart=/usr/bin/node --max-old-space-size=512 dist/src/cli.js serve --port 8787 --shards 4 --config /etc/castmod/config.json --watch --drain-ms 8000
 KillMode=mixed
 KillSignal=SIGTERM
 TimeoutStopSec=15
@@ -254,7 +254,7 @@ WantedBy=multi-user.target
 
 - `KillMode=mixed` sends SIGTERM to the supervisor only, and it drains its shards.
 - `TimeoutStopSec` must be longer than `--drain-ms`.
-- Put `CAST_TOKEN=...` in `/etc/cast/env`.
+- Put `CASTMOD_TOKEN=...` in `/etc/castmod/env`.
 
 ### Docker (not yet built or tested)
 
@@ -273,9 +273,9 @@ Inside the container it binds `0.0.0.0`; the CLI default of `127.0.0.1` would be
   - `terminationGracePeriodSeconds` longer than `--drain-ms`.
   - a 2–5 s `preStop` sleep, so endpoints update before the drain.
 
-### A Discord bot with CAST
+### A Discord bot with castmod
 
-There are two shapes. Pick by how many bots share CAST.
+There are two shapes. Pick by how many bots share castmod.
 
 **In-process (one bot, cheapest).** No network hop. `Tier0` adds the AI fallback with timeouts, a breaker and a budget. This excerpt is from [examples/tier0-gateway.mjs](../examples/tier0-gateway.mjs), which is tested:
 
@@ -308,11 +308,11 @@ Wire it to discord.js:
 
 **Sidecar (several bots or languages; or `--shards`).**
 
-- Run `cast serve` as its own service, with the systemd unit above.
+- Run `castmod serve` as its own service, with the systemd unit above.
 - The bot uses the `CastClient` batcher from §1.
-- Order the units: `discord-bot.service` gets `After=cast.service` and `Wants=cast.service`. Then a CAST restart never drops the gateway connection, and while CAST is down the bot's messages escalate.
+- Order the units: `discord-bot.service` gets `After=castmod.service` and `Wants=castmod.service`. Then a castmod restart never drops the gateway connection, and while castmod is down the bot's messages escalate.
 
-**Allow-with-log.** If you prefer chat to keep flowing while CAST is unreachable, pass `CastClient({ onUnavailable: "allow", onFailure })`. Every such message still carries a `shard.*` reason. Alert on `onFailure`, because harmful messages pass unchecked while it fires.
+**Allow-with-log.** If you prefer chat to keep flowing while castmod is unreachable, pass `CastClient({ onUnavailable: "allow", onFailure })`. Every such message still carries a `shard.*` reason. Alert on `onFailure`, because harmful messages pass unchecked while it fires.
 
 ## 7. Observe
 
@@ -346,7 +346,7 @@ One JSON object per line on stderr, for state changes only, never per message:
 - `internal_error`, `uncaught_exception`
 - from the supervisor: `shard_ready`, `shard_exit` (with `state_reset`) and `shard_unresponsive`
 
-### Dashboard (description; CAST ships no UI)
+### Dashboard (description; castmod ships no UI)
 
 | Row | Panels |
 |---|---|
@@ -374,7 +374,7 @@ One JSON object per line on stderr, for state changes only, never per message:
 ## 8. Runbook
 
 **Instance down.**
-1. Run `journalctl -u cast -n 200` and look at the `error` and `warn` lines.
+1. Run `journalctl -u castmod -n 200` and look at the `error` and `warn` lines.
 2. An `uncaught_exception` line carries the stack.
 3. A `shard_exit` that repeats with growing `restart_in_ms` is a crash loop. The usual causes are a port in use (the log says which flag) or a bad config.
 4. To test a config without serving, run `node dist/src/cli.js check hello --config <file>`.
@@ -405,17 +405,17 @@ Shed messages were escalated, so watch `cast_tier0_over_budget_total`.
 
 **Verdict mix changed.**
 
-- Check whether a reload just happened (the `cast_info` fingerprint). If so, run `cast explain` on samples.
+- Check whether a reload just happened (the `cast_info` fingerprint). If so, run `castmod explain` on samples.
 - If not, it is probably a raid or a spam wave. Check that the `Tier0` dedupe ratio rose and that budgets are holding.
 
 **Deploy.**
 
-- One process: `systemctl restart cast` drains first.
+- One process: `systemctl restart castmod` drains first.
 - Shards: restart one at a time.
 - Behind a balancer: SIGTERM, wait for the drain, upgrade, then start.
 
 ## Next steps
 
-- [RESILIENCE.md](RESILIENCE.md): why CAST behaves this way, with hypotheses, bounds, ablations, related work and threats to validity.
+- [RESILIENCE.md](RESILIENCE.md): why castmod behaves this way, with hypotheses, bounds, ablations, related work and threats to validity.
 - [INTEGRATIONS.md](INTEGRATIONS.md): Discord, Twitch and YouTube adapters.
 - [DESIGN.md](DESIGN.md): the engine behind the verdicts.

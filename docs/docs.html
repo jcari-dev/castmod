@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CAST Docs</title>
-<meta name="description" content="cast: the cheap check before the AI. Deterministic chat moderation for live chat (Twitch, YouTube Live, Discord and others). Every guide, reference and report on one page.">
+<title>castmod Docs</title>
+<meta name="description" content="castmod: the cheap check before the AI. Deterministic chat moderation for live chat (Twitch, YouTube Live, Discord and others). Every guide, reference and report on one page.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<meta property="og:title" content="cast: the cheap check before the AI">
+<meta property="og:title" content="castmod: the cheap check before the AI">
 <meta property="og:description" content="Deterministic chat moderation for live chat (Twitch, YouTube Live, Discord and others). Decide the obvious, escalate the rest.">
 <meta property="og:image" content="assets/social-preview.png">
 <style>
@@ -72,11 +72,11 @@ footer p { margin: 0 0 6px }
 <main>
 <header>
   <div class="top"><span class="eyebrow">castmod · documentation</span><button class="theme" type="button" id="theme">theme: auto</button></div>
-  <h1><img class="mark" src="assets/mark.svg" alt="" width="52" height="52">CAST <span>docs</span></h1>
-  <p class="lede"><b>CAST checks chat messages in about a microsecond, so your AI moderator only sees the ones that need judgement.</b> Each message gets one answer: allow, block, or escalate to your AI or a person. It's one layer, designed to work alongside AI moderation and your moderators, and it makes no guarantees.</p>
-<pre class="flow">chat message ──► cast (~1 µs, deterministic) ──┬─ <span class="a">allow</span>     clean: no AI call
-                                               ├─ <span class="b">block</span>     a rule you wrote fired: no AI call
-                                               └─ <span class="e">escalate</span>  needs context ──► your AI tier (Tier0)</pre>
+  <h1><img class="mark" src="assets/mark.svg" alt="" width="52" height="52">castmod <span>docs</span></h1>
+  <p class="lede"><b>castmod checks chat messages in about a microsecond, so your AI moderator only sees the ones that need judgement.</b> Each message gets one answer: allow, block, or escalate to your AI or a person. It's one layer, designed to work alongside AI moderation and your moderators, and it makes no guarantees.</p>
+<pre class="flow">chat message ──► castmod (~1 µs, deterministic) ──┬─ <span class="a">allow</span>     clean: no AI call
+                                                  ├─ <span class="b">block</span>     a rule you wrote fired: no AI call
+                                                  └─ <span class="e">escalate</span>  needs context ──► your AI tier (Tier0)</pre>
   <div class="stats">
     <a class="stat" href="https://github.com/jcari-dev/castmod/blob/main/docs/EVASION.md"><span class="n">74 of 87</span><span class="l">disguise tricks seen through (synthetic tests; 8 known misses)</span></a>
     <a class="stat" href="https://github.com/jcari-dev/castmod/blob/main/docs/PERFORMANCE.md"><span class="n">5.78M/s</span><span class="l">messages a second on one core (measured, synthetic traffic mix)</span></a>
@@ -102,7 +102,7 @@ footer p { margin: 0 0 6px }
   <h2>Tutorial <small>learn by doing, one path</small></h2>
   <div class="cards">
     <a class="card start" href="https://github.com/jcari-dev/castmod/blob/main/docs/GETTING_STARTED.md"><b>Getting started</b><span class="path">docs/GETTING_STARTED.md</span><p>Install, first verdicts, a Discord bot, the AI step and your own rules. Run from an empty folder by a test on every <code>npm test</code>.</p><span class="tag">start here</span></a>
-    <a class="card" href="./"><b>Playground</b><span class="path">playground/cast-playground.html</span><p>The real engine in one offline page. Type a message, ban your own word, watch a live chat get moderated.</p><span class="tag">try it</span></a>
+    <a class="card" href="./"><b>Playground</b><span class="path">playground/castmod-playground.html</span><p>The real engine in one offline page. Type a message, ban your own word, watch a live chat get moderated.</p><span class="tag">try it</span></a>
   </div>
 </section>
 
@@ -114,7 +114,7 @@ footer p { margin: 0 0 6px }
     <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/RULES.md"><b>Writing rules</b><span class="path">docs/RULES.md</span><p>Rule packs, severities, overrides, private lists.</p><span class="tag">trust &amp; safety</span></a>
     <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/OPERATIONS.md"><b>Operations</b><span class="path">docs/OPERATIONS.md</span><p>Deploying, monitoring, sharding, reloads and incident runbooks.</p><span class="tag">sre</span></a>
     <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/AGE_TIERS.md"><b>Choosing an age-tier preset</b><span class="path">docs/AGE_TIERS.md</span><p>kids-u9, kids-u13, teen, general, floor: what each changes, and the layers a preset can't replace.</p><span class="tag">trust &amp; safety</span></a>
-    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/MIGRATING.md"><b>Migrating from a profanity filter</b><span class="path">docs/MIGRATING.md</span><p>bad-words, obscenity, @2toad/profanity, leo-profanity, glin-profanity: the calls you use and their CAST equivalents.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/MIGRATING.md"><b>Migrating from a profanity filter</b><span class="path">docs/MIGRATING.md</span><p>bad-words, obscenity, @2toad/profanity, leo-profanity, glin-profanity: the calls you use and their castmod equivalents.</p></a>
     <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/RELEASING.md"><b>Releasing</b><span class="path">docs/RELEASING.md</span><p>Release checklist: tests, numbers, transparency card, derived files, security reporting.</p></a>
     <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/AGENTS.md"><b>AGENTS.md</b><span class="path">AGENTS.md</span><p>For AI coding assistants: the canonical integration, verdict handling, common mistakes.</p><span class="tag">for LLMs</span></a>
   </div>
@@ -134,10 +134,10 @@ footer p { margin: 0 0 6px }
   <h2>Explanation <small>why it works this way, with evidence</small></h2>
   <div class="cards">
     <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/RATIONALE.md"><b>Design rationale and related work</b><span class="path">docs/RATIONALE.md</span><p>Cascades (Viola–Jones), the reject option (Chow), LLM routers, adversarial text, transparency. Verified citations.</p></a>
-    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/LIMITATIONS.md"><b>Known limitations</b><span class="path">docs/LIMITATIONS.md</span><p>What CAST can't do, what isn't measured yet, and where a lexicon filter causes harm.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/LIMITATIONS.md"><b>Known limitations</b><span class="path">docs/LIMITATIONS.md</span><p>What castmod can't do, what isn't measured yet, and where a lexicon filter causes harm.</p></a>
     <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/FAQ.md"><b>FAQ</b><span class="path">docs/FAQ.md</span><p>Why not just AI? Will it ban my viewers? Languages? Cost? Sourced answers.</p></a>
     <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/TRANSPARENCY.md"><b>Transparency card</b><span class="path">docs/TRANSPARENCY.md</span><p>Intended and out-of-scope use, evaluation data, results with 95% intervals, failure modes, verdict changelog.</p></a>
-    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/SCOPE.md"><b>Scope</b><span class="path">docs/SCOPE.md</span><p>What CAST decides, what it hands to the AI, non-goals.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/SCOPE.md"><b>Scope</b><span class="path">docs/SCOPE.md</span><p>What castmod decides, what it hands to the AI, non-goals.</p></a>
     <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/DESIGN.md"><b>Design record</b><span class="path">docs/DESIGN.md</span><p>Every engine stage, justified by measurement.</p></a>
     <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/POLICY.md"><b>Moderation policy</b><span class="path">docs/POLICY.md</span><p>What should block, what should escalate, appeals.</p><span class="tag">trust &amp; safety</span></a>
     <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/EVASION.md"><b>Evasion and Unicode</b><span class="path">docs/EVASION.md</span><p>The evasion catalogue: caught, escalated or documented miss.</p><span class="tag">unicode</span></a>
@@ -149,10 +149,10 @@ footer p { margin: 0 0 6px }
 <section>
   <h2>Evidence <small>where the numbers come from</small></h2>
   <div class="cards">
-    <a class="card" href="safety-standards.html"><b>Safety standards</b><span class="path">docs/safety-standards.html</span><p>Which frameworks CAST is designed to support (DSA, UK OSA, COPPA), and the claims it must never make.</p></a>
+    <a class="card" href="safety-standards.html"><b>Safety standards</b><span class="path">docs/safety-standards.html</span><p>Which frameworks castmod is designed to support (DSA, UK OSA, COPPA), and the claims it must never make.</p></a>
     <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/SECURITY.md"><b>Security</b><span class="path">SECURITY.md</span><p>Report evasions and vulnerabilities privately.</p></a>
-    <a class="card" href="literature.html"><b>Literature map</b><span class="path">docs/literature.html</span><p>About 130 sources, and what each means for CAST.</p></a>
-    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/COMPARISON.md"><b>Comparison with other filters</b><span class="path">docs/COMPARISON.md</span><p>Against the 5 most-used npm filters, with the same word list: CAST flags 49 of 57 disguise tricks (next best: 28); the plain filters flag slightly less normal chat.</p></a>
+    <a class="card" href="literature.html"><b>Literature map</b><span class="path">docs/literature.html</span><p>About 130 sources, and what each means for castmod.</p></a>
+    <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/docs/COMPARISON.md"><b>Comparison with other filters</b><span class="path">docs/COMPARISON.md</span><p>Against the 5 most-used npm filters, with the same word list: castmod flags 49 of 57 disguise tricks (next best: 28); the plain filters flag slightly less normal chat.</p></a>
     <a class="card" href="numbers.html"><b>Where every number comes from</b><span class="path">docs/numbers.html</span><p>Each headline claim with its calculation, source file and trust level.</p></a>
     <a class="card" href="real-chat.html"><b>Real chat replay</b><span class="path">docs/real-chat.html</span><p>805,156 real YouTube live-chat messages.</p></a>
     <a class="card" href="https://github.com/jcari-dev/castmod/blob/main/reports/accuracy.md"><b>Accuracy</b><span class="path">reports/accuracy.md</span><p>Output of <code>npm run eval</code>.</p></a>

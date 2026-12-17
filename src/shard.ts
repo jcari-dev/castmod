@@ -3,7 +3,7 @@
  *
  * Why processes, not worker threads: handing a batch to a worker thread (structured clone) costs
  * more than the JSON parse it would offload (measured 0.72 vs 0.37 µs/msg), and a crashed shard
- * must not take the others down. Each shard is an ordinary `cast serve` on port base+i with its
+ * must not take the others down. Each shard is an ordinary `castmod serve` on port base+i with its
  * own heap; the caller routes each message by channel, so a channel's raid / script state lives in
  * exactly one place and stays in order (determinism per channel).
  *

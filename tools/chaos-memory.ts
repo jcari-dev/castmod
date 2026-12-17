@@ -1,5 +1,5 @@
 /**
- * Chaos: memory pressure. Starts `cast serve` with a deliberately small V8 heap and floods it
+ * Chaos: memory pressure. Starts `castmod serve` with a deliberately small V8 heap and floods it
  * with adversarial traffic for every unbounded-looking dimension at once: unique users, unique
  * channels and unique texts (defeats the content cache), long messages, at full speed.
  *

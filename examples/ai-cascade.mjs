@@ -1,4 +1,4 @@
-// The AI cascade: cast decides the obvious cases in microseconds; only escalations reach the AI.
+// The AI cascade: castmod decides the obvious cases in microseconds; only escalations reach the AI.
 // Tier0 batches those, dedupes identical texts (a spam wave costs one call) and caps the spend
 // per channel per minute.
 //

@@ -1,4 +1,4 @@
-// Discord bot: cast checks every message, deletes blocked ones, and hands escalations to you.
+// Discord bot: castmod checks every message, deletes blocked ones, and hands escalations to you.
 //
 // Run it for real (castmod has no runtime dependencies, so bring your own client):
 //   npm i discord.js
@@ -12,7 +12,7 @@ import { attachDiscord } from "castmod/adapters/discord";
 
 // #region moderator
 /**
- * Wires cast into any discord.js-like client (anything with `on("messageCreate", fn)`).
+ * Wires castmod into any discord.js-like client (anything with `on("messageCreate", fn)`).
  * - block:    the message is deleted and the author timed out for a minute
  * - escalate: `onEscalate` gets it; send it to a mod queue or your AI tier (see ai-cascade.mjs)
  * - allow:    nothing happens

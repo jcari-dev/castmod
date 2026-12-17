@@ -1,12 +1,12 @@
 name: A message got through that a rule should have matched
-description: cast allowed a message that one of your rules names, with no attempt to disguise it.
+description: castmod allowed a message that one of your rules names, with no attempt to disguise it.
 title: "Missed: "
 labels: ["missed message", "needs triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        **Is the message disguised** (spacing, lookalike letters, invisible characters, odd links) or does it make cast slow? Then it's an evasion: report it privately through SECURITY.md, not here.
+        **Is the message disguised** (spacing, lookalike letters, invisible characters, odd links) or does it make castmod slow? Then it's an evasion: report it privately through SECURITY.md, not here.
         Use placeholder words only (for example `placeholderbadword`), never real slurs or your real word lists.
   - type: textarea
     id: message
@@ -35,4 +35,4 @@ body:
       label: Fingerprint
   - type: markdown
     attributes:
-      value: cast only matches the words in your rules and doesn't understand meaning (docs/LIMITATIONS.md). Context-dependent misses belong to your AI tier.
+      value: castmod only matches the words in your rules and doesn't understand meaning (docs/LIMITATIONS.md). Context-dependent misses belong to your AI tier.

@@ -1,6 +1,6 @@
-# Datasheets for CAST's evaluation data
+# Datasheets for castmod's evaluation data
 
-**What you'll get:** for each dataset CAST is evaluated on, what it is, how it was made, what it can and cannot show, and where it lives. The format follows the datasheets proposal of Gebru et al. (2021, CACM, [doi:10.1145/3458723](https://doi.org/10.1145/3458723)), shortened to the questions that matter for a tier-0 filter.
+**What you'll get:** for each dataset castmod is evaluated on, what it is, how it was made, what it can and cannot show, and where it lives. The format follows the datasheets proposal of Gebru et al. (2021, CACM, [doi:10.1145/3458723](https://doi.org/10.1145/3458723)), shortened to the questions that matter for a tier-0 filter.
 
 This is a reference page. For how the data is used, see [EVALUATION.md](EVALUATION.md).
 
@@ -23,7 +23,7 @@ This is a reference page. For how the data is used, see [EVALUATION.md](EVALUATI
 | **Motivation** | Exercise the behaviour checks (rate, repeat, raid) and the legitimate crowd patterns they must not punish, without real users. |
 | **Composition** | A virtual 10-minute stream (seed 1337) with 22,319 messages: 1,500 viewers, 3 hype waves, 10 flooders, 15 repeaters, 2 bot raids, a friendly raid announced by the platform, a giveaway, a thank-you chain, and an emote combo. `tools/eval.ts` replaces 3% of messages with bad corpus lines. |
 | **Labels** | The actor type. Flooder, repeater and raid should be flagged. Everything else should not. |
-| **Known gaps** | Viewers reuse a list of 30 phrases, so its cache hit rates (81–83%) are far above real chat. Arrival times are exponential, which real chat may not follow. Some repeaters draw lines shorter than 6 characters, and CAST exempts those by design (see "trackable repeaters"). |
+| **Known gaps** | Viewers reuse a list of 30 phrases, so its cache hit rates (81–83%) are far above real chat. Arrival times are exponential, which real chat may not follow. Some repeaters draw lines shorter than 6 characters, and castmod exempts those by design (see "trackable repeaters"). |
 
 ## 3. Sensai, February 2021 slice (real)
 
@@ -35,7 +35,7 @@ This is a reference page. For how the data is used, see [EVALUATION.md](EVALUATI
 | **Labels** | "Deleted" means a moderator removed that message. "Hidden" means the author was banned or hidden, so *all* of their messages are hidden, harmless ones included. In a hand audit, 89.5% of hidden messages looked harmless ([EVALUATION.md](EVALUATION.md) §5). The labels are noisy and local: they reflect each channel's rules and its moderators' attention, not a universal policy (Northcutt et al. 2021; Chandrasekharan et al. 2018). |
 | **Sampling** | The split is 50/50 by design. It does not represent the live base rate, so precision computed on it is inflated (EVALUATION §9, H10). The removal files appear to be grouped by author (64% of deleted rows equal their neighbour, against 1.8% of normal rows), but the dataset does not document this. |
 | **Period** | February 2021 included a coordinated troll wave against one channel. 20.5% of deletions are walls of one phrase repeated many times. That share is probably not typical. |
-| **Leakage** | CAST's shape-signal defaults were **tuned on this slice** (two rounds of fixes cut false escalations on its normal chat from 1,494 in the first replay; the current count is 82 of 402,578, `reports/real-sensai.md`). Its normal-chat numbers are in-sample (EVALUATION §14). |
+| **Leakage** | castmod's shape-signal defaults were **tuned on this slice** (two rounds of fixes cut false escalations on its normal chat from 1,494 in the first replay; the current count is 82 of 402,578, `reports/real-sensai.md`). Its normal-chat numbers are in-sample (EVALUATION §14). |
 | **Location** | `<data-dir>/sensai/`, outside the repo. A few short messages (public domain, ODC-PDDL) are quoted in tests and rule notes; reports contain aggregates only. |
 | **Hand labels** | `sample-labels.txt` (400 rows, round 1), `labels-h7.txt` (200, blind), `labels-h8.txt` (100, blind re-label). Categories are W/S/X/C/B (EVALUATION §5). The files hold IDs and categories only, no text. |
 

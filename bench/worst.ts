@@ -1,5 +1,5 @@
 /**
- * Adversarial (worst-case) benchmark: does any input make cast superlinear, and how much memory
+ * Adversarial (worst-case) benchmark: does any input make castmod superlinear, and how much memory
  * can hostile traffic make it hold? Results feed docs/PERFORMANCE.md, "Worst-case bounds".
  *
  *   node --expose-gc dist/bench/worst.js [--pin CPU|none] [--json out.json]

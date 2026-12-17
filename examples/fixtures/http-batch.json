@@ -1,5 +1,5 @@
 {
-  "_note": "Body for POST /v1/batch of cast serve. Field names are snake_case (camelCase is accepted too).",
+  "_note": "Body for POST /v1/batch of castmod serve. Field names are snake_case (camelCase is accepted too).",
   "messages": [
     {
       "text": "hello chat!",

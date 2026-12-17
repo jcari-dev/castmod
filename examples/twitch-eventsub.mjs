@@ -1,5 +1,5 @@
 // Twitch EventSub webhook: Twitch POSTs channel.chat.message and channel.raid events to you,
-// cast checks them, and blocked messages are deleted through the Helix API. Zero dependencies.
+// castmod checks them, and blocked messages are deleted through the Helix API. Zero dependencies.
 //
 // Run it for real (behind HTTPS; Twitch only calls https:// callbacks on port 443):
 //   EVENTSUB_SECRET=... TWITCH_CLIENT_ID=... TWITCH_TOKEN=... TWITCH_MODERATOR_ID=... \

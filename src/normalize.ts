@@ -85,7 +85,7 @@ function decodeTable(rle: string, base: number): Int32Array {
     const key = pairs[p + 1];
     for (let j = 0; j < count; j++, i++) t[i] = key % 2 === 0 ? key / 2 + base + i + 4 : (key - 1) / 2;
   }
-  if (i !== 65536) throw new Error("cast: corrupt unicode table");
+  if (i !== 65536) throw new Error("castmod: corrupt unicode table");
   return t;
 }
 const FOLD = decodeTable(BMP_RLE, 0);
@@ -110,7 +110,7 @@ function decodeRaw(rle: string): Uint8Array {
     t.fill(pairs[p + 1], i, i + pairs[p]);
     i += pairs[p];
   }
-  if (i !== 65536) throw new Error("cast: corrupt script table");
+  if (i !== 65536) throw new Error("castmod: corrupt script table");
   return t;
 }
 const SCRIPT = decodeRaw(SCRIPT_BMP_RLE);

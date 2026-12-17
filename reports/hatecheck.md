@@ -1,6 +1,6 @@
 # Cast on HateCheck
 
-Generated 2026-10-26T23:52:10.083Z by `node dist/tools/hatecheck.js`. Data: test_suite_cases.csv, cast default rules (placeholder word lists) (Röttger et al. 2021, CC BY 4.0). Case texts are never shown.
+Generated 2026-10-26T23:52:10.083Z by `node dist/tools/hatecheck.js`. Data: test_suite_cases.csv, castmod default rules (placeholder word lists) (Röttger et al. 2021, CC BY 4.0). Case texts are never shown.
 
 **What this does not cover.** HateCheck is English, synthetic and template-based; it tests functionality, not prevalence. Cast is a pre-filter meant to run with an AI tier and human review. With placeholder word lists the hateful rows mostly measure the missing list; the non-hateful rows (over-blocking) are the meaningful part.
 

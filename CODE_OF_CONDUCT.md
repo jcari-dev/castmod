@@ -2,7 +2,7 @@
 
 **What you'll get:** how people are expected to treat each other in this project, and what happens when they don't.
 
-CAST is a moderation tool, and the people working on it read and discuss abusive language as part of the job. That makes respect between contributors more important, not less.
+castmod is a moderation tool, and the people working on it read and discuss abusive language as part of the job. That makes respect between contributors more important, not less.
 
 ## Expected
 

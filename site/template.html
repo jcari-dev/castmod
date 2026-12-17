@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CAST · Chat Analysis & Safety Triage</title>
+<title>castmod · Chat Analysis & Safety Triage</title>
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <style>
 :root {
@@ -134,14 +134,14 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
 @media (prefers-reduced-motion: reduce) { .flow .lit, .node, .node .s { transition: none } .node.pulse { animation: none } .row { animation: none } .barline div, .row.star mark { transition: none } }
 </style></head><body>
 <div class="wrap">
-  <header class="top"><img class="mark" src="assets/mark.svg" alt="" width="34" height="34"><b>CAST</b><span>Chat Analysis &amp; Safety Triage · open source, TypeScript, MIT</span>
+  <header class="top"><img class="mark" src="assets/mark.svg" alt="" width="34" height="34"><b>castmod</b><span>Chat Analysis &amp; Safety Triage · open source, TypeScript, MIT</span>
     <nav><a href="docs.html">Docs</a><a href="https://github.com/jcari-dev/castmod">GitHub</a><a href="https://www.npmjs.com/package/castmod">npm</a><code class="inst">npm install castmod</code></nav></header>
 
   <div class="intro">
     <h1>The cheap check <em>before your AI and your moderators.</em></h1>
     <div>
-      <p class="lede">CAST settles the obvious messages in a few millionths of a second, right where your app runs, and passes only the hard cases to your AI, your moderators or your reviewers. It doesn't replace any of them: it doesn't understand context or sarcasm, and it isn't meant to. Both chats below are live: every message really goes through CAST, right here in your browser.</p>
-      <button class="go cta" data-speed>Show me CAST at full speed</button>
+      <p class="lede">castmod settles the obvious messages in a few millionths of a second, right where your app runs, and passes only the hard cases to your AI, your moderators or your reviewers. It doesn't replace any of them: it doesn't understand context or sarcasm, and it isn't meant to. Both chats below are live: every message really goes through castmod, right here in your browser.</p>
+      <button class="go cta" data-speed>Show me castmod at full speed</button>
     </div>
   </div>
 
@@ -149,10 +149,10 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
     <div class="win">
       <div class="bar">The chat <span class="live">LIVE</span></div>
       <div class="feed" id="vfeed"></div>
-      <div class="foot" id="vfoot">Viewers only ever get the clean lines. In your own app, CAST checks each message before it is sent to anyone.</div>
+      <div class="foot" id="vfoot">Viewers only ever get the clean lines. In your own app, castmod checks each message before it is sent to anyone.</div>
     </div>
     <div class="win">
-      <div class="bar">What CAST sees <span class="live">LIVE</span></div>
+      <div class="bar">What castmod sees <span class="live">LIVE</span></div>
       <div class="feed" id="feed"></div>
       <div class="foot" id="foot">&nbsp;</div>
     </div>
@@ -166,7 +166,7 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
 
   <div class="test">
     <h2>Now the stress test</h2>
-    <div class="big" id="big">A busy 10-minute stream has about 22,000 messages. How long does CAST need for all of them?</div>
+    <div class="big" id="big">A busy 10-minute stream has about 22,000 messages. How long does castmod need for all of them?</div>
     <div class="barline"><div class="a" id="bar-a" style="flex-grow:0;background:var(--allow)"></div><div id="bar-b" style="flex-grow:0;background:var(--block)"></div><div id="bar-e" style="flex-grow:0;background:var(--esc)"></div></div>
     <div class="legend"><span><i style="background:var(--allow)"></i>posted <b id="l-a">-</b></span><span><i style="background:var(--block)"></i>removed <b id="l-b">-</b></span><span><i style="background:var(--esc)"></i>sent to AI <b id="l-e">-</b></span></div>
     <button class="go" id="go">Run all of them now</button>
@@ -175,11 +175,11 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
   <div class="cards">
     <div class="card trycard"><div><h2>Try to sneak one past it 🔥</h2>
       <p>Hide a word with spaces, dots, numbers or lookalike letters. This page uses a real word list: the English list from the <a href="https://github.com/jo3-l/obscenity">obscenity</a> package (MIT), plus 9 words we added: mild insults like <code>loser</code> and <code>idiot</code>, and adult words like <code>nsfw</code>.</p>
-      <div class="tryrow"><input class="say" id="say" placeholder="l o s e r  ·  y0u 1d10t  ·  your account will be suspended" autocomplete="off" spellcheck="false"></div><div class="result" id="res">Start typing: CAST checks every keystroke.</div></div>
-      <div class="tree"><div class="tree-h" id="tree-h">How CAST decides: every step, for what you type</div><p class="tree-note">CAST never stops at the first hit: a later rule can cancel or soften it, and points from several rules add up.</p><div class="flow" id="tree" aria-live="polite"></div><p class="tree-why" id="tree-why">Type something above to watch it decide.</p><p class="tree-tip" id="tree-tip"></p></div>
+      <div class="tryrow"><input class="say" id="say" placeholder="l o s e r  ·  y0u 1d10t  ·  your account will be suspended" autocomplete="off" spellcheck="false"></div><div class="result" id="res">Start typing: castmod checks every keystroke.</div></div>
+      <div class="tree"><div class="tree-h" id="tree-h">How castmod decides: every step, for what you type</div><p class="tree-note">castmod never stops at the first hit: a later rule can cancel or soften it, and points from several rules add up.</p><div class="flow" id="tree" aria-live="polite"></div><p class="tree-why" id="tree-why">Type something above to watch it decide.</p><p class="tree-tip" id="tree-tip"></p></div>
     </div>
     <div class="card appcard"><h2>Use it in your app</h2>
-      <p><b>CAST ships with no word list.</b> The list on this page is for the demo only. You bring yours:</p>
+      <p><b>castmod ships with no word list.</b> The list on this page is for the demo only. You bring yours:</p>
       <ol class="steps">
         <li><span class="k">Install</span><pre class="code">npm install castmod</pre></li>
         <li><span class="k">Add your words</span><pre class="code"><i class="kw">import</i> { Cast, defaultRules } <i class="kw">from</i> <i class="st">"castmod"</i>;
@@ -204,18 +204,18 @@ result.verdict;  <i class="cm">// "block", "allow" or "escalate" (send to AI)</i
 result.reasons;  <i class="cm">// ["my.words"]</i></pre></li>
       </ol>
       <div class="side">
-      <p>Already using bad-words, obscenity or leo-profanity? Keep your list and pass it as <code>patterns</code>. CAST also sees through most disguises, like l33t, <span style="white-space: nowrap">s p a c e s</span> and lookalike letters (49 of 57 tricks in our tests). <a href="https://github.com/jcari-dev/castmod#readme">Full guide on GitHub</a>.</p>
+      <p>Already using bad-words, obscenity or leo-profanity? Keep your list and pass it as <code>patterns</code>. castmod also sees through most disguises, like l33t, <span style="white-space: nowrap">s p a c e s</span> and lookalike letters (49 of 57 tricks in our tests). <a href="https://github.com/jcari-dev/castmod#readme">Full guide on GitHub</a>.</p>
 
       </div>
     </div>
   </div>
-  <section class="cta-end"><h2>Try CAST in your own chat</h2><p>Free and open source (MIT). Bring your own word list. No network calls, no dependencies.</p>
+  <section class="cta-end"><h2>Try castmod in your own chat</h2><p>Free and open source (MIT). Bring your own word list. No network calls, no dependencies.</p>
     <div><a class="go" href="https://github.com/jcari-dev/castmod">View on GitHub</a> <a class="go ghost" href="https://www.npmjs.com/package/castmod">Get it on npm</a> <code class="inst">npm install castmod</code></div></section>
 
   <section class="cmp">
-    <h2>How CAST fits next to the word filters you know</h2>
-    <p>bad-words, obscenity, leo-profanity, @2toad/profanity and glin-profanity are good, widely used libraries, and CAST takes the same word lists they do. We gave all six one shared list (badwords-list, MIT, 450 words) and ran them on the same machine. Each one does well somewhere:</p>
-    <div class="tbl"><table><thead><tr><th></th><th>CAST</th><th>bad-words</th><th>obscenity</th><th>leo-profanity</th><th>@2toad/profanity</th><th>glin-profanity</th></tr></thead><tbody>
+    <h2>How castmod fits next to the word filters you know</h2>
+    <p>bad-words, obscenity, leo-profanity, @2toad/profanity and glin-profanity are good, widely used libraries, and castmod takes the same word lists they do. We gave all six one shared list (badwords-list, MIT, 450 words) and ran them on the same machine. Each one does well somewhere:</p>
+    <div class="tbl"><table><thead><tr><th></th><th>castmod</th><th>bad-words</th><th>obscenity</th><th>leo-profanity</th><th>@2toad/profanity</th><th>glin-profanity</th></tr></thead><tbody>
 <tr><td>What you get back<span class="sub">the call each library was tested with</span></td><td class="cast"><span class="best">✓ allow, send to AI, or block, with the reason step by step</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td></tr>
 <tr><td>Every listed word, plainly spelled<span class="sub">all 450 entries</span></td><td class="cast"><span class="best">✓ 100%</span></td><td class=""><span class="">99.1%</span></td><td class=""><span class="">89.6%</span></td><td class=""><span class="">98.4%</span></td><td class=""><span class="">99.1%</span></td><td class=""><span class="">99.8%</span></td></tr>
 <tr><td>Disguise tricks caught 90%+ of the time<span class="sub">spacing, l33t, lookalike letters, invisible characters…</span></td><td class="cast"><span class="best">✓ 49 of 57</span></td><td class=""><span class="">3</span></td><td class=""><span class="">14</span></td><td class=""><span class="">1</span></td><td class=""><span class="">3</span></td><td class=""><span class="">28</span></td></tr>
@@ -226,9 +226,9 @@ result.reasons;  <i class="cm">// ["my.words"]</i></pre></li>
 </tbody></table></div>
     <p class="small">Measured Dec 13, 2026 on one Windows PC, Node 22, one core. Each library got the shared list through its own API, with its built-in list off and its documented clean-up options on. ✓ marks the best in each row. Full method, every number and a one-command rerun: <a href="https://github.com/jcari-dev/castmod/blob/main/docs/COMPARISON.md">COMPARISON.md</a>. Maintainers: if we set up your library wrong, please open an issue and we will fix the numbers. Thank you for building these.</p>
   </section>
-        <section class="agent"><div class="agent-h"><b>Using an AI coding agent?</b> Pick your platform and copy one prompt: it reads the docs, plans, adds CAST, tests it and reports back.<button class="copy" id="copy" type="button" aria-label="Copy the prompt" title="Copy the prompt"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+        <section class="agent"><div class="agent-h"><b>Using an AI coding agent?</b> Pick your platform and copy one prompt: it reads the docs, plans, adds castmod, tests it and reports back.<button class="copy" id="copy" type="button" aria-label="Copy the prompt" title="Copy the prompt"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
 <div class="tabs" id="tabs" hidden></div><pre class="code" id="agent-prompt" hidden></pre><button class="more" id="more" type="button">See the prompt</button></section>
-  <footer class="ft"><span>CAST · MIT license</span><a href="https://github.com/jcari-dev/castmod">GitHub</a><a href="https://www.npmjs.com/package/castmod">npm</a><a href="docs.html">Docs</a></footer>
+  <footer class="ft"><span>castmod · MIT license</span><a href="https://github.com/jcari-dev/castmod">GitHub</a><a href="https://www.npmjs.com/package/castmod">npm</a><a href="docs.html">Docs</a></footer>
 </div>
 <script>
 // Minimal AMD loader for the TypeScript --outFile bundle below.
@@ -249,7 +249,7 @@ const castLib = __req("src/browser");
 const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion ? 0 : ms));
 const NAMES = ["#204b93", "#7a2a8e", "#085765", "#931c46", "#375808", "#863307", "#13518a", "#5b2a8e"];
 const color = (u) => NAMES[[...u].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % NAMES.length];
-const NOTE = { block: "Removed by CAST: ", escalate: "Sent to AI: " };
+const NOTE = { block: "Removed by castmod: ", escalate: "Sent to AI: " };
 function row(m) {
   const d = document.createElement("div"); d.className = "row " + m.v;
   const b = document.createElement("b"); b.textContent = m.u; b.style.color = color(m.u);
@@ -260,16 +260,16 @@ function row(m) {
 }
 const feed = $("feed"), vfeed = $("vfeed"), ROWS = 16;
 function put(f, el) { f.append(el); while (f.childElementCount > ROWS) f.firstElementChild.remove(); }
-// The same chat on both sides: everything on the right with CAST's decisions, only what passed on the left.
+// The same chat on both sides: everything on the right with castmod's decisions, only what passed on the left.
 function add(el, m) { put(feed, el); if (m && m.v === "allow") put(vfeed, row(m)); }
 
-// The live chat: the stream runs at its real speed through CAST; the window shows a readable trickle,
+// The live chat: the stream runs at its real speed through castmod; the window shows a readable trickle,
 // about half posted and half caught, one line at a time. Hovering pauses it.
 const live = new Runner(); let queue = [], seen = 0, shown = 0, secs = 0, paused = false, flowing = false, real = false, tick = 0, wantBad = false, last = performance.now();
 const CALM_EVERY = reducedMotion ? 15 : 7, TIMEOUT_MS = 60000, timedOut = new Map();
 function setReal(on) {
   real = on; queue = []; seen = shown = secs = 0; feed.classList.toggle("fast", on); vfeed.classList.toggle("fast", on);
-  for (const b of document.querySelectorAll("[data-speed]")) b.textContent = on ? "Back to a calm pace" : "Show me CAST at full speed";
+  for (const b of document.querySelectorAll("[data-speed]")) b.textContent = on ? "Back to a calm pace" : "Show me castmod at full speed";
 }
 for (const b of document.querySelectorAll("[data-speed]")) b.onclick = () => { setReal(!real); flowing = true; if (innerWidth > 920) return; $("feed").scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" }); };
 // Hover pauses (mouse only); a tap or click pins the pause until the next tap.
@@ -299,10 +299,10 @@ setInterval(() => {
   stats();
   $("foot").classList.toggle("paused", paused);
   if (paused !== wasPaused) { wasPaused = paused; for (const w of document.querySelectorAll(".pair .win")) w.classList.toggle("paused", paused); for (const l of document.querySelectorAll(".pair .live")) l.textContent = paused ? "PAUSED" : "LIVE"; }
-  $("foot").textContent = paused ? (pinned ? "Paused. Tap the chat again to resume." : "Paused while your mouse is over the chat. Click to keep it paused.") : real ? "Full speed: about " + Math.round(seen / Math.max(1, secs)) + " messages a second, every one checked the moment it arrives. Hover to pause." : "This chat moves at about " + Math.round(seen / Math.max(1, secs)) + " messages a second. CAST checks all of them; both sides show a slowed-down sample (about 1 in " + Math.max(1, Math.round(seen / Math.max(1, shown))) + "). Hover to pause.";
+  $("foot").textContent = paused ? (pinned ? "Paused. Tap the chat again to resume." : "Paused while your mouse is over the chat. Click to keep it paused.") : real ? "Full speed: about " + Math.round(seen / Math.max(1, secs)) + " messages a second, every one checked the moment it arrives. Hover to pause." : "This chat moves at about " + Math.round(seen / Math.max(1, secs)) + " messages a second. castmod checks all of them; both sides show a slowed-down sample (about 1 in " + Math.max(1, Math.round(seen / Math.max(1, shown))) + "). Hover to pause.";
 }, 100);
 
-// The opener: a few normal lines, then a phishing message everyone recognises. CAST's built-in rules
+// The opener: a few normal lines, then a phishing message everyone recognises. castmod's built-in rules
 // catch it with no word list: the "account will be suspended" phrase and a link on the block list.
 const HERO = { u: "support_team", t: "Your account will be suspended! Verify now → spam-domain.example" };
 async function opener() {
@@ -315,13 +315,13 @@ async function opener() {
   const phrase = document.createElement("mark"); phrase.textContent = "Your account will be suspended";
   const link = document.createElement("mark"); link.textContent = "spam-domain.example";
   t.append(phrase, "! Verify now → ", link); d.append(b, t); put(feed, d);
-  $("foot").textContent = "A message just came in. Watch CAST check it…";
+  $("foot").textContent = "A message just came in. Watch castmod check it…";
   await wait(1100); phrase.classList.add("on"); $("foot").textContent = "A scam phrase…";
   await wait(800); link.classList.add("on"); $("foot").textContent = "…and a link on the block list.";
   await wait(800);
   d.classList.add(e.verdict); t.style.textDecoration = "line-through"; t.style.color = "var(--muted)";
   const n = document.createElement("span"); n.className = "note";
-  n.textContent = (e.verdict === "block" ? "Removed by CAST in " : "Flagged by CAST in ") + r.us.toFixed(1) + " millionths of a second. Nobody else saw it.";
+  n.textContent = (e.verdict === "block" ? "Removed by castmod in " : "Flagged by castmod in ") + r.us.toFixed(1) + " millionths of a second. Nobody else saw it.";
   d.append(n);
   $("foot").textContent = "That's faster than your screen draws one frame. Now the rest of the chat…";
   const vnote = $("vfoot").textContent; $("vfoot").textContent = "Notice anything? No. That message never reached the viewers.";
@@ -329,12 +329,12 @@ async function opener() {
   await wait(2200); flowing = true;
 }
 
-// The stress test: a whole simulated 10-minute stream through a fresh CAST, timed in this tab.
+// The stress test: a whole simulated 10-minute stream through a fresh castmod, timed in this tab.
 $("go").onclick = () => {
   const run = new Runner(), n = STREAM.filter((m) => !m.event).length;
   while (run.checked < n) run.burst(Math.min(4000, STREAM.length - run.i));
   const t = run.total, ms = run.ms;
-  $("big").innerHTML = 'All <em></em> messages, checked in <em></em>. In your browser, on one thread.<div style="font: 500 13px var(--body); color: var(--muted); margin-top: 8px; letter-spacing: 0">Simulated stream. Chat repeats itself a lot, and CAST answers repeated lines from its cache, as it would on a real server.</div>';
+  $("big").innerHTML = 'All <em></em> messages, checked in <em></em>. In your browser, on one thread.<div style="font: 500 13px var(--body); color: var(--muted); margin-top: 8px; letter-spacing: 0">Simulated stream. Chat repeats itself a lot, and castmod answers repeated lines from its cache, as it would on a real server.</div>';
   $("big").querySelectorAll("em")[0].textContent = fmt(run.checked); $("big").querySelectorAll("em")[1].textContent = ms < 1000 ? Math.round(ms) + " ms" : (ms / 1000).toFixed(2) + " s";
   $("bar-a").style.flexGrow = t.allow; $("bar-b").style.flexGrow = t.block; $("bar-e").style.flexGrow = t.escalate;
   $("l-a").textContent = fmt(t.allow) + " (" + pct(t.allow, run.checked) + ")"; $("l-b").textContent = fmt(t.block) + " (" + pct(t.block, run.checked) + ")"; $("l-e").textContent = fmt(t.escalate) + " (" + pct(t.escalate, run.checked) + ")";
@@ -345,10 +345,10 @@ function check() {
   const text = $("say").value; if (!text.trim()) { $("res").textContent = ""; return; }
   const r = tryText(text);
   $("res").innerHTML = ""; const p = document.createElement("span"); p.className = "pill " + r.v; p.textContent = r.v === "block" ? "removed" : r.v === "escalate" ? "sent to AI" : "posted · you got past it";
-  const s = document.createElement("span"); s.className = "saw"; s.innerHTML = " in <b></b> µs · CAST read it as <code></code>"; s.querySelector("b").textContent = r.us.toFixed(1); s.querySelector("code").textContent = r.saw;
+  const s = document.createElement("span"); s.className = "saw"; s.innerHTML = " in <b></b> µs · castmod read it as <code></code>"; s.querySelector("b").textContent = r.us.toFixed(1); s.querySelector("code").textContent = r.saw;
   $("res").append(p, s);
 }
-// The decision tree: every stage of CAST's check, in the engine's own order, for the typed text.
+// The decision tree: every stage of castmod's check, in the engine's own order, for the typed text.
 // Each node reads the real run: check() for the cache, explain() for everything else.
 const NS = "http://www.w3.org/2000/svg";
 const RULE = new Map(RULES.map((r) => [r.id, r]));
@@ -383,7 +383,7 @@ function treeModel(text) {
   const node = (k, title, sub, ran, fired, full, fx) => ({ k, title, sub, ran, fx: fx || fired.map(effect), full: full || sub });
   const nodes = [
       node("msg", "Message", text.length + " characters", true, [], "The text exactly as typed: " + text),
-      node("cache", "Seen this text before?", cached ? "yes: reuse the saved result" : "no: scan it", true, [], cached ? "CAST keeps the content result of recent texts, so a repeat skips the scan. The steps below are that saved result." : "First time CAST sees this exact text, so it runs every content check below."),
+      node("cache", "Seen this text before?", cached ? "yes: reuse the saved result" : "no: scan it", true, [], cached ? "castmod keeps the content result of recent texts, so a repeat skips the scan. The steps below are that saved result." : "First time castmod sees this exact text, so it runs every content check below."),
       node("tidy", "Tidy", e.surfaces.normalized, L(3).ran, [], "One pass makes both surfaces. Lowercase, accents and fancy or lookalike letters folded to plain ones: " + e.surfaces.normalized),
       node("strip", "Strip disguise", e.surfaces.compact, L(4).ran, [], "Numbers read as letters, spaces, dots and repeats removed: " + e.surfaces.compact),
       node("words", "Listed words", phraseHits.length ? "found " + [...new Set(phraseHits.map((m) => m.text))].join(", ") : L(5).ran || L(6).ran ? "nothing listed" + (rejected ? ` (${rejected} inside a longer word)` : "") : "too short, skipped", L(5).ran || L(6).ran, words,
@@ -394,7 +394,7 @@ function treeModel(text) {
       node("nums", "Phone, card, wallet", regexHits.length ? regexHits.map(reasonText).join(", ") : regexRan.some((s) => s.ran) ? regexRan.filter((s) => s.ran).length + " of " + regexRan.length + " ran, none hit" : "can't be there, skipped", regexRan.some((s) => s.ran), regexHits,
         regexRan.map((s) => s.name.replace("regex: ", "") + ": " + (s.ran ? "ran" : "skipped, " + s.why)).join("\n")),
       node("odd", "Odd letters", odd.length ? odd.map(reasonText).join(", ") : "letters look normal", true, odd, "Mixed alphabets, styled letters, glitch text and drawn letters always go to an AI, never straight to removal."),
-      node("long", "Length", text.length > LIMITS.maxInput ? "too long: rest not scanned" : text.length.toLocaleString("en-US") + " of 4,096 max", true, R.filter((r) => r === "input.truncated"), "Past 4,096 characters CAST stops scanning and asks an AI, so padding can't hide a word."),
+      node("long", "Length", text.length > LIMITS.maxInput ? "too long: rest not scanned" : text.length.toLocaleString("en-US") + " of 4,096 max", true, R.filter((r) => r === "input.truncated"), "Past 4,096 characters castmod stops scanning and asks an AI, so padding can't hide a word."),
       node("combine", "Allow rules + points", (suppress.length || demote.length ? [...suppress.map((s) => s.replace(">", " cancels ")), ...demote.map((s) => s.replace("~", " softens "))].join(", ") + "; " : "") + "score " + contentScore, true, [], "An allow rule can cancel the rules it names; a counter-speech marker turns a remove into send-to-AI. Then the points and the strongest rule are added up."),
       node("trusted", "Trusted sender?", "no: full checks", true, [], "Messages marked trusted (mods, the streamer) skip link points and behaviour. This box sends untrusted messages."),
       node("linkpts", "Unknown-link points", R.includes("link.unknown") ? "+30 → score " + e.score : "no unknown sites", true, [], "A link to a site no rule lists adds 30 points, enough to send it to an AI. blockLinks would remove every link; it is off here.", R.includes("link.unknown") ? ["+" + LIMITS.unknownLink] : []),
@@ -449,7 +449,7 @@ $("tree").addEventListener("click", (e) => showTip(e.target.closest(".node")));
 $("tree").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showTip(e.target.closest(".node")); } });
 async function drawTree(text) {
   const run = ++treeRun, m = treeModel(text), flow = $("tree");
-  $("tree-h").textContent = "How CAST decided “" + cut(text, 40) + "”, step by step";
+  $("tree-h").textContent = "How castmod decided “" + cut(text, 40) + "”, step by step";
   $("tree-why").textContent = ""; $("tree-tip").textContent = "Tap or hover any box for its details.";
   const all = Object.fromEntries([...m.nodes.map((n) => [n.k, n]), ...Object.entries(OUTCOME).map(([k, [title, sub]]) => [k, { k, title, sub, ran: true, fx: [], full: title }])]);
   flow.replaceChildren();
@@ -473,7 +473,7 @@ async function drawTree(text) {
     const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len; p.getBoundingClientRect(); p.style.strokeDashoffset = 0;
     await wait(200); p.dataset.done = 1;
   };
-  // One step: the wire reaches the box, CAST "thinks" for a beat, then the result appears.
+  // One step: the wire reaches the box, castmod "thinks" for a beat, then the result appears.
   const step = async (n) => {
     const el = box(n.k); el.classList.add("think"); await wait(240); el.classList.remove("think");
     el.classList.add("done");
@@ -499,14 +499,14 @@ async function drawTree(text) {
 }
 
 let pathTimer = 0;
-const PROMPT = "You are adding CAST (the npm package castmod) to this codebase. CAST is a fast, deterministic chat-moderation layer: for each message it returns \"allow\", \"block\" or \"escalate\" in microseconds, with no network calls.\n\n<goal>\nEvery chat message in this app is checked by CAST before anyone else can see it. Clean messages post, clear violations are removed, and uncertain ones go to a moderator or an AI instead of being silently posted or dropped.\n</goal>\n\n<platform>\n{{P}}\n</platform>\n\n<read_first>\n1. https://raw.githubusercontent.com/jcari-dev/castmod/main/llms.txt\n2. https://raw.githubusercontent.com/jcari-dev/castmod/main/AGENTS.md\nThese are the source of truth for the API. If you need something they don't cover, read docs/API.md in the same repository. Never guess a function name or an option.\n</read_first>\n\n<steps>\n1. Explore. Find where messages arrive and where they are stored, shown or broadcast. Note the language, framework, chat platform (Discord, Twitch, YouTube or your own) and test setup.\n2. Plan. Show me a short plan before you edit: files to change, where the check goes, where escalations go. Ask me first if:\n   - there is more than one message path and the right one isn't obvious;\n   - there is no moderator queue or AI to send escalations to;\n   - you don't know my link policy: trusted sites pass and unknown links escalate by default, or blockLinks: true removes every link.\n3. Implement.\n   - Create one Cast instance at startup and reuse it.\n   - Check before the message is stored or broadcast, never after.\n   - Act only on result.verdict, never on result.reasons.\n   - allow: post it. block: don't post it; log reasons and cast.fingerprint for appeals. escalate: hold it for my AI or moderator queue (use CAST's Tier0 if I have an AI).\n   - Pass userId, channelId and the platform's timestamp; pass trusted: true for moderators.\n   - Load my word list from a private file that is not committed. If I have none, create a placeholder with three harmless example words and tell me. Use forms [\"normalized\", \"compact\"] so disguised spellings are caught.\n   - If CAST runs in a separate process (cast serve), treat a timeout or an error as escalate.\n   - If CAST has an adapter for my platform, use it instead of writing glue code.\n4. Verify. Add tests with fixed timestamps for:\n   - a clean message (allow);\n   - a word from my list spaced out (\"l o s e r\") and with digits for vowels (\"l0s3r\") (block);\n   - \"your account will be suspended\" (escalate);\n   - a link to an unknown site from a regular user (escalate) and from a trusted moderator (allow).\n   Run the tests and the build, and fix what fails. You're done only when they pass.\n</steps>\n\n<rules>\n- Smallest change that works: no refactors outside the message path, no new dependencies besides castmod.\n- Never call CAST \"compliant\", \"certified\", \"safe\" or \"guaranteed\" in code, docs or UI.\n- Never commit a real word list.\n</rules>\n\n<report>\nWhen you finish, reply with:\n- each changed file, with one line on why;\n- where escalations go;\n- the test command and its output;\n- anything you couldn't do or verify.\n</report>";
+const PROMPT = "You are adding castmod (on npm) to this codebase. castmod is a fast, deterministic chat-moderation layer: for each message it returns \"allow\", \"block\" or \"escalate\" in microseconds, with no network calls.\n\n<goal>\nEvery chat message in this app is checked by castmod before anyone else can see it. Clean messages post, clear violations are removed, and uncertain ones go to a moderator or an AI instead of being silently posted or dropped.\n</goal>\n\n<platform>\n{{P}}\n</platform>\n\n<read_first>\n1. https://raw.githubusercontent.com/jcari-dev/castmod/main/llms.txt\n2. https://raw.githubusercontent.com/jcari-dev/castmod/main/AGENTS.md\nThese are the source of truth for the API. If you need something they don't cover, read docs/API.md in the same repository. Never guess a function name or an option.\n</read_first>\n\n<steps>\n1. Explore. Find where messages arrive and where they are stored, shown or broadcast. Note the language, framework, chat platform (Discord, Twitch, YouTube or your own) and test setup.\n2. Plan. Show me a short plan before you edit: files to change, where the check goes, where escalations go. Ask me first if:\n   - there is more than one message path and the right one isn't obvious;\n   - there is no moderator queue or AI to send escalations to;\n   - you don't know my link policy: trusted sites pass and unknown links escalate by default, or blockLinks: true removes every link.\n3. Implement.\n   - Create one Cast instance at startup and reuse it.\n   - Check before the message is stored or broadcast, never after.\n   - Act only on result.verdict, never on result.reasons.\n   - allow: post it. block: don't post it; log reasons and cast.fingerprint for appeals. escalate: hold it for my AI or moderator queue (use castmod's Tier0 if I have an AI).\n   - Pass userId, channelId and the platform's timestamp; pass trusted: true for moderators.\n   - Load my word list from a private file that is not committed. If I have none, create a placeholder with three harmless example words and tell me. Use forms [\"normalized\", \"compact\"] so disguised spellings are caught.\n   - If castmod runs in a separate process (castmod serve), treat a timeout or an error as escalate.\n   - If castmod has an adapter for my platform, use it instead of writing glue code.\n4. Verify. Add tests with fixed timestamps for:\n   - a clean message (allow);\n   - a word from my list spaced out (\"l o s e r\") and with digits for vowels (\"l0s3r\") (block);\n   - \"your account will be suspended\" (escalate);\n   - a link to an unknown site from a regular user (escalate) and from a trusted moderator (allow).\n   Run the tests and the build, and fix what fails. You're done only when they pass.\n</steps>\n\n<rules>\n- Smallest change that works: no refactors outside the message path, no new dependencies besides castmod.\n- Never call castmod \"compliant\", \"certified\", \"safe\" or \"guaranteed\" in code, docs or UI.\n- Never commit a real word list.\n</rules>\n\n<report>\nWhen you finish, reply with:\n- each changed file, with one line on why;\n- where escalations go;\n- the test command and its output;\n- anything you couldn't do or verify.\n</report>";
 const USES = {
  "Any app": "Work out from the code where chat messages arrive and where they are shown.",
- "Discord bot": "A Discord bot on discord.js v14. Use CAST's attachDiscord (Discord section of docs/INTEGRATIONS.md). The bot needs the Message Content intent, Manage Messages and Moderate Members, and its role must sit above the roles it moderates. Members with Manage Messages are trusted.",
- "Twitch bot": "A Twitch chat bot. Use CAST's attachTwitch for tmi.js, or the raw IRC or EventSub code in docs/INTEGRATIONS.md. The bot account must be a moderator. Twitch removed the IRC /delete command, so delete through the Helix API with a token that has moderator:manage:chat_messages. The broadcaster and moderators are trusted.",
- "YouTube Live": "YouTube Live chat. Use CAST's pollYouTubeLiveChat (YouTube Live section of docs/INTEGRATIONS.md). Get liveChatId from activeLiveChatId; deleting needs an OAuth token with the youtube.force-ssl scope. The channel owner and moderators are trusted.",
+ "Discord bot": "A Discord bot on discord.js v14. Use castmod's attachDiscord (Discord section of docs/INTEGRATIONS.md). The bot needs the Message Content intent, Manage Messages and Moderate Members, and its role must sit above the roles it moderates. Members with Manage Messages are trusted.",
+ "Twitch bot": "A Twitch chat bot. Use castmod's attachTwitch for tmi.js, or the raw IRC or EventSub code in docs/INTEGRATIONS.md. The bot account must be a moderator. Twitch removed the IRC /delete command, so delete through the Helix API with a token that has moderator:manage:chat_messages. The broadcaster and moderators are trusted.",
+ "YouTube Live": "YouTube Live chat. Use castmod's pollYouTubeLiveChat (YouTube Live section of docs/INTEGRATIONS.md). Get liveChatId from activeLiveChatId; deleting needs an OAuth token with the youtube.force-ssl scope. The channel owner and moderators are trusted.",
  "My website": "Chat on my own website. Check on the server before saving or broadcasting (Express and Fastify section of docs/INTEGRATIONS.md, or the same pattern in my framework). A check in the browser with castmod/web can give instant feedback, but the server check is the one that decides.",
- "Other language": "My backend is not JavaScript. Run CAST as a sidecar with npx cast serve and call POST /v1/check (HTTP sidecar section of docs/INTEGRATIONS.md). Treat a timeout or an error as escalate."
+ "Other language": "My backend is not JavaScript. Run castmod as a sidecar with npx castmod serve and call POST /v1/check (HTTP sidecar section of docs/INTEGRATIONS.md). Treat a timeout or an error as escalate."
 };
 let use = "Any app";
 function drawTabs() {

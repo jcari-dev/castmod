@@ -16,7 +16,7 @@ Generated 2026-10-27T00:14:20.946Z by `npm run reproduce -- --data <dir>`. Data:
 
 ## Precision at the natural base rate (H10)
 
-Sensai is 50/50 by construction; live chat is not. Precision of a cast flag (escalate or block) at base rate pi, from Sensai's per-class rates (default thresholds): TPR 1.315% [1.280, 1.350], FPR 0.045% [0.039, 0.052].
+Sensai is 50/50 by construction; live chat is not. Precision of a castmod flag (escalate or block) at base rate pi, from Sensai's per-class rates (default thresholds): TPR 1.315% [1.280, 1.350], FPR 0.045% [0.039, 0.052].
 
 | base rate pi | 0.1% | 0.5% | 1.0% | 2.0% | 5.0% | 50% (Sensai as sampled) |
 |---|---|---|---|---|---|---|

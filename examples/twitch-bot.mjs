@@ -12,7 +12,7 @@ import { Cast, defaultRules } from "castmod";
 import { attachTwitch } from "castmod/adapters/twitch";
 
 // #region moderator
-/** Wires cast into any tmi.js-like client. Mods, VIPs and the broadcaster are trusted by default. */
+/** Wires castmod into any tmi.js-like client. Mods, VIPs and the broadcaster are trusted by default. */
 export function createTwitchModerator(client, { cast = new Cast({ rules: defaultRules }), onEscalate = () => {}, log = console.log } = {}) {
   attachTwitch(client, cast, {
     timeoutSeconds: 30,

@@ -50,7 +50,7 @@ Every ablation removes one mechanism and leaves everything else as configured by
 - drawn by `tools/labelstudy.ts`.
 
 **Blinding.** The rater sees only the message text, in shuffled order, under opaque ids. The rater does not see:
-- CAST's verdict,
+- castmod's verdict,
 - the repeat counts or the neighbouring-row flag,
 - the stratum.
 
@@ -69,7 +69,7 @@ Every ablation removes one mechanism and leaves everything else as configured by
 ## H9: safety invariants (the Safety bar)
 
 The invariants are:
-- **(a)** On every dataset, every message CAST blocks carries at least one reason that is a content rule of block severity (`phrase`, `regex` or `domain`). Behaviour throttles are counted separately, as the policy allows.
+- **(a)** On every dataset, every message castmod blocks carries at least one reason that is a content rule of block severity (`phrase`, `regex` or `domain`). Behaviour throttles are counted separately, as the policy allows.
 - **(b)** Normal chat blocked is 0 on every real dataset.
 - **(c)** Replaying the same file twice through fresh engines gives identical verdict vectors (same SHA-256).
 
@@ -95,18 +95,18 @@ prec(π) = TPR·π / (TPR·π + FPR·(1 − π))
 
 π is evaluated on the grid {0.1%, 0.5%, 1%, 2%, 5%}. When VTuber 1B arrives, the measured π is added: deletion events divided by chat messages in the same month.
 
-**Prediction.** With today's placeholder rules, the precision of a CAST flag (escalate or block) at π = 1% is below 10%. The flag reflects "odd shape", not "removal-worthy".
+**Prediction.** With today's placeholder rules, the precision of a castmod flag (escalate or block) at π = 1% is below 10%. The flag reflects "odd shape", not "removal-worthy".
 
-## H11: selective risk at the coverage CAST reports (Chow 1970; El-Yaniv & Wiener 2010; Geifman & El-Yaniv 2017)
+## H11: selective risk at the coverage castmod reports (Chow 1970; El-Yaniv & Wiener 2010; Geifman & El-Yaniv 2017)
 
 **Definitions.**
-- Coverage: the share of messages CAST decides.
+- Coverage: the share of messages castmod decides.
 - Selective risk: the error rate on those decided messages, where an error is a removed message allowed or a normal message blocked. It is reweighted to π.
 - The escalate threshold is swept over {10, 20, 30, 40, 60, 80, 100, ∞}, with the block threshold held fixed.
 
 **Upper confidence bound.** For each threshold, the bound combines four one-sided Clopper-Pearson bounds at δ/(4k), with δ = 0.05 and k thresholds. This is a union bound, in the style of El-Yaniv's "selection with guaranteed risk" method. It assumes the Sensai rows are an i.i.d. sample of the deployment distribution, which they are not, so the bound describes this sample only.
 
-**Prediction.** At the default threshold and π = 1%, CAST's selective risk is at least 0.9·π. Equivalently, it is within 10% of the "allow everything" baseline, whose risk is π. With placeholder rules, deciding 99.9% of chat buys almost no error reduction on moderator removals.
+**Prediction.** At the default threshold and π = 1%, castmod's selective risk is at least 0.9·π. Equivalently, it is within 10% of the "allow everything" baseline, whose risk is π. With placeholder rules, deciding 99.9% of chat buys almost no error reduction on moderator removals.
 
 ## H12: behaviour checks against real bans (VTuber 1B; blocked until the files land)
 
@@ -119,7 +119,7 @@ prec(π) = TPR·π / (TPR·π + FPR·(1 − π))
 - recall of banned pairs is below 20%, because most bans are for content, not speed.
 
 **Also reported:**
-- Lead time: the share of flagged banned pairs where CAST's first flag comes before the ban timestamp.
+- Lead time: the share of flagged banned pairs where castmod's first flag comes before the ban timestamp.
 - Flags per 1M messages from never-banned users.
 - Natural π: deletion events divided by chat messages.
 
@@ -181,7 +181,7 @@ node dist/tools/conformance.js --set heldout2 --presets <presets-module> --lists
 **Reporting.** Only aggregate miss classes from set 2 are shared, so it stays usable as a check.
 
 
-Now that the policy layer is part of CAST, the same runs need no `--presets` or `--lists`: the runner defaults to CAST's own age tiers and `rules/private-example`.
+Now that the policy layer is part of castmod, the same runs need no `--presets` or `--lists`: the runner defaults to castmod's own age tiers and `rules/private-example`.
 
 ---
 
@@ -212,7 +212,7 @@ On the main set, every tier passes all cases.
 
 **Why another set.** Set 2 stopped being blind by class once its miss classes were used to change the policy. The kids tiers then gained broad escalate-only cues.
 
-**How it was written.** Set 3 was written blind, without access to CAST's rules or the new cue lists, from a short spec: fictional values, varied child-chat phrasing, the textbook phrasings avoided, and counter-speech using the placeholder term.
+**How it was written.** Set 3 was written blind, without access to castmod's rules or the new cue lists, from a short spec: fictional values, varied child-chat phrasing, the textbook phrasings avoided, and counter-speech using the placeholder term.
 
 **The set** (`conformance/heldout3/`, generated from `tools/conformance-cases.ts`):
 - 30 PII cases, 5 each for phone, email, address, age, school and handle, across plain, slang, buried, spelled, question and multilingual forms;
@@ -321,11 +321,11 @@ If (b) fails, most banned users are established in the stream, and the new-accou
 - Turkish offensive posts, the test split (CC BY-SA 4.0);
 - Dota 2 match chat (CC BY-SA 4.0).
 
-**Configuration.** CAST's default rules (placeholder word lists), with each message as a fresh sender and no channel, unless a set has users and times.
+**Configuration.** castmod's default rules (placeholder word lists), with each message as a fresh sender and no channel, unless a set has users and times.
 
 **H19 (prediction):**
 - **(a) Discord scams.** At least 20% of scam messages are flagged (escalate or block), and at most 2% of non-scam messages are flagged. Links in this set are replaced by placeholders, so the link rules cannot fire; only the scam and spam phrases can.
-- **(b) Telegram spam.** Recall of spam is below 20%, because CAST's spam phrases are a short list, and at most 2% of ham is flagged.
+- **(b) Telegram spam.** Recall of spam is below 20%, because castmod's spam phrases are a short list, and at most 2% of ham is flagged.
 - **(c) Multilingual HateCheck.** In every language, at most 1% of non-hateful cases are blocked. Hateful recall is reported, but it measures only the placeholder lists.
 - **(d) Turkish.** At most 1% of non-offensive posts are blocked.
 - **(e) Dota 2 chat** (per player and time, no labels). With the default rate and repeat checks, fewer than 0.5% of messages are blocked. Flag rates are reported per signal.

@@ -34,7 +34,7 @@ export type PackRule = Rule & {
   list?: string;
   /** Free text for operators. Not part of the compiled rule, so it never changes a verdict. */
   note?: string;
-  /** cast harm category: what age tiers and per-category overrides act on. */
+  /** castmod harm category: what age tiers and per-category overrides act on. */
   category?: Category;
   /** The same rule in external category schemes, for audits, DSA statements and AI hand-off. */
   labels?: RuleLabels;

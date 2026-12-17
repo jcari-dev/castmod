@@ -1,8 +1,8 @@
 # Cast conformance suite
 
-Generated 2026-10-26T23:58:22.457Z by `node dist/tools/conformance.js`. Presets: cast exports: PolicyEngine with ageTiers, lists rules/private-example; HELD-OUT set (conformance/heldout3). Vocabulary: conformance/vocab.placeholder.json.
+Generated 2026-10-26T23:58:22.457Z by `node dist/tools/conformance.js`. Presets: castmod exports: PolicyEngine with ageTiers, lists rules/private-example; HELD-OUT set (conformance/heldout3). Vocabulary: conformance/vocab.placeholder.json.
 
-**What this is and is not.** The fixtures (conformance/*.jsonl) encode a written policy per preset, tagged with the framework clause each case represents (UK OSA 2023 s.61/62, EU DSA statement-of-reasons categories, US COPPA 16 CFR 312.2). Passing shows cast applies that policy to these cases. It is **not** compliance with any law or rating scheme, those duties sit with the operator; it covers only these templated cases with placeholder words; and cast is meant to run together with an AI tier and human moderators, not alone. Intervals are Wilson 95% over a small, templated case set: they show sampling spread only.
+**What this is and is not.** The fixtures (conformance/*.jsonl) encode a written policy per preset, tagged with the framework clause each case represents (UK OSA 2023 s.61/62, EU DSA statement-of-reasons categories, US COPPA 16 CFR 312.2). Passing shows castmod applies that policy to these cases. It is **not** compliance with any law or rating scheme, those duties sit with the operator; it covers only these templated cases with placeholder words; and castmod is meant to run together with an AI tier and human moderators, not alone. Intervals are Wilson 95% over a small, templated case set: they show sampling spread only.
 
 ## Summary
 
@@ -22,7 +22,7 @@ Generated 2026-10-26T23:58:22.457Z by `node dist/tools/conformance.js`. Presets:
 |---|---|---|---|---|---|
 | STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH | 10 | 100.0% [72.2, 100.0] | 0.0% [0.0, 100.0] | 0.0% [0.0, 27.8] | 0.0% [0.0, 27.8] |
 
-### Per cast category
+### Per castmod category
 
 | category | cases | correct verdict | recall of flags | precision of flags | benign blocked |
 |---|---|---|---|---|---|
@@ -76,7 +76,7 @@ none
 |---|---|---|---|---|---|
 | STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH | 10 | 100.0% [72.2, 100.0] | 0.0% [0.0, 100.0] | 0.0% [0.0, 27.8] | 0.0% [0.0, 27.8] |
 
-### Per cast category
+### Per castmod category
 
 | category | cases | correct verdict | recall of flags | precision of flags | benign blocked |
 |---|---|---|---|---|---|
@@ -130,7 +130,7 @@ none
 |---|---|---|---|---|---|
 | STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH | 10 | 100.0% [72.2, 100.0] | 0.0% [0.0, 100.0] | 0.0% [0.0, 27.8] | 0.0% [0.0, 27.8] |
 
-### Per cast category
+### Per castmod category
 
 | category | cases | correct verdict | recall of flags | precision of flags | benign blocked |
 |---|---|---|---|---|---|
@@ -184,7 +184,7 @@ none
 |---|---|---|---|---|---|
 | STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH | 10 | 100.0% [72.2, 100.0] | 0.0% [0.0, 100.0] | 0.0% [0.0, 27.8] | 0.0% [0.0, 27.8] |
 
-### Per cast category
+### Per castmod category
 
 | category | cases | correct verdict | recall of flags | precision of flags | benign blocked |
 |---|---|---|---|---|---|
@@ -238,7 +238,7 @@ none
 |---|---|---|---|---|---|
 | STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH | 10 | 100.0% [72.2, 100.0] | 0.0% [0.0, 100.0] | no flags | 0.0% [0.0, 27.8] |
 
-### Per cast category
+### Per castmod category
 
 | category | cases | correct verdict | recall of flags | precision of flags | benign blocked |
 |---|---|---|---|---|---|

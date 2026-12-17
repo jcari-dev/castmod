@@ -1,4 +1,4 @@
-// Moving from leo-profanity to cast. Only the cast side runs here; leo-profanity is not installed.
+// Moving from leo-profanity to castmod. Only the castmod side runs here; leo-profanity is not installed.
 //
 // leo-profanity 1.9.0 (README and src/index.d.ts), the calls this replaces:
 //   const filter = require("leo-profanity");
@@ -21,7 +21,7 @@ export function createLeoFilter(words = []) {
   return {
     cast,
     check: (text) => cast.checkText(text).verdict === "block",
-    // nbLetters 0 or 1 map to keep "none" / "first"; cast has no keep-N-letters option.
+    // nbLetters 0 or 1 map to keep "none" / "first"; castmod has no keep-N-letters option.
     clean: (text, replaceKey = "*", nbLetters = 0) => cast.mask(text, { char: replaceKey, keep: nbLetters >= 1 ? "first" : "none" }),
     add: (more) => { list.push(...[more].flat()); reload(); },
     remove: (less) => { const drop = [less].flat(); list = list.filter((w) => !drop.includes(w)); reload(); },

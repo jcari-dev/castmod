@@ -1,7 +1,7 @@
 /**
  * Golden verdicts: the same answer on every runtime. A fixed set of inputs
  * (every evasion-catalogue text plus seeded random Unicode) with the verdict, score, reasons,
- * feature bits and normalized surface cast gives for each, under the default rules and the
+ * feature bits and normalized surface castmod gives for each, under the default rules and the
  * opt-in rules. test/golden.test.ts replays it on whatever Node runs the tests; the browser page
  * replays it on the browser bundle.
  *

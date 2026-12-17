@@ -1,5 +1,5 @@
 /**
- * Multicore scaling: `cast serve --shards N` for N = 1, 2, 4, 8 (capped below the core count).
+ * Multicore scaling: `castmod serve --shards N` for N = 1, 2, 4, 8 (capped below the core count).
  * One load-generator process per shard (so the client never becomes the bottleneck), each with
  * 2 requests in flight carrying a pre-encoded 1000-message TSV batch of that shard's channels.
  *   node dist/bench/shards.js [--seconds 3]

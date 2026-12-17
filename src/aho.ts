@@ -77,7 +77,7 @@ export class AhoCorasick {
     // Budget check BEFORE allocating the dense table (states x classes x 4 bytes).
     const bytes = states * k * 4;
     if (bytes > maxBytes || states * k * 2 > 0x7fffffff)
-      throw new Error(`cast config: rule set needs a ${(bytes / 1048576).toFixed(1)} MB automaton (${states} states x ${k} character classes), over the ${(maxBytes / 1048576).toFixed(0)} MB budget (maxAutomatonBytes)`);
+      throw new Error(`castmod config: rule set needs a ${(bytes / 1048576).toFixed(1)} MB automaton (${states} states x ${k} character classes), over the ${(maxBytes / 1048576).toFixed(0)} MB budget (maxAutomatonBytes)`);
 
     // Number states in BFS order (root = 0): shallow states, where nearly every scan step lands,
     // end up adjacent in memory (cache locality; BurntSushi/aho-corasick DESIGN.md).

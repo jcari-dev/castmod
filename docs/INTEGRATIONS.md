@@ -1,6 +1,6 @@
 # Integrations
 
-**What you'll get:** working code to put CAST in front of Discord, Twitch, YouTube Live, any HTTP-speaking language, a web framework, a browser, and an AI moderator. For each one: the permissions you need and the mistakes to avoid. These are how-to guides (Diátaxis). They assume you've done the [tutorial](GETTING_STARTED.md), or at least know what a verdict is.
+**What you'll get:** working code to put castmod in front of Discord, Twitch, YouTube Live, any HTTP-speaking language, a web framework, a browser, and an AI moderator. For each one: the permissions you need and the mistakes to avoid. These are how-to guides (Diátaxis). They assume you've done the [tutorial](GETTING_STARTED.md), or at least know what a verdict is.
 
 **How the code is kept honest:** every code block on this page is either run by `test/docs-snippets.test.ts`, or is an exact excerpt (marked with its source) of a file in [examples/](../examples/). [test/examples.test.ts](../test/examples.test.ts) runs each of those files against fixtures written in the platform's documented payload shape, with no network and no SDK installed. The fixtures aren't captures of live traffic: no platform credentials were used.
 
@@ -12,7 +12,7 @@
 | [Twitch, raw IRC](#twitch-over-raw-irc) | `handleTwitchIrcLine` | [twitch-irc.mjs](../examples/twitch-irc.mjs) | Node 22+ (global WebSocket) |
 | [Twitch, EventSub](#twitch-eventsub) | `handleEventSub` | [twitch-eventsub.mjs](../examples/twitch-eventsub.mjs) | an HTTPS endpoint, or a WebSocket session |
 | [YouTube Live](#youtube-live) | `pollYouTubeLiveChat` | [youtube-live.mjs](../examples/youtube-live.mjs) | an OAuth token, API quota |
-| [Any language (HTTP)](#http-sidecar-any-language) | `cast serve` | [http-sidecar.mjs](../examples/http-sidecar.mjs) | nothing |
+| [Any language (HTTP)](#http-sidecar-any-language) | `castmod serve` | [http-sidecar.mjs](../examples/http-sidecar.mjs) | nothing |
 | [Express / Fastify](#express-and-fastify) | middleware | [web-middleware.mjs](../examples/web-middleware.mjs) | nothing |
 | [Browser](#browser) | `castmod/web` | [examples/browser/](../examples/browser/) | a bundler or an import map |
 | [AI cascade](#ai-cascade) | `Tier0` | [ai-cascade.mjs](../examples/ai-cascade.mjs) | any AI you like |
@@ -49,7 +49,7 @@ console.log(reviewQueue.length); // "1" is printed: one message waits for review
 <!-- from: examples/discord-bot.mjs#moderator -->
 ```js
 /**
- * Wires cast into any discord.js-like client (anything with `on("messageCreate", fn)`).
+ * Wires castmod into any discord.js-like client (anything with `on("messageCreate", fn)`).
  * - block:    the message is deleted and the author timed out for a minute
  * - escalate: `onEscalate` gets it; send it to a mod queue or your AI tier (see ai-cascade.mjs)
  * - allow:    nothing happens
@@ -90,7 +90,7 @@ async function main() {
 
 <!-- from: examples/twitch-bot.mjs#moderator -->
 ```js
-/** Wires cast into any tmi.js-like client. Mods, VIPs and the broadcaster are trusted by default. */
+/** Wires castmod into any tmi.js-like client. Mods, VIPs and the broadcaster are trusted by default. */
 export function createTwitchModerator(client, { cast = new Cast({ rules: defaultRules }), onEscalate = () => {}, log = console.log } = {}) {
   attachTwitch(client, cast, {
     timeoutSeconds: 30,
@@ -146,7 +146,7 @@ export function createIrcModerator({ cast = new Cast({ rules: defaultRules }), s
 
 ## Twitch EventSub
 
-Twitch POSTs `channel.chat.message` and `channel.raid` events to your HTTPS endpoint. Verify the signature, then hand the body to CAST.
+Twitch POSTs `channel.chat.message` and `channel.raid` events to your HTTPS endpoint. Verify the signature, then hand the body to castmod.
 
 <!-- from: examples/twitch-eventsub.mjs#verify -->
 ```js
@@ -243,10 +243,10 @@ export function runYouTubeModerator({ cast = new Cast({ rules: defaultRules }), 
 
 ## HTTP sidecar (any language)
 
-Run CAST next to your bot and call it over loopback. The CLI is the quickest way:
+Run castmod next to your bot and call it over loopback. The CLI is the quickest way:
 
 ```bash
-npx cast serve --config rules.json --watch
+npx castmod serve --config rules.json --watch
 ```
 
 ```bash
@@ -263,7 +263,7 @@ The same server embedded in Node, and a batch client that fails toward escalate:
 
 <!-- from: examples/http-sidecar.mjs#sidecar -->
 ```js
-/** Starts the cast HTTP API. Binds 127.0.0.1 unless you pass another host. Resolves to the server. */
+/** Starts the castmod HTTP API. Binds 127.0.0.1 unless you pass another host. Resolves to the server. */
 export function startSidecar({ port = 8787, host = "127.0.0.1", config = { rules: defaultRules }, token } = {}) {
   const cast = new Cast(config);
   const server = createHttpServer(cast, { token });
@@ -285,7 +285,7 @@ export async function moderateBatch(baseUrl, messages, { fetch: http = fetch } =
       body: JSON.stringify({ messages }),
       signal: AbortSignal.timeout(2000),
     });
-    if (!res.ok) throw new Error(`cast sidecar: HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`castmod sidecar: HTTP ${res.status}`);
     return (await res.json()).results;
   } catch {
     return messages.map(() => ({ verdict: "escalate", score: 0, reasons: ["sidecar.unavailable"], features: 0 }));
@@ -396,7 +396,7 @@ export function createCascade({ cast = new Cast({ rules: defaultRules }), ai = o
 }
 ```
 
-Call `tier0.moderate(msg)` wherever you would call `cast.check(msg)`. It answers `allow` and `block` straight from CAST, and only waits for the AI on escalations. Any model fits the `AiModerator` shape:
+Call `tier0.moderate(msg)` wherever you would call `cast.check(msg)`. It answers `allow` and `block` straight from castmod, and only waits for the AI on escalations. Any model fits the `AiModerator` shape:
 
 ```js
 import { Cast, Tier0 } from "castmod";
@@ -414,8 +414,8 @@ await tier0.moderate({ text: "you are a fakeinsult", channelId: "c1", timestamp:
 
 What each request carries:
 - `text`: the original
-- `normalized`: CAST's folded form
-- `reasons`: why CAST escalated
+- `normalized`: castmod's folded form
+- `reasons`: why castmod escalated
 
 Decisions come back one per request, in order.
 

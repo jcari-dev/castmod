@@ -94,7 +94,7 @@ const letters = (n: number): string => {
 };
 
 /**
- * Messages as cast sees them. "unique": every message a distinct placeholder (H12, H17).
+ * Messages as castmod sees them. "unique": every message a distinct placeholder (H12, H17).
  * "length": messages of 6+ characters share a placeholder per length, so the repeat check treats
  * equal-length messages from one user as copies (H18a's upper-bound proxy).
  */

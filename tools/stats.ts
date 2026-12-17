@@ -3,7 +3,7 @@
  *
  * Every rate in a report is a proportion k/n, so it gets a Wilson score interval: unlike the
  * normal approximation it stays inside [0, 1] and behaves at k = 0 and k = n, which is exactly
- * where cast's headline numbers sit ("0 of 13,000 missed").
+ * where castmod's headline numbers sit ("0 of 13,000 missed").
  */
 
 export interface Interval {

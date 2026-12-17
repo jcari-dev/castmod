@@ -1,6 +1,6 @@
-# Replay your own chat logs through CAST
+# Replay your own chat logs through castmod
 
-**What you'll get:** in about five minutes, a report showing what CAST would have done to your own chat log. The report says which messages would be allowed, escalated to the AI, or blocked. If your log records moderator actions, it also shows how CAST's verdicts compare with them. Nothing is sent anywhere, and the report stays on your machine.
+**What you'll get:** in about five minutes, a report showing what castmod would have done to your own chat log. The report says which messages would be allowed, escalated to the AI, or blocked. If your log records moderator actions, it also shows how castmod's verdicts compare with them. Nothing is sent anywhere, and the report stays on your machine.
 
 This is a how-to. For how the numbers are computed and how far to trust them, see [EVALUATION.md](EVALUATION.md).
 
@@ -17,7 +17,7 @@ node dist/tools/replay.js examples/replay-sample.jsonl
 ```
 
 This writes `cast-replay/replay.html` and `cast-replay/replay.md`, and prints the markdown. The sample has 40 made-up messages: 17 normal and 23 that a moderator removed (spam, placeholder abuse terms, a flooder, a repeater). In the result:
-- CAST blocks 7 of the 23 removed messages and escalates 3;
+- castmod blocks 7 of the 23 removed messages and escalates 3;
 - it blocks none of the 17 normal ones;
 - the label table shows `| good | 15 | 2 | 0 |` (`test/replay.test.ts` checks this).
 
@@ -31,7 +31,7 @@ Replay detects the format line by line. Mixing formats in one file works.
 | Twitch IRC | `@user-id=42;tmi-sent-ts=1700000000123 :nick!nick@nick.tmi.twitch.tv PRIVMSG #chan :hi` | Raw IRC lines, with or without tags. `mod=1`, broadcaster and VIP badges mark a user as trusted. |
 | Plain text | `hi` | One message per line, with no users or times. Add `--no-behavior`. |
 
-For a parquet file, convert it first with any parquet reader into the JSONL shape above. `tools/data/convert-parquet.mjs` is one example. It needs the `hyparquet` package, which CAST doesn't depend on, so copy the script to a separate folder, run `npm install hyparquet` there, and run it from that folder.
+For a parquet file, convert it first with any parquet reader into the JSONL shape above. `tools/data/convert-parquet.mjs` is one example. It needs the `hyparquet` package, which castmod doesn't depend on, so copy the script to a separate folder, run `npm install hyparquet` there, and run it from that folder.
 
 **User IDs and timestamps matter.** Without them, the rate and repeat checks see one anonymous user. Replay warns you when that happens.
 
@@ -56,8 +56,8 @@ Add a `label` to each JSONL line. Replay understands these values:
 If your logs use other words, pass them: `--bad-labels timeout,ban`. That replaces the default list. To split results by a sub-label such as the removal reason, add a field and name it with `--group-field reason`.
 
 The report then adds:
-- a table of moderator label against CAST verdict;
-- CAST's **caught rate** on removed messages. This is the ceiling for CAST plus the AI together, because the AI never sees what CAST allows.
+- a table of moderator label against castmod verdict;
+- castmod's **caught rate** on removed messages. This is the ceiling for castmod plus the AI together, because the AI never sees what castmod allows.
 - splits by group and by script.
 
 Your sample's balance between removed and normal messages changes the precision. See [EVALUATION.md](EVALUATION.md), section 9 (H10), for why the base rate matters.
@@ -68,7 +68,7 @@ Your sample's balance between removed and normal messages changes the precision.
 node dist/tools/replay.js my-chat.jsonl --config my-rules.json --diff my-new-rules.json
 ```
 
-The report lists every message whose verdict would change, and how (for example `allow -> escalate`). A config file can be a list of rules, or a full CAST config. A config without `rules` runs on top of the built-in rules.
+The report lists every message whose verdict would change, and how (for example `allow -> escalate`). A config file can be a list of rules, or a full castmod config. A config without `rules` runs on top of the built-in rules.
 
 ## 6. Share a report safely
 
@@ -95,4 +95,4 @@ Every error names the problem and prints the usage. `node dist/tools/replay.js -
 
 - [EVALUATION.md](EVALUATION.md): how the report's numbers are computed, and their limits.
 - [RULES.md](RULES.md): write the rules you want to test with `--config` and `--diff`.
-- [INTEGRATIONS.md](INTEGRATIONS.md): run CAST live once the replay looks right.
+- [INTEGRATIONS.md](INTEGRATIONS.md): run castmod live once the replay looks right.

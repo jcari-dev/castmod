@@ -61,7 +61,7 @@ export interface AgeTierPreset {
   coppa: boolean;
   /** Public guidance and precedents the tier is modelled on (docs/safety-standards.html). */
   modelledOn: string;
-  /** cast is one layer: what this tier is meant to be combined with. */
+  /** castmod is one layer: what this tier is meant to be combined with. */
   combineWith: string[];
 }
 
@@ -72,10 +72,10 @@ const KIDS: Partial<Record<Category, CategoryAction>> = {
 };
 
 /**
- * Age tiers help an operator configure cast for an audience; cast is one layer used together with
+ * Age tiers help an operator configure castmod for an audience; castmod is one layer used together with
  * an AI moderator, human moderators and platform features. A category set to "block" blocks only
  * through rules the operator vouched for: a list-backed rule blocks only if its list is marked
- * unambiguous, otherwise it escalates (cast can't read context or intent). Self-harm, grooming,
+ * unambiguous, otherwise it escalates (castmod can't read context or intent). Self-harm, grooming,
  * threats and illegal content are flagged for human review in audit records, whatever the verdict.
  * Scam phrases escalate in every tier: warnings quote them.
  */
@@ -87,7 +87,7 @@ export const ageTiers: Record<AgeTier, AgeTierPreset> = {
     packs: ["cast.coppa", "cast.promo"],
     unknownLinks: "escalate",
     coppa: true,
-    modelledOn: "Helps with under-9 audiences. Modelled on ESRB E / PEGI 3 language, the Xbox Friendly filter and Roblox under-13 filtering. For this age, chat off or preset phrases are better than any free-text filter; this is cast's strictest free-text setting.",
+    modelledOn: "Helps with under-9 audiences. Modelled on ESRB E / PEGI 3 language, the Xbox Friendly filter and Roblox under-13 filtering. For this age, chat off or preset phrases are better than any free-text filter; this is castmod's strictest free-text setting.",
     combineWith: ["an AI moderator for escalations", "human moderators who review flagged and appealed messages", "age assurance", "block, mute and report features", "parental controls"],
   },
   "kids-u13": {

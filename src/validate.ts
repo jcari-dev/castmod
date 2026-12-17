@@ -17,7 +17,7 @@ export const LIMITS = { maxRules: 10_000, maxPatterns: 200_000, maxPatternLength
 
 export class ConfigError extends Error {
   constructor(message: string) {
-    super(`cast config: ${message}`);
+    super(`castmod config: ${message}`);
     this.name = "ConfigError";
   }
 }
@@ -242,7 +242,7 @@ export function validatePack(p: unknown): void {
   try {
     validateRules(p.rules);
   } catch (e) {
-    if (e instanceof ConfigError) throw new ConfigError(`${where}: ${e.message.replace(/^cast config: /, "")}`);
+    if (e instanceof ConfigError) throw new ConfigError(`${where}: ${e.message.replace(/^castmod config: /, "")}`);
     throw e;
   }
 }
@@ -269,7 +269,7 @@ function strList(where: string, field: string, v: unknown): void {
   try {
     strings("", field, v, false);
   } catch (e) {
-    if (e instanceof ConfigError) throw new ConfigError(`${where}: ${e.message.replace(/^cast config: rule "": /, "")}`);
+    if (e instanceof ConfigError) throw new ConfigError(`${where}: ${e.message.replace(/^castmod config: rule "": /, "")}`);
     throw e;
   }
 }

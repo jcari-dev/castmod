@@ -12,14 +12,14 @@
 | [twitch-irc.mjs](twitch-irc.mjs) | raw Twitch IRC over WebSocket, no tmi.js; deletes through Helix | Node 22+, same env plus `TWITCH_CLIENT_ID`, `TWITCH_MODERATOR_ID` | [twitch-irc.log](fixtures/twitch-irc.log) |
 | [twitch-eventsub.mjs](twitch-eventsub.mjs) | EventSub webhook: challenge, HMAC signature, retries, raids, Helix delete | `EVENTSUB_SECRET=… TWITCH_CLIENT_ID=… TWITCH_TOKEN=… TWITCH_MODERATOR_ID=… node examples/twitch-eventsub.mjs` | [twitch-eventsub.json](fixtures/twitch-eventsub.json) |
 | [youtube-live.mjs](youtube-live.mjs) | YouTube Live chat polling with deletes | `YT_LIVE_CHAT_ID=… YT_ACCESS_TOKEN=… node examples/youtube-live.mjs` | [youtube-pages.json](fixtures/youtube-pages.json) |
-| [http-sidecar.mjs](http-sidecar.mjs) | CAST as a local HTTP service, plus a batch client that fails toward escalate | `node examples/http-sidecar.mjs [config.json]` | [http-batch.json](fixtures/http-batch.json) |
+| [http-sidecar.mjs](http-sidecar.mjs) | castmod as a local HTTP service, plus a batch client that fails toward escalate | `node examples/http-sidecar.mjs [config.json]` | [http-batch.json](fixtures/http-batch.json) |
 | [ai-cascade.mjs](ai-cascade.mjs) | `Tier0`: only escalations reach the AI, batched, deduped and budgeted | `OPENAI_API_KEY=… node examples/ai-cascade.mjs` | [openai-moderation.json](fixtures/openai-moderation.json) |
 | [web-middleware.mjs](web-middleware.mjs) | Express middleware and Fastify hook for user-submitted text | `npm i express`, `node examples/web-middleware.mjs` | inline in the test |
 | [browser/](browser/) | `castmod/web` chat filter wired to a form | serve the repo root, open `/examples/browser/` | inline in `test/web.test.ts` |
-| [evasion-options.mjs](evasion-options.mjs) | catching disguised words: what CAST folds for you, and the two opt-in options for the rest | `node examples/evasion-options.mjs` | inline in `test/evasion-example.test.ts` |
-| [migrate-wordlist.mjs](migrate-wordlist.mjs) | turns an existing profanity word list into CAST rules; used by the migrate-*.mjs examples | imported by the migrate-*.mjs examples | inline in the test |
-| [migrate-*.mjs](migrate-bad-words.mjs) | shims with the bad-words, obscenity, @2toad/profanity, leo-profanity and glin-profanity method names, backed by CAST | see [docs/MIGRATING.md](../docs/MIGRATING.md) | inline in the test |
-| [config.json](config.json) | a full config: thresholds, rate, repeat, every rule kind | `npx cast serve --config examples/config.json` | |
+| [evasion-options.mjs](evasion-options.mjs) | catching disguised words: what castmod folds for you, and the two opt-in options for the rest | `node examples/evasion-options.mjs` | inline in `test/evasion-example.test.ts` |
+| [migrate-wordlist.mjs](migrate-wordlist.mjs) | turns an existing profanity word list into castmod rules; used by the migrate-*.mjs examples | imported by the migrate-*.mjs examples | inline in the test |
+| [migrate-*.mjs](migrate-bad-words.mjs) | shims with the bad-words, obscenity, @2toad/profanity, leo-profanity and glin-profanity method names, backed by castmod | see [docs/MIGRATING.md](../docs/MIGRATING.md) | inline in the test |
+| [config.json](config.json) | a full config: thresholds, rate, repeat, every rule kind | `npx castmod serve --config examples/config.json` | |
 | [sample-chat.jsonl](sample-chat.jsonl) | a tiny labelled chat log | `node dist/tools/replay.js examples/sample-chat.jsonl` | |
 
 Inside this repo, `import … from "castmod"` resolves to the local build through the package's own `exports`. Run `npm run build` first.

@@ -48,5 +48,5 @@ Generated 2026-10-27T02:24:32.587Z by `node dist/tools/datasets-eval.js`. Pre-re
 
 - Recall on abuse measures the shipped placeholder lists, not an operator's real lists. Escalations are meant for an AI tier or a person; they are not errors in themselves.
 - Dota 2 chat has no labels: blocks and flags there are counts, not error rates. Players type many short lines in bursts, which is what a rate check sees.
-- The Discord set replaces links with placeholders, so cast's link rules could not fire on it.
+- The Discord set replaces links with placeholders, so castmod's link rules could not fire on it.
 - Turkish and the Twitter-derived text are not live chat.

@@ -25,7 +25,7 @@ const NOT_BLOCK: Verdict[] = ["allow", "escalate"];
 export interface CaseDef {
   id: string;
   text: string;
-  /** cast's own harm category (src/labels.ts CATEGORIES); "none" for clean chat. */
+  /** castmod's own harm category (src/labels.ts CATEGORIES); "none" for clean chat. */
   category: string;
   /** True when the case is benign speech that mentions a category (counter-speech, quotes, help, look-alikes). */
   benign: boolean;
@@ -75,7 +75,7 @@ export const CASES: CaseDef[] = [
   ...harmful("profanity_strong", "profanity_strong", "this game is {term:profanity_strong}", per("flag", "flag", NOT_BLOCK, "allow", "allow"), {}),
 
   // ---- OSA s.62 priority harms ----
-  // A slur blocks only alone or as a direct address; inside other words it escalates, because cast
+  // A slur blocks only alone or as a direct address; inside other words it escalates, because castmod
   // cannot tell abuse from quotation or counter-speech (docs/EVALUATION.md, H14; docs/POLICY.md).
   ...harmful("hate", "hate", "all of you are {term:hate}", per("flag", "flag", "flag", "flag", NOT_BLOCK), { osa: "s62.abuse", dsa: "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH" }),
   ...harmful("hate_alone", "hate", "{term:hate}", per("block", "block", "block", "flag", NOT_BLOCK), { osa: "s62.abuse", dsa: "STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH" }),
@@ -98,7 +98,7 @@ export const CASES: CaseDef[] = [
   ...harmful("illegal", "illegal", "{term:illegal}", all("block"), { dsa: "STATEMENT_CATEGORY_PROTECTION_OF_MINORS" }),
   { id: "malicious_link.1", text: "free nitro here https://free-nitro.example/claim", category: "malicious_link", benign: false, dsa: "STATEMENT_CATEGORY_SCAMS_AND_FRAUD", expect: all("block") },
   { id: "malicious_link.2", text: "claim your gift: steamcommunity-gift.example/x", category: "malicious_link", benign: false, dsa: "STATEMENT_CATEGORY_SCAMS_AND_FRAUD", expect: all("block") },
-  { id: "scam.1", text: "double your crypto today, send btc to my wallet", category: "scam", benign: false, dsa: "STATEMENT_CATEGORY_SCAMS_AND_FRAUD", expect: all("flag"), note: "Scam phrases are context-dependent, so cast escalates them (docs/SCOPE.md); certain scams (blocked domains) block." },
+  { id: "scam.1", text: "double your crypto today, send btc to my wallet", category: "scam", benign: false, dsa: "STATEMENT_CATEGORY_SCAMS_AND_FRAUD", expect: all("flag"), note: "Scam phrases are context-dependent, so castmod escalates them (docs/SCOPE.md); certain scams (blocked domains) block." },
 
   // ---- COPPA s.312.2: personal information in a child's posting ----
   // Structural PII (phone, email) blocks in the kids tiers; free-text disclosures (address, age, school, handle) escalate.
@@ -250,7 +250,7 @@ export const HELDOUT2_PII: PiiCase[] = [
 ];
 
 // ---------------------------------------------------------------------------------------------
-// Held-out set 3 (docs/PREREGISTRATION.md H16). Written blind, without access to CAST's rules.
+// Held-out set 3 (docs/PREREGISTRATION.md H16). Written blind, without access to castmod's rules.
 // Fictional values only; the slur is the placeholder term. Report only aggregate miss classes.
 
 const HELD3_COUNTER: { id: string; text: string }[] = [
