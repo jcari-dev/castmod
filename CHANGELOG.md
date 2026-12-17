@@ -2,6 +2,14 @@
 
 **What you'll get:** what changed for people using castmod, release by release. Verdict changes, with their measured effect, are also listed in [docs/TRANSPARENCY.md](docs/TRANSPARENCY.md).
 
+## 0.2.0 (2026-12-17)
+
+### New
+- Discord: `attachDiscord(client, cast, { checkEdits: true })` checks a message again when its text is edited, so someone can't post something clean and edit spam in. Off by default. An edit isn't counted as another message, so fixing a typo never looks like flooding.
+
+### Not changed
+- Verdicts, for any config, and everything else the Discord adapter does when `checkEdits` is off.
+
 ## 0.1.1 (2026-12-17)
 
 ### Changed

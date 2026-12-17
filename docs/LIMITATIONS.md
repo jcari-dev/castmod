@@ -71,7 +71,7 @@ The full catalogue, with the status of each technique, is in [EVASION.md](EVASIO
 - **Single-threaded per instance.** To use more cores, run shard processes (`castmod serve --shards N`); there are no threads.
 - **Measured on one machine.** All speed numbers come from one i9-13900K core ([numbers.html](numbers.html) §7). Expect a small VPS core to be several times slower.
 - **Cross-runtime.** The test suite passes on Node 22.23, 24.24 and 26.15, on Windows 11. Node 20 is allowed but hasn't been checked, and it stopped getting security fixes in April 2026. There is no hosted CI. The browser bundle is checked byte-identical to Node in `test/web.test.ts`.
-- **Discord edits** aren't re-checked by the adapter. **YouTube Super Chat** comments aren't checked by the poller ([INTEGRATIONS.md](INTEGRATIONS.md)).
+- **Discord edits** are re-checked only with `checkEdits: true`, and only for messages discord.js still holds in memory. In a mostly Japanese or other CJK channel, fullwidth-only styling in an edit escalates, though it wouldn't in a new message. **YouTube Super Chat** comments aren't checked by the poller ([INTEGRATIONS.md](INTEGRATIONS.md)).
 - **Platform fixtures** are hand-written in each platform's documented shape. No adapter has run against a live platform in this repo.
 
 ## References

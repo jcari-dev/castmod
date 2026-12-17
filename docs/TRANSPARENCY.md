@@ -1,4 +1,4 @@
-# Transparency card: castmod 0.1.1
+# Transparency card: castmod 0.2.0
 
 **What you'll get:** a release-level summary in the spirit of model cards: what castmod is for, what it must not be used for, what it was evaluated on, the measured results with confidence intervals, known failure modes, and every change that alters verdicts. It's updated with each release. This is an explanation page (Diátaxis), and it is not legal advice.
 
@@ -8,8 +8,8 @@
 
 | | |
 |---|---|
-| version | 0.1.1 (npm package `castmod`) |
-| engine fingerprint, default rules | `castmod-0.1.1/unicode-16.0-55dac82d/b720bc8ece5776f3` |
+| version | 0.2.0 (npm package `castmod`) |
+| engine fingerprint, default rules | `castmod-0.2.0/unicode-16.0-55dac82d/b720bc8ece5776f3` |
 | runtime | Node 20+ and browsers (`castmod/web`); tests pass on Node 22.23, 24.24 and 26.15, Windows 11, plus a browser bundle equivalence test |
 
 ## Intended use

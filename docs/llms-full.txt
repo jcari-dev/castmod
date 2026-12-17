@@ -244,7 +244,7 @@ npm run build
 npm pack
 ```
 
-This creates `castmod-0.1.1.tgz`. castmod has no runtime dependencies, so that file is everything your app needs.
+This creates `castmod-0.2.0.tgz`. castmod has no runtime dependencies, so that file is everything your app needs.
 
 ## Step 2: Create an app
 
@@ -259,7 +259,7 @@ npm pkg set type=module
 ```
 
 ```bash cwd=my-bot
-npm install ../castmod/castmod-0.1.1.tgz
+npm install ../castmod/castmod-0.2.0.tgz
 ```
 
 ## Step 3: Check your first messages
@@ -530,7 +530,7 @@ async function main() {
 - **Intents:** turn on the **Message Content** privileged intent in the Developer Portal. Without it, `content` arrives empty and nothing gets checked.
 - **Permissions:** Manage Messages (to delete) and Moderate Members (to time out). The bot's role must sit above the roles it moderates.
 - **Skipped messages:** bot messages and empty content (attachments only).
-- **Edits:** they aren't re-checked. Add a `messageUpdate` listener that calls `cast.check` if people edit spam in.
+- **Edits:** pass `checkEdits: true` to `attachDiscord` to check a message again when its text is edited, so nobody can post something clean and edit spam in. It's off by default. discord.js reports edits only for messages it still holds in memory, so an edit to an old message, or to one from before the bot started, can be missed.
 - **Channel id:** it's Discord's `channelId`. To scope behaviour checks per server instead, call `cast.check` yourself with `channelId: message.guildId`.
 
 ## Twitch with tmi.js
@@ -1093,7 +1093,7 @@ Atomically swaps in a new rule set. If the new set is invalid it throws `ConfigE
 #### `cast.fingerprint`
 
 ```ts signature
-fingerprint: string  // e.g. "castmod-0.1.1/unicode-16.0-55dac82d/b720bc8ece5776f3" (defaultRules)
+fingerprint: string  // e.g. "castmod-0.2.0/unicode-16.0-55dac82d/b720bc8ece5776f3" (defaultRules)
 ```
 
 Identifies everything that can change a verdict:
@@ -1724,7 +1724,7 @@ Hooks `messageCreate`:
 - On block, deletes the message (`deleteBlocked`, default true) and times the author out if `timeoutMs` is set.
 - Uses `createdTimestamp`, so replays are deterministic.
 
-Edits (`messageUpdate`) aren't re-checked.
+With `checkEdits: true` it also hooks `messageUpdate` and checks the new text and its links, with the same actions. An edit isn't counted as another message, so rate, repeat and raid checks never see it. Updates that leave the text alone (a link preview, a pin) are skipped. Off by default.
 
 ```ts
 attachDiscord(client, cast, { timeoutMs: 60_000, onFlag: (r, m) => modQueue.push({ r, m }) });
@@ -1738,6 +1738,7 @@ interface DiscordOptions {
   onFlag?(result: CheckResult, m: DiscordMessageLike): void;
   deleteBlocked?: boolean;   // default true
   timeoutMs?: number;        // default off
+  checkEdits?: boolean;      // default false: check a message again when its text is edited
 }
 ```
 
@@ -2563,7 +2564,7 @@ The full catalogue, with the status of each technique, is in [EVASION.md](EVASIO
 - **Single-threaded per instance.** To use more cores, run shard processes (`castmod serve --shards N`); there are no threads.
 - **Measured on one machine.** All speed numbers come from one i9-13900K core ([numbers.html](numbers.html) §7). Expect a small VPS core to be several times slower.
 - **Cross-runtime.** The test suite passes on Node 22.23, 24.24 and 26.15, on Windows 11. Node 20 is allowed but hasn't been checked, and it stopped getting security fixes in April 2026. There is no hosted CI. The browser bundle is checked byte-identical to Node in `test/web.test.ts`.
-- **Discord edits** aren't re-checked by the adapter. **YouTube Super Chat** comments aren't checked by the poller ([INTEGRATIONS.md](INTEGRATIONS.md)).
+- **Discord edits** are re-checked only with `checkEdits: true`, and only for messages discord.js still holds in memory. In a mostly Japanese or other CJK channel, fullwidth-only styling in an edit escalates, though it wouldn't in a new message. **YouTube Super Chat** comments aren't checked by the poller ([INTEGRATIONS.md](INTEGRATIONS.md)).
 - **Platform fixtures** are hand-written in each platform's documented shape. No adapter has run against a live platform in this repo.
 
 ## References
@@ -2585,7 +2586,7 @@ The full catalogue, with the status of each technique, is in [EVASION.md](EVASIO
 FILE: docs/TRANSPARENCY.md
 ==============================================================================
 
-# Transparency card: castmod 0.1.1
+# Transparency card: castmod 0.2.0
 
 **What you'll get:** a release-level summary in the spirit of model cards: what castmod is for, what it must not be used for, what it was evaluated on, the measured results with confidence intervals, known failure modes, and every change that alters verdicts. It's updated with each release. This is an explanation page (Diátaxis), and it is not legal advice.
 
@@ -2595,8 +2596,8 @@ FILE: docs/TRANSPARENCY.md
 
 | | |
 |---|---|
-| version | 0.1.1 (npm package `castmod`) |
-| engine fingerprint, default rules | `castmod-0.1.1/unicode-16.0-55dac82d/b720bc8ece5776f3` |
+| version | 0.2.0 (npm package `castmod`) |
+| engine fingerprint, default rules | `castmod-0.2.0/unicode-16.0-55dac82d/b720bc8ece5776f3` |
 | runtime | Node 20+ and browsers (`castmod/web`); tests pass on Node 22.23, 24.24 and 26.15, Windows 11, plus a browser bundle equivalence test |
 
 ## Intended use

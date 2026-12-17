@@ -210,7 +210,7 @@ Atomically swaps in a new rule set. If the new set is invalid it throws `ConfigE
 #### `cast.fingerprint`
 
 ```ts signature
-fingerprint: string  // e.g. "castmod-0.1.1/unicode-16.0-55dac82d/b720bc8ece5776f3" (defaultRules)
+fingerprint: string  // e.g. "castmod-0.2.0/unicode-16.0-55dac82d/b720bc8ece5776f3" (defaultRules)
 ```
 
 Identifies everything that can change a verdict:
@@ -841,7 +841,7 @@ Hooks `messageCreate`:
 - On block, deletes the message (`deleteBlocked`, default true) and times the author out if `timeoutMs` is set.
 - Uses `createdTimestamp`, so replays are deterministic.
 
-Edits (`messageUpdate`) aren't re-checked.
+With `checkEdits: true` it also hooks `messageUpdate` and checks the new text and its links, with the same actions. An edit isn't counted as another message, so rate, repeat and raid checks never see it. Updates that leave the text alone (a link preview, a pin) are skipped. Off by default.
 
 ```ts
 attachDiscord(client, cast, { timeoutMs: 60_000, onFlag: (r, m) => modQueue.push({ r, m }) });
@@ -855,6 +855,7 @@ interface DiscordOptions {
   onFlag?(result: CheckResult, m: DiscordMessageLike): void;
   deleteBlocked?: boolean;   // default true
   timeoutMs?: number;        // default off
+  checkEdits?: boolean;      // default false: check a message again when its text is edited
 }
 ```
 

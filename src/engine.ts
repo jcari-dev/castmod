@@ -1010,7 +1010,7 @@ export class Cast {
   }
 }
 
-export const VERSION = "0.1.1";
+export const VERSION = "0.2.0";
 
 /**
  * Copy a string before keeping it in a long-lived table. A slice of a big request body (wire.ts
