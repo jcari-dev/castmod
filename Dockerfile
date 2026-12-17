@@ -7,7 +7,7 @@ COPY src ./src
 COPY tools ./tools
 COPY bench ./bench
 COPY test ./test
-RUN npx tsc -p tsconfig.json && node --test "dist/test/*.test.js"
+RUN npx --no-install tsc -p tsconfig.json && node --test "dist/test/*.test.js"
 
 FROM node:22-alpine
 WORKDIR /app

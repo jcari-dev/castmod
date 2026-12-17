@@ -1,4 +1,4 @@
-// Turns an existing profanity word list into cast rules. Used by the migrate-*.mjs examples.
+// Turns an existing profanity word list into castmod rules. Used by the migrate-*.mjs examples.
 // Tested in test/examples.test.ts.
 
 // #region wordlist

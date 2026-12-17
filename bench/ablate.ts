@@ -1,5 +1,5 @@
 /**
- * Ablation study: for each non-trivial mechanism, build a copy of cast with ONLY that mechanism
+ * Ablation study: for each non-trivial mechanism, build a copy of castmod with ONLY that mechanism
  * switched off and measure what it costs to be without it. One command reproduces the table:
  *
  *   npm run build && node dist/bench/ablate.js [--only name] [--procs 6] [--out reports/ablations.md]
@@ -7,7 +7,7 @@
  * Each ablation is a set of exact text patches applied to a copy of dist/ (every patch must match
  * exactly once, or the run stops: the ablation can't silently test the wrong thing). Speed is
  * compared with bench/ab.ts (interleaved, counterbalanced, several processes): A = ablated build,
- * B = full build, so B/A < 1 means the mechanism makes cast faster. Mechanisms whose purpose is
+ * B = full build, so B/A < 1 means the mechanism makes castmod faster. Mechanisms whose purpose is
  * not speed report their own metric (state retention, GCs, memory).
  */
 import { spawnSync } from "node:child_process";

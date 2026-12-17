@@ -2,9 +2,9 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>cast Playground</title>
+<title>castmod Playground</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%20role%3D%22img%22%20aria-labelledby%3D%22t%22%3E%20%3Ctitle%20id%3D%22t%22%3ECAST%3C%2Ftitle%3E%20%3Crect%20x%3D%224%22%20y%3D%225%22%20width%3D%2240%22%20height%3D%2215%22%20rx%3D%227.5%22%20fill%3D%22%234cc47a%22%20%2F%3E%20%3Crect%20x%3D%2212%22%20y%3D%2225%22%20width%3D%2240%22%20height%3D%2215%22%20rx%3D%227.5%22%20fill%3D%22%23e3a02c%22%20%2F%3E%20%3Crect%20x%3D%2220%22%20y%3D%2245%22%20width%3D%2240%22%20height%3D%2215%22%20rx%3D%227.5%22%20fill%3D%22%23d6456b%22%20%2F%3E%20%3C%2Fsvg%3E">
-<meta name="description" content="The real cast moderation engine running in your browser, offline.">
+<meta name="description" content="The real castmod moderation engine running in your browser, offline.">
 <style>
 /* Layout: broadcast control console. A tester desk on the left, a live chat monitor on the right,
    stacking to one column on phones. Verdict colors are semantic (allow / escalate / block). */
@@ -116,8 +116,8 @@ details[open] > summary { margin-bottom: 8px }
       <div class="strip" id="strip"><span>engine <b id="fp">loading</b></span><span>runs offline</span></div>
       <button class="theme" type="button" id="theme">theme: auto</button>
     </div>
-    <h1>cast <span class="tag">tier-0</span> moderation</h1>
-    <p class="lede">Type a chat message and see what cast decides, in microseconds, right here in your browser. No server, no AI. Try a disguise like <b>p l a c e h o l d e r b a d w o r d</b>, ban a word of your own, or play a busy live stream.</p>
+    <h1>castmod <span class="tag">tier-0</span> moderation</h1>
+    <p class="lede">Type a chat message and see what castmod decides, in microseconds, right here in your browser. No server, no AI. Try a disguise like <b>p l a c e h o l d e r b a d w o r d</b>, ban a word of your own, or play a busy live stream.</p>
     <div class="legend" aria-label="What the verdicts mean">
       <div class="a"><b>allow</b><span>Clean. It's posted, and no AI is called. That's most of chat.</span></div>
       <div class="e"><b>escalate</b><span>Risky, but the meaning depends on context. Your AI tier or a moderator decides.</span></div>
@@ -128,7 +128,7 @@ details[open] > summary { margin-bottom: 8px }
   <div class="grid">
     <section class="panel" aria-labelledby="t1">
       <h2 id="t1">Message tester</h2>
-      <p class="hint">Type anything. The verdict updates as you type, with the reason and what cast saw after undoing disguises.</p>
+      <p class="hint">Type anything. The verdict updates as you type, with the reason and what castmod saw after undoing disguises.</p>
       <div>
         <label class="small" for="msg">Message</label>
         <textarea id="msg" spellcheck="false">FR33 f.o.l.l.o.w.e.r.s at my channel</textarea>

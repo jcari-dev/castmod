@@ -4,10 +4,10 @@
 
 ## Report privately, not in a public issue
 
-Some reports are a recipe for getting abuse past every CAST deployment:
+Some reports are a recipe for getting abuse past every castmod deployment:
 - a new way to disguise a banned word
 - a lookalike link that isn't caught
-- input that makes CAST slow or crash
+- input that makes castmod slow or crash
 
 Please don't post these publicly until a fix is released.
 
@@ -16,7 +16,7 @@ Please don't post these publicly until a fix is released.
 ## What to include
 
 - **The input:** the exact text, as UTF-8, or as code points if it uses invisible or unusual characters. Use placeholder words (`placeholderbadword`) rather than real slurs where you can.
-- **The outcome:** what you expected and what CAST returned. Include the output of `cast.explain({ text })` and `cast.fingerprint`, which pins the version, Unicode tables and config.
+- **The outcome:** what you expected and what castmod returned. Include the output of `cast.explain({ text })` and `cast.fingerprint`, which pins the version, Unicode tables and config.
 - **Your setup:** your config, or the rule that should have matched, with real word lists removed.
 - **For slowdowns or crashes:** the input length, the time taken, and your Node version.
 
@@ -33,9 +33,9 @@ Please don't post these publicly until a fix is released.
 
 - **Acknowledgement:** reports are acknowledged and fixed on a best-effort basis.
 - **Credit:** fixes ship with a regression test, and an entry in the verdict changelog in [TRANSPARENCY.md](docs/TRANSPARENCY.md) when they change verdicts. You'll be credited unless you'd rather not be.
-- **No warranty:** CAST comes with no warranty ([LICENSE](LICENSE)). It's one layer of a moderation setup, not a security boundary on its own ([LIMITATIONS.md](docs/LIMITATIONS.md)).
+- **No warranty:** castmod comes with no warranty ([LICENSE](LICENSE)). It's one layer of a moderation setup, not a security boundary on its own ([LIMITATIONS.md](docs/LIMITATIONS.md)).
 
 ## Next steps
 
 - [docs/EVASION.md](docs/EVASION.md): techniques already known and how they're handled.
-- [docs/LIMITATIONS.md](docs/LIMITATIONS.md): what CAST doesn't try to do.
+- [docs/LIMITATIONS.md](docs/LIMITATIONS.md): what castmod doesn't try to do.

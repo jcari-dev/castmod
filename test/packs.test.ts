@@ -85,7 +85,16 @@ test("private lists replace placeholders; missing lists fail loudly unless place
   // Fail loudly: a configured directory without the list, or required lists and no directory.
   assert.throws(() => loadPrivateLists(defaultPacks, { dir: "rules" }), /not found/);
   assert.throws(() => loadPrivateLists(defaultPacks, { dir: "does-not-exist" }), /does not exist/);
-  assert.throws(() => loadPrivateLists(defaultPacks, { missing: "error", dir: undefined }), process.env.CAST_PRIVATE_LISTS ? /./ : /no directory/);
+  assert.throws(() => loadPrivateLists(defaultPacks, { missing: "error", dir: undefined }), process.env.CASTMOD_PRIVATE_LISTS || process.env.CAST_PRIVATE_LISTS ? /./ : /no directory/);
+  // Both environment names give the directory; the new one wins.
+  const { CASTMOD_PRIVATE_LISTS: now, CAST_PRIVATE_LISTS: old } = process.env;
+  const set = (name: string, value: string | undefined) => { if (value === undefined) delete process.env[name]; else process.env[name] = value; };
+  try {
+    set("CASTMOD_PRIVATE_LISTS", undefined); set("CAST_PRIVATE_LISTS", "old-name-folder");
+    assert.throws(() => loadPrivateLists(defaultPacks), /old-name-folder/);
+    set("CASTMOD_PRIVATE_LISTS", "new-name-folder");
+    assert.throws(() => loadPrivateLists(defaultPacks), /new-name-folder/);
+  } finally { set("CASTMOD_PRIVATE_LISTS", now); set("CAST_PRIVATE_LISTS", old); }
   assert.equal(loadPrivateLists(defaultPacks, { dir: "rules", missing: "placeholder" }).size, 0);
 });
 

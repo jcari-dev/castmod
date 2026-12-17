@@ -34,7 +34,7 @@ test("the tier is the same whether set globally or per channel", () => {
 test("per-category overrides beat the tier; blocks stay inside pack ceilings", () => {
   const pe = new PolicyEngine({ lists, unambiguous: ["language/strong"], channels: { c: { ageTier: "teen", categories: { profanity_strong: "block", pii: "block" } } } });
   assert.equal(pe.check({ text: "fakestrongswear", channelId: "c" }).verdict, "block");
-  // The same override on a list nobody marked unambiguous escalates: cast can't read context.
+  // The same override on a list nobody marked unambiguous escalates: castmod can't read context.
   const unmarked = new PolicyEngine({ lists, channels: { c: { ageTier: "teen", categories: { profanity_strong: "block" } } } });
   assert.equal(unmarked.check({ text: "fakestrongswear", channelId: "c" }).verdict, "escalate");
   assert.ok(unmarked.policyFor("c").packs.find((p) => p.pack === "cast.language")!.overridden.some((o) => /not marked unambiguous/.test(o)));

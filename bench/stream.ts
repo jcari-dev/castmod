@@ -1,5 +1,5 @@
 /**
- * Stream throughput: one persistent connection to `cast serve --stream-port`, server in its own
+ * Stream throughput: one persistent connection to `castmod serve --stream-port`, server in its own
  * process. Pipelined: the client keeps writing (respecting backpressure) and counts responses.
  *   node dist/bench/stream.js [--messages 1000000]
  */

@@ -167,7 +167,7 @@ test("every ConfigError names what to fix (the field or rule), not just that som
   for (const [name, cfg] of [...bad, ...validatorOnly]) {
     try { new Cast(cfg as never); } catch (e) {
       const msg = (e as Error).message;
-      if (!/^cast config: /.test(msg) || !/(rule "|rule id|rules|thresholds|rate\.|rate |repeat\.|repeat |cacheSize|anomaly\.|userScope|overlong|domain ")/.test(msg)) vague.push(`${name}: ${msg}`);
+      if (!/^castmod config: /.test(msg) || !/(rule "|rule id|rules|thresholds|rate\.|rate |repeat\.|repeat |cacheSize|anomaly\.|userScope|overlong|domain ")/.test(msg)) vague.push(`${name}: ${msg}`);
     }
   }
   assert.deepEqual(vague, []);

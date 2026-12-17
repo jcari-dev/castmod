@@ -1,4 +1,4 @@
-// Convert VTuber 1B (Kaggle uetchy/vtuber-livechat, ODC-PDDL) into the inputs of cast's tools/behavior-eval.ts. Needs the hyparquet package, which cast itself does not depend on. Keep it out of the repo: copy this script to a separate folder, run "npm install hyparquet" there, and run it from that folder.
+// Convert VTuber 1B (Kaggle uetchy/vtuber-livechat, ODC-PDDL) into the inputs of castmod's tools/behavior-eval.ts. Needs the hyparquet package, which castmod itself does not depend on. Keep it out of the repo: copy this script to a separate folder, run "npm install hyparquet" there, and run it from that folder.
 // Usage: node tools/data/convert-vtuber.mjs <dir> [--videos 200] [--min-messages 1000] [--seed 7] [--chunk 1000000] [--from 2021-02-11T12:00:00Z]
 // --from keeps only streams whose first message is at or after that time (moderation events start on 2021-02-11).
 // <dir> must hold one chats_*.parquet plus ban_events.parquet; deletion_events.parquet is optional (for the base rate).

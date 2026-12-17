@@ -1,4 +1,4 @@
-// Convert a parquet file to cast replay JSONL (tools/replay.ts). Needs the hyparquet package, which cast itself does not depend on. Keep it out of the repo: copy this script to a separate folder, run "npm install hyparquet" there, and run it from that folder.
+// Convert a parquet file to castmod replay JSONL (tools/replay.ts). Needs the hyparquet package, which castmod itself does not depend on. Keep it out of the repo: copy this script to a separate folder, run "npm install hyparquet" there, and run it from that folder.
 // Usage: node tools/data/convert-parquet.mjs <in.parquet> <out.jsonl> [label] [--text body] [--label label] [--group label]
 //                         [--user authorChannelId] [--channel channelId] [--time timestamp] [--id id] [--limit N]
 // With a positional [label] every row gets that label (Sensai: "flagged" / "allow"); otherwise the --label column is used.

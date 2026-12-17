@@ -140,8 +140,8 @@ test("policy validation names the bad field", () => {
 });
 
 test("policy errors name the policy location, not a rule", () => {
-  assert.throws(() => compilePolicy({}, { links: { allow: "a.example" as never } }), /^ConfigError: cast config: channel policy: links\.allow must be an array of strings$/);
-  assert.throws(() => compilePolicy({ locked: [""] }), /^ConfigError: cast config: policy: locked must contain non-empty strings$/);
+  assert.throws(() => compilePolicy({}, { links: { allow: "a.example" as never } }), /^ConfigError: castmod config: channel policy: links\.allow must be an array of strings$/);
+  assert.throws(() => compilePolicy({ locked: [""] }), /^ConfigError: castmod config: policy: locked must contain non-empty strings$/);
   assert.equal(new PolicyEngine().audit({ text: "hi" }, { verdict: "allow", score: 0, reasons: [], features: 0 }).ts, null);
 });
 

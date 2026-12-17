@@ -264,7 +264,7 @@ const mix: ChatMessage[] = stream.map((m) => (rng.chance(0.03) ? { ...m, text: r
 const contentOnly = (extra: Partial<CastConfig> = {}): Cast => new Cast({ ...PRESET, rules: defaultRules, rate: false, repeat: false, ...extra });
 
 // ---------- scenarios ----------
-console.log(`cast bench${QUICK ? " (quick)" : ""}: ${cpus()[0]?.model ?? "unknown cpu"}, node ${process.version}${gc ? "" : " (run with --expose-gc for memory numbers)"}`);
+console.log(`castmod bench${QUICK ? " (quick)" : ""}: ${cpus()[0]?.model ?? "unknown cpu"}, node ${process.version}${gc ? "" : " (run with --expose-gc for memory numbers)"}`);
 console.log(`pinned: ${pin.pinned ? `CPU ${pin.cpus.join(",")} (${pin.how})` : pin.how}, priority ${priority}, other load at start ${(quiet.load.others * 100).toFixed(1)}%, ${RUNS} trials x ${TRIAL_MS} ms per scenario\n`);
 
 if (want("content: clean chat, no cache")) {

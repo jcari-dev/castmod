@@ -1,12 +1,12 @@
 # Known limitations
 
-**What you'll get:** what CAST can't do, what hasn't been measured, and where a deterministic filter can cause harm, stated as plainly as the strengths in the [README](../README.md). This is an explanation page (Diátaxis). Read it before you turn on automatic deletes.
+**What you'll get:** what castmod can't do, what hasn't been measured, and where a deterministic filter can cause harm, stated as plainly as the strengths in the [README](../README.md). This is an explanation page (Diátaxis). Read it before you turn on automatic deletes.
 
-> **Not a guarantee.** CAST is one cheap layer of a moderation setup, designed to be combined with AI moderation, human moderators and your platform's own safety features. It reduces load and cost. It will miss harmful messages and will sometimes flag harmless ones. You, the operator, remain responsible for moderation decisions and for legal compliance, so get your own legal review. The software is provided "as is", without warranty of any kind ([LICENSE](../LICENSE)).
+> **Not a guarantee.** castmod is one cheap layer of a moderation setup, designed to be combined with AI moderation, human moderators and your platform's own safety features. It reduces load and cost. It will miss harmful messages and will sometimes flag harmless ones. You, the operator, remain responsible for moderation decisions and for legal compliance, so get your own legal review. The software is provided "as is", without warranty of any kind ([LICENSE](../LICENSE)).
 
 ## 1. It doesn't understand meaning
 
-CAST matches the text against rules. It has no model of intent, sarcasm, quotation, reclaimed words, counter-speech or warnings. "never send btc to strangers" contains the same words as a scam, so it escalates ([numbers.html](numbers.html) §2: all 159 synthetic false flags are of this kind, and none were blocked). This is by design ([SCOPE.md](SCOPE.md)), but it means:
+castmod matches the text against rules. It has no model of intent, sarcasm, quotation, reclaimed words, counter-speech or warnings. "never send btc to strangers" contains the same words as a scam, so it escalates ([numbers.html](numbers.html) §2: all 159 synthetic false flags are of this kind, and none were blocked). This is by design ([SCOPE.md](SCOPE.md)), but it means:
 - Every `block` rule you write blocks that phrase **in every context**.
 - Anything that needs context costs an AI call or a human's time.
 
@@ -16,30 +16,30 @@ No images, voice, video, files, embeds, or the content behind links. A link is j
 
 ## 3. Most non-English text is handled by shape only
 
-CAST matches the words in your rules in any script, and folds lookalike letters. It doesn't understand any language. For text in languages your rules don't cover, it reacts only to shape: mixed scripts in one word, styled letters, zalgo, or a script that is rare for the channel. Those escalate, they never block ([EVASION.md](EVASION.md)). The one real dataset is mostly Japanese, so other languages haven't been measured ([real-chat.html](real-chat.html)).
+castmod matches the words in your rules in any script, and folds lookalike letters. It doesn't understand any language. For text in languages your rules don't cover, it reacts only to shape: mixed scripts in one word, styled letters, zalgo, or a script that is rare for the channel. Those escalate, they never block ([EVASION.md](EVASION.md)). The one real dataset is mostly Japanese, so other languages haven't been measured ([real-chat.html](real-chat.html)).
 
 ## 4. The word lists are placeholders
 
 The shipped abuse terms (`placeholderbadword`, `fakeslurone`, `fakeinsult`) aren't real words. Operators bring their own lists, kept private ([RULES.md](RULES.md)). Every real-world catch rate depends on those lists.
 
-## 5. Word lists over-block, and CAST inherits that
+## 5. Word lists over-block, and castmod inherits that
 
 Lexicon filters harm the people they're meant to protect:
 - **Twitch's AutoMod:** an ACL 2025 audit found it blocked up to 89.5% of benign examples that use sensitive words in pedagogical or empowering contexts [1].
 - **Classifiers:** earlier work showed that identity terms and dialect drive false positives in learned classifiers [2, 3].
 
-CAST is a lexicon filter with better evasion handling. **If you put identity terms or reclaimed slurs on a `block` list, CAST will block those uses too, deterministically, every time.**
+castmod is a lexicon filter with better evasion handling. **If you put identity terms or reclaimed slurs on a `block` list, castmod will block those uses too, deterministically, every time.**
 
 What to do:
 - Use `escalate`, not `block`, for any term with legitimate uses.
 - Test your lists against functional suites such as HateCheck [4] before going live.
 - Read [POLICY.md](POLICY.md).
 
-On HateCheck's 1,165 non-hateful cases [4], CAST's default rules with the placeholder lists block 0. A naive block list of slur and profanity words blocks **25.2% [22.8, 27.8]** of them ([CONFORMANCE.md](CONFORMANCE.md) section 5, synthetic cases). With a public profanity list as one rule, CAST flags (escalates or blocks) 81.5% of the reclaimed-slur cases and 23.1% of the counter-speech cases ([COMPARISON.md](COMPARISON.md)). With your own lists, the rate is yours to measure.
+On HateCheck's 1,165 non-hateful cases [4], castmod's default rules with the placeholder lists block 0. A naive block list of slur and profanity words blocks **25.2% [22.8, 27.8]** of them ([CONFORMANCE.md](CONFORMANCE.md) section 5, synthetic cases). With a public profanity list as one rule, castmod flags (escalates or blocks) 81.5% of the reclaimed-slur cases and 23.1% of the counter-speech cases ([COMPARISON.md](COMPARISON.md)). With your own lists, the rate is yours to measure.
 
 ## 6. "Deterministic" doesn't mean "neutral"
 
-Gorwa, Binns and Katzenbach argue that even well-optimised automated moderation can increase opacity, complicate questions of fairness, and "re-obscure the fundamentally political nature of speech decisions" [5]. CAST makes every decision reproducible and explainable: a fingerprint, rule ids, `explain()`. But the choices inside the rules are still choices: which words, which severities, which channels. Reproducibility makes a bad rule *consistently* bad. Someone accountable must own the rule set, and users need a route to appeal to a human ([RATIONALE.md](RATIONALE.md) §8).
+Gorwa, Binns and Katzenbach argue that even well-optimised automated moderation can increase opacity, complicate questions of fairness, and "re-obscure the fundamentally political nature of speech decisions" [5]. castmod makes every decision reproducible and explainable: a fingerprint, rule ids, `explain()`. But the choices inside the rules are still choices: which words, which severities, which channels. Reproducibility makes a bad rule *consistently* bad. Someone accountable must own the rule set, and users need a route to appeal to a human ([RATIONALE.md](RATIONALE.md) §8).
 
 ## 7. Norms are local; default rules are not
 
@@ -68,9 +68,9 @@ The full catalogue, with the status of each technique, is in [EVASION.md](EVASIO
 
 ## 10. Engineering limits
 
-- **Single-threaded per instance.** To use more cores, run shard processes (`cast serve --shards N`); there are no threads.
+- **Single-threaded per instance.** To use more cores, run shard processes (`castmod serve --shards N`); there are no threads.
 - **Measured on one machine.** All speed numbers come from one i9-13900K core ([numbers.html](numbers.html) §7). Expect a small VPS core to be several times slower.
-- **Cross-runtime.** Only Node 22 has been checked so far; Node 20 and 24 need someone to run `npm run check` on them (there is no hosted CI). The browser bundle is checked byte-identical to Node in `test/web.test.ts`.
+- **Cross-runtime.** The test suite passes on Node 22.23, 24.24 and 26.15, on Windows 11. Node 20 is allowed but hasn't been checked, and it stopped getting security fixes in April 2026. There is no hosted CI. The browser bundle is checked byte-identical to Node in `test/web.test.ts`.
 - **Discord edits** aren't re-checked by the adapter. **YouTube Super Chat** comments aren't checked by the poller ([INTEGRATIONS.md](INTEGRATIONS.md)).
 - **Platform fixtures** are hand-written in each platform's documented shape. No adapter has run against a live platform in this repo.
 

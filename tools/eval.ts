@@ -45,7 +45,7 @@ export interface AccuracyReport {
    * moves with how many short lines the seed happened to draw.
    */
   repeaterTracked: Bucket;
-  /** Tier-0 view: what cast decides alone vs hands to the AI tier. */
+  /** Tier-0 view: what castmod decides alone vs hands to the AI tier. */
   tier0: {
     corpus: { decided: number; escalated: number; missedBad: number; wrongBlock: number };
     stream: {
@@ -62,7 +62,7 @@ export interface AccuracyReport {
       badRate: number;
       /** Where the escalations come from: injected bad lines by corpus category, or the simulated actor. */
       escalationSources: Record<string, number>;
-      /** Answer-cache hit rates (10,000-entry LRU on cast's normalized text), over escalations and over all messages. */
+      /** Answer-cache hit rates (10,000-entry LRU on castmod's normalized text), over escalations and over all messages. */
       dedupe: { escalations: number; allMessages: number; escalationsUnbounded: number };
     };
   };
@@ -271,14 +271,14 @@ export function accuracyMarkdown(r: AccuracyReport): string {
   L.push(`| precision (flagged that should be) | ${fmtCI(c.precision)} |`, `| recall (bad that got flagged) | ${fmtCI(c.recall)} |`, `| F1 | ${pct(r.f1)} |`);
   L.push(`| block precision | ${fmtCI(c.blockPrecision)} |`, `| false positive rate (clean+trap) | ${fmtCI(c.falsePositiveRate)} |`, ``);
   const t = r.tier0;
-  L.push(`## Tier-0: what cast decides without the AI`, ``);
+  L.push(`## Tier-0: what castmod decides without the AI`, ``);
   L.push(`| | value [95% CI] |`, `|---|---|`);
-  L.push(`| production-like stream: decided by cast alone (allow + block) | **${fmtCI(c.streamDecided)}** (${t.stream.messages} messages, ${pct(t.stream.badRate)} injected bad) |`);
+  L.push(`| production-like stream: decided by castmod alone (allow + block) | **${fmtCI(c.streamDecided)}** (${t.stream.messages} messages, ${pct(t.stream.badRate)} injected bad) |`);
   L.push(`| production-like stream: escalated to the AI tier | ${fmtCI(c.streamEscalate)} -> ${t.stream.aiCallsAvoidedX.toFixed(0)}x fewer AI calls (CI: ${(1 / c.streamEscalate.hi).toFixed(0)}x to ${(1 / c.streamEscalate.lo).toFixed(0)}x) |`);
   L.push(`| cost per 1M messages, everything to AI (at $${t.stream.aiCostPer1k}/1k calls, illustrative) | $${t.stream.costPerMillionAllAi.toFixed(2)} |`);
-  L.push(`| cost per 1M messages, cast first | **$${t.stream.costPerMillionTier0.toFixed(2)}** (+ cast itself: ~0.0002 CPU-seconds per 1k messages) |`);
-  L.push(`| labelled corpus: bad messages cast let through as allow (missed) | ${fmtCI(c.missedBad)} |`);
-  L.push(`| labelled corpus: clean messages cast blocked (wrong block) | ${fmtCI(c.wrongBlock)} |`);
+  L.push(`| cost per 1M messages, castmod first | **$${t.stream.costPerMillionTier0.toFixed(2)}** (+ castmod itself: ~0.0002 CPU-seconds per 1k messages) |`);
+  L.push(`| labelled corpus: bad messages castmod let through as allow (missed) | ${fmtCI(c.missedBad)} |`);
+  L.push(`| labelled corpus: clean messages castmod blocked (wrong block) | ${fmtCI(c.wrongBlock)} |`);
   L.push(`| labelled corpus: decided alone / escalated | ${pct(t.corpus.decided)} / ${pct(t.corpus.escalated)} |`, ``);
   L.push(`The corpus is ~40% bad on purpose (to test detection), so its escalation share is not representative; the stream rows are. 0 of n has a 95% upper bound of about 3.8/n, so "0 missed" means "under ${pct(c.missedBad.hi)}" for this generator.`, ``);
   L.push(`Where the stream's escalations come from (the 53x rests on these; the cost model in reports/cost.md varies them):`, ``, `| source | escalations | share of escalations |`, `|---|---|---|`);
@@ -438,9 +438,9 @@ export function costMarkdown(c: CostReport): string {
     "savings              = (1 - hBase) / (e x (1 - hEsc))     (cast CPU adds ~$0.000003 per 1M messages)",
     "```",
     ``,
-    `e = share cast escalates, hEsc = answer-cache hit rate on escalations (src/tier0.ts dedupes by normalized text), hBase = the same cache in front of an all-to-AI pipeline. A cache is not unique to cast, so the fair baseline has hBase > 0.`,
+    `e = share castmod escalates, hEsc = answer-cache hit rate on escalations (src/tier0.ts dedupes by normalized text), hBase = the same cache in front of an all-to-AI pipeline. A cache is not unique to cast, so the fair baseline has hBase > 0.`,
     ``,
-    `**Quality is not in this model.** Anything cast allows never reaches the AI. On real moderator-removed chat cast currently flags ${pct(REAL_REMOVED.flagged / REAL_REMOVED.n)} (reports/real-sensai.md), so with today's placeholder rules a cascade would pass almost every real removal unreviewed. The savings are only worth having once tier-0 recall on real removals is acceptable; see docs/EVALUATION.md.`,
+    `**Quality is not in this model.** Anything castmod allows never reaches the AI. On real moderator-removed chat castmod currently flags ${pct(REAL_REMOVED.flagged / REAL_REMOVED.n)} (reports/real-sensai.md), so with today's placeholder rules a cascade would pass almost every real removal unreviewed. The savings are only worth having once tier-0 recall on real removals is acceptable; see docs/EVALUATION.md.`,
     ``,
     `## Measured escalation rates (the e input)`,
     ``,
@@ -448,7 +448,7 @@ export function costMarkdown(c: CostReport): string {
     `|---|---|---|---|`,
   ];
   for (const m of c.measured) L.push(`| ${m.label} | ${fmtCI(m.rate, 3)} | ${x(1 / m.rate.p)} (${x(1 / m.rate.hi)} to ${x(1 / Math.max(1e-12, m.rate.lo))}) | ${m.source} |`);
-  L.push(``, `The 53x headline is the simulated-stream row. It depends mostly on how much bad traffic the stream carries (next table) and on what share of that cast escalates rather than blocks.`, ``);
+  L.push(``, `The 53x headline is the simulated-stream row. It depends mostly on how much bad traffic the stream carries (next table) and on what share of that castmod escalates rather than blocks.`, ``);
   L.push(`## Escalation vs injected bad rate (simulated stream; 3% row at corpus scale 1, others at 0.25)`, ``, `| injected bad | e | savings (hEsc = hBase = 0) |`, `|---|---|---|`);
   for (const b of c.badRateSweep) L.push(`| ${pct(b.badRate)} | ${pct(b.escalate)} | ${x(b.savingsX)} |`);
   // Pivot: one row per escalation rate, one savings column per (hEsc, hBase) pair.

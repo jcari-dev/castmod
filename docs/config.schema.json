@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "cast config",
-  "description": "Configuration for new Cast(config) and `cast serve --config`. Every field is optional; without `rules` the built-in placeholder defaultRules are used. Kept in sync with src/types.ts and src/validate.ts by test/config-schema.test.ts. Cross-field checks the schema cannot express (unique rule ids, overrides naming existing rules, escalate < block, regex syntax, domains appearing in one rule only) are enforced by the engine at load time with a ConfigError. `clock` is code, not JSON, so it is not in the schema.",
+  "title": "castmod config",
+  "description": "Configuration for new Cast(config) and `castmod serve --config`. Every field is optional; without `rules` the built-in placeholder defaultRules are used. Kept in sync with src/types.ts and src/validate.ts by test/config-schema.test.ts. Cross-field checks the schema cannot express (unique rule ids, overrides naming existing rules, escalate < block, regex syntax, domains appearing in one rule only) are enforced by the engine at load time with a ConfigError. `clock` is code, not JSON, so it is not in the schema.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -115,7 +115,7 @@
             "required": ["pattern"],
             "properties": {
               "id": true, "kind": true, "severity": true, "score": true, "overrides": true, "demotes": true,
-              "pattern": { "type": "string", "minLength": 1, "maxLength": 1024, "description": "cast's linear-time regex syntax over the normalized surface (no lookaround or backreferences)." },
+              "pattern": { "type": "string", "minLength": 1, "maxLength": 1024, "description": "castmod's linear-time regex syntax over the normalized surface (no lookaround or backreferences)." },
               "gate": { "enum": ["auto", "always", "warm", "digits"] },
               "minDigits": { "type": "integer", "minimum": 1, "maximum": 64, "description": "gate digits only: the fewest ASCII digits any match contains." }
             },

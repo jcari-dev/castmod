@@ -6,7 +6,7 @@
  *   node dist/bench/profile-summary.js prof/<file>.cpuprofile 20 --lines   self-time table
  *
  * (On Windows keep --cpu-prof-dir short: a path over 260 characters makes V8 hang at exit.)
- * The same workloads drive bench/ab.ts, which compares two builds of cast.
+ * The same workloads drive bench/ab.ts, which compares two builds of castmod.
  *
  * The bake* workloads reproduce the speed rows of tools/bakeoff.mjs (same rule set, same inputs).
  * They need data that is not in the repo: CAST_BAKEOFF=<folder whose node_modules has
@@ -21,7 +21,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-/** What a workload needs from a cast build (bench/ab.ts passes an older build's module). */
+/** What a workload needs from a castmod build (bench/ab.ts passes an older build's module). */
 export interface CastModule {
   Cast: typeof current.Cast;
   defaultRules: Rule[];

@@ -1,5 +1,5 @@
 /**
- * Client for `cast serve` (one process or --shards N). Speaks the TSV wire format, routes each
+ * Client for `castmod serve` (one process or --shards N). Speaks the TSV wire format, routes each
  * message to the shard that owns its channel, sends shards in parallel and returns results in the
  * original order. Use it from Node; other languages can follow the same 30 lines (see wire.ts).
  *
@@ -24,15 +24,15 @@ export interface ClientResult {
 export interface CastClientOptions {
   host?: string;
   port?: number;
-  /** Number of shards started with `cast serve --shards N` (ports port .. port+N-1). Default 1. */
+  /** Number of shards started with `castmod serve --shards N` (ports port .. port+N-1). Default 1. */
   shards?: number;
   /** Per-request timeout in ms. Default 5000. */
   timeoutMs?: number;
   /** After a failure, answer that shard's messages without trying it for this long, ms. Default 1000. */
   cooldownMs?: number;
   /**
-   * Verdict for messages cast could not check. Default "escalate" (send to the AI tier).
-   * "allow" is allow-with-log for operators who prefer chat to flow when cast is down: the
+   * Verdict for messages castmod could not check. Default "escalate" (send to the AI tier).
+   * "allow" is allow-with-log for operators who prefer chat to flow when castmod is down: the
    * result still carries the shard.* reason and onFailure is called.
    */
   onUnavailable?: "escalate" | "allow";

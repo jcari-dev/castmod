@@ -217,7 +217,7 @@ function maskRange(text: string, a: number, b: number, char: string, keep: MaskK
 /** The masked text. nz is the engine's normalizer; text past its input cap is not scanned, so it is never masked. */
 export function maskText(src: MaskSource, nz: Normalizer, text: string, opts: MaskOptions | undefined): string {
   const o = resolveMaskOptions(opts);
-  if (typeof text !== "string") throw new TypeError(`cast: mask() needs a string (got ${typeof text})`);
+  if (typeof text !== "string") throw new TypeError(`castmod: mask() needs a string (got ${typeof text})`);
   if (text.length === 0) return "";
   const R = src.rules.length;
   const hit = new Uint8Array(R);

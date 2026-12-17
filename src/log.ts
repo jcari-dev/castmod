@@ -1,5 +1,5 @@
 /**
- * Structured logs: one JSON object per line on stderr, so stdout stays free for data (cast stdin)
+ * Structured logs: one JSON object per line on stderr, so stdout stays free for data (castmod stdin)
  * and any collector (journald, Docker, Loki, Vector) can parse fields without regexes.
  *   {"ts":"2026-10-26T17:00:00.000Z","level":"info","event":"listening","port":8787,...}
  * Events are state changes (listening, reload, overload on/off, drain, shard exit), never one line

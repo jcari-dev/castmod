@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t">
-  <title id="t">CAST</title>
+  <title id="t">castmod</title>
   <!-- chat messages sorted into three piles: posted, sent to AI, removed -->
   <rect x="4" y="5" width="40" height="15" rx="7.5" fill="#4cc47a" />
   <rect x="12" y="25" width="40" height="15" rx="7.5" fill="#e3a02c" />

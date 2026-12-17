@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Security problem or a way to get abuse past cast
+  - name: Security problem or a way to get abuse past castmod
     url: https://github.com/jcari-dev/castmod/security/policy
     about: Evasions, slowdowns, crashes and fail-open bugs are reported privately (see SECURITY.md). Please don't open a public issue for them.

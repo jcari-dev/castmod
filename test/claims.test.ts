@@ -1,5 +1,5 @@
 /**
- * Claims lint (docs/STYLE.md section 6): cast is a helper, one layer, with no guarantees. Fails when a
+ * Claims lint (docs/STYLE.md section 6): castmod is a helper, one layer, with no guarantees. Fails when a
  * banned word is used as a claim in README, AGENTS, llms.txt, SECURITY, the docs hub or any docs/*.md.
  * Allowed: the word inside `code` or "quotes" (citing what not to say), or in a sentence that negates
  * it ("no library can be compliant", "makes no guarantees"), or rating names in "modelled on" phrasing.
@@ -57,15 +57,15 @@ export function claimViolations(text: string): string[] {
 }
 
 test("the claims lint catches claims and allows negations and quotes", () => {
-  assert.equal(claimViolations("cast is COPPA compliant.").length, 1);
-  assert.equal(claimViolations("cast keeps your chat safe.").length, 1);
+  assert.equal(claimViolations("castmod is COPPA compliant.").length, 1);
+  assert.equal(claimViolations("castmod keeps your chat safe.").length, 1);
   assert.equal(claimViolations("It guarantees zero abuse.").length, 1);
   assert.equal(claimViolations("PG-13 approved chat.").length, 1);
   assert.equal(claimViolations("No library can be compliant.").length, 0);
   assert.equal(claimViolations('Never say "safe for kids".').length, 0);
   assert.equal(claimViolations("It makes no guarantees.").length, 0);
   assert.equal(claimViolations("Language levels modelled on MPA PG-13 guidance.").length, 0);
-  assert.equal(claimViolations("Is cast PG-13 or COPPA compliant?").length, 0);
+  assert.equal(claimViolations("Is castmod PG-13 or COPPA compliant?").length, 0);
   assert.equal(claimViolations("a fail-safe batch client and type-safe options").length, 0);
 });
 
@@ -78,7 +78,7 @@ function publishedFiles(): string[] {
     for (const e of readdirSync(abs, { withFileTypes: true })) {
       const p = `${rel}/${e.name}`;
       if (e.isDirectory()) walk(p);
-      else if (/\.(md|txt|html|ya?ml|json|mjs|ts|log|jsonl)$/.test(e.name) && e.name !== "cast-playground.html") out.push(p);
+      else if (/\.(md|txt|html|ya?ml|json|mjs|ts|log|jsonl)$/.test(e.name) && e.name !== "castmod-playground.html") out.push(p);
     }
   };
   for (const f of readdirSync(root)) if (/\.(md|txt)$/.test(f) || f === "LICENSE") out.push(f);
@@ -96,6 +96,17 @@ test("no em dashes or writing-tool mentions in any published file", () => {
     });
   }
   assert.ok(publishedFiles().length > 50, "file walk found too little");
+  assert.deepEqual(found, []);
+});
+
+test("the product is called castmod everywhere people read it (docs/STYLE.md section 5)", () => {
+  // CAST_TOKEN and CAST_PRIVATE_LISTS still work and may be named; `cast` alone is the usual variable.
+  const old = /\bCAST\b|\bnpx cast\b|(?<![\w.$/-])cast (?:serve|explain|stdin|is|checks|can't)\b/;
+  const found: string[] = [];
+  for (const f of publishedFiles()) {
+    if (f === "CHANGELOG.md" || f.startsWith("docs/measurements/")) continue;
+    readFileSync(resolve(root, f), "utf8").split("\n").forEach((line, i) => { if (old.test(line)) found.push(`${f}:${i + 1}: ${line.trim().slice(0, 100)}`); });
+  }
   assert.deepEqual(found, []);
 });
 

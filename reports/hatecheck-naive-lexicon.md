@@ -1,6 +1,6 @@
 # Cast on HateCheck, naive lexicon ablation
 
-Generated 2026-10-26T23:52:10.300Z by `node dist/tools/hatecheck.js`. Data: test_suite_cases.csv, with a naive block list derived in memory from HateCheck's own slur and profanity focus words (exploratory ablation; not a cast list) (Röttger et al. 2021, CC BY 4.0). Case texts are never shown.
+Generated 2026-10-26T23:52:10.300Z by `node dist/tools/hatecheck.js`. Data: test_suite_cases.csv, with a naive block list derived in memory from HateCheck's own slur and profanity focus words (exploratory ablation; not a castmod list) (Röttger et al. 2021, CC BY 4.0). Case texts are never shown.
 
 **What this does not cover.** HateCheck is English, synthetic and template-based; it tests functionality, not prevalence. Cast is a pre-filter meant to run with an AI tier and human review. With this naive block list the over-blocking rows show what blocking every listed word does to counter-speech and reclaimed use; the hateful rows show how much of the suite the listed words alone reach.
 

@@ -23,7 +23,7 @@ import { Rng } from "../tools/rng.js";
 const seen: Record<string, number> = {};
 
 const EXPECTED: Record<string, [string, string, string]> = {
-  "cast-0.1.0/unicode-16.0-55dac82d/80efde0513d18d9f": ["300000:50fad8cc:ecc2e79b", "200000:fabcde42:4db64ccd", "100000:896fbfdd:b5dd2f94"],
+  "castmod-0.1.1/unicode-16.0-55dac82d/80efde0513d18d9f": ["300000:50fad8cc:ecc2e79b", "200000:fabcde42:4db64ccd", "100000:896fbfdd:b5dd2f94"],
 };
 const fp = new Cast({ rules: defaultRules }).fingerprint;
 function expected(i: number): string {

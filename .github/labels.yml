@@ -25,7 +25,7 @@
   description: Folding, lookalikes, scripts
 - name: question
   color: "d876e3"
-  description: How do I, or why does cast
+  description: How do I, or why does castmod
 - name: needs triage
   color: "ededed"
   description: Not reviewed yet

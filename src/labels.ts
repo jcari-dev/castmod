@@ -4,11 +4,11 @@
  * ("Category schemes"). validatePack rejects anything not listed here, so a typo can't produce a
  * DSA statement or AI hand-off with a category that doesn't exist.
  *
- * cast supports operator compliance work; carrying a label is not a claim of compliance.
+ * castmod supports operator compliance work; carrying a label is not a claim of compliance.
  */
 
 /**
- * cast's own harm categories. Policy presets and per-category overrides act on these (like Twitch
+ * castmod's own harm categories. Policy presets and per-category overrides act on these (like Twitch
  * AutoMod's per-category levels); `labels` map a rule to the external schemes below.
  */
 export const CATEGORIES = [
@@ -19,7 +19,7 @@ export type Category = (typeof CATEGORIES)[number];
 
 /**
  * UK Online Safety Act 2023 s.61 (primary priority) and s.62 (priority) content harmful to children,
- * cast's short ids -> subsection (legislation.gov.uk/ukpga/2023/50/section/61 and /62).
+ * castmod's short ids -> subsection (legislation.gov.uk/ukpga/2023/50/section/61 and /62).
  * Note s.61(2)/(6): text-only content is NOT pornographic content for s.61, so sexual chat text is
  * not labelled s61.pornography.
  */

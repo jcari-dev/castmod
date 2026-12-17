@@ -1,5 +1,5 @@
 /**
- * Final decision. cast is a tier-0 filter in front of AI moderation (see docs/SCOPE.md):
+ * Final decision. castmod is a tier-0 filter in front of AI moderation (see docs/SCOPE.md):
  *   allow    confidently clean: no AI call
  *   block    a deterministic rule fired: no AI call
  *   escalate risky but ambiguous (context or intent needed): hand it to the AI tier
@@ -122,10 +122,10 @@ export interface PhraseRule extends RuleBase {
 }
 
 /**
- * Regex over the normalized surface (lowercase words separated by single spaces), run by cast's
+ * Regex over the normalized surface (lowercase words separated by single spaces), run by castmod's
  * own linear-time engine (src/regex.ts): no backtracking, so no ReDoS, same result everywhere.
  * Regex is the expensive tier, so it is gated:
- *  - "auto" (default): cast extracts literals of which one must occur in every match and only
+ *  - "auto" (default): castmod extracts literals of which one must occur in every match and only
  *    runs the regex when Aho-Corasick finds one. Sound by construction: gating never changes a
  *    result. Patterns with no usable literal (e.g. "\\w+") are rejected under "auto".
  *  - "always": run on every message.
@@ -210,7 +210,7 @@ export interface RepeatConfig {
 export type AnomalyAction = "escalate" | "log" | "off";
 
 /**
- * "Weird shape" signals: cast doesn't understand the text, it only notices it is shaped unusually
+ * "Weird shape" signals: castmod doesn't understand the text, it only notices it is shaped unusually
  * and refuses to wave it through cheaply. They can escalate, never block (docs/SCOPE.md).
  */
 export interface AnomalyConfig {

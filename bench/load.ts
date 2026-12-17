@@ -4,7 +4,7 @@
  *   node dist/bench/load.js [--port 27311] [--secs 10] [--route tsv|batch|check] [--rates 10000,100000]
  *                           [--batch 100] [--shed-lag-ms 20] [--runs 3] [--json out.json]
  *
- * Starts `cast serve` as a child process (its own core; the generator runs here), then for each
+ * Starts `castmod serve` as a child process (its own core; the generator runs here), then for each
  * rate sends batches on a fixed schedule whether or not earlier ones have answered (open loop).
  * Latency is measured from each batch's INTENDED send time, not from when it was actually sent, so
  * a stalled server is charged for the requests it delayed ("coordinated omission", Gil Tene, "How

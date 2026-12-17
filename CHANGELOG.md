@@ -1,6 +1,22 @@
 # Changelog
 
-**What you'll get:** what changed for people using CAST, release by release. Verdict changes, with their measured effect, are also listed in [docs/TRANSPARENCY.md](docs/TRANSPARENCY.md).
+**What you'll get:** what changed for people using castmod, release by release. Verdict changes, with their measured effect, are also listed in [docs/TRANSPARENCY.md](docs/TRANSPARENCY.md).
+
+## 0.1.1 (2026-12-17)
+
+### Changed
+- The product is called castmod everywhere: the docs, the demo, the messages and the command. Before, the docs also called it CAST.
+- The command is `castmod`, so `npx castmod serve` runs this package without installing it first. `npx cast` fetched an unrelated npm package unless castmod was already installed. The old `cast` command still works.
+- The environment names are `CASTMOD_TOKEN` and `CASTMOD_PRIVATE_LISTS`. The old `CAST_TOKEN` and `CAST_PRIVATE_LISTS` still work; the new name wins when both are set.
+- Error messages, timeout reasons and the engine fingerprint start with `castmod` instead of `cast`. Update a script that looks for the old text.
+
+### New
+- `castmod --version` prints the installed version.
+- The test suite was run on Node 24 and 26 as well as 22, and passes on all three.
+
+### Not changed
+- Verdicts, for any config.
+- The code names (`Cast`, `CastClient`, `castVerdict` and the rest), the HTTP API, the wire formats, the rule ids and the `cast_` metric names.
 
 ## 0.1.0 (2026-12-13)
 
@@ -15,7 +31,7 @@
 
 ### Changed
 - The YouTube poller takes optional `fetch` and `sleep` functions. It no longer polls in a tight loop when the API omits the polling interval.
-- tmi.js chatters on their first message (`first-msg`) are passed to CAST as new users, which only affects raid scoring.
+- tmi.js chatters on their first message (`first-msg`) are passed to castmod as new users, which only affects raid scoring.
 - Japanese and other CJK chat: fullwidth letters and repeated styled characters no longer escalate on their own, and hype like "NOOOOOO" stays allowed. On a real YouTube sample, false escalations went from 1,494 to 42 at the time (82 with the rule packs added since).
 
 ### Fixed
@@ -23,7 +39,7 @@
 - Regex rules no longer match across the bidi display seam, and `^` / `$` anchor in both reading orders.
 - Styled letters outside the BMP (math bold and similar) fold into link hosts like other lookalikes.
 - `mask()` with a `$`-anchored regex masks only the match at the end of the text.
-- Servers: `/v1/batch` never half-applies; NDJSON lines are parsed one by one; TSV stream errors reach the client; `CastClient` no longer marks a healthy shard down after a 400 and encodes non-ASCII ids; the shard supervisor stays up while shards restart; `cast serve` and `cast stdin` reject bad input with a message instead of looping or crashing.
+- Servers: `/v1/batch` never half-applies; NDJSON lines are parsed one by one; TSV stream errors reach the client; `CastClient` no longer marks a healthy shard down after a 400 and encodes non-ASCII ids; the shard supervisor stays up while shards restart; `castmod serve` and `castmod stdin` reject bad input with a message instead of looping or crashing.
 
 ### Not changed
 - Verdicts for any config that was valid before, apart from the CJK, hype and Fixed changes above.

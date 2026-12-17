@@ -1,4 +1,4 @@
-// Moving from glin-profanity to cast. Only the cast side runs here; glin-profanity is not installed.
+// Moving from glin-profanity to castmod. Only the castmod side runs here; glin-profanity is not installed.
 //
 // glin-profanity 4.0.1 (README), the calls this replaces:
 //   import { checkProfanity, Filter } from "glin-profanity";

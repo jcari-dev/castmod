@@ -1,5 +1,5 @@
 /**
- * The DEFINITION of cast's Unicode folding. Dev/build-time only: it uses the host's ICU
+ * The DEFINITION of castmod's Unicode folding. Dev/build-time only: it uses the host's ICU
  * (String.normalize, toLowerCase, \p{...}). tools/gen-unicode.ts runs it over every BMP and
  * plane-1 code point and freezes the results into src/unicode-tables.ts, so the runtime never
  * touches ICU and gives byte-identical results on every Node / runtime version.
@@ -97,7 +97,7 @@ export function fold(cp: number): Fold {
  * detection, plus a per-channel script profile). Only letters and digits get a script; everything
  * else is 0 (Common). Bit 5 (STYLED) marks compatibility-only letter forms: fullwidth, math
  * alphanumerics, circled / squared / negative letters, superscripts... text people rarely type by
- * accident. Buckets are a FIXED list: cast never grows language lists, it only notices shape.
+ * accident. Buckets are a FIXED list: castmod never grows language lists, it only notices shape.
  */
 export const SCRIPT_BUCKETS = ["common", "latin", "cyrillic", "greek", "armenian", "arabic", "hebrew", "indic", "seasian", "han", "kana", "hangul", "georgian", "ethiopic", "other"] as const;
 export const STYLED = 0x20;

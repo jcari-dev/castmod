@@ -1,6 +1,6 @@
 # FAQ
 
-**What you'll get:** short answers to the questions people ask before using CAST. Each answer links to its evidence, and says when that evidence is synthetic (generated test data) or not measured yet. To try it step by step, see the [tutorial](GETTING_STARTED.md).
+**What you'll get:** short answers to the questions people ask before using castmod. Each answer links to its evidence, and says when that evidence is synthetic (generated test data) or not measured yet. To try it step by step, see the [tutorial](GETTING_STARTED.md).
 
 - [Why not just use AI for everything?](#why-not-just-use-ai-for-everything)
 - [Will it ban my viewers?](#will-it-ban-my-viewers)
@@ -17,27 +17,27 @@
 - [Can it handle a huge channel?](#can-it-handle-a-huge-channel)
 - [Can I use it from Python / Go / Rust?](#can-i-use-it-from-python--go--rust)
 - [Does it run in the browser?](#does-it-run-in-the-browser)
-- [Is CAST PG-13 or COPPA compliant?](#is-cast-pg-13-or-coppa-compliant)
+- [Is castmod PG-13 or COPPA compliant?](#is-castmod-pg-13-or-coppa-compliant)
 
 ### Why not just use AI for everything?
 
-You can. CAST just makes it cheaper and faster, and keeps the obvious cases out of the AI's hands.
+You can. castmod just makes it cheaper and faster, and keeps the obvious cases out of the AI's hands.
 
-- **Cost.** Most chat is "gg", "W", emotes and greetings, and asking a model about each costs money and latency. On a simulated busy stream, CAST decided 98.11% of messages alone, which is 53× fewer AI calls ([numbers.html](numbers.html) §1). On 402,578 real YouTube messages it sent 82 of them to the AI, with a channel profile ([reports/real-sensai.md](../reports/real-sensai.md)). With your own word lists that number will be higher, but still a small fraction.
-- **Latency.** CAST answers in about a microsecond, synchronously, so blocked messages can be removed before most viewers see them. An AI round trip takes hundreds of milliseconds.
-- **Predictability.** A banned word is banned whatever the phrasing, mood or model version. CAST gives the same answer every time and names the rule that fired. An AI can drift between versions or be talked around.
-- **Spam waves.** A raid of 500 bots posting the same line is one decision for CAST. Through `Tier0` it's also only one AI call, because identical texts are deduped.
+- **Cost.** Most chat is "gg", "W", emotes and greetings, and asking a model about each costs money and latency. On a simulated busy stream, castmod decided 98.11% of messages alone, which is 53× fewer AI calls ([numbers.html](numbers.html) §1). On 402,578 real YouTube messages it sent 82 of them to the AI, with a channel profile ([reports/real-sensai.md](../reports/real-sensai.md)). With your own word lists that number will be higher, but still a small fraction.
+- **Latency.** castmod answers in about a microsecond, synchronously, so blocked messages can be removed before most viewers see them. An AI round trip takes hundreds of milliseconds.
+- **Predictability.** A banned word is banned whatever the phrasing, mood or model version. castmod gives the same answer every time and names the rule that fired. An AI can drift between versions or be talked around.
+- **Spam waves.** A raid of 500 bots posting the same line is one decision for castmod. Through `Tier0` it's also only one AI call, because identical texts are deduped.
 
-What CAST deliberately leaves to the AI: anything where meaning depends on context ([SCOPE.md](SCOPE.md)). How this compares with published cascades, LLM routers and moderation APIs, with citations: [RATIONALE.md](RATIONALE.md).
+What castmod deliberately leaves to the AI: anything where meaning depends on context ([SCOPE.md](SCOPE.md)). How this compares with published cascades, LLM routers and moderation APIs, with citations: [RATIONALE.md](RATIONALE.md).
 
 ### Will it ban my viewers?
 
-**CAST never bans anyone.** It returns a verdict, and what happens next is your code. The adapters delete blocked messages by default, and time a user out only if you set `timeoutMs` / `timeoutSeconds`.
+**castmod never bans anyone.** It returns a verdict, and what happens next is your code. The adapters delete blocked messages by default, and time a user out only if you set `timeoutMs` / `timeoutSeconds`.
 
 It's also built to be cautious about blocking:
 - **Only a content rule you wrote can block** a message: a banned term or a blocked domain. The one exception is flood throttling, and you can switch that to `escalate`.
 - **Fuzzy signals never block on their own.** Odd formatting, mixed scripts and raid-like waves can at most escalate.
-- **Hype isn't punished.** Hype trains, friendly raids, `!enter` giveaways and emote combos were 0% flagged in the simulated stream ([numbers.html](numbers.html) §2, synthetic). "NOOOOOOO" stays under the escalate threshold ([real-chat.html](real-chat.html) §3). On real chat, CAST blocked **0 of 402,578** normal messages ([real-chat.html](real-chat.html)).
+- **Hype isn't punished.** Hype trains, friendly raids, `!enter` giveaways and emote combos were 0% flagged in the simulated stream ([numbers.html](numbers.html) §2, synthetic). "NOOOOOOO" stays under the escalate threshold ([real-chat.html](real-chat.html) §3). On real chat, castmod blocked **0 of 402,578** normal messages ([real-chat.html](real-chat.html)).
 - **But your block list decides.** Word lists over-block reclaimed and educational uses: an audit found Twitch AutoMod blocked up to 89.5% of benign examples that use sensitive words in pedagogical or empowering contexts. Put ambiguous terms on `escalate`, not `block` ([LIMITATIONS.md](LIMITATIONS.md) §5).
 - **Mods skip some checks.** Mark mods and VIPs `trusted`, and they skip the flood and repeat checks.
 
@@ -45,7 +45,7 @@ Before turning on deletes, replay your own chat logs and read what would have ha
 
 ### Does it work in other languages?
 
-**Partly, and by design.** CAST matches the words *you* give it in any script: Japanese, Arabic, Cyrillic, whatever your rules contain. It doesn't understand language, so it can't tell an insult from a compliment in a language you wrote no rules for. Those cases go to the AI if anything else looks off.
+**Partly, and by design.** castmod matches the words *you* give it in any script: Japanese, Arabic, Cyrillic, whatever your rules contain. It doesn't understand language, so it can't tell an insult from a compliment in a language you wrote no rules for. Those cases go to the AI if anything else looks off.
 
 What it does in every language:
 - Folds styled and lookalike letters (`ｆｒｅｅ`, `𝐟𝐫𝐞𝐞`, Cyrillic `е` in a Latin word) back to plain text before matching.
@@ -54,19 +54,19 @@ What it does in every language:
 
 On real, mostly Japanese YouTube chat, the first replay sent 1,494 normal messages to the AI. After the fullwidth and kaomoji fixes, the current count is 82, with a channel profile ([real-chat.html](real-chat.html), [reports/real-sensai.md](../reports/real-sensai.md)). The details are in [EVASION.md](EVASION.md).
 
-There are no growing language lists inside CAST. Folding is a small fixed table, frozen so results are identical everywhere.
+There are no growing language lists inside castmod. Folding is a small fixed table, frozen so results are identical everywhere.
 
 ### What does it cost?
 
-**CAST itself: effectively nothing.** It's MIT licensed, has no runtime dependencies and no service to pay for. One core handles about 2 to 6 million messages per second, depending on the message mix and how many repeats the cache absorbs ([numbers.html](numbers.html) §3). A 10,000 msgs/s chat, which is very large, uses a fraction of one percent of a core. Memory is bounded at about 237 bytes per tracked user ([PERFORMANCE.md](PERFORMANCE.md) §5.3). The `tiny` preset runs inside a 64 MB heap.
+**castmod itself: effectively nothing.** It's MIT licensed, has no runtime dependencies and no service to pay for. One core handles about 2 to 6 million messages per second, depending on the message mix and how many repeats the cache absorbs ([numbers.html](numbers.html) §3). A 10,000 msgs/s chat, which is very large, uses a fraction of one percent of a core. Memory is bounded at about 237 bytes per tracked user ([PERFORMANCE.md](PERFORMANCE.md) §5.3). The `tiny` preset runs inside a 64 MB heap.
 
 **Your AI bill** is (messages × escalation rate × your provider's price). Worked example from [numbers.html](numbers.html) §1, using a made-up price of $1 per 1,000 AI calls:
 
 | setup | AI calls per 1M messages | cost per 1M messages |
 |---|---|---|
 | every message to the AI | 1,000,000 | $1,000 |
-| CAST first, simulated stream (1.89% escalated) | 18,900 | $18.91 |
-| CAST first, real normal chat with placeholder rules (0.020%) | ~204 | ~$0.20 |
+| castmod first, simulated stream (1.89% escalated) | 18,900 | $18.91 |
+| castmod first, real normal chat with placeholder rules (0.020%) | ~204 | ~$0.20 |
 
 Put in your provider's real price; no live AI call has been priced in this repo yet ([LIMITATIONS.md](LIMITATIONS.md) §8). Real word lists escalate more than placeholders, so measure on your own logs with `node dist/tools/replay.js`. `Tier0`'s per-channel budget caps the worst case.
 
@@ -83,11 +83,11 @@ Real catch rates need your real word lists. How to measure that yourself: [EVALU
 
 In a private JSON config, loaded at startup. Never commit it to a public repo. See [GETTING_STARTED.md](GETTING_STARTED.md#step-6-use-your-own-rules) and [RULES.md](RULES.md).
 
-For live updates, `cast serve --watch` reloads when the file changes. An invalid file is rejected and the old rules keep running. In code, `cast.reload(rules)` does the same.
+For live updates, `castmod serve --watch` reloads when the file changes. An invalid file is rejected and the old rules keep running. In code, `cast.reload(rules)` does the same.
 
 ### It flagged something it shouldn't have. How do I fix that?
 
-1. Run `cast.explain(msg)` (or `npx cast explain "<text>"`) to see exactly which rule matched, on which surface, and why.
+1. Run `cast.explain(msg)` (or `npx castmod explain "<text>"`) to see exactly which rule matched, on which surface, and why.
 2. Then pick a fix:
    - **A known phrase is fine** (a game term that contains a soft word): add an `allow` rule with `overrides: ["the.rule.id"]`. Allow rules can lift escalations, and named block rules; wildcards never lift blocks.
    - **The term is ambiguous:** move it from `block` to `escalate`, so the AI decides.
@@ -97,7 +97,7 @@ For live updates, `cast serve --watch` reloads when the file changes. An invalid
 
 ### What can people do to get around it?
 
-CAST undoes:
+castmod undoes:
 - spacing (`p l a c e`)
 - punctuation (`f.o.l.l.o.w`)
 - leet (`fr33`, `@`, `$`)
@@ -119,10 +119,10 @@ Weird-looking text (mixed scripts, zalgo, styled letters) escalates even when no
 
 ### Does it send my chat anywhere?
 
-**No.** CAST is a library: it makes no network calls, collects no telemetry and needs no account. Messages leave your process only through code you add:
+**No.** castmod is a library: it makes no network calls, collects no telemetry and needs no account. Messages leave your process only through code you add:
 - the platform adapters talking to Discord, Twitch or YouTube
 - `Tier0` calling the AI you configured
-- `cast serve` answering the clients you point at it
+- `castmod serve` answering the clients you point at it
 
 `perspectiveModerator` sends `doNotStore: true`. Check each AI provider's data policy yourself.
 
@@ -130,7 +130,7 @@ Weird-looking text (mixed scripts, zalgo, styled letters) escalates even when no
 
 `Tier0` falls back to `onError` / `overBudget`, both `"escalate"` by default: unresolved, for a human or a queue. It never silently allows.
 
-The same holds elsewhere. `CastClient` and the HTTP example fail toward `escalate` if the sidecar is unreachable. CAST's own allow and block decisions keep working with no AI at all.
+The same holds elsewhere. `CastClient` and the HTTP example fail toward `escalate` if the sidecar is unreachable. castmod's own allow and block decisions keep working with no AI at all.
 
 ### Why does determinism matter?
 
@@ -151,7 +151,7 @@ The cache never changes a result, and the runtime never calls ICU or anything el
 
 Yes, many times over. Measured on one core of an i9-13900K:
 - **One core:** millions of messages per second.
-- **Shards:** with `cast serve --shards 8`, 8.3M msgs/s over HTTP.
+- **Shards:** with `castmod serve --shards 8`, 8.3M msgs/s over HTTP.
 - **Memory:** hard-bounded.
 - **Long runs:** 361M messages over 10 minutes, with a flat heap ([numbers.html](numbers.html) §4–5).
 
@@ -159,19 +159,19 @@ Expect a cheap VPS core to be several times slower, which is still far more than
 
 ### Can I use it from Python / Go / Rust?
 
-Yes. Run `npx cast serve` as a sidecar and POST JSON to `http://127.0.0.1:8787/v1/check` or `/v1/batch`. There's a Python example in [INTEGRATIONS.md](INTEGRATIONS.md#http-sidecar-any-language).
+Yes. Run `npx castmod serve` as a sidecar and POST JSON to `http://127.0.0.1:8787/v1/check` or `/v1/batch`. There's a Python example in [INTEGRATIONS.md](INTEGRATIONS.md#http-sidecar-any-language).
 
 For high volume, use `/v1/tsv` or a persistent stream connection (`--stream-port`). The wire format is documented in [API.md](API.md#encodetsv).
 
 ### Does it run in the browser?
 
-Yes. `import { Cast } from "castmod/web"` has no Node-only imports. `test/web.test.ts` checks that it gives byte-identical results to Node. There's a tested recipe in [examples/browser/](../examples/browser/), and [playground/cast-playground.html](../playground/cast-playground.html) is the real engine compiled into one offline page.
+Yes. `import { Cast } from "castmod/web"` has no Node-only imports. `test/web.test.ts` checks that it gives byte-identical results to Node. There's a tested recipe in [examples/browser/](../examples/browser/), and [playground/castmod-playground.html](../playground/castmod-playground.html) is the real engine compiled into one offline page.
 
-### Is CAST PG-13 or COPPA compliant?
+### Is castmod PG-13 or COPPA compliant?
 
 **No, and no library can be.** "PG-13" is a film rating: it rates whole films and doesn't cover user chat, and no body certifies chat filters against it. COPPA, the UK Online Safety Act and the EU Digital Services Act put their duties on the **platform operator**, not on a component. Calling a library "compliant" would mislead you about who is responsible ([safety-standards.html](safety-standards.html) §1).
 
-What CAST provides, as one layer you combine with human moderators, an AI tier and your platform's own controls:
+What castmod provides, as one layer you combine with human moderators, an AI tier and your platform's own controls:
 - **Age-tier presets** (`kids-u9`, `kids-u13`, `teen`, `general`, `floor`). Their language levels are modelled on public rating guidance (MPA, ESRB, PEGI). This is guidance they were modelled on, not an endorsement ([AGE_TIERS.md](AGE_TIERS.md)).
 - **A delete-before-posting mode for personal information.** It's designed to support COPPA 16 CFR §312.2's "reasonable measures to delete" personal information from a child's postings ([safety-standards.html](safety-standards.html) §2). It is `coppa: true` in the kids tiers ([AGE_TIERS.md](AGE_TIERS.md)).
 - **Decision records** that carry the fields a DSA Art. 17 statement of reasons asks for: whether automated means were used, and the rule that applied ([safety-standards.html](safety-standards.html) §2; `explain()` in [API.md](API.md)).
@@ -183,5 +183,5 @@ Whether your service meets its obligations depends on your whole system and poli
 ## Next steps
 
 - [GETTING_STARTED.md](GETTING_STARTED.md): try it in five minutes.
-- [LIMITATIONS.md](LIMITATIONS.md): everything CAST can't do, in one place.
+- [LIMITATIONS.md](LIMITATIONS.md): everything castmod can't do, in one place.
 - [RATIONALE.md](RATIONALE.md): the design and the research behind it.

@@ -83,7 +83,7 @@ export interface GlobalPolicy {
   lists?: ResolvedLists;
   /**
    * List names whose rules may block (in addition to lists marked "#! unambiguous" in their file).
-   * Every other list-backed block escalates instead: cast can't read context or intent.
+   * Every other list-backed block escalates instead: castmod can't read context or intent.
    */
   unambiguous?: string[];
   /** Audience preset for every channel without its own. */
@@ -154,11 +154,11 @@ export interface AuditRecord {
   reasons: string[];
   /** Rule ids behind the reasons (suppression, demotion and shadow suffixes removed). */
   ruleIds: string[];
-  /** cast categories of those rules. */
+  /** castmod categories of those rules. */
   categories: string[];
   /** External labels of those rules, deduplicated per scheme. */
   labels: { osa: string[]; dsa: string[]; llamaGuard: string[]; openai: string[] };
-  /** Always "automated": cast is the automated detector. The AI tier or a person records its own decision. */
+  /** Always "automated": castmod is the automated detector. The AI tier or a person records its own decision. */
   detection: "automated";
   /** true when a rule in a safety-of-life or child-safety category fired (self-harm, threats, grooming, illegal). */
   humanReview: boolean;
@@ -188,7 +188,7 @@ export const HUMAN_REVIEW_CATEGORIES: readonly Category[] = ["self_harm", "threa
 const DSA_COUNTRIES = ["AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IS", "IT", "LI", "LT", "LU", "LV", "MT", "NL", "NO", "PL", "PT", "RO", "SE", "SI", "SK"] as const;
 
 export interface StatementOptions {
-  /** The final decision when cast escalated: who made it. Omit for a cast block. */
+  /** The final decision when castmod escalated: who made it. Omit for a castmod block. */
   final?: { verdict: "block"; by: "ai" | "human" };
   /** Platform-unique id of the content (puid): letters, digits, _ and -. Default: messageId. */
   puid?: string;
@@ -551,7 +551,7 @@ export class PolicyEngine {
     if (contextual !== out) {
       out.verdict = "escalate";
       out.reasons = contextual.reasons;
-      out.decision = "escalate: a tier-1 term used with other words (not alone and not a direct address); cast can't read context, so a person or the AI decides";
+      out.decision = "escalate: a tier-1 term used with other words (not alone and not a direct address); castmod can't read context, so a person or the AI decides";
       out.ladder.push({ level: 16, name: "policy: standalone check", ran: true, why: out.decision });
     }
     if (e.policy.privacy === "coppa") redact(out);
@@ -593,10 +593,10 @@ export class PolicyEngine {
   }
 
   /**
-   * DSA Art. 17 statement-of-reasons fields for a removal: a cast block (automated_decision FULLY), or
+   * DSA Art. 17 statement-of-reasons fields for a removal: a castmod block (automated_decision FULLY), or
    * an escalation that the AI tier (FULLY) or a person (PARTIALLY) then removed. Returns null when
    * nothing was removed. The ground is your terms (incompatible content) unless you pass
-   * illegalContentLegalGround. You decide when a statement is due and submit it; cast only fills
+   * illegalContentLegalGround. You decide when a statement is due and submit it; castmod only fills
    * the fields it knows.
    */
   statementOfReasons(msg: ChatMessage, result: CheckResult, opts: StatementOptions = {}, ctx?: CheckContext): DsaStatementOfReasons | null {
@@ -608,7 +608,7 @@ export class PolicyEngine {
     const meta = decisive !== undefined ? e.policy.meta[decisive] : undefined;
     const category = meta?.labels?.dsa ?? "STATEMENT_CATEGORY_OTHER_VIOLATION_TC";
     const ground = a.ruleIds.length ? a.ruleIds.join(", ") : a.reasons.join(", ");
-    const by = result.verdict === "block" ? "cast (deterministic rule)" : opts.final!.by === "ai" ? "an automated AI review after cast escalated it" : "a human moderator after cast escalated it";
+    const by = result.verdict === "block" ? "castmod (deterministic rule)" : opts.final!.by === "ai" ? "an automated AI review after castmod escalated it" : "a human moderator after castmod escalated it";
     const puid = (opts.puid ?? msg.messageId ?? "").replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 500);
     if (puid === "") throw new ConfigError("statementOfReasons needs a puid (opts.puid or msg.messageId)");
     const ts = typeof msg.timestamp === "number" ? msg.timestamp : null;
@@ -621,7 +621,7 @@ export class PolicyEngine {
       automated_detection: "Yes",
       automated_decision: result.verdict === "block" || opts.final?.by === "ai" ? "AUTOMATED_DECISION_FULLY" : "AUTOMATED_DECISION_PARTIALLY",
       source_type: "SOURCE_VOLUNTARY",
-      decision_facts: `Chat message removed. Detected automatically by cast rule(s) ${ground}${a.categories.length ? ` (category: ${a.categories.join(", ")})` : ""}; removed by ${by}.`.slice(0, 5000),
+      decision_facts: `Chat message removed. Detected automatically by castmod rule(s) ${ground}${a.categories.length ? ` (category: ${a.categories.join(", ")})` : ""}; removed by ${by}.`.slice(0, 5000),
       territorial_scope: opts.territorialScope ?? [...DSA_COUNTRIES],
       application_date: opts.applicationDate ?? (ts !== null ? new Date(ts).toISOString().slice(0, 10) : new Date(0).toISOString().slice(0, 10)),
       puid,

@@ -38,7 +38,7 @@ export function toRates(c: ClassCounts): ClassRates {
   };
 }
 
-/** Precision of a cast flag (escalate or block) at base rate pi: TPR·pi / (TPR·pi + FPR·(1 - pi)). */
+/** Precision of a castmod flag (escalate or block) at base rate pi: TPR·pi / (TPR·pi + FPR·(1 - pi)). */
 export function precisionAt(c: ClassCounts, pi: number): number {
   const tpr = (c.bad.escalate + c.bad.block) / total(c.bad);
   const fpr = (c.good.escalate + c.good.block) / total(c.good);

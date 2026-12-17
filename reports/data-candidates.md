@@ -1,4 +1,4 @@
-# Datasets that would close cast's evaluation gaps (candidates; the five recommended ones were used, see datasets.md)
+# Datasets that would close castmod's evaluation gaps (candidates; the five recommended ones were used, see datasets.md)
 
 Checked Oct 26, 2026 from the Kaggle and Hugging Face APIs (metadata only). Licences are quoted as the API returns them. The top five were checked twice. Sizes are in bytes. At the time nothing had been downloaded; the five recommended sets were downloaded later, after a licence check, and the results are in [datasets.md](datasets.md).
 

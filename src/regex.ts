@@ -1,5 +1,5 @@
 /**
- * cast's own regex engine: parser -> Thompson NFA -> simulation (Thompson 1968; Cox 2007,
+ * castmod's own regex engine: parser -> Thompson NFA -> simulation (Thompson 1968; Cox 2007,
  * "Regular Expression Matching Can Be Simple And Fast", https://swtch.com/~rsc/regexp/regexp1.html).
  *
  * Why not V8's Irregexp: it backtracks, so a rule like /(a+)+b/ took 25 s on 28 characters

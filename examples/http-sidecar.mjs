@@ -1,7 +1,7 @@
-// HTTP sidecar: run cast as a local service and call it from any language.
+// HTTP sidecar: run castmod as a local service and call it from any language.
 //
 // Easiest: the CLI does this already (same server, same endpoints):
-//   npx cast serve --config examples/config.json          # http://127.0.0.1:8787
+//   npx castmod serve --config examples/config.json          # http://127.0.0.1:8787
 // This file shows the same thing embedded in your own Node process, plus a tiny client.
 //
 //   node examples/http-sidecar.mjs
@@ -13,7 +13,7 @@ import { pathToFileURL } from "node:url";
 import { Cast, createHttpServer, defaultRules } from "castmod";
 
 // #region sidecar
-/** Starts the cast HTTP API. Binds 127.0.0.1 unless you pass another host. Resolves to the server. */
+/** Starts the castmod HTTP API. Binds 127.0.0.1 unless you pass another host. Resolves to the server. */
 export function startSidecar({ port = 8787, host = "127.0.0.1", config = { rules: defaultRules }, token } = {}) {
   const cast = new Cast(config);
   const server = createHttpServer(cast, { token });
@@ -34,7 +34,7 @@ export async function moderateBatch(baseUrl, messages, { fetch: http = fetch } =
       body: JSON.stringify({ messages }),
       signal: AbortSignal.timeout(2000),
     });
-    if (!res.ok) throw new Error(`cast sidecar: HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`castmod sidecar: HTTP ${res.status}`);
     return (await res.json()).results;
   } catch {
     return messages.map(() => ({ verdict: "escalate", score: 0, reasons: ["sidecar.unavailable"], features: 0 }));
@@ -47,7 +47,7 @@ async function main() {
   const config = configPath ? JSON.parse(readFileSync(configPath, "utf8")) : undefined;
   const server = await startSidecar({ port: Number(process.env.PORT ?? 8787), config });
   const { port } = server.address();
-  console.log(`cast sidecar on http://127.0.0.1:${port}  (POST /v1/check, /v1/batch, /v1/explain; GET /healthz, /metrics)`);
+  console.log(`castmod sidecar on http://127.0.0.1:${port}  (POST /v1/check, /v1/batch, /v1/explain; GET /healthz, /metrics)`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

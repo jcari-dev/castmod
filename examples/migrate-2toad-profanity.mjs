@@ -1,4 +1,4 @@
-// Moving from @2toad/profanity to cast. Only the cast side runs here; @2toad/profanity is not installed.
+// Moving from @2toad/profanity to castmod. Only the castmod side runs here; @2toad/profanity is not installed.
 //
 // @2toad/profanity 3.3.0 (README), the calls this replaces:
 //   import { profanity, Profanity, CensorType } from "@2toad/profanity";

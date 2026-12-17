@@ -2,7 +2,7 @@
  * Same verdicts everywhere, the browser half:
  *  - castmod/web imports no Node-only module (walks the compiled import graph)
  *  - the browser recipe (examples/browser/app.mjs) works
- *  - the playground's compiled browser bundle (playground/cast-playground.html) gives the same
+ *  - the playground's compiled browser bundle (playground/castmod-playground.html) gives the same
  *    verdicts, scores, reasons and fingerprint as the Node engine on a mixed corpus
  */
 import { test } from "node:test";
@@ -50,7 +50,7 @@ const CORPUS = [
 ];
 
 test("playground browser bundle gives byte-identical results to the Node engine", () => {
-  const html = readFileSync(resolve(root, "playground/cast-playground.html"), "utf8");
+  const html = readFileSync(resolve(root, "playground/castmod-playground.html"), "utf8");
   const start = html.indexOf("function __req(id) {");
   const end = html.indexOf('const castLib = __req("src/browser");');
   assert.ok(start > 0 && end > start, "bundle markers not found; rebuild with npm run build:playground");

@@ -1,5 +1,5 @@
 name: A harmless message got flagged
-description: cast blocked or escalated a message that should have been allowed.
+description: castmod blocked or escalated a message that should have been allowed.
 title: "Flagged by mistake: "
 labels: ["false positive", "needs triage"]
 body:
@@ -19,7 +19,7 @@ body:
   - type: dropdown
     id: verdict
     attributes:
-      label: Verdict cast gave
+      label: Verdict castmod gave
       options: ["block", "escalate"]
     validations:
       required: true
@@ -27,7 +27,7 @@ body:
     id: explain
     attributes:
       label: Output of cast.explain
-      description: "Run `npx cast explain \"<text>\"` or `cast.explain({ text })` and paste the result. It shows which rule fired."
+      description: "Run `npx castmod explain \"<text>\"` or `cast.explain({ text })` and paste the result. It shows which rule fired."
       render: json
   - type: input
     id: fingerprint

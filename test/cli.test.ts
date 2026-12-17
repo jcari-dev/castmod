@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 
 const run = (args: string[], input?: string) => execFileSync(process.execPath, ["dist/src/cli.js", ...args], { input, encoding: "utf8" });
 
@@ -27,12 +28,19 @@ test("cli serve: flags that can't work with --shards fail once, before any shard
   for (const args of [["--shards", "2", "--stream-port", "18990"], ["--shards", "2", "--max-inflight", "abc"], ["--port", "65535", "--shards", "2"], ["--config", "--watch"]]) {
     const r = spawnSync(process.execPath, ["dist/src/cli.js", "serve", ...args], { encoding: "utf8", timeout: 10_000 });
     assert.equal(r.status, 2, args.join(" "));
-    assert.match(r.stderr, /^cast: /);
+    assert.match(r.stderr, /^castmod: /);
   }
 });
 
 test("cli check/explain and usage", () => {
   assert.equal(JSON.parse(run(["check", "placeholderbadword"])).verdict, "block");
   assert.ok(Array.isArray(JSON.parse(run(["explain", "free", "followers"])).ladder));
-  assert.match(run([]), /cast <command>/);
+  assert.match(run([]), /^castmod <command>/);
+});
+
+test("the command is castmod, the old name still works, and --version is the package's", () => {
+  const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { version: string; bin: Record<string, string> };
+  // npx runs the command named like the package; "cast" on npm is somebody else's.
+  assert.deepEqual(pkg.bin, { castmod: "dist/src/cli.js", cast: "dist/src/cli.js" });
+  for (const flag of ["--version", "-v"]) assert.equal(run([flag]).trim(), pkg.version);
 });

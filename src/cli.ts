@@ -2,7 +2,7 @@
 import { readFileSync, watch } from "node:fs";
 import { createInterface } from "node:readline";
 import { defaultRules } from "./defaults.js";
-import { Cast } from "./engine.js";
+import { Cast, VERSION } from "./engine.js";
 import { createHttpServer } from "./http.js";
 import { superviseShards } from "./shard.js";
 import { createStreamServer, type CastStreamServer } from "./stream.js";
@@ -10,7 +10,7 @@ import { jsonLogger } from "./log.js";
 import { Registry } from "./metrics.js";
 import type { CastConfig, Rule } from "./types.js";
 
-const USAGE = `cast <command> [options]
+const USAGE = `castmod <command> [options]
 
   check <text...>         moderate one message and print the result
   explain <text...>       explain mode: cost-ladder trace, matches, surfaces, decision
@@ -20,7 +20,7 @@ const USAGE = `cast <command> [options]
   --config <file.json>    CastConfig JSON (rules, thresholds, ...). Default: built-in placeholder rules.
   --port <n>              serve: port (default 8787)
   --host <addr>           serve: bind address (default 127.0.0.1; use 0.0.0.0 to expose deliberately)
-  --token <secret>        serve: require "Authorization: Bearer <secret>" for /v1/raid (or CAST_TOKEN env)
+  --token <secret>        serve: require "Authorization: Bearer <secret>" for /v1/raid (or CASTMOD_TOKEN env)
   --max-connections <n>   serve: connection cap (default 256)
   --stream-port <n>       serve: also accept persistent NDJSON / TSV streams on this TCP port
   --socket <path>         serve: also accept streams on a local socket / Windows named pipe
@@ -34,6 +34,8 @@ const USAGE = `cast <command> [options]
   --max-heap-ratio <x>    serve: shed when heap use exceeds x of the V8 limit (default 0.85, 0 = off)
   --max-conn-per-ip <n>   serve: connections per remote address (default off; set when exposed)
   --drain-ms <n>          serve: graceful-shutdown budget on SIGTERM / SIGINT (default 10000)
+
+  --version               print the installed version
 
   Logs are JSON lines on stderr. Operations runbook: docs/OPERATIONS.md
 `;
@@ -69,7 +71,7 @@ function loadConfig(): CastConfig {
 
 /** Misuse ends with one plain sentence that says what to do, never a stack trace. */
 function die(message: string): never {
-  process.stderr.write(`cast: ${message}\n`);
+  process.stderr.write(`castmod: ${message}\n`);
   process.exit(2);
 }
 
@@ -97,18 +99,23 @@ function listenError(e: NodeJS.ErrnoException, what: string, host: string): stri
   return `${what}: ${e.message}`;
 }
 
-/** Printed once on a plain `cast serve`: the copy-paste calls that work right now. */
+/** Printed once on a plain `castmod serve`: the copy-paste calls that work right now. */
 function readyBanner(host: string, port: number): string {
   const h = host === "0.0.0.0" || host === "::" ? "127.0.0.1" : host;
   const base = `http://${h}:${port}`;
   return [
-    `cast is ready on ${base}`,
+    `castmod is ready on ${base}`,
     `  check one message:  curl -s ${base}/v1/check -d '{"text":"hello chat","user_id":"u1","channel_id":"c1"}'`,
     `  check a batch:      curl -s ${base}/v1/batch -d '{"messages":[{"text":"hi"},{"text":"free followers"}]}'`,
     `  health / metrics:   curl -s ${base}/readyz   and   curl -s ${base}/metrics`,
     `  verdicts: allow | escalate (send to your AI or human review) | block. Logs: JSON on stderr. Ctrl+C drains and exits.`,
     "",
   ].join("\n");
+}
+
+if (argv[0] === "--version" || argv[0] === "-v") {
+  console.log(VERSION);
+  process.exit(0);
 }
 
 const [cmd, ...rest] = positional;
@@ -151,7 +158,7 @@ switch (cmd) {
   }
   case "serve": {
     const known = new Set([...VALUE_FLAGS, "--watch"]);
-    for (const a of argv) if (a.startsWith("--") && !known.has(a)) die(`unknown option ${a}. Run \`cast\` with no arguments to list the options.`);
+    for (const a of argv) if (a.startsWith("--") && !known.has(a)) die(`unknown option ${a}. Run \`castmod\` with no arguments to list the options.`);
     if (argv.includes("--watch") && !flag("--config")) die("--watch needs --config <file.json> (it reloads that file when it changes).");
     const port = intFlag("--port", 0, 65535) ?? 8787;
     const shards = intFlag("--shards", 1, 256) ?? 1;
@@ -198,7 +205,7 @@ switch (cmd) {
       process.exit(1);
     });
     const host = flag("--host") ?? "127.0.0.1";
-    const token = flag("--token") ?? process.env.CAST_TOKEN;
+    const token = flag("--token") ?? process.env.CASTMOD_TOKEN ?? process.env.CAST_TOKEN;
     const maxConnections = intFlag("--max-connections", 1, 1_000_000) ?? 256;
     const registry = new Registry();
     const server = createHttpServer(cast, {

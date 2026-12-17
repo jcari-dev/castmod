@@ -1,4 +1,4 @@
-/* Word list used on this demo page only; CAST ships with no word list.
+/* Word list used on this demo page only; castmod ships with no word list.
  * The 69 English root words of the obscenity package's englishDataset (obscenity 0.4.6, MIT):
  *
  * # The MIT License (MIT)

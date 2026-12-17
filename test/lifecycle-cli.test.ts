@@ -1,4 +1,4 @@
-// End-to-end lifecycle of `cast serve`: file-watch reload (good and bad files), IPC drain with a
+// End-to-end lifecycle of `castmod serve`: file-watch reload (good and bad files), IPC drain with a
 // request in flight (the path the supervisor uses; works on Windows), JSON logs on stderr.
 import { test } from "node:test";
 import assert from "node:assert/strict";

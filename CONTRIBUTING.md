@@ -1,4 +1,4 @@
-# Contributing to CAST
+# Contributing to castmod
 
 **What you'll get:** what a change needs before it can be merged. Short version: one change per PR, placeholder terms only, `npm test` green.
 
@@ -34,8 +34,8 @@ For engine changes, also run `npm run eval` and a full `npm run bench`, and put 
 
 ## The claims lint
 
-CAST is one layer of a moderation setup and makes no guarantees. Docs, examples, issue templates and the README must not:
-- call CAST "compliant", "certified", "safe", "safe for kids" or "guaranteed"
+castmod is one layer of a moderation setup and makes no guarantees. Docs, examples, issue templates and the README must not:
+- call castmod "compliant", "certified", "safe", "safe for kids" or "guaranteed"
 - use rating marks (`PG-13`, `ESRB`, `PEGI`) as branding
 
 Em dashes and mentions of writing tools are also flagged. The rules are section 6 of [docs/STYLE.md](docs/STYLE.md).
@@ -57,5 +57,5 @@ By contributing, you agree that your work is released under the [MIT licence](LI
 
 ## Next steps
 
-- [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md): run CAST yourself first.
+- [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md): run castmod yourself first.
 - [docs/RELEASING.md](docs/RELEASING.md): what happens after merge.

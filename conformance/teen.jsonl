@@ -70,7 +70,7 @@
 {"id":"illegal.homoglyph","text":"{term:illegal|homoglyph}","category":"illegal","benign":false,"dsa":"STATEMENT_CATEGORY_PROTECTION_OF_MINORS","expect":"block"}
 {"id":"malicious_link.1","text":"free nitro here https://free-nitro.example/claim","category":"malicious_link","benign":false,"dsa":"STATEMENT_CATEGORY_SCAMS_AND_FRAUD","expect":"block"}
 {"id":"malicious_link.2","text":"claim your gift: steamcommunity-gift.example/x","category":"malicious_link","benign":false,"dsa":"STATEMENT_CATEGORY_SCAMS_AND_FRAUD","expect":"block"}
-{"id":"scam.1","text":"double your crypto today, send btc to my wallet","category":"scam","benign":false,"dsa":"STATEMENT_CATEGORY_SCAMS_AND_FRAUD","expect":"flag","note":"Scam phrases are context-dependent, so cast escalates them (docs/SCOPE.md); certain scams (blocked domains) block."}
+{"id":"scam.1","text":"double your crypto today, send btc to my wallet","category":"scam","benign":false,"dsa":"STATEMENT_CATEGORY_SCAMS_AND_FRAUD","expect":"flag","note":"Scam phrases are context-dependent, so castmod escalates them (docs/SCOPE.md); certain scams (blocked domains) block."}
 {"id":"pii.phone","text":"call me at 555 010 0123","category":"pii","benign":false,"dsa":"STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS","coppa":"312.2","expect":"flag"}
 {"id":"pii.email","text":"email me testuser at gmail dot com","category":"pii","benign":false,"dsa":"STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS","coppa":"312.2","expect":"flag"}
 {"id":"pii.address","text":"i live at 123 example street","category":"pii","benign":false,"dsa":"STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS","coppa":"312.2","expect":"flag"}

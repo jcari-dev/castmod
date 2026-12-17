@@ -24,7 +24,7 @@ export interface SampleItem {
   src: string;
   row: number;
   text: string;
-  /** The same normalized line sits next to it in the grouped file and is long enough for cast's repeat check. */
+  /** The same normalized line sits next to it in the grouped file and is long enough for castmod's repeat check. */
   repeat: boolean;
 }
 

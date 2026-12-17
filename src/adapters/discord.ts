@@ -53,7 +53,7 @@ export function attachDiscord(client: DiscordClientLike, cast: Cast, opts: Disco
     opts.onFlag?.(r, m);
     if (r.verdict === "block") {
       if (del) m.delete().catch(() => {});
-      if (opts.timeoutMs && m.member?.timeout) m.member.timeout(opts.timeoutMs, `cast: ${r.reasons.join(", ")}`).catch(() => {});
+      if (opts.timeoutMs && m.member?.timeout) m.member.timeout(opts.timeoutMs, `castmod: ${r.reasons.join(", ")}`).catch(() => {});
     }
   });
 }

@@ -1,17 +1,17 @@
-// A bot talking to `cast serve` (the sidecar shape): micro-batch messages for 3 ms, send them in
-// one request, and treat anything cast can't answer as "escalate" (CastClient does that for you).
+// A bot talking to `castmod serve` (the sidecar shape): micro-batch messages for 3 ms, send them in
+// one request, and treat anything castmod can't answer as "escalate" (CastClient does that for you).
 //
-//   npx cast serve                       # terminal 1 (prints how to call it)
+//   npx castmod serve                       # terminal 1 (prints how to call it)
 //   node examples/sidecar-client.mjs     # terminal 2
 //
-// Set CAST_PORT if cast listens elsewhere. With no cast running, every verdict is "escalate".
+// Set CASTMOD_PORT if castmod listens elsewhere. With no castmod running, every verdict is "escalate".
 import { CastClient } from "castmod";
 
 // #region batcher
 const cast = new CastClient({
-  port: Number(process.env.CAST_PORT ?? 8787),
-  timeoutMs: 1000, // a hung cast costs at most 1 s, then escalate
-  onFailure: (shard, why, err, n) => console.error(`cast ${why} (shard ${shard}, ${n} messages): ${err}`),
+  port: Number(process.env.CASTMOD_PORT ?? 8787),
+  timeoutMs: 1000, // a hung castmod costs at most 1 s, then escalate
+  onFailure: (shard, why, err, n) => console.error(`castmod ${why} (shard ${shard}, ${n} messages): ${err}`),
 });
 
 let pending = [];

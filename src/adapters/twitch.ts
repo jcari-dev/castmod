@@ -19,7 +19,7 @@ export interface TwitchTags {
   subscriber?: boolean;
   badges?: Record<string, string | undefined> | null;
   "tmi-sent-ts"?: string;
-  /** tmi.js sets this on a chatter's first message in the channel. Passed to cast as `newUser`. */
+  /** tmi.js sets this on a chatter's first message in the channel. Passed to castmod as `newUser`. */
   "first-msg"?: boolean;
 }
 
@@ -45,7 +45,7 @@ export interface TwitchOptions {
 const defaultTrusted = (t: TwitchTags) => t.mod === true || t.badges?.broadcaster !== undefined || t.badges?.vip !== undefined;
 
 /**
- * Moderates every chat message a tmi.js client receives, and tells cast about friendly raids.
+ * Moderates every chat message a tmi.js client receives, and tells castmod about friendly raids.
  *
  *   import tmi from "tmi.js";
  *   const client = new tmi.Client({ identity, channels: ["mychannel"] });
@@ -75,7 +75,7 @@ export function attachTwitch(client: TwitchClientLike, cast: Cast, opts: TwitchO
     if (r.verdict === "block") {
       if (del && tags.id && client.deleteMessage) client.deleteMessage(channel, tags.id).catch(() => {});
       if (opts.timeoutSeconds && tags.username && client.timeout)
-        client.timeout(channel, tags.username, opts.timeoutSeconds, `cast: ${r.reasons.join(", ")}`).catch(() => {});
+        client.timeout(channel, tags.username, opts.timeoutSeconds, `castmod: ${r.reasons.join(", ")}`).catch(() => {});
     }
   });
 }
@@ -140,7 +140,7 @@ export function twitchIrcTrusted(tags: Record<string, string>): boolean {
   return tags.mod === "1" || /(^|,)(broadcaster|vip|moderator)\//.test(tags.badges ?? "");
 }
 
-/** Maps a parsed PRIVMSG to a cast message. Twitch's `tmi-sent-ts` is the timestamp. */
+/** Maps a parsed PRIVMSG to a castmod message. Twitch's `tmi-sent-ts` is the timestamp. */
 export function twitchIrcToMessage(ev: TwitchIrcEvent, isTrusted: (tags: Record<string, string>) => boolean = twitchIrcTrusted): ChatMessage {
   const ts = Number(ev.tags["tmi-sent-ts"]);
   return {
@@ -155,8 +155,8 @@ export function twitchIrcToMessage(ev: TwitchIrcEvent, isTrusted: (tags: Record<
 }
 
 /**
- * Feeds one raw IRC line to cast. Chat messages are checked; raid notices call `cast.noteRaid`.
- * Returns what happened, or null for lines cast ignores. Acting on `result` is up to you
+ * Feeds one raw IRC line to castmod. Chat messages are checked; raid notices call `cast.noteRaid`.
+ * Returns what happened, or null for lines castmod ignores. Acting on `result` is up to you
  * (e.g. call the Helix moderation API to delete the message).
  */
 export function handleTwitchIrcLine(
@@ -219,7 +219,7 @@ const toMs = (t: string | number | undefined) => {
 };
 
 /**
- * Maps a `channel.chat.message` event to a cast message. The event has no timestamp of its own:
+ * Maps a `channel.chat.message` event to a castmod message. The event has no timestamp of its own:
  * pass the WebSocket `metadata.message_timestamp` or the webhook `Twitch-Eventsub-Message-Timestamp`
  * header (ISO string or epoch ms) for deterministic replays.
  */

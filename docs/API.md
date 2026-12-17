@@ -1,4 +1,4 @@
-# CAST API reference
+# castmod API reference
 
 **What you'll get:** every public export of `castmod`, with its type, a short example and its determinism properties. This is a reference page (Diátaxis): look things up here. To learn the library start to finish, use the [tutorial](GETTING_STARTED.md) instead; for the reasons behind the design, see [RATIONALE.md](RATIONALE.md).
 
@@ -22,7 +22,7 @@ const msg = { text: "hello chat", userId: "u1", channelId: "c1", timestamp: 1767
 - Every public member of `Cast`, `Tier0` and `CastClient` must be documented.
 - Every `###` heading must name something that really exists.
 
-So this page can't silently drift. New to CAST? Start with [GETTING_STARTED.md](GETTING_STARTED.md).
+So this page can't silently drift. New to castmod? Start with [GETTING_STARTED.md](GETTING_STARTED.md).
 
 **Determinism in one paragraph.** A `Cast` is a pure function of three things:
 - its config (summarised by `cast.fingerprint`)
@@ -62,9 +62,9 @@ zeroConfig.check({ text: "p l a c e h o l d e r b a d w o r d" }); // { verdict:
 custom.check({ text: "hello chat" }); // { verdict: "allow" ... }
 ```
 
-- Without `rules`, CAST uses `defaultRules`, whose abuse terms are **placeholders**. Pass your own lists for real moderation.
+- Without `rules`, castmod uses `defaultRules`, whose abuse terms are **placeholders**. Pass your own lists for real moderation.
 - Throws `ConfigError` on an invalid config. The message names the rule and field.
-- Single-threaded: don't share one instance across worker threads. To use more cores, run shards (`cast serve --shards N`).
+- Single-threaded: don't share one instance across worker threads. To use more cores, run shards (`castmod serve --shards N`).
 - Memory is bounded by `maxTrackedKeys` (at most 237 bytes per tracked user, measured) and `cacheSize`.
 
 #### `cast.check(msg)`
@@ -179,7 +179,7 @@ e.decision;  // how floors and thresholds produced "escalate"
 
 - **Determinism:** side-effect free by default. It never reads or fills the cache and doesn't update behaviour state, so calling it doesn't change later verdicts.
 - `{ observe: true }` records the message like `check` would and reports its behaviour signals.
-- Also available as `cast explain <text>` and `POST /v1/explain`.
+- Also available as `castmod explain <text>` and `POST /v1/explain`.
 
 #### `cast.surface(text)`
 
@@ -187,7 +187,7 @@ e.decision;  // how floors and thresholds produced "escalate"
 surface(text: string): string
 ```
 
-CAST's normalized form of a text: lowercased, lookalikes folded, invisibles removed, single spaces. `Tier0` uses it as the dedupe key, so "FREE  ｆollowers" and "free followers" share one AI answer. Pure.
+castmod's normalized form of a text: lowercased, lookalikes folded, invisibles removed, single spaces. `Tier0` uses it as the dedupe key, so "FREE  ｆollowers" and "free followers" share one AI answer. Pure.
 
 #### `cast.noteRaid(channelId, timestamp?, graceMs?)`
 
@@ -195,7 +195,7 @@ CAST's normalized form of a text: lowercased, lookalikes folded, invisibles remo
 noteRaid(channelId: string, timestamp?: number, graceMs = 60_000): void
 ```
 
-Tells CAST that the platform announced a friendly raid or host. Raid signals in that channel are suppressed for `graceMs`, so the incoming viewers saying hello together aren't flagged. The Twitch adapters call it for you.
+Tells castmod that the platform announced a friendly raid or host. Raid signals in that channel are suppressed for `graceMs`, so the incoming viewers saying hello together aren't flagged. The Twitch adapters call it for you.
 
 **Determinism:** stateful. Replays must include the raid events at the same timestamps.
 
@@ -205,12 +205,12 @@ Tells CAST that the platform announced a friendly raid or host. Raid signals in 
 reload(rules: Rule[]): void
 ```
 
-Atomically swaps in a new rule set. If the new set is invalid it throws `ConfigError` and the old rules stay active. The content cache is cleared, `fingerprint` changes, and behaviour state is kept. `cast serve --watch` calls this when the config file changes.
+Atomically swaps in a new rule set. If the new set is invalid it throws `ConfigError` and the old rules stay active. The content cache is cleared, `fingerprint` changes, and behaviour state is kept. `castmod serve --watch` calls this when the config file changes.
 
 #### `cast.fingerprint`
 
 ```ts signature
-fingerprint: string  // e.g. "cast-0.1.0/unicode-16.0-55dac82d/b720bc8ece5776f3" (defaultRules)
+fingerprint: string  // e.g. "castmod-0.1.1/unicode-16.0-55dac82d/b720bc8ece5776f3" (defaultRules)
 ```
 
 Identifies everything that can change a verdict:
@@ -281,7 +281,7 @@ new Cast({ ...presets.tiny, rules });
 ### `ConfigError`
 
 ```ts signature
-class ConfigError extends Error  // name "ConfigError", message "cast config: rule \"x\": ..."
+class ConfigError extends Error  // name "ConfigError", message "castmod config: rule \"x\": ..."
 ```
 
 Thrown by `new Cast`, `createCast` and `reload` for any invalid config, naming the rule and field. Invalid configs fail loudly at load, never silently at check time.
@@ -443,7 +443,7 @@ interface RegexRule {
 }
 ```
 
-A regex over the normalized surface, run by CAST's own linear-time engine. It doesn't backtrack, so it can't be hit by ReDoS.
+A regex over the normalized surface, run by castmod's own linear-time engine. It doesn't backtrack, so it can't be hit by ReDoS.
 
 | gate | runs the regex | changes results? |
 |---|---|---|
@@ -496,7 +496,7 @@ interface CastConfig {
 }
 ```
 
-Everything except `cacheSize` and `clock` is part of the fingerprint. Use `userScope: "channel"` with `cast serve --shards N`, so N shards give exactly the same verdicts as one engine.
+Everything except `cacheSize` and `clock` is part of the fingerprint. Use `userScope: "channel"` with `castmod serve --shards N`, so N shards give exactly the same verdicts as one engine.
 
 ### `RateConfig`
 
@@ -538,7 +538,7 @@ interface AnomalyConfig {
 }
 ```
 
-"Weird shape" signals can escalate, but never block. How CAST treats disguised text: [EVASION.md](EVASION.md).
+"Weird shape" signals can escalate, but never block. How castmod treats disguised text: [EVASION.md](EVASION.md).
 
 ### `AnomalyAction`
 
@@ -558,8 +558,8 @@ class Tier0 {
 }
 ```
 
-CAST in front of any AI moderator:
-- `allow` and `block` are answered synchronously by CAST.
+castmod in front of any AI moderator:
+- `allow` and `block` are answered synchronously by castmod.
 - Only `escalate` reaches the AI.
 
 ```ts
@@ -577,7 +577,7 @@ Cost controls:
 - **Per-channel budget:** a token bucket that refills on message time.
 - **Fallbacks:** `overBudget` and `onError` both default to `"escalate"`, which means unresolved: leave it to a human. They never silently allow.
 
-**Determinism:** CAST's half is deterministic, and so are the budget and dedupe decisions given timestamps. The AI's answers are not; that's why they sit behind CAST.
+**Determinism:** castmod's half is deterministic, and so are the budget and dedupe decisions given timestamps. The AI's answers are not; that's why they sit behind castmod.
 
 Runnable version: [examples/ai-cascade.mjs](../examples/ai-cascade.mjs).
 
@@ -587,7 +587,7 @@ Runnable version: [examples/ai-cascade.mjs](../examples/ai-cascade.mjs).
 moderate(msg: ChatMessage): Promise<Tier0Result>
 ```
 
-Checks one message with CAST, and asks the AI only when CAST escalates.
+Checks one message with castmod, and asks the AI only when castmod escalates.
 
 #### `tier0.health`
 
@@ -638,7 +638,7 @@ interface Tier0Options {
 ```ts signature
 interface Tier0Result extends CheckResult {
   decidedBy: "cast" | "ai" | "ai-cached" | "over-budget" | "ai-error" | "ai-unavailable";
-  castVerdict: Verdict;   // cast's own verdict before the AI
+  castVerdict: Verdict;   // castmod's own verdict before the AI
   aiReason?: string;
 }
 ```
@@ -661,7 +661,7 @@ const ai: AiModerator = async (batch) => batch.map((r) => ({ verdict: myModel(r.
 interface AiRequest { text: string; normalized: string; reasons: string[] }
 ```
 
-What the AI sees: the raw text, CAST's normalized surface, and why CAST escalated. Useful context for a prompt.
+What the AI sees: the raw text, castmod's normalized surface, and why castmod escalated. Useful context for a prompt.
 
 ### `AiDecision`
 
@@ -699,7 +699,7 @@ Google Perspective API, one request per message (it has no batch endpoint). Mess
 function createHttpServer(cast: Cast, opts?: HttpOptions): CastHttpServer // an http.Server with drain(graceMs)
 ```
 
-The language-agnostic API, also available as `cast serve` and from the `castmod/http` subpath. You call `.listen()` yourself.
+The language-agnostic API, also available as `castmod serve` and from the `castmod/http` subpath. You call `.listen()` yourself.
 
 | endpoint | body | returns |
 |---|---|---|
@@ -746,7 +746,7 @@ A persistent connection (TCP, Unix socket or Windows named pipe) for a firehose.
 
 Send `cast1 tsv` as the first line to switch to the TSV framing.
 
-It has backpressure, a 64 KiB line cap and idle timeouts. CLI: `cast serve --stream-port N` or `--socket PATH`.
+It has backpressure, a 64 KiB line cap and idle timeouts. CLI: `castmod serve --stream-port N` or `--socket PATH`.
 
 ### `CastClient`
 
@@ -756,7 +756,7 @@ class CastClient {
 }
 ```
 
-A Node client for `cast serve` (one process or `--shards N`):
+A Node client for `castmod serve` (one process or `--shards N`):
 - It speaks TSV, and routes each message to the shard that owns its channel (`shardFor`).
 - It sends to all shards in parallel and returns results in the original order.
 - If a shard is down, its messages come back as `escalate` with reason `shard.unavailable`, never `allow`.
@@ -987,7 +987,7 @@ The union of the webhook body and the WebSocket frame shapes.
 
 #### `EventSubChatMessageEvent`
 
-The fields of a `channel.chat.message` event that CAST reads:
+The fields of a `channel.chat.message` event that castmod reads:
 - `broadcaster_user_id`, `broadcaster_user_login`
 - `chatter_user_id`, `chatter_user_login`
 - `message_id`, `message.text`, `message_type`, `badges`
@@ -1041,7 +1041,7 @@ Use it if you fetch pages yourself, or with the newer streaming endpoint.
 
 #### `YouTubeChatItem`
 
-The `liveChatMessage` fields CAST reads:
+The `liveChatMessage` fields castmod reads:
 - `id`
 - `snippet`: `type`, `liveChatId`, `publishedAt`, `displayMessage`, `textMessageDetails`
 - `authorDetails`: `channelId`, `isChatModerator`, `isChatOwner`, `isChatSponsor`
@@ -1065,7 +1065,7 @@ import { Cast } from "castmod/web";
 ### `builtinPacks`
 
 ```ts signature
-const builtinPacks: readonly RulePack[]   // every pack shipped with cast (placeholder terms only)
+const builtinPacks: readonly RulePack[]   // every pack shipped with castmod (placeholder terms only)
 ```
 
 ### `defaultPackIds`
@@ -1126,7 +1126,7 @@ function loadPackFile(path: string): RulePack   // reads and validates a pack JS
 function loadPrivateLists(packs: RulePack[], opts?: LoadListsOptions): ResolvedLists
 ```
 
-Loads the private word lists that pack rules name in `list`, from `opts.dir` or `CAST_PRIVATE_LISTS`. A missing list throws by default, so a missing slur list can't silently fall back to placeholders.
+Loads the private word lists that pack rules name in `list`, from `opts.dir` or `CASTMOD_PRIVATE_LISTS`. A missing list throws by default, so a missing slur list can't silently fall back to placeholders.
 
 ### `parseList`
 
@@ -1234,7 +1234,7 @@ function validateChannelPolicy(c: unknown, where?: string): void
 ### `CATEGORIES`
 
 ```ts signature
-const CATEGORIES: readonly Category[]   // cast's harm categories, which age tiers and category overrides act on
+const CATEGORIES: readonly Category[]   // castmod's harm categories, which age tiers and category overrides act on
 ```
 
 ### `OSA_KINDS`
@@ -1395,7 +1395,7 @@ class CompiledRegex {
 }
 ```
 
-CAST's Thompson-NFA regex engine. It's linear in the text for every pattern, so `(a+)+b` is harmless. It supports the common syntax: classes, `\b`, `\w`, `\d`, alternation, bounded repeats. It throws `RegexSyntaxError` on anything else, and on more than 4,096 NFA states.
+castmod's Thompson-NFA regex engine. It's linear in the text for every pattern, so `(a+)+b` is harmless. It supports the common syntax: classes, `\b`, `\w`, `\d`, alternation, bounded repeats. It throws `RegexSyntaxError` on anything else, and on more than 4,096 NFA states.
 
 ### `RegexSyntaxError`
 

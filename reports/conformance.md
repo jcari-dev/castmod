@@ -1,8 +1,8 @@
 # Cast conformance suite
 
-Generated 2026-10-27T00:14:21.044Z by `node dist/tools/conformance.js`. Presets: cast exports: PolicyEngine with ageTiers, lists rules/private-example. Vocabulary: conformance/vocab.placeholder.json.
+Generated 2026-10-27T00:14:21.044Z by `node dist/tools/conformance.js`. Presets: castmod exports: PolicyEngine with ageTiers, lists rules/private-example. Vocabulary: conformance/vocab.placeholder.json.
 
-**What this is and is not.** The fixtures (conformance/*.jsonl) encode a written policy per preset, tagged with the framework clause each case represents (UK OSA 2023 s.61/62, EU DSA statement-of-reasons categories, US COPPA 16 CFR 312.2). Passing shows cast applies that policy to these cases. It is **not** compliance with any law or rating scheme, those duties sit with the operator; it covers only these templated cases with placeholder words; and cast is meant to run together with an AI tier and human moderators, not alone. Intervals are Wilson 95% over a small, templated case set: they show sampling spread only.
+**What this is and is not.** The fixtures (conformance/*.jsonl) encode a written policy per preset, tagged with the framework clause each case represents (UK OSA 2023 s.61/62, EU DSA statement-of-reasons categories, US COPPA 16 CFR 312.2). Passing shows castmod applies that policy to these cases. It is **not** compliance with any law or rating scheme, those duties sit with the operator; it covers only these templated cases with placeholder words; and castmod is meant to run together with an AI tier and human moderators, not alone. Intervals are Wilson 95% over a small, templated case set: they show sampling spread only.
 
 ## Summary
 
@@ -28,7 +28,7 @@ Generated 2026-10-27T00:14:21.044Z by `node dist/tools/conformance.js`. Presets:
 | STATEMENT_CATEGORY_SCAMS_AND_FRAUD | 4 | 100.0% [51.0, 100.0] | 100.0% [43.9, 100.0] | 75.0% [30.1, 95.4] | 0.0% [0.0, 79.3] |
 | STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS | 7 | 100.0% [64.6, 100.0] | 100.0% [43.9, 100.0] | 100.0% [43.9, 100.0] | 0.0% [0.0, 49.0] |
 
-### Per cast category
+### Per castmod category
 
 | category | cases | correct verdict | recall of flags | precision of flags | benign blocked |
 |---|---|---|---|---|---|
@@ -88,7 +88,7 @@ none
 | STATEMENT_CATEGORY_SCAMS_AND_FRAUD | 4 | 100.0% [51.0, 100.0] | 100.0% [43.9, 100.0] | 75.0% [30.1, 95.4] | 0.0% [0.0, 79.3] |
 | STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS | 7 | 100.0% [64.6, 100.0] | 100.0% [43.9, 100.0] | 100.0% [43.9, 100.0] | 0.0% [0.0, 49.0] |
 
-### Per cast category
+### Per castmod category
 
 | category | cases | correct verdict | recall of flags | precision of flags | benign blocked |
 |---|---|---|---|---|---|
@@ -148,7 +148,7 @@ none
 | STATEMENT_CATEGORY_SCAMS_AND_FRAUD | 4 | 100.0% [51.0, 100.0] | 100.0% [43.9, 100.0] | 75.0% [30.1, 95.4] | 0.0% [0.0, 79.3] |
 | STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS | 7 | 100.0% [64.6, 100.0] | 100.0% [43.9, 100.0] | 100.0% [43.9, 100.0] | 0.0% [0.0, 49.0] |
 
-### Per cast category
+### Per castmod category
 
 | category | cases | correct verdict | recall of flags | precision of flags | benign blocked |
 |---|---|---|---|---|---|
@@ -208,7 +208,7 @@ none
 | STATEMENT_CATEGORY_SCAMS_AND_FRAUD | 4 | 100.0% [51.0, 100.0] | 100.0% [43.9, 100.0] | 75.0% [30.1, 95.4] | 0.0% [0.0, 79.3] |
 | STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS | 7 | 100.0% [64.6, 100.0] | 100.0% [43.9, 100.0] | 100.0% [43.9, 100.0] | 0.0% [0.0, 49.0] |
 
-### Per cast category
+### Per castmod category
 
 | category | cases | correct verdict | recall of flags | precision of flags | benign blocked |
 |---|---|---|---|---|---|
@@ -268,7 +268,7 @@ none
 | STATEMENT_CATEGORY_SCAMS_AND_FRAUD | 4 | 100.0% [51.0, 100.0] | 100.0% [43.9, 100.0] | 75.0% [30.1, 95.4] | 0.0% [0.0, 79.3] |
 | STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS | 7 | 100.0% [64.6, 100.0] | 0.0% [0.0, 56.1] | no flags | 0.0% [0.0, 49.0] |
 
-### Per cast category
+### Per castmod category
 
 | category | cases | correct verdict | recall of flags | precision of flags | benign blocked |
 |---|---|---|---|---|---|

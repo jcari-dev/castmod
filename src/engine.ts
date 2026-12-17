@@ -117,7 +117,7 @@ class Compiled {
     const compactPats: Uint16Array[] = [];
 
     for (const r of rules) {
-      if (ids.has(r.id)) throw new Error(`cast: duplicate rule id "${r.id}"`);
+      if (ids.has(r.id)) throw new Error(`castmod: duplicate rule id "${r.id}"`);
       ids.add(r.id);
       const idx = this.rules.length;
       this.rules.push({ id: r.id, severity: r.severity, score: r.severity === "allow" ? 0 : r.score ?? DEFAULT_SCORE[r.severity], targets: [], shadowOf: -1, demotes: [] });
@@ -150,10 +150,10 @@ class Compiled {
           for (const p of r.patterns) {
             // A bidi or deletion control in a pattern would compile both display orders into it.
             if (/[\u0008\u007f\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/.test(p))
-              throw new ConfigError(`rule "${r.id}": pattern ${JSON.stringify(p)} contains a bidi or deletion control character. Write the term as it should read; cast already matches the displayed order of messages.`);
+              throw new ConfigError(`rule "${r.id}": pattern ${JSON.stringify(p)} contains a bidi or deletion control character. Write the term as it should read; castmod already matches the displayed order of messages.`);
             normalizer.run(p);
             if (forms.includes("normalized")) {
-              if (normalizer.normLen === 0) throw new Error(`cast: rule "${r.id}" pattern "${p}" is empty after normalization`);
+              if (normalizer.normLen === 0) throw new Error(`castmod: rule "${r.id}" pattern "${p}" is empty after normalization`);
               const pat = normalizer.norm.slice(0, normalizer.normLen);
               normPats.push(pat);
               this.normMeta.push({ rule: idx, wholeWord, gate: -1, embed: pat.length >= EMBED_MIN ? embed : -1 });
@@ -182,7 +182,7 @@ class Compiled {
             }
           }
           if (embed !== -1 && !embedUsed)
-            throw new ConfigError(`rule "${r.id}": embedded only applies to patterns of ${EMBED_MIN}+ characters (after normalization), and none of this rule's patterns is that long. Short terms hide inside ordinary words (the "Scunthorpe" problem), so cast won't look for them there. Remove embedded from this rule.`);
+            throw new ConfigError(`rule "${r.id}": embedded only applies to patterns of ${EMBED_MIN}+ characters (after normalization), and none of this rule's patterns is that long. Short terms hide inside ordinary words (the "Scunthorpe" problem), so castmod won't look for them there. Remove embedded from this rule.`);
           // A reversed spelling that is itself one of the rule's patterns (a palindrome) adds nothing.
           let ri = 0;
           for (const [pat, form] of reversed) {
@@ -212,7 +212,7 @@ class Compiled {
               const need = Math.max(lit.length, re.minLength);
               if (need < this.normMin) this.normMin = need;
             }
-            if (literals.length === 0) throw new Error(`cast config: rule "${r.id}": /${r.pattern}/ can never match the normalized surface (lowercase words separated by single spaces)`);
+            if (literals.length === 0) throw new Error(`castmod config: rule "${r.id}": /${r.pattern}/ can never match the normalized surface (lowercase words separated by single spaces)`);
           }
           const minDigits = gate === "digits" ? r.minDigits! : 0;
           if (minDigits > this.maxDigits) this.maxDigits = minDigits;
@@ -337,7 +337,7 @@ export class Cast {
   private readonly rateScore: number;
   private readonly repeatScore: number;
   private readonly raidScore: number;
-  /** Behaviour facts cast enforces itself (no AI can add context): bit set = force block. */
+  /** Behaviour facts castmod enforces itself (no AI can add context): bit set = force block. */
   private readonly throttleMask: number;
   private readonly clock: () => number;
   private readonly overlongEscalate: boolean;
@@ -500,7 +500,7 @@ export class Cast {
     return out;
   }
 
-  /** cast's normalized surface for a text (lowercase, folded, single spaces). Dedupe key for the AI tier. */
+  /** castmod's normalized surface for a text (lowercase, folded, single spaces). Dedupe key for the AI tier. */
   surface(text: string): string {
     this.normalizer.run(text);
     return this.normalizer.normString();
@@ -982,7 +982,7 @@ export class Cast {
     const resolved = this.resolve(content, score);
     const verdict = forceBlockExplain ? "block" : forceEscalateExplain && resolved === "allow" ? "escalate" : resolved;
     const decision = forceBlockExplain && reasons.includes("link.any") ? "block: blockLinks is on and the message contains a link"
-      : forceBlockExplain ? "block: throttled (rate limit / duplicate): a behaviour fact cast enforces itself, no AI context needed"
+      : forceBlockExplain ? "block: throttled (rate limit / duplicate): a behaviour fact castmod enforces itself, no AI context needed"
       : verdict !== resolved && wideForced ? "escalate: fullwidth letters (ＬＭＡＯ) outside a mostly-CJK channel look like a disguise (styled); the AI tier decides"
       : verdict !== resolved ? "escalate: the message's main script is rare in this channel (unusual_script); the AI tier decides" :
       content.floor === FLOOR_BLOCK ? `block: a block-severity rule fired (${reasons.filter((r) => c.rules.find((x) => x.id === r)?.severity === "block").join(", ")})`
@@ -1010,7 +1010,7 @@ export class Cast {
   }
 }
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
 
 /**
  * Copy a string before keeping it in a long-lived table. A slice of a big request body (wire.ts
@@ -1054,7 +1054,7 @@ function fingerprint(semantic: object): string {
     b = Math.imul(b ^ c, 0x0100019d) ^ (b >>> 13);
   }
   const hex = (x: number) => (x >>> 0).toString(16).padStart(8, "0");
-  return `cast-${VERSION}/unicode-${UNICODE_VERSION}-${TABLES_SHA256.slice(0, 8)}/${hex(a)}${hex(b)}`;
+  return `castmod-${VERSION}/unicode-${UNICODE_VERSION}-${TABLES_SHA256.slice(0, 8)}/${hex(a)}${hex(b)}`;
 }
 
 function shapeWhy(r: ShapeRule, nz: Normalizer, len: number, reps: number): string {

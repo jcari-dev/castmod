@@ -1,12 +1,12 @@
-# CAST docs style guide
+# castmod docs style guide
 
-**What you'll get:** the rules every CAST doc follows, so a reader, or an AI assistant, always knows what kind of page they're on and can trust what it says. One page. Read it before writing or editing anything in `docs/`.
+**What you'll get:** the rules every castmod doc follows, so a reader, or an AI assistant, always knows what kind of page they're on and can trust what it says. One page. Read it before writing or editing anything in `docs/`.
 
 ## 1. Pick one Diátaxis type per page
 
-CAST's docs follow Diátaxis (Procida, [diataxis.fr](https://diataxis.fr/)). It splits documentation by what the reader needs right now:
+castmod's docs follow Diátaxis (Procida, [diataxis.fr](https://diataxis.fr/)). It splits documentation by what the reader needs right now:
 
-| type | the reader is… | the page… | CAST pages |
+| type | the reader is… | the page… | castmod pages |
 |---|---|---|---|
 | **Tutorial** | learning, by doing | walks one path start to finish; every step works | [GETTING_STARTED.md](GETTING_STARTED.md) |
 | **How-to** | working on a real goal | gives steps for one task, assuming competence | [INTEGRATIONS.md](INTEGRATIONS.md), [OPERATIONS.md](OPERATIONS.md), [RULES.md](RULES.md), [examples/](../examples/) |
@@ -44,6 +44,7 @@ Don't mix types. If a how-to starts explaining why, link to the explanation page
 ## 5. Plain language
 
 - Short sentences, active voice, second person ("you").
+- The product is called **castmod**, in lower case, also at the start of a sentence. The code names `Cast`, `CastClient` and the `cast_` metrics keep their names.
 - Define a term the first time you use it, then use it consistently:
   - **verdict:** `allow`, `escalate` or `block`
   - **escalate:** send the message to the AI tier or a human
@@ -52,13 +53,13 @@ Don't mix types. If a how-to starts explaining why, link to the explanation page
 - No marketing words ("blazing", "revolutionary"). Use numbers with sources instead.
 - Abuse terms in examples are placeholders only (`placeholderbadword`, `fakeinsult`). Never put a real slur in the repo.
 
-## 6. Claims CAST may and may not make
+## 6. Claims castmod may and may not make
 
-CAST is a **helper**: one layer, designed to be combined with AI moderation, human moderators and the platform's own safety features. It makes no guarantees.
+castmod is a **helper**: one layer, designed to be combined with AI moderation, human moderators and the platform's own safety features. It makes no guarantees.
 
-- **Say:** "helps", "supports", "designed to support", "one layer of", "designed to be combined with". Name a regulation only as something CAST helps operators meet: "designed to support DSA Art. 17", "helps operators meet COPPA §312.2".
+- **Say:** "helps", "supports", "designed to support", "one layer of", "designed to be combined with". Name a regulation only as something castmod helps operators meet: "designed to support DSA Art. 17", "helps operators meet COPPA §312.2".
 - **Never say:**
-  - "compliant", "certified", "approved", "guarantees", "safe" (as a claim about CAST or chat), "safe for kids", "kid-safe", "catches everything", "replaces moderators"
+  - "compliant", "certified", "approved", "guarantees", "safe" (as a claim about castmod or chat), "safe for kids", "kid-safe", "catches everything", "replaces moderators"
   - rating marks as branding (`PG-13`, `ESRB`, `PEGI`, `kidSAFE`). "Modelled on MPA guidance" is fine.
 - **Also banned in every published file:** em dashes, and mentions of writing tools or vendors (model or vendor names, or phrases saying text was machine written; the exact list is in test/claims.test.ts). Commit messages and PR text follow the same plain style, with no attribution trailers.
 - **Enforcement:** `test/claims.test.ts` fails when one of those words appears as a claim. Quoting a banned phrase, or negating it ("no library can be compliant"), is allowed.

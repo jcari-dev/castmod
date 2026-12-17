@@ -1,16 +1,16 @@
-# Transparency card: castmod 0.1.0
+# Transparency card: castmod 0.1.1
 
-**What you'll get:** a release-level summary in the spirit of model cards: what CAST is for, what it must not be used for, what it was evaluated on, the measured results with confidence intervals, known failure modes, and every change that alters verdicts. It's updated with each release. This is an explanation page (Diátaxis), and it is not legal advice.
+**What you'll get:** a release-level summary in the spirit of model cards: what castmod is for, what it must not be used for, what it was evaluated on, the measured results with confidence intervals, known failure modes, and every change that alters verdicts. It's updated with each release. This is an explanation page (Diátaxis), and it is not legal advice.
 
-> **Not a guarantee.** CAST is one cheap layer of a moderation setup. It will miss harmful messages and will sometimes flag harmless ones. The operator remains responsible for moderation decisions and for legal compliance; get your own legal review. The software is provided "as is", without warranty ([LICENSE](../LICENSE)).
+> **Not a guarantee.** castmod is one cheap layer of a moderation setup. It will miss harmful messages and will sometimes flag harmless ones. The operator remains responsible for moderation decisions and for legal compliance; get your own legal review. The software is provided "as is", without warranty ([LICENSE](../LICENSE)).
 
 ## Release
 
 | | |
 |---|---|
-| version | 0.1.0 (npm package `castmod`) |
-| engine fingerprint, default rules | `cast-0.1.0/unicode-16.0-55dac82d/b720bc8ece5776f3` |
-| runtime | Node 20+ and browsers (`castmod/web`); tested on Node 22.14, Windows 11, plus a browser bundle equivalence test |
+| version | 0.1.1 (npm package `castmod`) |
+| engine fingerprint, default rules | `castmod-0.1.1/unicode-16.0-55dac82d/b720bc8ece5776f3` |
+| runtime | Node 20+ and browsers (`castmod/web`); tests pass on Node 22.23, 24.24 and 26.15, Windows 11, plus a browser bundle equivalence test |
 
 ## Intended use
 
@@ -23,7 +23,7 @@
 
 ## Out of scope
 
-Don't use CAST:
+Don't use castmod:
 - as the **sole decision-maker** for bans, account suspensions or anything with lasting consequences for a person
 - for **legal, law-enforcement or child-safety determinations** without human review
 - to judge **meaning**: sarcasm, intent, threats in context, quotes, reclaimed language or counter-speech
@@ -34,7 +34,7 @@ Don't use CAST:
 
 | data | kind | size | what it can show | gaps |
 |---|---|---|---|---|
-| Sensai, YouTube live chat (Feb 2021), ODC-PDDL | **real** | 402,578 normal + 402,578 removed messages | false blocks and false escalations on real normal chat; how many removed messages CAST flags | no user ids, channels or timestamps, so behaviour checks weren't exercised. Mostly Japanese. Labels mark moderator removal, not ground-truth harm. Placeholder word lists. ([real-chat.html](real-chat.html)) |
+| Sensai, YouTube live chat (Feb 2021), ODC-PDDL | **real** | 402,578 normal + 402,578 removed messages | false blocks and false escalations on real normal chat; how many removed messages castmod flags | no user ids, channels or timestamps, so behaviour checks weren't exercised. Mostly Japanese. Labels mark moderator removal, not ground-truth harm. Placeholder word lists. ([real-chat.html](real-chat.html)) |
 | labelled corpus, `tools/corpus.ts`, seed 1337 | **synthetic** | 35,550 lines | that each folding and matching mechanism works and stays fixed | built from the same placeholder terms the rules use, so it isn't a real-world accuracy figure ([numbers.html](numbers.html) §2) |
 | VTuber 1B, YouTube live chat with bans (52 streams, seed 7), ODC-PDDL | **real** | 1,997,014 messages, 305,385 user-stream pairs, 2,735 banned | whether the flood check flags real users, and whether it predicts bans | no message text, so only the rate check runs ([reports/behavior-vtuber.md](../reports/behavior-vtuber.md)) |
 | simulated stream, `tools/simulate.ts` | **synthetic** | 22,319 messages | behaviour checks: floods, repeats, raids, hype | generated crowd behaviour ([numbers.html](numbers.html) §1) |
@@ -63,7 +63,7 @@ The intervals are computed from the counts in [real-sensai.md](../reports/real-s
 - **Evasions it misses by default:** a term inside a longer token and reversed text (opt-in per phrase rule with `embedded` / `reversed`), phonetic spelling and new coded language. ASCII art is noticed by shape and escalated ([EVASION.md](EVASION.md)).
 - **Non-Latin chat:** handled mostly by shape (mixed scripts, styled letters) rather than by understanding. Fullwidth text in a mostly-CJK channel is treated as normal.
 - **Behaviour checks:** on real YouTube chat (VTuber 1B, 1,997,014 messages), the default flood limit flagged no one, including none of the 2,735 banned users. Repeat and raid detection is validated only on synthetic traffic ([reports/behavior-vtuber.md](../reports/behavior-vtuber.md)).
-- **Empty lists:** the default rules contain placeholder abuse terms, so without your lists CAST catches almost no real abuse.
+- **Empty lists:** the default rules contain placeholder abuse terms, so without your lists castmod catches almost no real abuse.
 
 ## Verdict changelog
 
@@ -81,4 +81,4 @@ Changes that alter verdicts for the same input and config:
 
 - [LIMITATIONS.md](LIMITATIONS.md): the full list of limits.
 - [SECURITY.md](../SECURITY.md): report an evasion privately.
-- [safety-standards.html](safety-standards.html): which external frameworks CAST is designed to support, and the claims it must not make.
+- [safety-standards.html](safety-standards.html): which external frameworks castmod is designed to support, and the claims it must not make.

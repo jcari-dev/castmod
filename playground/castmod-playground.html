@@ -2,9 +2,9 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>cast Playground</title>
+<title>castmod Playground</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%20role%3D%22img%22%20aria-labelledby%3D%22t%22%3E%20%3Ctitle%20id%3D%22t%22%3ECAST%3C%2Ftitle%3E%20%3Crect%20x%3D%224%22%20y%3D%225%22%20width%3D%2240%22%20height%3D%2215%22%20rx%3D%227.5%22%20fill%3D%22%234cc47a%22%20%2F%3E%20%3Crect%20x%3D%2212%22%20y%3D%2225%22%20width%3D%2240%22%20height%3D%2215%22%20rx%3D%227.5%22%20fill%3D%22%23e3a02c%22%20%2F%3E%20%3Crect%20x%3D%2220%22%20y%3D%2245%22%20width%3D%2240%22%20height%3D%2215%22%20rx%3D%227.5%22%20fill%3D%22%23d6456b%22%20%2F%3E%20%3C%2Fsvg%3E">
-<meta name="description" content="The real cast moderation engine running in your browser, offline.">
+<meta name="description" content="The real castmod moderation engine running in your browser, offline.">
 <style>
 /* Layout: broadcast control console. A tester desk on the left, a live chat monitor on the right,
    stacking to one column on phones. Verdict colors are semantic (allow / escalate / block). */
@@ -116,8 +116,8 @@ details[open] > summary { margin-bottom: 8px }
       <div class="strip" id="strip"><span>engine <b id="fp">loading</b></span><span>runs offline</span></div>
       <button class="theme" type="button" id="theme">theme: auto</button>
     </div>
-    <h1>cast <span class="tag">tier-0</span> moderation</h1>
-    <p class="lede">Type a chat message and see what cast decides, in microseconds, right here in your browser. No server, no AI. Try a disguise like <b>p l a c e h o l d e r b a d w o r d</b>, ban a word of your own, or play a busy live stream.</p>
+    <h1>castmod <span class="tag">tier-0</span> moderation</h1>
+    <p class="lede">Type a chat message and see what castmod decides, in microseconds, right here in your browser. No server, no AI. Try a disguise like <b>p l a c e h o l d e r b a d w o r d</b>, ban a word of your own, or play a busy live stream.</p>
     <div class="legend" aria-label="What the verdicts mean">
       <div class="a"><b>allow</b><span>Clean. It's posted, and no AI is called. That's most of chat.</span></div>
       <div class="e"><b>escalate</b><span>Risky, but the meaning depends on context. Your AI tier or a moderator decides.</span></div>
@@ -128,7 +128,7 @@ details[open] > summary { margin-bottom: 8px }
   <div class="grid">
     <section class="panel" aria-labelledby="t1">
       <h2 id="t1">Message tester</h2>
-      <p class="hint">Type anything. The verdict updates as you type, with the reason and what cast saw after undoing disguises.</p>
+      <p class="hint">Type anything. The verdict updates as you type, with the reason and what castmod saw after undoing disguises.</p>
       <div>
         <label class="small" for="msg">Message</label>
         <textarea id="msg" spellcheck="false">FR33 f.o.l.l.o.w.e.r.s at my channel</textarea>
@@ -289,7 +289,7 @@ define("src/aho", ["require", "exports"], function (require, exports) {
             // Budget check BEFORE allocating the dense table (states x classes x 4 bytes).
             const bytes = states * k * 4;
             if (bytes > maxBytes || states * k * 2 > 0x7fffffff)
-                throw new Error(`cast config: rule set needs a ${(bytes / 1048576).toFixed(1)} MB automaton (${states} states x ${k} character classes), over the ${(maxBytes / 1048576).toFixed(0)} MB budget (maxAutomatonBytes)`);
+                throw new Error(`castmod config: rule set needs a ${(bytes / 1048576).toFixed(1)} MB automaton (${states} states x ${k} character classes), over the ${(maxBytes / 1048576).toFixed(0)} MB budget (maxAutomatonBytes)`);
             // Number states in BFS order (root = 0): shallow states, where nearly every scan step lands,
             // end up adjacent in memory (cache locality; BurntSushi/aho-corasick DESIGN.md).
             const order = new Int32Array(states);
@@ -1144,7 +1144,7 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
                 t[i] = key % 2 === 0 ? key / 2 + base + i + 4 : (key - 1) / 2;
         }
         if (i !== 65536)
-            throw new Error("cast: corrupt unicode table");
+            throw new Error("castmod: corrupt unicode table");
         return t;
     }
     const FOLD = decodeTable(unicode_tables_js_1.BMP_RLE, 0);
@@ -1169,7 +1169,7 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
             i += pairs[p];
         }
         if (i !== 65536)
-            throw new Error("cast: corrupt script table");
+            throw new Error("castmod: corrupt script table");
         return t;
     }
     const SCRIPT = decodeRaw(unicode_tables_js_1.SCRIPT_BMP_RLE);
@@ -2513,7 +2513,7 @@ define("src/domains", ["require", "exports", "src/normalize"], function (require
     }
 });
 /**
- * cast's own regex engine: parser -> Thompson NFA -> simulation (Thompson 1968; Cox 2007,
+ * castmod's own regex engine: parser -> Thompson NFA -> simulation (Thompson 1968; Cox 2007,
  * "Regular Expression Matching Can Be Simple And Fast", https://swtch.com/~rsc/regexp/regexp1.html).
  *
  * Why not V8's Irregexp: it backtracks, so a rule like /(a+)+b/ took 25 s on 28 characters
@@ -3488,14 +3488,14 @@ define("src/features", ["require", "exports"], function (require, exports) {
  * ("Category schemes"). validatePack rejects anything not listed here, so a typo can't produce a
  * DSA statement or AI hand-off with a category that doesn't exist.
  *
- * cast supports operator compliance work; carrying a label is not a claim of compliance.
+ * castmod supports operator compliance work; carrying a label is not a claim of compliance.
  */
 define("src/labels", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.LABEL_VALUES = exports.OPENAI_CATEGORIES = exports.LLAMA_GUARD_CATEGORIES = exports.DSA_CATEGORIES = exports.OSA_KINDS = exports.CATEGORIES = void 0;
     /**
-     * cast's own harm categories. Policy presets and per-category overrides act on these (like Twitch
+     * castmod's own harm categories. Policy presets and per-category overrides act on these (like Twitch
      * AutoMod's per-category levels); `labels` map a rule to the external schemes below.
      */
     exports.CATEGORIES = [
@@ -3504,7 +3504,7 @@ define("src/labels", ["require", "exports"], function (require, exports) {
     ];
     /**
      * UK Online Safety Act 2023 s.61 (primary priority) and s.62 (priority) content harmful to children,
-     * cast's short ids -> subsection (legislation.gov.uk/ukpga/2023/50/section/61 and /62).
+     * castmod's short ids -> subsection (legislation.gov.uk/ukpga/2023/50/section/61 and /62).
      * Note s.61(2)/(6): text-only content is NOT pornographic content for s.61, so sexual chat text is
      * not labelled s61.pornography.
      */
@@ -3575,7 +3575,7 @@ define("src/validate", ["require", "exports", "src/labels", "src/regex"], functi
     exports.LIMITS = { maxRules: 10_000, maxPatterns: 200_000, maxPatternLength: 256, maxRegexRules: 256, maxScore: 10_000 };
     class ConfigError extends Error {
         constructor(message) {
-            super(`cast config: ${message}`);
+            super(`castmod config: ${message}`);
             this.name = "ConfigError";
         }
     }
@@ -3881,7 +3881,7 @@ define("src/validate", ["require", "exports", "src/labels", "src/regex"], functi
         }
         catch (e) {
             if (e instanceof ConfigError)
-                throw new ConfigError(`${where}: ${e.message.replace(/^cast config: /, "")}`);
+                throw new ConfigError(`${where}: ${e.message.replace(/^castmod config: /, "")}`);
             throw e;
         }
     }
@@ -3911,7 +3911,7 @@ define("src/validate", ["require", "exports", "src/labels", "src/regex"], functi
         }
         catch (e) {
             if (e instanceof ConfigError)
-                throw new ConfigError(`${where}: ${e.message.replace(/^cast config: rule "": /, "")}`);
+                throw new ConfigError(`${where}: ${e.message.replace(/^castmod config: rule "": /, "")}`);
             throw e;
         }
     }
@@ -4704,7 +4704,7 @@ define("src/mask", ["require", "exports", "src/normalize", "src/validate"], func
     function maskText(src, nz, text, opts) {
         const o = resolveMaskOptions(opts);
         if (typeof text !== "string")
-            throw new TypeError(`cast: mask() needs a string (got ${typeof text})`);
+            throw new TypeError(`castmod: mask() needs a string (got ${typeof text})`);
         if (text.length === 0)
             return "";
         const R = src.rules.length;
@@ -4825,7 +4825,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
             const compactPats = [];
             for (const r of rules) {
                 if (ids.has(r.id))
-                    throw new Error(`cast: duplicate rule id "${r.id}"`);
+                    throw new Error(`castmod: duplicate rule id "${r.id}"`);
                 ids.add(r.id);
                 const idx = this.rules.length;
                 this.rules.push({ id: r.id, severity: r.severity, score: r.severity === "allow" ? 0 : r.score ?? DEFAULT_SCORE[r.severity], targets: [], shadowOf: -1, demotes: [] });
@@ -4858,11 +4858,11 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                         for (const p of r.patterns) {
                             // A bidi or deletion control in a pattern would compile both display orders into it.
                             if (/[\u0008\u007f\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/.test(p))
-                                throw new validate_js_3.ConfigError(`rule "${r.id}": pattern ${JSON.stringify(p)} contains a bidi or deletion control character. Write the term as it should read; cast already matches the displayed order of messages.`);
+                                throw new validate_js_3.ConfigError(`rule "${r.id}": pattern ${JSON.stringify(p)} contains a bidi or deletion control character. Write the term as it should read; castmod already matches the displayed order of messages.`);
                             normalizer.run(p);
                             if (forms.includes("normalized")) {
                                 if (normalizer.normLen === 0)
-                                    throw new Error(`cast: rule "${r.id}" pattern "${p}" is empty after normalization`);
+                                    throw new Error(`castmod: rule "${r.id}" pattern "${p}" is empty after normalization`);
                                 const pat = normalizer.norm.slice(0, normalizer.normLen);
                                 normPats.push(pat);
                                 this.normMeta.push({ rule: idx, wholeWord, gate: -1, embed: pat.length >= EMBED_MIN ? embed : -1 });
@@ -4897,7 +4897,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                             }
                         }
                         if (embed !== -1 && !embedUsed)
-                            throw new validate_js_3.ConfigError(`rule "${r.id}": embedded only applies to patterns of ${EMBED_MIN}+ characters (after normalization), and none of this rule's patterns is that long. Short terms hide inside ordinary words (the "Scunthorpe" problem), so cast won't look for them there. Remove embedded from this rule.`);
+                            throw new validate_js_3.ConfigError(`rule "${r.id}": embedded only applies to patterns of ${EMBED_MIN}+ characters (after normalization), and none of this rule's patterns is that long. Short terms hide inside ordinary words (the "Scunthorpe" problem), so castmod won't look for them there. Remove embedded from this rule.`);
                         // A reversed spelling that is itself one of the rule's patterns (a palindrome) adds nothing.
                         let ri = 0;
                         for (const [pat, form] of reversed) {
@@ -4931,7 +4931,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                                     this.normMin = need;
                             }
                             if (literals.length === 0)
-                                throw new Error(`cast config: rule "${r.id}": /${r.pattern}/ can never match the normalized surface (lowercase words separated by single spaces)`);
+                                throw new Error(`castmod config: rule "${r.id}": /${r.pattern}/ can never match the normalized surface (lowercase words separated by single spaces)`);
                         }
                         const minDigits = gate === "digits" ? r.minDigits : 0;
                         if (minDigits > this.maxDigits)
@@ -5074,7 +5074,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
         rateScore;
         repeatScore;
         raidScore;
-        /** Behaviour facts cast enforces itself (no AI can add context): bit set = force block. */
+        /** Behaviour facts castmod enforces itself (no AI can add context): bit set = force block. */
         throttleMask;
         clock;
         overlongEscalate;
@@ -5235,7 +5235,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                 out[i] = this.check(msgs[i]);
             return out;
         }
-        /** cast's normalized surface for a text (lowercase, folded, single spaces). Dedupe key for the AI tier. */
+        /** castmod's normalized surface for a text (lowercase, folded, single spaces). Dedupe key for the AI tier. */
         surface(text) {
             this.normalizer.run(text);
             return this.normalizer.normString();
@@ -5755,7 +5755,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
             const resolved = this.resolve(content, score);
             const verdict = forceBlockExplain ? "block" : forceEscalateExplain && resolved === "allow" ? "escalate" : resolved;
             const decision = forceBlockExplain && reasons.includes("link.any") ? "block: blockLinks is on and the message contains a link"
-                : forceBlockExplain ? "block: throttled (rate limit / duplicate): a behaviour fact cast enforces itself, no AI context needed"
+                : forceBlockExplain ? "block: throttled (rate limit / duplicate): a behaviour fact castmod enforces itself, no AI context needed"
                     : verdict !== resolved && wideForced ? "escalate: fullwidth letters (ＬＭＡＯ) outside a mostly-CJK channel look like a disguise (styled); the AI tier decides"
                         : verdict !== resolved ? "escalate: the message's main script is rare in this channel (unusual_script); the AI tier decides" :
                             content.floor === FLOOR_BLOCK ? `block: a block-severity rule fired (${reasons.filter((r) => c.rules.find((x) => x.id === r)?.severity === "block").join(", ")})`
@@ -5783,7 +5783,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
         }
     }
     exports.Cast = Cast;
-    exports.VERSION = "0.1.0";
+    exports.VERSION = "0.1.1";
     /**
      * Copy a string before keeping it in a long-lived table. A slice of a big request body (wire.ts
      * slices ids and texts out of one decoded body) is a V8 SlicedString that pins the WHOLE body in
@@ -5824,7 +5824,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
             b = Math.imul(b ^ c, 0x0100019d) ^ (b >>> 13);
         }
         const hex = (x) => (x >>> 0).toString(16).padStart(8, "0");
-        return `cast-${exports.VERSION}/unicode-${unicode_tables_js_2.UNICODE_VERSION}-${unicode_tables_js_2.TABLES_SHA256.slice(0, 8)}/${hex(a)}${hex(b)}`;
+        return `castmod-${exports.VERSION}/unicode-${unicode_tables_js_2.UNICODE_VERSION}-${unicode_tables_js_2.TABLES_SHA256.slice(0, 8)}/${hex(a)}${hex(b)}`;
     }
     function shapeWhy(r, nz, len, reps) {
         const parts = [];
@@ -5880,10 +5880,10 @@ define("src/presets", ["require", "exports"], function (require, exports) {
         malicious_link: "block", link_shortener: "block",
     };
     /**
-     * Age tiers help an operator configure cast for an audience; cast is one layer used together with
+     * Age tiers help an operator configure castmod for an audience; castmod is one layer used together with
      * an AI moderator, human moderators and platform features. A category set to "block" blocks only
      * through rules the operator vouched for: a list-backed rule blocks only if its list is marked
-     * unambiguous, otherwise it escalates (cast can't read context or intent). Self-harm, grooming,
+     * unambiguous, otherwise it escalates (castmod can't read context or intent). Self-harm, grooming,
      * threats and illegal content are flagged for human review in audit records, whatever the verdict.
      * Scam phrases escalate in every tier: warnings quote them.
      */
@@ -5895,7 +5895,7 @@ define("src/presets", ["require", "exports"], function (require, exports) {
             packs: ["cast.coppa", "cast.promo"],
             unknownLinks: "escalate",
             coppa: true,
-            modelledOn: "Helps with under-9 audiences. Modelled on ESRB E / PEGI 3 language, the Xbox Friendly filter and Roblox under-13 filtering. For this age, chat off or preset phrases are better than any free-text filter; this is cast's strictest free-text setting.",
+            modelledOn: "Helps with under-9 audiences. Modelled on ESRB E / PEGI 3 language, the Xbox Friendly filter and Roblox under-13 filtering. For this age, chat off or preset phrases are better than any free-text filter; this is castmod's strictest free-text setting.",
             combineWith: ["an AI moderator for escalations", "human moderators who review flagged and appealed messages", "age assurance", "block, mute and report features", "parental controls"],
         },
         "kids-u13": {

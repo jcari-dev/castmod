@@ -1,6 +1,6 @@
 #! unambiguous
 # Example private list: tier 1 (block). PLACEHOLDERS ONLY.
-# Real lists live outside the repo; point CAST_PRIVATE_LISTS (or privateLists.dir) at their directory.
+# Real lists live outside the repo; point CASTMOD_PRIVATE_LISTS (or privateLists.dir) at their directory.
 # One term per line. Lines starting with # are comments. Blank lines are ignored.
 placeholderbadword
 fakeslurone

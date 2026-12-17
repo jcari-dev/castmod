@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CAST · Chat Analysis & Safety Triage</title>
+<title>castmod · Chat Analysis & Safety Triage</title>
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <style>
 :root {
@@ -134,14 +134,14 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
 @media (prefers-reduced-motion: reduce) { .flow .lit, .node, .node .s { transition: none } .node.pulse { animation: none } .row { animation: none } .barline div, .row.star mark { transition: none } }
 </style></head><body>
 <div class="wrap">
-  <header class="top"><img class="mark" src="assets/mark.svg" alt="" width="34" height="34"><b>CAST</b><span>Chat Analysis &amp; Safety Triage · open source, TypeScript, MIT</span>
+  <header class="top"><img class="mark" src="assets/mark.svg" alt="" width="34" height="34"><b>castmod</b><span>Chat Analysis &amp; Safety Triage · open source, TypeScript, MIT</span>
     <nav><a href="docs.html">Docs</a><a href="https://github.com/jcari-dev/castmod">GitHub</a><a href="https://www.npmjs.com/package/castmod">npm</a><code class="inst">npm install castmod</code></nav></header>
 
   <div class="intro">
     <h1>The cheap check <em>before your AI and your moderators.</em></h1>
     <div>
-      <p class="lede">CAST settles the obvious messages in a few millionths of a second, right where your app runs, and passes only the hard cases to your AI, your moderators or your reviewers. It doesn't replace any of them: it doesn't understand context or sarcasm, and it isn't meant to. Both chats below are live: every message really goes through CAST, right here in your browser.</p>
-      <button class="go cta" data-speed>Show me CAST at full speed</button>
+      <p class="lede">castmod settles the obvious messages in a few millionths of a second, right where your app runs, and passes only the hard cases to your AI, your moderators or your reviewers. It doesn't replace any of them: it doesn't understand context or sarcasm, and it isn't meant to. Both chats below are live: every message really goes through castmod, right here in your browser.</p>
+      <button class="go cta" data-speed>Show me castmod at full speed</button>
     </div>
   </div>
 
@@ -149,10 +149,10 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
     <div class="win">
       <div class="bar">The chat <span class="live">LIVE</span></div>
       <div class="feed" id="vfeed"></div>
-      <div class="foot" id="vfoot">Viewers only ever get the clean lines. In your own app, CAST checks each message before it is sent to anyone.</div>
+      <div class="foot" id="vfoot">Viewers only ever get the clean lines. In your own app, castmod checks each message before it is sent to anyone.</div>
     </div>
     <div class="win">
-      <div class="bar">What CAST sees <span class="live">LIVE</span></div>
+      <div class="bar">What castmod sees <span class="live">LIVE</span></div>
       <div class="feed" id="feed"></div>
       <div class="foot" id="foot">&nbsp;</div>
     </div>
@@ -166,7 +166,7 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
 
   <div class="test">
     <h2>Now the stress test</h2>
-    <div class="big" id="big">A busy 10-minute stream has about 22,000 messages. How long does CAST need for all of them?</div>
+    <div class="big" id="big">A busy 10-minute stream has about 22,000 messages. How long does castmod need for all of them?</div>
     <div class="barline"><div class="a" id="bar-a" style="flex-grow:0;background:var(--allow)"></div><div id="bar-b" style="flex-grow:0;background:var(--block)"></div><div id="bar-e" style="flex-grow:0;background:var(--esc)"></div></div>
     <div class="legend"><span><i style="background:var(--allow)"></i>posted <b id="l-a">-</b></span><span><i style="background:var(--block)"></i>removed <b id="l-b">-</b></span><span><i style="background:var(--esc)"></i>sent to AI <b id="l-e">-</b></span></div>
     <button class="go" id="go">Run all of them now</button>
@@ -175,11 +175,11 @@ pre.code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !impo
   <div class="cards">
     <div class="card trycard"><div><h2>Try to sneak one past it 🔥</h2>
       <p>Hide a word with spaces, dots, numbers or lookalike letters. This page uses a real word list: the English list from the <a href="https://github.com/jo3-l/obscenity">obscenity</a> package (MIT), plus 9 words we added: mild insults like <code>loser</code> and <code>idiot</code>, and adult words like <code>nsfw</code>.</p>
-      <div class="tryrow"><input class="say" id="say" placeholder="l o s e r  ·  y0u 1d10t  ·  your account will be suspended" autocomplete="off" spellcheck="false"></div><div class="result" id="res">Start typing: CAST checks every keystroke.</div></div>
-      <div class="tree"><div class="tree-h" id="tree-h">How CAST decides: every step, for what you type</div><p class="tree-note">CAST never stops at the first hit: a later rule can cancel or soften it, and points from several rules add up.</p><div class="flow" id="tree" aria-live="polite"></div><p class="tree-why" id="tree-why">Type something above to watch it decide.</p><p class="tree-tip" id="tree-tip"></p></div>
+      <div class="tryrow"><input class="say" id="say" placeholder="l o s e r  ·  y0u 1d10t  ·  your account will be suspended" autocomplete="off" spellcheck="false"></div><div class="result" id="res">Start typing: castmod checks every keystroke.</div></div>
+      <div class="tree"><div class="tree-h" id="tree-h">How castmod decides: every step, for what you type</div><p class="tree-note">castmod never stops at the first hit: a later rule can cancel or soften it, and points from several rules add up.</p><div class="flow" id="tree" aria-live="polite"></div><p class="tree-why" id="tree-why">Type something above to watch it decide.</p><p class="tree-tip" id="tree-tip"></p></div>
     </div>
     <div class="card appcard"><h2>Use it in your app</h2>
-      <p><b>CAST ships with no word list.</b> The list on this page is for the demo only. You bring yours:</p>
+      <p><b>castmod ships with no word list.</b> The list on this page is for the demo only. You bring yours:</p>
       <ol class="steps">
         <li><span class="k">Install</span><pre class="code">npm install castmod</pre></li>
         <li><span class="k">Add your words</span><pre class="code"><i class="kw">import</i> { Cast, defaultRules } <i class="kw">from</i> <i class="st">"castmod"</i>;
@@ -204,18 +204,18 @@ result.verdict;  <i class="cm">// "block", "allow" or "escalate" (send to AI)</i
 result.reasons;  <i class="cm">// ["my.words"]</i></pre></li>
       </ol>
       <div class="side">
-      <p>Already using bad-words, obscenity or leo-profanity? Keep your list and pass it as <code>patterns</code>. CAST also sees through most disguises, like l33t, <span style="white-space: nowrap">s p a c e s</span> and lookalike letters (49 of 57 tricks in our tests). <a href="https://github.com/jcari-dev/castmod#readme">Full guide on GitHub</a>.</p>
+      <p>Already using bad-words, obscenity or leo-profanity? Keep your list and pass it as <code>patterns</code>. castmod also sees through most disguises, like l33t, <span style="white-space: nowrap">s p a c e s</span> and lookalike letters (49 of 57 tricks in our tests). <a href="https://github.com/jcari-dev/castmod#readme">Full guide on GitHub</a>.</p>
 
       </div>
     </div>
   </div>
-  <section class="cta-end"><h2>Try CAST in your own chat</h2><p>Free and open source (MIT). Bring your own word list. No network calls, no dependencies.</p>
+  <section class="cta-end"><h2>Try castmod in your own chat</h2><p>Free and open source (MIT). Bring your own word list. No network calls, no dependencies.</p>
     <div><a class="go" href="https://github.com/jcari-dev/castmod">View on GitHub</a> <a class="go ghost" href="https://www.npmjs.com/package/castmod">Get it on npm</a> <code class="inst">npm install castmod</code></div></section>
 
   <section class="cmp">
-    <h2>How CAST fits next to the word filters you know</h2>
-    <p>bad-words, obscenity, leo-profanity, @2toad/profanity and glin-profanity are good, widely used libraries, and CAST takes the same word lists they do. We gave all six one shared list (badwords-list, MIT, 450 words) and ran them on the same machine. Each one does well somewhere:</p>
-    <div class="tbl"><table><thead><tr><th></th><th>CAST</th><th>bad-words</th><th>obscenity</th><th>leo-profanity</th><th>@2toad/profanity</th><th>glin-profanity</th></tr></thead><tbody>
+    <h2>How castmod fits next to the word filters you know</h2>
+    <p>bad-words, obscenity, leo-profanity, @2toad/profanity and glin-profanity are good, widely used libraries, and castmod takes the same word lists they do. We gave all six one shared list (badwords-list, MIT, 450 words) and ran them on the same machine. Each one does well somewhere:</p>
+    <div class="tbl"><table><thead><tr><th></th><th>castmod</th><th>bad-words</th><th>obscenity</th><th>leo-profanity</th><th>@2toad/profanity</th><th>glin-profanity</th></tr></thead><tbody>
 <tr><td>What you get back<span class="sub">the call each library was tested with</span></td><td class="cast"><span class="best">✓ allow, send to AI, or block, with the reason step by step</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td><td class=""><span class="">flagged or not</span></td></tr>
 <tr><td>Every listed word, plainly spelled<span class="sub">all 450 entries</span></td><td class="cast"><span class="best">✓ 100%</span></td><td class=""><span class="">99.1%</span></td><td class=""><span class="">89.6%</span></td><td class=""><span class="">98.4%</span></td><td class=""><span class="">99.1%</span></td><td class=""><span class="">99.8%</span></td></tr>
 <tr><td>Disguise tricks caught 90%+ of the time<span class="sub">spacing, l33t, lookalike letters, invisible characters…</span></td><td class="cast"><span class="best">✓ 49 of 57</span></td><td class=""><span class="">3</span></td><td class=""><span class="">14</span></td><td class=""><span class="">1</span></td><td class=""><span class="">3</span></td><td class=""><span class="">28</span></td></tr>
@@ -226,9 +226,9 @@ result.reasons;  <i class="cm">// ["my.words"]</i></pre></li>
 </tbody></table></div>
     <p class="small">Measured Dec 13, 2026 on one Windows PC, Node 22, one core. Each library got the shared list through its own API, with its built-in list off and its documented clean-up options on. ✓ marks the best in each row. Full method, every number and a one-command rerun: <a href="https://github.com/jcari-dev/castmod/blob/main/docs/COMPARISON.md">COMPARISON.md</a>. Maintainers: if we set up your library wrong, please open an issue and we will fix the numbers. Thank you for building these.</p>
   </section>
-        <section class="agent"><div class="agent-h"><b>Using an AI coding agent?</b> Pick your platform and copy one prompt: it reads the docs, plans, adds CAST, tests it and reports back.<button class="copy" id="copy" type="button" aria-label="Copy the prompt" title="Copy the prompt"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+        <section class="agent"><div class="agent-h"><b>Using an AI coding agent?</b> Pick your platform and copy one prompt: it reads the docs, plans, adds castmod, tests it and reports back.<button class="copy" id="copy" type="button" aria-label="Copy the prompt" title="Copy the prompt"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
 <div class="tabs" id="tabs" hidden></div><pre class="code" id="agent-prompt" hidden></pre><button class="more" id="more" type="button">See the prompt</button></section>
-  <footer class="ft"><span>CAST · MIT license</span><a href="https://github.com/jcari-dev/castmod">GitHub</a><a href="https://www.npmjs.com/package/castmod">npm</a><a href="docs.html">Docs</a></footer>
+  <footer class="ft"><span>castmod · MIT license</span><a href="https://github.com/jcari-dev/castmod">GitHub</a><a href="https://www.npmjs.com/package/castmod">npm</a><a href="docs.html">Docs</a></footer>
 </div>
 <script>
 // Minimal AMD loader for the TypeScript --outFile bundle below.
@@ -328,7 +328,7 @@ define("src/aho", ["require", "exports"], function (require, exports) {
             // Budget check BEFORE allocating the dense table (states x classes x 4 bytes).
             const bytes = states * k * 4;
             if (bytes > maxBytes || states * k * 2 > 0x7fffffff)
-                throw new Error(`cast config: rule set needs a ${(bytes / 1048576).toFixed(1)} MB automaton (${states} states x ${k} character classes), over the ${(maxBytes / 1048576).toFixed(0)} MB budget (maxAutomatonBytes)`);
+                throw new Error(`castmod config: rule set needs a ${(bytes / 1048576).toFixed(1)} MB automaton (${states} states x ${k} character classes), over the ${(maxBytes / 1048576).toFixed(0)} MB budget (maxAutomatonBytes)`);
             // Number states in BFS order (root = 0): shallow states, where nearly every scan step lands,
             // end up adjacent in memory (cache locality; BurntSushi/aho-corasick DESIGN.md).
             const order = new Int32Array(states);
@@ -1183,7 +1183,7 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
                 t[i] = key % 2 === 0 ? key / 2 + base + i + 4 : (key - 1) / 2;
         }
         if (i !== 65536)
-            throw new Error("cast: corrupt unicode table");
+            throw new Error("castmod: corrupt unicode table");
         return t;
     }
     const FOLD = decodeTable(unicode_tables_js_1.BMP_RLE, 0);
@@ -1208,7 +1208,7 @@ define("src/normalize", ["require", "exports", "src/unicode-tables"], function (
             i += pairs[p];
         }
         if (i !== 65536)
-            throw new Error("cast: corrupt script table");
+            throw new Error("castmod: corrupt script table");
         return t;
     }
     const SCRIPT = decodeRaw(unicode_tables_js_1.SCRIPT_BMP_RLE);
@@ -2552,7 +2552,7 @@ define("src/domains", ["require", "exports", "src/normalize"], function (require
     }
 });
 /**
- * cast's own regex engine: parser -> Thompson NFA -> simulation (Thompson 1968; Cox 2007,
+ * castmod's own regex engine: parser -> Thompson NFA -> simulation (Thompson 1968; Cox 2007,
  * "Regular Expression Matching Can Be Simple And Fast", https://swtch.com/~rsc/regexp/regexp1.html).
  *
  * Why not V8's Irregexp: it backtracks, so a rule like /(a+)+b/ took 25 s on 28 characters
@@ -3527,14 +3527,14 @@ define("src/features", ["require", "exports"], function (require, exports) {
  * ("Category schemes"). validatePack rejects anything not listed here, so a typo can't produce a
  * DSA statement or AI hand-off with a category that doesn't exist.
  *
- * cast supports operator compliance work; carrying a label is not a claim of compliance.
+ * castmod supports operator compliance work; carrying a label is not a claim of compliance.
  */
 define("src/labels", ["require", "exports"], function (require, exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.LABEL_VALUES = exports.OPENAI_CATEGORIES = exports.LLAMA_GUARD_CATEGORIES = exports.DSA_CATEGORIES = exports.OSA_KINDS = exports.CATEGORIES = void 0;
     /**
-     * cast's own harm categories. Policy presets and per-category overrides act on these (like Twitch
+     * castmod's own harm categories. Policy presets and per-category overrides act on these (like Twitch
      * AutoMod's per-category levels); `labels` map a rule to the external schemes below.
      */
     exports.CATEGORIES = [
@@ -3543,7 +3543,7 @@ define("src/labels", ["require", "exports"], function (require, exports) {
     ];
     /**
      * UK Online Safety Act 2023 s.61 (primary priority) and s.62 (priority) content harmful to children,
-     * cast's short ids -> subsection (legislation.gov.uk/ukpga/2023/50/section/61 and /62).
+     * castmod's short ids -> subsection (legislation.gov.uk/ukpga/2023/50/section/61 and /62).
      * Note s.61(2)/(6): text-only content is NOT pornographic content for s.61, so sexual chat text is
      * not labelled s61.pornography.
      */
@@ -3614,7 +3614,7 @@ define("src/validate", ["require", "exports", "src/labels", "src/regex"], functi
     exports.LIMITS = { maxRules: 10_000, maxPatterns: 200_000, maxPatternLength: 256, maxRegexRules: 256, maxScore: 10_000 };
     class ConfigError extends Error {
         constructor(message) {
-            super(`cast config: ${message}`);
+            super(`castmod config: ${message}`);
             this.name = "ConfigError";
         }
     }
@@ -3920,7 +3920,7 @@ define("src/validate", ["require", "exports", "src/labels", "src/regex"], functi
         }
         catch (e) {
             if (e instanceof ConfigError)
-                throw new ConfigError(`${where}: ${e.message.replace(/^cast config: /, "")}`);
+                throw new ConfigError(`${where}: ${e.message.replace(/^castmod config: /, "")}`);
             throw e;
         }
     }
@@ -3950,7 +3950,7 @@ define("src/validate", ["require", "exports", "src/labels", "src/regex"], functi
         }
         catch (e) {
             if (e instanceof ConfigError)
-                throw new ConfigError(`${where}: ${e.message.replace(/^cast config: rule "": /, "")}`);
+                throw new ConfigError(`${where}: ${e.message.replace(/^castmod config: rule "": /, "")}`);
             throw e;
         }
     }
@@ -4743,7 +4743,7 @@ define("src/mask", ["require", "exports", "src/normalize", "src/validate"], func
     function maskText(src, nz, text, opts) {
         const o = resolveMaskOptions(opts);
         if (typeof text !== "string")
-            throw new TypeError(`cast: mask() needs a string (got ${typeof text})`);
+            throw new TypeError(`castmod: mask() needs a string (got ${typeof text})`);
         if (text.length === 0)
             return "";
         const R = src.rules.length;
@@ -4864,7 +4864,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
             const compactPats = [];
             for (const r of rules) {
                 if (ids.has(r.id))
-                    throw new Error(`cast: duplicate rule id "${r.id}"`);
+                    throw new Error(`castmod: duplicate rule id "${r.id}"`);
                 ids.add(r.id);
                 const idx = this.rules.length;
                 this.rules.push({ id: r.id, severity: r.severity, score: r.severity === "allow" ? 0 : r.score ?? DEFAULT_SCORE[r.severity], targets: [], shadowOf: -1, demotes: [] });
@@ -4897,11 +4897,11 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                         for (const p of r.patterns) {
                             // A bidi or deletion control in a pattern would compile both display orders into it.
                             if (/[\u0008\u007f\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/.test(p))
-                                throw new validate_js_3.ConfigError(`rule "${r.id}": pattern ${JSON.stringify(p)} contains a bidi or deletion control character. Write the term as it should read; cast already matches the displayed order of messages.`);
+                                throw new validate_js_3.ConfigError(`rule "${r.id}": pattern ${JSON.stringify(p)} contains a bidi or deletion control character. Write the term as it should read; castmod already matches the displayed order of messages.`);
                             normalizer.run(p);
                             if (forms.includes("normalized")) {
                                 if (normalizer.normLen === 0)
-                                    throw new Error(`cast: rule "${r.id}" pattern "${p}" is empty after normalization`);
+                                    throw new Error(`castmod: rule "${r.id}" pattern "${p}" is empty after normalization`);
                                 const pat = normalizer.norm.slice(0, normalizer.normLen);
                                 normPats.push(pat);
                                 this.normMeta.push({ rule: idx, wholeWord, gate: -1, embed: pat.length >= EMBED_MIN ? embed : -1 });
@@ -4936,7 +4936,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                             }
                         }
                         if (embed !== -1 && !embedUsed)
-                            throw new validate_js_3.ConfigError(`rule "${r.id}": embedded only applies to patterns of ${EMBED_MIN}+ characters (after normalization), and none of this rule's patterns is that long. Short terms hide inside ordinary words (the "Scunthorpe" problem), so cast won't look for them there. Remove embedded from this rule.`);
+                            throw new validate_js_3.ConfigError(`rule "${r.id}": embedded only applies to patterns of ${EMBED_MIN}+ characters (after normalization), and none of this rule's patterns is that long. Short terms hide inside ordinary words (the "Scunthorpe" problem), so castmod won't look for them there. Remove embedded from this rule.`);
                         // A reversed spelling that is itself one of the rule's patterns (a palindrome) adds nothing.
                         let ri = 0;
                         for (const [pat, form] of reversed) {
@@ -4970,7 +4970,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                                     this.normMin = need;
                             }
                             if (literals.length === 0)
-                                throw new Error(`cast config: rule "${r.id}": /${r.pattern}/ can never match the normalized surface (lowercase words separated by single spaces)`);
+                                throw new Error(`castmod config: rule "${r.id}": /${r.pattern}/ can never match the normalized surface (lowercase words separated by single spaces)`);
                         }
                         const minDigits = gate === "digits" ? r.minDigits : 0;
                         if (minDigits > this.maxDigits)
@@ -5113,7 +5113,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
         rateScore;
         repeatScore;
         raidScore;
-        /** Behaviour facts cast enforces itself (no AI can add context): bit set = force block. */
+        /** Behaviour facts castmod enforces itself (no AI can add context): bit set = force block. */
         throttleMask;
         clock;
         overlongEscalate;
@@ -5274,7 +5274,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
                 out[i] = this.check(msgs[i]);
             return out;
         }
-        /** cast's normalized surface for a text (lowercase, folded, single spaces). Dedupe key for the AI tier. */
+        /** castmod's normalized surface for a text (lowercase, folded, single spaces). Dedupe key for the AI tier. */
         surface(text) {
             this.normalizer.run(text);
             return this.normalizer.normString();
@@ -5794,7 +5794,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
             const resolved = this.resolve(content, score);
             const verdict = forceBlockExplain ? "block" : forceEscalateExplain && resolved === "allow" ? "escalate" : resolved;
             const decision = forceBlockExplain && reasons.includes("link.any") ? "block: blockLinks is on and the message contains a link"
-                : forceBlockExplain ? "block: throttled (rate limit / duplicate): a behaviour fact cast enforces itself, no AI context needed"
+                : forceBlockExplain ? "block: throttled (rate limit / duplicate): a behaviour fact castmod enforces itself, no AI context needed"
                     : verdict !== resolved && wideForced ? "escalate: fullwidth letters (ＬＭＡＯ) outside a mostly-CJK channel look like a disguise (styled); the AI tier decides"
                         : verdict !== resolved ? "escalate: the message's main script is rare in this channel (unusual_script); the AI tier decides" :
                             content.floor === FLOOR_BLOCK ? `block: a block-severity rule fired (${reasons.filter((r) => c.rules.find((x) => x.id === r)?.severity === "block").join(", ")})`
@@ -5822,7 +5822,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
         }
     }
     exports.Cast = Cast;
-    exports.VERSION = "0.1.0";
+    exports.VERSION = "0.1.1";
     /**
      * Copy a string before keeping it in a long-lived table. A slice of a big request body (wire.ts
      * slices ids and texts out of one decoded body) is a V8 SlicedString that pins the WHOLE body in
@@ -5863,7 +5863,7 @@ define("src/engine", ["require", "exports", "src/aho", "src/behavior", "src/doma
             b = Math.imul(b ^ c, 0x0100019d) ^ (b >>> 13);
         }
         const hex = (x) => (x >>> 0).toString(16).padStart(8, "0");
-        return `cast-${exports.VERSION}/unicode-${unicode_tables_js_2.UNICODE_VERSION}-${unicode_tables_js_2.TABLES_SHA256.slice(0, 8)}/${hex(a)}${hex(b)}`;
+        return `castmod-${exports.VERSION}/unicode-${unicode_tables_js_2.UNICODE_VERSION}-${unicode_tables_js_2.TABLES_SHA256.slice(0, 8)}/${hex(a)}${hex(b)}`;
     }
     function shapeWhy(r, nz, len, reps) {
         const parts = [];
@@ -5919,10 +5919,10 @@ define("src/presets", ["require", "exports"], function (require, exports) {
         malicious_link: "block", link_shortener: "block",
     };
     /**
-     * Age tiers help an operator configure cast for an audience; cast is one layer used together with
+     * Age tiers help an operator configure castmod for an audience; castmod is one layer used together with
      * an AI moderator, human moderators and platform features. A category set to "block" blocks only
      * through rules the operator vouched for: a list-backed rule blocks only if its list is marked
-     * unambiguous, otherwise it escalates (cast can't read context or intent). Self-harm, grooming,
+     * unambiguous, otherwise it escalates (castmod can't read context or intent). Self-harm, grooming,
      * threats and illegal content are flagged for human review in audit records, whatever the verdict.
      * Scam phrases escalate in every tier: warnings quote them.
      */
@@ -5934,7 +5934,7 @@ define("src/presets", ["require", "exports"], function (require, exports) {
             packs: ["cast.coppa", "cast.promo"],
             unknownLinks: "escalate",
             coppa: true,
-            modelledOn: "Helps with under-9 audiences. Modelled on ESRB E / PEGI 3 language, the Xbox Friendly filter and Roblox under-13 filtering. For this age, chat off or preset phrases are better than any free-text filter; this is cast's strictest free-text setting.",
+            modelledOn: "Helps with under-9 audiences. Modelled on ESRB E / PEGI 3 language, the Xbox Friendly filter and Roblox under-13 filtering. For this age, chat off or preset phrases are better than any free-text filter; this is castmod's strictest free-text setting.",
             combineWith: ["an AI moderator for escalations", "human moderators who review flagged and appealed messages", "age assurance", "block, mute and report features", "parental controls"],
         },
         "kids-u13": {
@@ -6108,7 +6108,7 @@ define("src/browser", ["require", "exports", "src/engine", "src/defaults", "src/
 });
 
 const castLib = __req("src/browser");
-/* Word list used on this demo page only; CAST ships with no word list.
+/* Word list used on this demo page only; castmod ships with no word list.
  * The 69 English root words of the obscenity package's englishDataset (obscenity 0.4.6, MIT):
  *
  * # The MIT License (MIT)
@@ -6142,7 +6142,7 @@ const SITE_LIST = ["abo","abeed","africoon","anal","anus","arabush","arse","ass"
 // engine, and the "sneak one past it" checker.
 const { Cast, defaultRules, simulateStream } = castLib;
 
-// Mild words added for this page on top of the site list (site/word-list.js). CAST ships no word list.
+// Mild words added for this page on top of the site list (site/word-list.js). castmod ships no word list.
 const DEMO_WORDS = ["idiot", "moron", "loser", "dumbass", "jerk", "imbecile", "nudes", "nsfw", "xxx"];
 const DEMO_RULE = { id: "demo.words", kind: "phrase", severity: "block", forms: ["normalized", "compact"], patterns: [...(typeof SITE_LIST === "undefined" ? [] : SITE_LIST), ...DEMO_WORDS] };
 const RULES = [...defaultRules, DEMO_RULE];
@@ -6175,11 +6175,11 @@ const OK = [
   "goodnight everyone", "gotta go, see you tomorrow", "great stream as always", "see you next time", "bye chat 👋",
 ];
 // Real YouTube live-chat lines from the Sensai dataset (Uechi 2021, ODC-PDDL, public domain): messages moderators
-// left up, screened to lines that CAST and four word-filter packages all pass, with anything that points at a
+// left up, screened to lines that castmod and four word-filter packages all pass, with anything that points at a
 // person (names, nicknames, fan in-jokes) or reads as innuendo removed by hand.
 const REAL = ["AUF WIEDERSEHEN","aggressive clapping","oh it's end? www","how much emeralds is there in game?","manggigising sa gabi HAHAHA","i love you","Wow, I'm so suprised that she responded to my comment.","there's no escape everyone","And she singing with the voice of a angel and its relaxing and nice","TALK ABOUT IT! TALK ABOUT IT!","throw the birds in","Aww....it's okay","a lil off the top won't make much diffrence","your videos make my day","yo fakta sains","Oh yeah I saw it, you look good in black","its a cat","enjoy ur food!!","PH STANDS FOR PHILIPPINES XD","la hicieron bien del team","and answered","yoo eat it period.","LEYS GOOO","Bread is a slang term for money.","you need three","Okay, do your best on packaging","I can't understand but i still love it","she can't do it","just like real life mosquitos be death","Pod save","Pink Milk","THAT'S OKAY DAD","like the debut!","Nice champion!!!","T R I G G E R E D","that's my dad's horse dont touch it","I am scared","great start","HAHHAHAHA YO I SAW THAT","watch it here","Voice pack?","Run! The Sheep is gettimg hunted!","we can put our music as bgm","Its a gift","You whaaaat","Bai bai!","here some bread money","too weak","in his dreams, he is the star, it's him","Shes running lol","sever are down?","Yea pretty much... i got lots of stuff to catch up on...","DROP THE BASS","Terinagat kejadian piggy bank wwwww","STOP BULYING LUIGI","LET'S GOOOOOOOO","It's a warm up until you win lmao","SLLEEEEEEEBBBBB ! ! !","lol burp","inspect then click the table","Yeah earthbound had some good tunes","huek uih","not even an ending?","wasn't that rare af tho","Memo is important","whirl can continue pressing it for more whirl too","I'm glad you had fun!","i just changed my account details","the answer is always is C","okee tante","duck lake","calm and serious","Yes, pacifist route","wait what happened I just joined","nice reflexes","very cute sheep","lore bomb","tawa jahat wkwk","First match","wakey wakey","finally, she accept that she's comedian.","I'm burning","You saved the girl!","this stream is the highlight of my day","That would be amazing","not again","Ultra endurance stream","So clooooose","vocaloid adolescents","Yes, we can hear you","Ding Ding DIn!!","WE MADE IT","you gotta do the cooking by the book","need to build stair","There's another melon behind the top banner","First encounter!","R u frustrated chat?","and there she goes","Hollow Knight's most disliked boss at it again","futsu wa oke","best intro ever","Fibonacci spiral","I loved it","eh pal sweaty","Total loss","aww poor guy","what are you talking about i didn't hear anything","STAH PLATINUM","rat is huge","I don't spikku Japanese demo DAISUKI","doggo lost connection","heh.... congrats...","LES GOOOO","it is nyan cat","what did you mean by that","There's only one ending in this game","YEAH ON THE ROOF","Wadah mabar","Oh Yeah!!","They do but you can ge them back by Dream Nailing the tree","Try fire","thats random","punten pamit","Flint for arrows?","ah yes, the guide how to buy armour","Zero hesitation haha","looks like froggy chair","oh no the choke","Pin Cusion went boom","PLEYLIS WARNET IKUZO","yes you said it","yt kun y u do dis","become poggers","REVERB!! Vrrrrrr","do a very deep voice","Can you jump past the blade and climb?","It WAS THE PING","palace grounds!","Go downward as much as you can","remember Galoombas?","we raised these boy","OOHHHHH BABY","or my best friend","its fine just play","the soul left the body","stripes cat","lol can't beat the first boss","kwkwkw lol hahahahah","the homie is here","hope she do the dlc to get the outfit","go sleep with the ghost","The Nintendo direct was interesting.","TRY OUT PLEASE!!!!!","outside lmao","reminds me of Yume Nikki","Stoats are super cute","so this is the tweet talk about","chat, i'm scared","Our Pro Gamer Can't Be This Lost!","how about sing some song milady???","ah sad, no one could explain","passive drift","yooo that end screen!!!","YEEEESSSSS!!!!!!!!!! PERFECT!!!!","she stuck again lol","not with crypto they don't","we better aVOID that talk","meatballs and brownie batter","I hope she finds some dark blue or purple fish, they're really nice","WELL IM FROM ALABAMA SOOOOOO","Its not ENG version still Japanese","why dont you make a packing stream","wah hapen","no problem !","nice sneeze lol","Just got back here","the bees, their weak point is the knees","HAHAHA CHA CHA HAHAHA CHACHA","she took the kids and ran!","you skip sleep one night and then sleep at the desired hour","My apologies","you called?","Now I feel like I have to go read the rest lmao","coba aja ada daring simulatornya","Pintu kasa then.","BANGER BGM INCOMING AGAIN","She doesn't follow english instructions anyways","PHYSICAL CD NICE","video jam? lolz","way too cute","looks like she's not allowed in the end","dad's just getting MILK, DON'T WORRY","Very japanese huh","Yes, better bow","CHEAP MAGE","The table in front of him","do ittttttttttttttttttttttttttttttttttt","Isit going to be undertale","bruh if she needs help she will ask","frootloops tho","lol aight","Something something german","what the hahahahaha","and the friends?","I already did beat it","what's happen","That would be cool","TO THE USUAL ROOOM","kalo murid ngambek budak boku manyun","this has now turning into an english learning stream","you're getting good at mario","it was pretty good","I hope you can keep doing more interesting live broadcasts","qhahaha almost","Lmao this angle","take it www","melon pan","ITS OK DAIJOBU","we got some smooth operators in chat","don't overwork yourself TOO much lol","ultimate rick rolled","happy bday","its lunch time","time to be a REAL dad","Red maybe?","monster lmao","So it is archived?","Very Wholesome Story.","change stream aight imma head out","uh ha uh ha","she has crystal dash, monarch wings, desolate dive","Welp, goodbye Queen of Hearts, and goodbye Spider Lady","bone bonk","Heyo incomign friends!","that's bug!","Hold on give me one second, prechat"];
 const CLEAN = [...OK, ...REAL];
-// Written for this page; each is caught by CAST's built-in rules or the demo word list above.
+// Written for this page; each is caught by castmod's built-in rules or the demo word list above.
 const BAD = [
   // Disguised words from the demo list
   "y0u 1d10t", "l o s e r lmao", "ｍｏｒｏｎ", "ur such a dumb4ss", "what a j.e.r.k", "WHAT A LOSER", "1mb3c1l3", "you absolute m0r0n",
@@ -6211,7 +6211,7 @@ const reasonText = (r) => (r ? REASON[r] || r.replace(/^[a-z]+\./, "").replace(/
 
 // The playground's simulated stream (simulateStream(7): regulars, flooders, repeaters, two bot raids) with
 // the regulars' few stock lines swapped for the varied ones above, and 3% of lines swapped for bad ones.
-// Readable handles instead of the simulator's ids (n12, f4): one fixed handle per id, so CAST still sees the same users.
+// Readable handles instead of the simulator's ids (n12, f4): one fixed handle per id, so castmod still sees the same users.
 const ADJ = ["pixel", "mango", "sleepy", "cosmic", "lucky", "salty", "frosty", "turbo", "quiet", "neon", "chill", "spicy", "lazy", "rapid", "tiny", "golden", "shadow", "sunny", "crispy", "wild", "moss", "lunar", "fuzzy", "brave", "retro"];
 const NOUN = ["fox", "panda", "otter", "ninja", "toast", "noodle", "wizard", "koala", "comet", "waffle", "raven", "tiger", "pickle", "bean", "moth", "yeti", "cactus", "dino", "bard", "frog", "lemon", "pixie", "kraken", "biscuit", "owl"];
 const HANDLES = new Map(), TAKEN = new Set();
@@ -6265,7 +6265,7 @@ class Runner {
   usPerMsg() { return this.checked ? (this.ms * 1000) / this.checked : 0; }
 }
 
-// "Sneak one past it": verdict, reason, what CAST saw, and an honest time (average over 400 fresh variants,
+// "Sneak one past it": verdict, reason, what castmod saw, and an honest time (average over 400 fresh variants,
 // so the result cache can't help).
 const tryCast = new Cast({ rules: RULES });
 function tryText(text) {
@@ -6287,7 +6287,7 @@ const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion ? 0 : ms));
 const NAMES = ["#204b93", "#7a2a8e", "#085765", "#931c46", "#375808", "#863307", "#13518a", "#5b2a8e"];
 const color = (u) => NAMES[[...u].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % NAMES.length];
-const NOTE = { block: "Removed by CAST: ", escalate: "Sent to AI: " };
+const NOTE = { block: "Removed by castmod: ", escalate: "Sent to AI: " };
 function row(m) {
   const d = document.createElement("div"); d.className = "row " + m.v;
   const b = document.createElement("b"); b.textContent = m.u; b.style.color = color(m.u);
@@ -6298,16 +6298,16 @@ function row(m) {
 }
 const feed = $("feed"), vfeed = $("vfeed"), ROWS = 16;
 function put(f, el) { f.append(el); while (f.childElementCount > ROWS) f.firstElementChild.remove(); }
-// The same chat on both sides: everything on the right with CAST's decisions, only what passed on the left.
+// The same chat on both sides: everything on the right with castmod's decisions, only what passed on the left.
 function add(el, m) { put(feed, el); if (m && m.v === "allow") put(vfeed, row(m)); }
 
-// The live chat: the stream runs at its real speed through CAST; the window shows a readable trickle,
+// The live chat: the stream runs at its real speed through castmod; the window shows a readable trickle,
 // about half posted and half caught, one line at a time. Hovering pauses it.
 const live = new Runner(); let queue = [], seen = 0, shown = 0, secs = 0, paused = false, flowing = false, real = false, tick = 0, wantBad = false, last = performance.now();
 const CALM_EVERY = reducedMotion ? 15 : 7, TIMEOUT_MS = 60000, timedOut = new Map();
 function setReal(on) {
   real = on; queue = []; seen = shown = secs = 0; feed.classList.toggle("fast", on); vfeed.classList.toggle("fast", on);
-  for (const b of document.querySelectorAll("[data-speed]")) b.textContent = on ? "Back to a calm pace" : "Show me CAST at full speed";
+  for (const b of document.querySelectorAll("[data-speed]")) b.textContent = on ? "Back to a calm pace" : "Show me castmod at full speed";
 }
 for (const b of document.querySelectorAll("[data-speed]")) b.onclick = () => { setReal(!real); flowing = true; if (innerWidth > 920) return; $("feed").scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" }); };
 // Hover pauses (mouse only); a tap or click pins the pause until the next tap.
@@ -6337,10 +6337,10 @@ setInterval(() => {
   stats();
   $("foot").classList.toggle("paused", paused);
   if (paused !== wasPaused) { wasPaused = paused; for (const w of document.querySelectorAll(".pair .win")) w.classList.toggle("paused", paused); for (const l of document.querySelectorAll(".pair .live")) l.textContent = paused ? "PAUSED" : "LIVE"; }
-  $("foot").textContent = paused ? (pinned ? "Paused. Tap the chat again to resume." : "Paused while your mouse is over the chat. Click to keep it paused.") : real ? "Full speed: about " + Math.round(seen / Math.max(1, secs)) + " messages a second, every one checked the moment it arrives. Hover to pause." : "This chat moves at about " + Math.round(seen / Math.max(1, secs)) + " messages a second. CAST checks all of them; both sides show a slowed-down sample (about 1 in " + Math.max(1, Math.round(seen / Math.max(1, shown))) + "). Hover to pause.";
+  $("foot").textContent = paused ? (pinned ? "Paused. Tap the chat again to resume." : "Paused while your mouse is over the chat. Click to keep it paused.") : real ? "Full speed: about " + Math.round(seen / Math.max(1, secs)) + " messages a second, every one checked the moment it arrives. Hover to pause." : "This chat moves at about " + Math.round(seen / Math.max(1, secs)) + " messages a second. castmod checks all of them; both sides show a slowed-down sample (about 1 in " + Math.max(1, Math.round(seen / Math.max(1, shown))) + "). Hover to pause.";
 }, 100);
 
-// The opener: a few normal lines, then a phishing message everyone recognises. CAST's built-in rules
+// The opener: a few normal lines, then a phishing message everyone recognises. castmod's built-in rules
 // catch it with no word list: the "account will be suspended" phrase and a link on the block list.
 const HERO = { u: "support_team", t: "Your account will be suspended! Verify now → spam-domain.example" };
 async function opener() {
@@ -6353,13 +6353,13 @@ async function opener() {
   const phrase = document.createElement("mark"); phrase.textContent = "Your account will be suspended";
   const link = document.createElement("mark"); link.textContent = "spam-domain.example";
   t.append(phrase, "! Verify now → ", link); d.append(b, t); put(feed, d);
-  $("foot").textContent = "A message just came in. Watch CAST check it…";
+  $("foot").textContent = "A message just came in. Watch castmod check it…";
   await wait(1100); phrase.classList.add("on"); $("foot").textContent = "A scam phrase…";
   await wait(800); link.classList.add("on"); $("foot").textContent = "…and a link on the block list.";
   await wait(800);
   d.classList.add(e.verdict); t.style.textDecoration = "line-through"; t.style.color = "var(--muted)";
   const n = document.createElement("span"); n.className = "note";
-  n.textContent = (e.verdict === "block" ? "Removed by CAST in " : "Flagged by CAST in ") + r.us.toFixed(1) + " millionths of a second. Nobody else saw it.";
+  n.textContent = (e.verdict === "block" ? "Removed by castmod in " : "Flagged by castmod in ") + r.us.toFixed(1) + " millionths of a second. Nobody else saw it.";
   d.append(n);
   $("foot").textContent = "That's faster than your screen draws one frame. Now the rest of the chat…";
   const vnote = $("vfoot").textContent; $("vfoot").textContent = "Notice anything? No. That message never reached the viewers.";
@@ -6367,12 +6367,12 @@ async function opener() {
   await wait(2200); flowing = true;
 }
 
-// The stress test: a whole simulated 10-minute stream through a fresh CAST, timed in this tab.
+// The stress test: a whole simulated 10-minute stream through a fresh castmod, timed in this tab.
 $("go").onclick = () => {
   const run = new Runner(), n = STREAM.filter((m) => !m.event).length;
   while (run.checked < n) run.burst(Math.min(4000, STREAM.length - run.i));
   const t = run.total, ms = run.ms;
-  $("big").innerHTML = 'All <em></em> messages, checked in <em></em>. In your browser, on one thread.<div style="font: 500 13px var(--body); color: var(--muted); margin-top: 8px; letter-spacing: 0">Simulated stream. Chat repeats itself a lot, and CAST answers repeated lines from its cache, as it would on a real server.</div>';
+  $("big").innerHTML = 'All <em></em> messages, checked in <em></em>. In your browser, on one thread.<div style="font: 500 13px var(--body); color: var(--muted); margin-top: 8px; letter-spacing: 0">Simulated stream. Chat repeats itself a lot, and castmod answers repeated lines from its cache, as it would on a real server.</div>';
   $("big").querySelectorAll("em")[0].textContent = fmt(run.checked); $("big").querySelectorAll("em")[1].textContent = ms < 1000 ? Math.round(ms) + " ms" : (ms / 1000).toFixed(2) + " s";
   $("bar-a").style.flexGrow = t.allow; $("bar-b").style.flexGrow = t.block; $("bar-e").style.flexGrow = t.escalate;
   $("l-a").textContent = fmt(t.allow) + " (" + pct(t.allow, run.checked) + ")"; $("l-b").textContent = fmt(t.block) + " (" + pct(t.block, run.checked) + ")"; $("l-e").textContent = fmt(t.escalate) + " (" + pct(t.escalate, run.checked) + ")";
@@ -6383,10 +6383,10 @@ function check() {
   const text = $("say").value; if (!text.trim()) { $("res").textContent = ""; return; }
   const r = tryText(text);
   $("res").innerHTML = ""; const p = document.createElement("span"); p.className = "pill " + r.v; p.textContent = r.v === "block" ? "removed" : r.v === "escalate" ? "sent to AI" : "posted · you got past it";
-  const s = document.createElement("span"); s.className = "saw"; s.innerHTML = " in <b></b> µs · CAST read it as <code></code>"; s.querySelector("b").textContent = r.us.toFixed(1); s.querySelector("code").textContent = r.saw;
+  const s = document.createElement("span"); s.className = "saw"; s.innerHTML = " in <b></b> µs · castmod read it as <code></code>"; s.querySelector("b").textContent = r.us.toFixed(1); s.querySelector("code").textContent = r.saw;
   $("res").append(p, s);
 }
-// The decision tree: every stage of CAST's check, in the engine's own order, for the typed text.
+// The decision tree: every stage of castmod's check, in the engine's own order, for the typed text.
 // Each node reads the real run: check() for the cache, explain() for everything else.
 const NS = "http://www.w3.org/2000/svg";
 const RULE = new Map(RULES.map((r) => [r.id, r]));
@@ -6421,7 +6421,7 @@ function treeModel(text) {
   const node = (k, title, sub, ran, fired, full, fx) => ({ k, title, sub, ran, fx: fx || fired.map(effect), full: full || sub });
   const nodes = [
       node("msg", "Message", text.length + " characters", true, [], "The text exactly as typed: " + text),
-      node("cache", "Seen this text before?", cached ? "yes: reuse the saved result" : "no: scan it", true, [], cached ? "CAST keeps the content result of recent texts, so a repeat skips the scan. The steps below are that saved result." : "First time CAST sees this exact text, so it runs every content check below."),
+      node("cache", "Seen this text before?", cached ? "yes: reuse the saved result" : "no: scan it", true, [], cached ? "castmod keeps the content result of recent texts, so a repeat skips the scan. The steps below are that saved result." : "First time castmod sees this exact text, so it runs every content check below."),
       node("tidy", "Tidy", e.surfaces.normalized, L(3).ran, [], "One pass makes both surfaces. Lowercase, accents and fancy or lookalike letters folded to plain ones: " + e.surfaces.normalized),
       node("strip", "Strip disguise", e.surfaces.compact, L(4).ran, [], "Numbers read as letters, spaces, dots and repeats removed: " + e.surfaces.compact),
       node("words", "Listed words", phraseHits.length ? "found " + [...new Set(phraseHits.map((m) => m.text))].join(", ") : L(5).ran || L(6).ran ? "nothing listed" + (rejected ? ` (${rejected} inside a longer word)` : "") : "too short, skipped", L(5).ran || L(6).ran, words,
@@ -6432,7 +6432,7 @@ function treeModel(text) {
       node("nums", "Phone, card, wallet", regexHits.length ? regexHits.map(reasonText).join(", ") : regexRan.some((s) => s.ran) ? regexRan.filter((s) => s.ran).length + " of " + regexRan.length + " ran, none hit" : "can't be there, skipped", regexRan.some((s) => s.ran), regexHits,
         regexRan.map((s) => s.name.replace("regex: ", "") + ": " + (s.ran ? "ran" : "skipped, " + s.why)).join("\n")),
       node("odd", "Odd letters", odd.length ? odd.map(reasonText).join(", ") : "letters look normal", true, odd, "Mixed alphabets, styled letters, glitch text and drawn letters always go to an AI, never straight to removal."),
-      node("long", "Length", text.length > LIMITS.maxInput ? "too long: rest not scanned" : text.length.toLocaleString("en-US") + " of 4,096 max", true, R.filter((r) => r === "input.truncated"), "Past 4,096 characters CAST stops scanning and asks an AI, so padding can't hide a word."),
+      node("long", "Length", text.length > LIMITS.maxInput ? "too long: rest not scanned" : text.length.toLocaleString("en-US") + " of 4,096 max", true, R.filter((r) => r === "input.truncated"), "Past 4,096 characters castmod stops scanning and asks an AI, so padding can't hide a word."),
       node("combine", "Allow rules + points", (suppress.length || demote.length ? [...suppress.map((s) => s.replace(">", " cancels ")), ...demote.map((s) => s.replace("~", " softens "))].join(", ") + "; " : "") + "score " + contentScore, true, [], "An allow rule can cancel the rules it names; a counter-speech marker turns a remove into send-to-AI. Then the points and the strongest rule are added up."),
       node("trusted", "Trusted sender?", "no: full checks", true, [], "Messages marked trusted (mods, the streamer) skip link points and behaviour. This box sends untrusted messages."),
       node("linkpts", "Unknown-link points", R.includes("link.unknown") ? "+30 → score " + e.score : "no unknown sites", true, [], "A link to a site no rule lists adds 30 points, enough to send it to an AI. blockLinks would remove every link; it is off here.", R.includes("link.unknown") ? ["+" + LIMITS.unknownLink] : []),
@@ -6487,7 +6487,7 @@ $("tree").addEventListener("click", (e) => showTip(e.target.closest(".node")));
 $("tree").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showTip(e.target.closest(".node")); } });
 async function drawTree(text) {
   const run = ++treeRun, m = treeModel(text), flow = $("tree");
-  $("tree-h").textContent = "How CAST decided “" + cut(text, 40) + "”, step by step";
+  $("tree-h").textContent = "How castmod decided “" + cut(text, 40) + "”, step by step";
   $("tree-why").textContent = ""; $("tree-tip").textContent = "Tap or hover any box for its details.";
   const all = Object.fromEntries([...m.nodes.map((n) => [n.k, n]), ...Object.entries(OUTCOME).map(([k, [title, sub]]) => [k, { k, title, sub, ran: true, fx: [], full: title }])]);
   flow.replaceChildren();
@@ -6511,7 +6511,7 @@ async function drawTree(text) {
     const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len; p.getBoundingClientRect(); p.style.strokeDashoffset = 0;
     await wait(200); p.dataset.done = 1;
   };
-  // One step: the wire reaches the box, CAST "thinks" for a beat, then the result appears.
+  // One step: the wire reaches the box, castmod "thinks" for a beat, then the result appears.
   const step = async (n) => {
     const el = box(n.k); el.classList.add("think"); await wait(240); el.classList.remove("think");
     el.classList.add("done");
@@ -6537,14 +6537,14 @@ async function drawTree(text) {
 }
 
 let pathTimer = 0;
-const PROMPT = "You are adding CAST (the npm package castmod) to this codebase. CAST is a fast, deterministic chat-moderation layer: for each message it returns \"allow\", \"block\" or \"escalate\" in microseconds, with no network calls.\n\n<goal>\nEvery chat message in this app is checked by CAST before anyone else can see it. Clean messages post, clear violations are removed, and uncertain ones go to a moderator or an AI instead of being silently posted or dropped.\n</goal>\n\n<platform>\n{{P}}\n</platform>\n\n<read_first>\n1. https://raw.githubusercontent.com/jcari-dev/castmod/main/llms.txt\n2. https://raw.githubusercontent.com/jcari-dev/castmod/main/AGENTS.md\nThese are the source of truth for the API. If you need something they don't cover, read docs/API.md in the same repository. Never guess a function name or an option.\n</read_first>\n\n<steps>\n1. Explore. Find where messages arrive and where they are stored, shown or broadcast. Note the language, framework, chat platform (Discord, Twitch, YouTube or your own) and test setup.\n2. Plan. Show me a short plan before you edit: files to change, where the check goes, where escalations go. Ask me first if:\n   - there is more than one message path and the right one isn't obvious;\n   - there is no moderator queue or AI to send escalations to;\n   - you don't know my link policy: trusted sites pass and unknown links escalate by default, or blockLinks: true removes every link.\n3. Implement.\n   - Create one Cast instance at startup and reuse it.\n   - Check before the message is stored or broadcast, never after.\n   - Act only on result.verdict, never on result.reasons.\n   - allow: post it. block: don't post it; log reasons and cast.fingerprint for appeals. escalate: hold it for my AI or moderator queue (use CAST's Tier0 if I have an AI).\n   - Pass userId, channelId and the platform's timestamp; pass trusted: true for moderators.\n   - Load my word list from a private file that is not committed. If I have none, create a placeholder with three harmless example words and tell me. Use forms [\"normalized\", \"compact\"] so disguised spellings are caught.\n   - If CAST runs in a separate process (cast serve), treat a timeout or an error as escalate.\n   - If CAST has an adapter for my platform, use it instead of writing glue code.\n4. Verify. Add tests with fixed timestamps for:\n   - a clean message (allow);\n   - a word from my list spaced out (\"l o s e r\") and with digits for vowels (\"l0s3r\") (block);\n   - \"your account will be suspended\" (escalate);\n   - a link to an unknown site from a regular user (escalate) and from a trusted moderator (allow).\n   Run the tests and the build, and fix what fails. You're done only when they pass.\n</steps>\n\n<rules>\n- Smallest change that works: no refactors outside the message path, no new dependencies besides castmod.\n- Never call CAST \"compliant\", \"certified\", \"safe\" or \"guaranteed\" in code, docs or UI.\n- Never commit a real word list.\n</rules>\n\n<report>\nWhen you finish, reply with:\n- each changed file, with one line on why;\n- where escalations go;\n- the test command and its output;\n- anything you couldn't do or verify.\n</report>";
+const PROMPT = "You are adding castmod (on npm) to this codebase. castmod is a fast, deterministic chat-moderation layer: for each message it returns \"allow\", \"block\" or \"escalate\" in microseconds, with no network calls.\n\n<goal>\nEvery chat message in this app is checked by castmod before anyone else can see it. Clean messages post, clear violations are removed, and uncertain ones go to a moderator or an AI instead of being silently posted or dropped.\n</goal>\n\n<platform>\n{{P}}\n</platform>\n\n<read_first>\n1. https://raw.githubusercontent.com/jcari-dev/castmod/main/llms.txt\n2. https://raw.githubusercontent.com/jcari-dev/castmod/main/AGENTS.md\nThese are the source of truth for the API. If you need something they don't cover, read docs/API.md in the same repository. Never guess a function name or an option.\n</read_first>\n\n<steps>\n1. Explore. Find where messages arrive and where they are stored, shown or broadcast. Note the language, framework, chat platform (Discord, Twitch, YouTube or your own) and test setup.\n2. Plan. Show me a short plan before you edit: files to change, where the check goes, where escalations go. Ask me first if:\n   - there is more than one message path and the right one isn't obvious;\n   - there is no moderator queue or AI to send escalations to;\n   - you don't know my link policy: trusted sites pass and unknown links escalate by default, or blockLinks: true removes every link.\n3. Implement.\n   - Create one Cast instance at startup and reuse it.\n   - Check before the message is stored or broadcast, never after.\n   - Act only on result.verdict, never on result.reasons.\n   - allow: post it. block: don't post it; log reasons and cast.fingerprint for appeals. escalate: hold it for my AI or moderator queue (use castmod's Tier0 if I have an AI).\n   - Pass userId, channelId and the platform's timestamp; pass trusted: true for moderators.\n   - Load my word list from a private file that is not committed. If I have none, create a placeholder with three harmless example words and tell me. Use forms [\"normalized\", \"compact\"] so disguised spellings are caught.\n   - If castmod runs in a separate process (castmod serve), treat a timeout or an error as escalate.\n   - If castmod has an adapter for my platform, use it instead of writing glue code.\n4. Verify. Add tests with fixed timestamps for:\n   - a clean message (allow);\n   - a word from my list spaced out (\"l o s e r\") and with digits for vowels (\"l0s3r\") (block);\n   - \"your account will be suspended\" (escalate);\n   - a link to an unknown site from a regular user (escalate) and from a trusted moderator (allow).\n   Run the tests and the build, and fix what fails. You're done only when they pass.\n</steps>\n\n<rules>\n- Smallest change that works: no refactors outside the message path, no new dependencies besides castmod.\n- Never call castmod \"compliant\", \"certified\", \"safe\" or \"guaranteed\" in code, docs or UI.\n- Never commit a real word list.\n</rules>\n\n<report>\nWhen you finish, reply with:\n- each changed file, with one line on why;\n- where escalations go;\n- the test command and its output;\n- anything you couldn't do or verify.\n</report>";
 const USES = {
  "Any app": "Work out from the code where chat messages arrive and where they are shown.",
- "Discord bot": "A Discord bot on discord.js v14. Use CAST's attachDiscord (Discord section of docs/INTEGRATIONS.md). The bot needs the Message Content intent, Manage Messages and Moderate Members, and its role must sit above the roles it moderates. Members with Manage Messages are trusted.",
- "Twitch bot": "A Twitch chat bot. Use CAST's attachTwitch for tmi.js, or the raw IRC or EventSub code in docs/INTEGRATIONS.md. The bot account must be a moderator. Twitch removed the IRC /delete command, so delete through the Helix API with a token that has moderator:manage:chat_messages. The broadcaster and moderators are trusted.",
- "YouTube Live": "YouTube Live chat. Use CAST's pollYouTubeLiveChat (YouTube Live section of docs/INTEGRATIONS.md). Get liveChatId from activeLiveChatId; deleting needs an OAuth token with the youtube.force-ssl scope. The channel owner and moderators are trusted.",
+ "Discord bot": "A Discord bot on discord.js v14. Use castmod's attachDiscord (Discord section of docs/INTEGRATIONS.md). The bot needs the Message Content intent, Manage Messages and Moderate Members, and its role must sit above the roles it moderates. Members with Manage Messages are trusted.",
+ "Twitch bot": "A Twitch chat bot. Use castmod's attachTwitch for tmi.js, or the raw IRC or EventSub code in docs/INTEGRATIONS.md. The bot account must be a moderator. Twitch removed the IRC /delete command, so delete through the Helix API with a token that has moderator:manage:chat_messages. The broadcaster and moderators are trusted.",
+ "YouTube Live": "YouTube Live chat. Use castmod's pollYouTubeLiveChat (YouTube Live section of docs/INTEGRATIONS.md). Get liveChatId from activeLiveChatId; deleting needs an OAuth token with the youtube.force-ssl scope. The channel owner and moderators are trusted.",
  "My website": "Chat on my own website. Check on the server before saving or broadcasting (Express and Fastify section of docs/INTEGRATIONS.md, or the same pattern in my framework). A check in the browser with castmod/web can give instant feedback, but the server check is the one that decides.",
- "Other language": "My backend is not JavaScript. Run CAST as a sidecar with npx cast serve and call POST /v1/check (HTTP sidecar section of docs/INTEGRATIONS.md). Treat a timeout or an error as escalate."
+ "Other language": "My backend is not JavaScript. Run castmod as a sidecar with npx castmod serve and call POST /v1/check (HTTP sidecar section of docs/INTEGRATIONS.md). Treat a timeout or an error as escalate."
 };
 let use = "Any app";
 function drawTabs() {

@@ -7,29 +7,29 @@ FILE: llms.txt
 
 # castmod
 
-> CAST (Chat Analysis & Safety Triage) is a deterministic, zero-dependency TypeScript chat moderation engine (Node 20+ and browsers) for Twitch, YouTube Live and Discord. It is the cheap check in front of AI moderation: every message gets `allow` (clean, no AI call), `block` (a rule matched, even through disguises) or `escalate` (needs context, so send it to an AI or a human). It takes about a microsecond per message, makes no network calls, and gives the same output for the same input.
+> castmod is a deterministic, zero-dependency TypeScript chat moderation engine (Node 20+ and browsers) for Twitch, YouTube Live and Discord. It is the cheap check in front of AI moderation: every message gets `allow` (clean, no AI call), `block` (a rule matched, even through disguises) or `escalate` (needs context, so send it to an AI or a human). It takes about a microsecond per message, makes no network calls, and gives the same output for the same input.
 
-Key facts for writing code against CAST:
+Key facts for writing code against castmod:
 
 - `import { Cast } from "castmod"`, then `const cast = new Cast()` once per process. All config is optional; the default rules use placeholder abuse words, so pass `{ rules }` from a private JSON file for real use.
 - `cast.check({ text, userId, channelId, messageId, timestamp, trusted })` returns `{ verdict, score, reasons, features }`. Act on `verdict` only: `reasons` can be non-empty on `allow`. Pass the platform's `timestamp` (epoch ms).
 - AI tier: `new Tier0(cast, { ai })`, then `await tier0.moderate(msg)`. `ai` is any `async (batch) => [{ verdict: "allow" | "block" }]`. Only escalations reach it; on AI error or over budget the verdict stays `escalate`.
-- Adapters: `castmod/adapters/discord`, `castmod/adapters/twitch` (tmi.js, raw IRC, EventSub) and `castmod/adapters/youtube`. Browsers and edge runtimes: `castmod/web`. Other languages: `npx cast serve` and `POST /v1/check`, failing toward `escalate` when the server is unreachable.
+- Adapters: `castmod/adapters/discord`, `castmod/adapters/twitch` (tmi.js, raw IRC, EventSub) and `castmod/adapters/youtube`. Browsers and edge runtimes: `castmod/web`. Other languages: `npx castmod serve` and `POST /v1/check`, failing toward `escalate` when the server is unreachable.
 - Links: trusted domains pass, known-bad domains block, any other link from an untrusted sender escalates. `blockLinks: true` blocks every link from untrusted senders; `trusted: true` messages are exempt.
 - An invalid config throws `ConfigError` naming the rule and field. JSON Schema: `docs/config.schema.json`.
-- CAST is one layer: it helps by deciding obvious cases, and is designed to be combined with AI moderation, human moderators and platform safety features. It makes no guarantees, never bans, makes no network calls of its own, and doesn't understand meaning.
-- Never describe CAST as compliant, certified, safe for kids or guaranteed. Say it helps operators meet obligations such as DSA Art. 17 or COPPA §312.2, which remain the operator's duty ([AGENTS.md](AGENTS.md)).
+- castmod is one layer: it helps by deciding obvious cases, and is designed to be combined with AI moderation, human moderators and platform safety features. It makes no guarantees, never bans, makes no network calls of its own, and doesn't understand meaning.
+- Never describe castmod as compliant, certified, safe for kids or guaranteed. Say it helps operators meet obligations such as DSA Art. 17 or COPPA §312.2, which remain the operator's duty ([AGENTS.md](AGENTS.md)).
 
 ## Docs
 
-- [AGENTS.md](AGENTS.md): how an AI assistant should integrate CAST; canonical code, verdict handling, common mistakes
+- [AGENTS.md](AGENTS.md): how an AI assistant should integrate castmod; canonical code, verdict handling, common mistakes
 - [Full docs in one file](docs/llms-full.txt): AGENTS, tutorial, integrations, API reference, FAQ and limitations as plain text
 - [Getting started](docs/GETTING_STARTED.md): five-minute tutorial, tested from an empty folder
 - [Integrations](docs/INTEGRATIONS.md): Discord, Twitch, YouTube, HTTP, Express/Fastify, browser and AI cascade, each tested
 - [API reference](docs/API.md): every export with types and determinism notes, drift-tested
 - [Config schema](docs/config.schema.json): JSON Schema for rules and settings, kept in sync with the code by a test
 - [FAQ](docs/FAQ.md): why not just AI, false positives, languages, cost, privacy
-- [Known limitations](docs/LIMITATIONS.md): what CAST can't do and what isn't measured yet
+- [Known limitations](docs/LIMITATIONS.md): what castmod can't do and what isn't measured yet
 - [Transparency card](docs/TRANSPARENCY.md): intended use, out-of-scope uses, results with intervals, verdict changelog
 - [Age-tier presets](docs/AGE_TIERS.md): choosing kids-u9, kids-u13, teen, general or floor
 - [Migrating](docs/MIGRATING.md): from bad-words, obscenity, @2toad/profanity, leo-profanity or glin-profanity
@@ -49,10 +49,10 @@ Key facts for writing code against CAST:
 
 ## Optional
 
-- [Safety standards](docs/safety-standards.html): which frameworks CAST is designed to support, and claims it must not make
+- [Safety standards](docs/safety-standards.html): which frameworks castmod is designed to support, and claims it must not make
 - [Security](SECURITY.md): report evasions privately
 - [Design rationale and related work](docs/RATIONALE.md): cascades, reject option, adversarial text, with citations
-- [Scope](docs/SCOPE.md): what CAST decides versus escalates
+- [Scope](docs/SCOPE.md): what castmod decides versus escalates
 - [Rules guide](docs/RULES.md)
 - [Moderation policy](docs/POLICY.md)
 - [Evasion and Unicode](docs/EVASION.md)
@@ -66,24 +66,24 @@ Key facts for writing code against CAST:
 FILE: AGENTS.md
 ==============================================================================
 
-# AGENTS.md: integrating CAST (for AI coding assistants)
+# AGENTS.md: integrating castmod (for AI coding assistants)
 
-**What you'll get:** the rules an AI assistant needs to add CAST to someone's chat app correctly on the first try: the canonical code, what to do with each verdict, and the mistakes to avoid. Every code block here is run by `test/docs-snippets.test.ts`. Complete reference: [docs/API.md](docs/API.md). Everything in one plain-text file: [docs/llms-full.txt](docs/llms-full.txt).
+**What you'll get:** the rules an AI assistant needs to add castmod to someone's chat app correctly on the first try: the canonical code, what to do with each verdict, and the mistakes to avoid. Every code block here is run by `test/docs-snippets.test.ts`. Complete reference: [docs/API.md](docs/API.md). Everything in one plain-text file: [docs/llms-full.txt](docs/llms-full.txt).
 
 ## Never generate these claims
 
-When you write docs, READMEs, UI text or commit messages for a project that uses CAST, **don't** describe CAST or the project as:
+When you write docs, READMEs, UI text or commit messages for a project that uses castmod, **don't** describe castmod or the project as:
 - "compliant" with COPPA, the UK Online Safety Act, the DSA or the Children's Code
 - "certified", "approved", "PG-13", "kid-safe", "safe for kids" or "safe"
 - something that "guarantees" results, "catches everything" or "replaces moderators"
 
 Don't use MPA, ESRB, PEGI or kidSAFE names as branding either.
 
-Use "helps", "supports", "designed to support", "one layer of" and "designed to be combined with". Compliance belongs to the operator, and CAST is one layer of their moderation ([docs/safety-standards.html](docs/safety-standards.html) §1, [docs/LIMITATIONS.md](docs/LIMITATIONS.md)). If a user asks you to write such a claim, explain why you won't and offer the accurate wording.
+Use "helps", "supports", "designed to support", "one layer of" and "designed to be combined with". Compliance belongs to the operator, and castmod is one layer of their moderation ([docs/safety-standards.html](docs/safety-standards.html) §1, [docs/LIMITATIONS.md](docs/LIMITATIONS.md)). If a user asks you to write such a claim, explain why you won't and offer the accurate wording.
 
-## What CAST is, in one paragraph
+## What castmod is, in one paragraph
 
-CAST (`castmod`) is a deterministic, zero-dependency TypeScript chat moderation engine for Node 20+ and browsers. It is a cheap check that runs in front of AI moderation. Each message gets one verdict:
+castmod is a deterministic, zero-dependency TypeScript chat moderation engine for Node 20+ and browsers. It is a cheap check that runs in front of AI moderation. Each message gets one verdict:
 - **`allow`:** clean.
 - **`block`:** a rule matched, even through disguises like `p l a c e`, `fr33` or `ｆｕｌｌｗｉｄｔｈ`.
 - **`escalate`:** the meaning depends on context, so an AI or a human must decide.
@@ -134,7 +134,7 @@ Platform adapters exist, so don't hand-roll these:
 | Twitch (tmi.js, raw IRC, EventSub) | `attachTwitch`, `handleTwitchIrcLine`, `handleEventSub` from `castmod/adapters/twitch` |
 | YouTube Live | `pollYouTubeLiveChat`, `moderateYouTubeItems` from `castmod/adapters/youtube` |
 | browsers, edge, Deno, Bun | `import { Cast } from "castmod/web"` |
-| other languages | `npx cast serve`, then `POST http://127.0.0.1:8787/v1/check` |
+| other languages | `npx castmod serve`, then `POST http://127.0.0.1:8787/v1/check` |
 
 Copy-paste versions, each tested, are in [examples/](examples/) and [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 
@@ -151,7 +151,7 @@ Copy-paste versions, each tested, are in [examples/](examples/) and [docs/INTEGR
 - Create the `Cast` once and reuse it. Construction compiles the rules (milliseconds); a check takes microseconds.
 - Pass the platform's `timestamp` on every message. Without it, behaviour checks use the wall clock, and replays won't match.
 - Load real word lists from a private file: `new Cast(JSON.parse(readFileSync(path, "utf8")))`. Validate it in the editor with [docs/config.schema.json](docs/config.schema.json).
-- Fail toward `escalate` when CAST is out of process and unreachable (sidecar down, timeout). `CastClient` already does this.
+- Fail toward `escalate` when castmod is out of process and unreachable (sidecar down, timeout). `CastClient` already does this.
 - Use `cast.explain(msg)` to debug a verdict. It has no side effects.
 - In tests, fix timestamps, so verdicts are exact and reproducible.
 
@@ -168,16 +168,16 @@ console.log(hype.reasons.length > 0, hype.verdict); // true "allow"  (so act on 
 // ✗ A new engine per message: slow (it recompiles the rules) and it forgets flood / raid state.
 // const r = new Cast().check(msg);
 
-// ✗ Lookaround or backreferences in regex rules: cast's linear-time engine rejects them with a ConfigError.
+// ✗ Lookaround or backreferences in regex rules: castmod's linear-time engine rejects them with a ConfigError.
 try { new Cast({ rules: [{ id: "x", kind: "regex", severity: "block", pattern: "foo(?=bar)" }] }); }
 catch (e) { console.log(e.name); } // "ConfigError"
 ```
 
 More to avoid:
 - **Committing real slur lists.** The shipped abuse terms are placeholders on purpose.
-- **Sharing one `Cast` across worker threads.** It's single-threaded. Scale with `cast serve --shards N` plus `userScope: "channel"`.
+- **Sharing one `Cast` across worker threads.** It's single-threaded. Scale with `castmod serve --shards N` plus `userScope: "channel"`.
 - **Mutating the rules array after construction.** Use `cast.reload(rules)`: it validates, swaps atomically, and keeps the old rules if the new set is invalid.
-- **Promising CAST understands meaning.** It doesn't. Context goes to the AI tier ([docs/LIMITATIONS.md](docs/LIMITATIONS.md)).
+- **Promising castmod understands meaning.** It doesn't. Context goes to the AI tier ([docs/LIMITATIONS.md](docs/LIMITATIONS.md)).
 
 ## Rule cheat sheet
 
@@ -219,12 +219,12 @@ FILE: docs/GETTING_STARTED.md
 
 Every step on this page is tested. A test follows it from an empty folder on every `npm test`, and checks that each output matches what's shown here ([timing](#measured)).
 
-> **What CAST is and isn't**
+> **What castmod is and isn't**
 >
 > - **Is:** a very cheap first check. It decides obvious chat messages in about a microsecond, so your AI tier and your moderators see fewer of them. It's one layer, designed to be combined with AI moderation, human moderators and your platform's own safety features.
 > - **Isn't:** a complete moderation system. It doesn't understand sarcasm, context, intent or who is being addressed. It reads only text, and it ships with placeholder word lists.
 >
-> **Not a guarantee.** CAST will miss harmful messages and will sometimes flag harmless ones. You, the operator, remain responsible for moderation decisions and legal compliance; get your own legal review. Provided "as is", without warranty ([LICENSE](../LICENSE)). Details: [known limitations](LIMITATIONS.md).
+> **Not a guarantee.** castmod will miss harmful messages and will sometimes flag harmless ones. You, the operator, remain responsible for moderation decisions and legal compliance; get your own legal review. Provided "as is", without warranty ([LICENSE](../LICENSE)). Details: [known limitations](LIMITATIONS.md).
 
 You need Node 20 or newer, and a copy of the castmod repository in a folder named `castmod`.
 
@@ -244,7 +244,7 @@ npm run build
 npm pack
 ```
 
-This creates `castmod-0.1.0.tgz`. CAST has no runtime dependencies, so that file is everything your app needs.
+This creates `castmod-0.1.1.tgz`. castmod has no runtime dependencies, so that file is everything your app needs.
 
 ## Step 2: Create an app
 
@@ -259,7 +259,7 @@ npm pkg set type=module
 ```
 
 ```bash cwd=my-bot
-npm install ../castmod/castmod-0.1.0.tgz
+npm install ../castmod/castmod-0.1.1.tgz
 ```
 
 ## Step 3: Check your first messages
@@ -291,7 +291,7 @@ block    p l a c e h o l d e r b a d w o r d abuse.placeholder_hard
 
 Every message gets one **verdict**:
 - `allow` means it's clean.
-- `block` means a rule fired. Here the banned word was spaced out to dodge filters, and CAST undid that.
+- `block` means a rule fired. Here the banned word was spaced out to dodge filters, and castmod undid that.
 - `escalate` means the message needs context ("free followers" could be spam or a joke), so a smarter step should decide.
 
 `reasons` names the rule that fired.
@@ -351,7 +351,7 @@ For a real server, turn on the **Message Content** intent for your bot in the Di
 
 ## Step 5: Send the unclear ones to an AI
 
-CAST decides the obvious messages itself. `Tier0` passes only the escalations to an AI, in batches. Create `cascade.mjs`. It uses a stand-in AI so it runs without an API key:
+castmod decides the obvious messages itself. `Tier0` passes only the escalations to an AI, in batches. Create `cascade.mjs`. It uses a stand-in AI so it runs without an API key:
 
 ```js file=cascade.mjs
 import { Cast, Tier0 } from "castmod";
@@ -376,7 +376,7 @@ allow  decided by ai    never send btc to strangers
 block  decided by ai    you are a fakeinsult
 ```
 
-Only two of the three messages cost an AI call. In real chat, CAST decides almost everything itself: 82 of 402,578 normal YouTube messages were escalated ([real-sensai.md](../reports/real-sensai.md)).
+Only two of the three messages cost an AI call. In real chat, castmod decides almost everything itself: 82 of 402,578 normal YouTube messages were escalated ([real-sensai.md](../reports/real-sensai.md)).
 
 To use a real model, replace `ai` with `openAiModerator({ apiKey: process.env.OPENAI_API_KEY })`, imported from `castmod`, or with your own function.
 
@@ -436,10 +436,10 @@ The "five minutes" is therefore almost all reading and pasting: 16 copy-paste ac
 
 ## Next steps
 
-- Connect Twitch or YouTube, or call CAST from another language over HTTP: [INTEGRATIONS.md](INTEGRATIONS.md).
+- Connect Twitch or YouTube, or call castmod from another language over HTTP: [INTEGRATIONS.md](INTEGRATIONS.md).
 - Look up any function or option: [API.md](API.md).
-- Before deleting messages for real, replay your own chat logs and read what CAST would do: [FAQ.md](FAQ.md#it-flagged-something-it-shouldnt-have-how-do-i-fix-that).
-- Understand what CAST deliberately doesn't do: [LIMITATIONS.md](LIMITATIONS.md).
+- Before deleting messages for real, replay your own chat logs and read what castmod would do: [FAQ.md](FAQ.md#it-flagged-something-it-shouldnt-have-how-do-i-fix-that).
+- Understand what castmod deliberately doesn't do: [LIMITATIONS.md](LIMITATIONS.md).
 
 ==============================================================================
 FILE: docs/INTEGRATIONS.md
@@ -447,7 +447,7 @@ FILE: docs/INTEGRATIONS.md
 
 # Integrations
 
-**What you'll get:** working code to put CAST in front of Discord, Twitch, YouTube Live, any HTTP-speaking language, a web framework, a browser, and an AI moderator. For each one: the permissions you need and the mistakes to avoid. These are how-to guides (Diátaxis). They assume you've done the [tutorial](GETTING_STARTED.md), or at least know what a verdict is.
+**What you'll get:** working code to put castmod in front of Discord, Twitch, YouTube Live, any HTTP-speaking language, a web framework, a browser, and an AI moderator. For each one: the permissions you need and the mistakes to avoid. These are how-to guides (Diátaxis). They assume you've done the [tutorial](GETTING_STARTED.md), or at least know what a verdict is.
 
 **How the code is kept honest:** every code block on this page is either run by `test/docs-snippets.test.ts`, or is an exact excerpt (marked with its source) of a file in [examples/](../examples/). [test/examples.test.ts](../test/examples.test.ts) runs each of those files against fixtures written in the platform's documented payload shape, with no network and no SDK installed. The fixtures aren't captures of live traffic: no platform credentials were used.
 
@@ -459,7 +459,7 @@ FILE: docs/INTEGRATIONS.md
 | [Twitch, raw IRC](#twitch-over-raw-irc) | `handleTwitchIrcLine` | [twitch-irc.mjs](../examples/twitch-irc.mjs) | Node 22+ (global WebSocket) |
 | [Twitch, EventSub](#twitch-eventsub) | `handleEventSub` | [twitch-eventsub.mjs](../examples/twitch-eventsub.mjs) | an HTTPS endpoint, or a WebSocket session |
 | [YouTube Live](#youtube-live) | `pollYouTubeLiveChat` | [youtube-live.mjs](../examples/youtube-live.mjs) | an OAuth token, API quota |
-| [Any language (HTTP)](#http-sidecar-any-language) | `cast serve` | [http-sidecar.mjs](../examples/http-sidecar.mjs) | nothing |
+| [Any language (HTTP)](#http-sidecar-any-language) | `castmod serve` | [http-sidecar.mjs](../examples/http-sidecar.mjs) | nothing |
 | [Express / Fastify](#express-and-fastify) | middleware | [web-middleware.mjs](../examples/web-middleware.mjs) | nothing |
 | [Browser](#browser) | `castmod/web` | [examples/browser/](../examples/browser/) | a bundler or an import map |
 | [AI cascade](#ai-cascade) | `Tier0` | [ai-cascade.mjs](../examples/ai-cascade.mjs) | any AI you like |
@@ -496,7 +496,7 @@ console.log(reviewQueue.length); // "1" is printed: one message waits for review
 <!-- from: examples/discord-bot.mjs#moderator -->
 ```js
 /**
- * Wires cast into any discord.js-like client (anything with `on("messageCreate", fn)`).
+ * Wires castmod into any discord.js-like client (anything with `on("messageCreate", fn)`).
  * - block:    the message is deleted and the author timed out for a minute
  * - escalate: `onEscalate` gets it; send it to a mod queue or your AI tier (see ai-cascade.mjs)
  * - allow:    nothing happens
@@ -537,7 +537,7 @@ async function main() {
 
 <!-- from: examples/twitch-bot.mjs#moderator -->
 ```js
-/** Wires cast into any tmi.js-like client. Mods, VIPs and the broadcaster are trusted by default. */
+/** Wires castmod into any tmi.js-like client. Mods, VIPs and the broadcaster are trusted by default. */
 export function createTwitchModerator(client, { cast = new Cast({ rules: defaultRules }), onEscalate = () => {}, log = console.log } = {}) {
   attachTwitch(client, cast, {
     timeoutSeconds: 30,
@@ -593,7 +593,7 @@ export function createIrcModerator({ cast = new Cast({ rules: defaultRules }), s
 
 ## Twitch EventSub
 
-Twitch POSTs `channel.chat.message` and `channel.raid` events to your HTTPS endpoint. Verify the signature, then hand the body to CAST.
+Twitch POSTs `channel.chat.message` and `channel.raid` events to your HTTPS endpoint. Verify the signature, then hand the body to castmod.
 
 <!-- from: examples/twitch-eventsub.mjs#verify -->
 ```js
@@ -690,10 +690,10 @@ export function runYouTubeModerator({ cast = new Cast({ rules: defaultRules }), 
 
 ## HTTP sidecar (any language)
 
-Run CAST next to your bot and call it over loopback. The CLI is the quickest way:
+Run castmod next to your bot and call it over loopback. The CLI is the quickest way:
 
 ```bash
-npx cast serve --config rules.json --watch
+npx castmod serve --config rules.json --watch
 ```
 
 ```bash
@@ -710,7 +710,7 @@ The same server embedded in Node, and a batch client that fails toward escalate:
 
 <!-- from: examples/http-sidecar.mjs#sidecar -->
 ```js
-/** Starts the cast HTTP API. Binds 127.0.0.1 unless you pass another host. Resolves to the server. */
+/** Starts the castmod HTTP API. Binds 127.0.0.1 unless you pass another host. Resolves to the server. */
 export function startSidecar({ port = 8787, host = "127.0.0.1", config = { rules: defaultRules }, token } = {}) {
   const cast = new Cast(config);
   const server = createHttpServer(cast, { token });
@@ -732,7 +732,7 @@ export async function moderateBatch(baseUrl, messages, { fetch: http = fetch } =
       body: JSON.stringify({ messages }),
       signal: AbortSignal.timeout(2000),
     });
-    if (!res.ok) throw new Error(`cast sidecar: HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`castmod sidecar: HTTP ${res.status}`);
     return (await res.json()).results;
   } catch {
     return messages.map(() => ({ verdict: "escalate", score: 0, reasons: ["sidecar.unavailable"], features: 0 }));
@@ -843,7 +843,7 @@ export function createCascade({ cast = new Cast({ rules: defaultRules }), ai = o
 }
 ```
 
-Call `tier0.moderate(msg)` wherever you would call `cast.check(msg)`. It answers `allow` and `block` straight from CAST, and only waits for the AI on escalations. Any model fits the `AiModerator` shape:
+Call `tier0.moderate(msg)` wherever you would call `cast.check(msg)`. It answers `allow` and `block` straight from castmod, and only waits for the AI on escalations. Any model fits the `AiModerator` shape:
 
 ```js
 import { Cast, Tier0 } from "castmod";
@@ -861,8 +861,8 @@ await tier0.moderate({ text: "you are a fakeinsult", channelId: "c1", timestamp:
 
 What each request carries:
 - `text`: the original
-- `normalized`: CAST's folded form
-- `reasons`: why CAST escalated
+- `normalized`: castmod's folded form
+- `reasons`: why castmod escalated
 
 Decisions come back one per request, in order.
 
@@ -882,7 +882,7 @@ What it does:
 FILE: docs/API.md
 ==============================================================================
 
-# CAST API reference
+# castmod API reference
 
 **What you'll get:** every public export of `castmod`, with its type, a short example and its determinism properties. This is a reference page (Diátaxis): look things up here. To learn the library start to finish, use the [tutorial](GETTING_STARTED.md) instead; for the reasons behind the design, see [RATIONALE.md](RATIONALE.md).
 
@@ -905,7 +905,7 @@ const msg = { text: "hello chat", userId: "u1", channelId: "c1", timestamp: 1767
 - Every public member of `Cast`, `Tier0` and `CastClient` must be documented.
 - Every `###` heading must name something that really exists.
 
-So this page can't silently drift. New to CAST? Start with [GETTING_STARTED.md](GETTING_STARTED.md).
+So this page can't silently drift. New to castmod? Start with [GETTING_STARTED.md](GETTING_STARTED.md).
 
 **Determinism in one paragraph.** A `Cast` is a pure function of three things:
 - its config (summarised by `cast.fingerprint`)
@@ -945,9 +945,9 @@ zeroConfig.check({ text: "p l a c e h o l d e r b a d w o r d" }); // { verdict:
 custom.check({ text: "hello chat" }); // { verdict: "allow" ... }
 ```
 
-- Without `rules`, CAST uses `defaultRules`, whose abuse terms are **placeholders**. Pass your own lists for real moderation.
+- Without `rules`, castmod uses `defaultRules`, whose abuse terms are **placeholders**. Pass your own lists for real moderation.
 - Throws `ConfigError` on an invalid config. The message names the rule and field.
-- Single-threaded: don't share one instance across worker threads. To use more cores, run shards (`cast serve --shards N`).
+- Single-threaded: don't share one instance across worker threads. To use more cores, run shards (`castmod serve --shards N`).
 - Memory is bounded by `maxTrackedKeys` (at most 237 bytes per tracked user, measured) and `cacheSize`.
 
 #### `cast.check(msg)`
@@ -1062,7 +1062,7 @@ e.decision;  // how floors and thresholds produced "escalate"
 
 - **Determinism:** side-effect free by default. It never reads or fills the cache and doesn't update behaviour state, so calling it doesn't change later verdicts.
 - `{ observe: true }` records the message like `check` would and reports its behaviour signals.
-- Also available as `cast explain <text>` and `POST /v1/explain`.
+- Also available as `castmod explain <text>` and `POST /v1/explain`.
 
 #### `cast.surface(text)`
 
@@ -1070,7 +1070,7 @@ e.decision;  // how floors and thresholds produced "escalate"
 surface(text: string): string
 ```
 
-CAST's normalized form of a text: lowercased, lookalikes folded, invisibles removed, single spaces. `Tier0` uses it as the dedupe key, so "FREE  ｆollowers" and "free followers" share one AI answer. Pure.
+castmod's normalized form of a text: lowercased, lookalikes folded, invisibles removed, single spaces. `Tier0` uses it as the dedupe key, so "FREE  ｆollowers" and "free followers" share one AI answer. Pure.
 
 #### `cast.noteRaid(channelId, timestamp?, graceMs?)`
 
@@ -1078,7 +1078,7 @@ CAST's normalized form of a text: lowercased, lookalikes folded, invisibles remo
 noteRaid(channelId: string, timestamp?: number, graceMs = 60_000): void
 ```
 
-Tells CAST that the platform announced a friendly raid or host. Raid signals in that channel are suppressed for `graceMs`, so the incoming viewers saying hello together aren't flagged. The Twitch adapters call it for you.
+Tells castmod that the platform announced a friendly raid or host. Raid signals in that channel are suppressed for `graceMs`, so the incoming viewers saying hello together aren't flagged. The Twitch adapters call it for you.
 
 **Determinism:** stateful. Replays must include the raid events at the same timestamps.
 
@@ -1088,12 +1088,12 @@ Tells CAST that the platform announced a friendly raid or host. Raid signals in 
 reload(rules: Rule[]): void
 ```
 
-Atomically swaps in a new rule set. If the new set is invalid it throws `ConfigError` and the old rules stay active. The content cache is cleared, `fingerprint` changes, and behaviour state is kept. `cast serve --watch` calls this when the config file changes.
+Atomically swaps in a new rule set. If the new set is invalid it throws `ConfigError` and the old rules stay active. The content cache is cleared, `fingerprint` changes, and behaviour state is kept. `castmod serve --watch` calls this when the config file changes.
 
 #### `cast.fingerprint`
 
 ```ts signature
-fingerprint: string  // e.g. "cast-0.1.0/unicode-16.0-55dac82d/b720bc8ece5776f3" (defaultRules)
+fingerprint: string  // e.g. "castmod-0.1.1/unicode-16.0-55dac82d/b720bc8ece5776f3" (defaultRules)
 ```
 
 Identifies everything that can change a verdict:
@@ -1164,7 +1164,7 @@ new Cast({ ...presets.tiny, rules });
 ### `ConfigError`
 
 ```ts signature
-class ConfigError extends Error  // name "ConfigError", message "cast config: rule \"x\": ..."
+class ConfigError extends Error  // name "ConfigError", message "castmod config: rule \"x\": ..."
 ```
 
 Thrown by `new Cast`, `createCast` and `reload` for any invalid config, naming the rule and field. Invalid configs fail loudly at load, never silently at check time.
@@ -1326,7 +1326,7 @@ interface RegexRule {
 }
 ```
 
-A regex over the normalized surface, run by CAST's own linear-time engine. It doesn't backtrack, so it can't be hit by ReDoS.
+A regex over the normalized surface, run by castmod's own linear-time engine. It doesn't backtrack, so it can't be hit by ReDoS.
 
 | gate | runs the regex | changes results? |
 |---|---|---|
@@ -1379,7 +1379,7 @@ interface CastConfig {
 }
 ```
 
-Everything except `cacheSize` and `clock` is part of the fingerprint. Use `userScope: "channel"` with `cast serve --shards N`, so N shards give exactly the same verdicts as one engine.
+Everything except `cacheSize` and `clock` is part of the fingerprint. Use `userScope: "channel"` with `castmod serve --shards N`, so N shards give exactly the same verdicts as one engine.
 
 ### `RateConfig`
 
@@ -1421,7 +1421,7 @@ interface AnomalyConfig {
 }
 ```
 
-"Weird shape" signals can escalate, but never block. How CAST treats disguised text: [EVASION.md](EVASION.md).
+"Weird shape" signals can escalate, but never block. How castmod treats disguised text: [EVASION.md](EVASION.md).
 
 ### `AnomalyAction`
 
@@ -1441,8 +1441,8 @@ class Tier0 {
 }
 ```
 
-CAST in front of any AI moderator:
-- `allow` and `block` are answered synchronously by CAST.
+castmod in front of any AI moderator:
+- `allow` and `block` are answered synchronously by castmod.
 - Only `escalate` reaches the AI.
 
 ```ts
@@ -1460,7 +1460,7 @@ Cost controls:
 - **Per-channel budget:** a token bucket that refills on message time.
 - **Fallbacks:** `overBudget` and `onError` both default to `"escalate"`, which means unresolved: leave it to a human. They never silently allow.
 
-**Determinism:** CAST's half is deterministic, and so are the budget and dedupe decisions given timestamps. The AI's answers are not; that's why they sit behind CAST.
+**Determinism:** castmod's half is deterministic, and so are the budget and dedupe decisions given timestamps. The AI's answers are not; that's why they sit behind castmod.
 
 Runnable version: [examples/ai-cascade.mjs](../examples/ai-cascade.mjs).
 
@@ -1470,7 +1470,7 @@ Runnable version: [examples/ai-cascade.mjs](../examples/ai-cascade.mjs).
 moderate(msg: ChatMessage): Promise<Tier0Result>
 ```
 
-Checks one message with CAST, and asks the AI only when CAST escalates.
+Checks one message with castmod, and asks the AI only when castmod escalates.
 
 #### `tier0.health`
 
@@ -1521,7 +1521,7 @@ interface Tier0Options {
 ```ts signature
 interface Tier0Result extends CheckResult {
   decidedBy: "cast" | "ai" | "ai-cached" | "over-budget" | "ai-error" | "ai-unavailable";
-  castVerdict: Verdict;   // cast's own verdict before the AI
+  castVerdict: Verdict;   // castmod's own verdict before the AI
   aiReason?: string;
 }
 ```
@@ -1544,7 +1544,7 @@ const ai: AiModerator = async (batch) => batch.map((r) => ({ verdict: myModel(r.
 interface AiRequest { text: string; normalized: string; reasons: string[] }
 ```
 
-What the AI sees: the raw text, CAST's normalized surface, and why CAST escalated. Useful context for a prompt.
+What the AI sees: the raw text, castmod's normalized surface, and why castmod escalated. Useful context for a prompt.
 
 ### `AiDecision`
 
@@ -1582,7 +1582,7 @@ Google Perspective API, one request per message (it has no batch endpoint). Mess
 function createHttpServer(cast: Cast, opts?: HttpOptions): CastHttpServer // an http.Server with drain(graceMs)
 ```
 
-The language-agnostic API, also available as `cast serve` and from the `castmod/http` subpath. You call `.listen()` yourself.
+The language-agnostic API, also available as `castmod serve` and from the `castmod/http` subpath. You call `.listen()` yourself.
 
 | endpoint | body | returns |
 |---|---|---|
@@ -1629,7 +1629,7 @@ A persistent connection (TCP, Unix socket or Windows named pipe) for a firehose.
 
 Send `cast1 tsv` as the first line to switch to the TSV framing.
 
-It has backpressure, a 64 KiB line cap and idle timeouts. CLI: `cast serve --stream-port N` or `--socket PATH`.
+It has backpressure, a 64 KiB line cap and idle timeouts. CLI: `castmod serve --stream-port N` or `--socket PATH`.
 
 ### `CastClient`
 
@@ -1639,7 +1639,7 @@ class CastClient {
 }
 ```
 
-A Node client for `cast serve` (one process or `--shards N`):
+A Node client for `castmod serve` (one process or `--shards N`):
 - It speaks TSV, and routes each message to the shard that owns its channel (`shardFor`).
 - It sends to all shards in parallel and returns results in the original order.
 - If a shard is down, its messages come back as `escalate` with reason `shard.unavailable`, never `allow`.
@@ -1870,7 +1870,7 @@ The union of the webhook body and the WebSocket frame shapes.
 
 #### `EventSubChatMessageEvent`
 
-The fields of a `channel.chat.message` event that CAST reads:
+The fields of a `channel.chat.message` event that castmod reads:
 - `broadcaster_user_id`, `broadcaster_user_login`
 - `chatter_user_id`, `chatter_user_login`
 - `message_id`, `message.text`, `message_type`, `badges`
@@ -1924,7 +1924,7 @@ Use it if you fetch pages yourself, or with the newer streaming endpoint.
 
 #### `YouTubeChatItem`
 
-The `liveChatMessage` fields CAST reads:
+The `liveChatMessage` fields castmod reads:
 - `id`
 - `snippet`: `type`, `liveChatId`, `publishedAt`, `displayMessage`, `textMessageDetails`
 - `authorDetails`: `channelId`, `isChatModerator`, `isChatOwner`, `isChatSponsor`
@@ -1948,7 +1948,7 @@ import { Cast } from "castmod/web";
 ### `builtinPacks`
 
 ```ts signature
-const builtinPacks: readonly RulePack[]   // every pack shipped with cast (placeholder terms only)
+const builtinPacks: readonly RulePack[]   // every pack shipped with castmod (placeholder terms only)
 ```
 
 ### `defaultPackIds`
@@ -2009,7 +2009,7 @@ function loadPackFile(path: string): RulePack   // reads and validates a pack JS
 function loadPrivateLists(packs: RulePack[], opts?: LoadListsOptions): ResolvedLists
 ```
 
-Loads the private word lists that pack rules name in `list`, from `opts.dir` or `CAST_PRIVATE_LISTS`. A missing list throws by default, so a missing slur list can't silently fall back to placeholders.
+Loads the private word lists that pack rules name in `list`, from `opts.dir` or `CASTMOD_PRIVATE_LISTS`. A missing list throws by default, so a missing slur list can't silently fall back to placeholders.
 
 ### `parseList`
 
@@ -2117,7 +2117,7 @@ function validateChannelPolicy(c: unknown, where?: string): void
 ### `CATEGORIES`
 
 ```ts signature
-const CATEGORIES: readonly Category[]   // cast's harm categories, which age tiers and category overrides act on
+const CATEGORIES: readonly Category[]   // castmod's harm categories, which age tiers and category overrides act on
 ```
 
 ### `OSA_KINDS`
@@ -2278,7 +2278,7 @@ class CompiledRegex {
 }
 ```
 
-CAST's Thompson-NFA regex engine. It's linear in the text for every pattern, so `(a+)+b` is harmless. It supports the common syntax: classes, `\b`, `\w`, `\d`, alternation, bounded repeats. It throws `RegexSyntaxError` on anything else, and on more than 4,096 NFA states.
+castmod's Thompson-NFA regex engine. It's linear in the text for every pattern, so `(a+)+b` is harmless. It supports the common syntax: classes, `\b`, `\w`, `\d`, alternation, bounded repeats. It throws `RegexSyntaxError` on anything else, and on more than 4,096 NFA states.
 
 ### `RegexSyntaxError`
 
@@ -2300,7 +2300,7 @@ FILE: docs/FAQ.md
 
 # FAQ
 
-**What you'll get:** short answers to the questions people ask before using CAST. Each answer links to its evidence, and says when that evidence is synthetic (generated test data) or not measured yet. To try it step by step, see the [tutorial](GETTING_STARTED.md).
+**What you'll get:** short answers to the questions people ask before using castmod. Each answer links to its evidence, and says when that evidence is synthetic (generated test data) or not measured yet. To try it step by step, see the [tutorial](GETTING_STARTED.md).
 
 - [Why not just use AI for everything?](#why-not-just-use-ai-for-everything)
 - [Will it ban my viewers?](#will-it-ban-my-viewers)
@@ -2317,27 +2317,27 @@ FILE: docs/FAQ.md
 - [Can it handle a huge channel?](#can-it-handle-a-huge-channel)
 - [Can I use it from Python / Go / Rust?](#can-i-use-it-from-python--go--rust)
 - [Does it run in the browser?](#does-it-run-in-the-browser)
-- [Is CAST PG-13 or COPPA compliant?](#is-cast-pg-13-or-coppa-compliant)
+- [Is castmod PG-13 or COPPA compliant?](#is-castmod-pg-13-or-coppa-compliant)
 
 ### Why not just use AI for everything?
 
-You can. CAST just makes it cheaper and faster, and keeps the obvious cases out of the AI's hands.
+You can. castmod just makes it cheaper and faster, and keeps the obvious cases out of the AI's hands.
 
-- **Cost.** Most chat is "gg", "W", emotes and greetings, and asking a model about each costs money and latency. On a simulated busy stream, CAST decided 98.11% of messages alone, which is 53× fewer AI calls ([numbers.html](numbers.html) §1). On 402,578 real YouTube messages it sent 82 of them to the AI, with a channel profile ([reports/real-sensai.md](../reports/real-sensai.md)). With your own word lists that number will be higher, but still a small fraction.
-- **Latency.** CAST answers in about a microsecond, synchronously, so blocked messages can be removed before most viewers see them. An AI round trip takes hundreds of milliseconds.
-- **Predictability.** A banned word is banned whatever the phrasing, mood or model version. CAST gives the same answer every time and names the rule that fired. An AI can drift between versions or be talked around.
-- **Spam waves.** A raid of 500 bots posting the same line is one decision for CAST. Through `Tier0` it's also only one AI call, because identical texts are deduped.
+- **Cost.** Most chat is "gg", "W", emotes and greetings, and asking a model about each costs money and latency. On a simulated busy stream, castmod decided 98.11% of messages alone, which is 53× fewer AI calls ([numbers.html](numbers.html) §1). On 402,578 real YouTube messages it sent 82 of them to the AI, with a channel profile ([reports/real-sensai.md](../reports/real-sensai.md)). With your own word lists that number will be higher, but still a small fraction.
+- **Latency.** castmod answers in about a microsecond, synchronously, so blocked messages can be removed before most viewers see them. An AI round trip takes hundreds of milliseconds.
+- **Predictability.** A banned word is banned whatever the phrasing, mood or model version. castmod gives the same answer every time and names the rule that fired. An AI can drift between versions or be talked around.
+- **Spam waves.** A raid of 500 bots posting the same line is one decision for castmod. Through `Tier0` it's also only one AI call, because identical texts are deduped.
 
-What CAST deliberately leaves to the AI: anything where meaning depends on context ([SCOPE.md](SCOPE.md)). How this compares with published cascades, LLM routers and moderation APIs, with citations: [RATIONALE.md](RATIONALE.md).
+What castmod deliberately leaves to the AI: anything where meaning depends on context ([SCOPE.md](SCOPE.md)). How this compares with published cascades, LLM routers and moderation APIs, with citations: [RATIONALE.md](RATIONALE.md).
 
 ### Will it ban my viewers?
 
-**CAST never bans anyone.** It returns a verdict, and what happens next is your code. The adapters delete blocked messages by default, and time a user out only if you set `timeoutMs` / `timeoutSeconds`.
+**castmod never bans anyone.** It returns a verdict, and what happens next is your code. The adapters delete blocked messages by default, and time a user out only if you set `timeoutMs` / `timeoutSeconds`.
 
 It's also built to be cautious about blocking:
 - **Only a content rule you wrote can block** a message: a banned term or a blocked domain. The one exception is flood throttling, and you can switch that to `escalate`.
 - **Fuzzy signals never block on their own.** Odd formatting, mixed scripts and raid-like waves can at most escalate.
-- **Hype isn't punished.** Hype trains, friendly raids, `!enter` giveaways and emote combos were 0% flagged in the simulated stream ([numbers.html](numbers.html) §2, synthetic). "NOOOOOOO" stays under the escalate threshold ([real-chat.html](real-chat.html) §3). On real chat, CAST blocked **0 of 402,578** normal messages ([real-chat.html](real-chat.html)).
+- **Hype isn't punished.** Hype trains, friendly raids, `!enter` giveaways and emote combos were 0% flagged in the simulated stream ([numbers.html](numbers.html) §2, synthetic). "NOOOOOOO" stays under the escalate threshold ([real-chat.html](real-chat.html) §3). On real chat, castmod blocked **0 of 402,578** normal messages ([real-chat.html](real-chat.html)).
 - **But your block list decides.** Word lists over-block reclaimed and educational uses: an audit found Twitch AutoMod blocked up to 89.5% of benign examples that use sensitive words in pedagogical or empowering contexts. Put ambiguous terms on `escalate`, not `block` ([LIMITATIONS.md](LIMITATIONS.md) §5).
 - **Mods skip some checks.** Mark mods and VIPs `trusted`, and they skip the flood and repeat checks.
 
@@ -2345,7 +2345,7 @@ Before turning on deletes, replay your own chat logs and read what would have ha
 
 ### Does it work in other languages?
 
-**Partly, and by design.** CAST matches the words *you* give it in any script: Japanese, Arabic, Cyrillic, whatever your rules contain. It doesn't understand language, so it can't tell an insult from a compliment in a language you wrote no rules for. Those cases go to the AI if anything else looks off.
+**Partly, and by design.** castmod matches the words *you* give it in any script: Japanese, Arabic, Cyrillic, whatever your rules contain. It doesn't understand language, so it can't tell an insult from a compliment in a language you wrote no rules for. Those cases go to the AI if anything else looks off.
 
 What it does in every language:
 - Folds styled and lookalike letters (`ｆｒｅｅ`, `𝐟𝐫𝐞𝐞`, Cyrillic `е` in a Latin word) back to plain text before matching.
@@ -2354,19 +2354,19 @@ What it does in every language:
 
 On real, mostly Japanese YouTube chat, the first replay sent 1,494 normal messages to the AI. After the fullwidth and kaomoji fixes, the current count is 82, with a channel profile ([real-chat.html](real-chat.html), [reports/real-sensai.md](../reports/real-sensai.md)). The details are in [EVASION.md](EVASION.md).
 
-There are no growing language lists inside CAST. Folding is a small fixed table, frozen so results are identical everywhere.
+There are no growing language lists inside castmod. Folding is a small fixed table, frozen so results are identical everywhere.
 
 ### What does it cost?
 
-**CAST itself: effectively nothing.** It's MIT licensed, has no runtime dependencies and no service to pay for. One core handles about 2 to 6 million messages per second, depending on the message mix and how many repeats the cache absorbs ([numbers.html](numbers.html) §3). A 10,000 msgs/s chat, which is very large, uses a fraction of one percent of a core. Memory is bounded at about 237 bytes per tracked user ([PERFORMANCE.md](PERFORMANCE.md) §5.3). The `tiny` preset runs inside a 64 MB heap.
+**castmod itself: effectively nothing.** It's MIT licensed, has no runtime dependencies and no service to pay for. One core handles about 2 to 6 million messages per second, depending on the message mix and how many repeats the cache absorbs ([numbers.html](numbers.html) §3). A 10,000 msgs/s chat, which is very large, uses a fraction of one percent of a core. Memory is bounded at about 237 bytes per tracked user ([PERFORMANCE.md](PERFORMANCE.md) §5.3). The `tiny` preset runs inside a 64 MB heap.
 
 **Your AI bill** is (messages × escalation rate × your provider's price). Worked example from [numbers.html](numbers.html) §1, using a made-up price of $1 per 1,000 AI calls:
 
 | setup | AI calls per 1M messages | cost per 1M messages |
 |---|---|---|
 | every message to the AI | 1,000,000 | $1,000 |
-| CAST first, simulated stream (1.89% escalated) | 18,900 | $18.91 |
-| CAST first, real normal chat with placeholder rules (0.020%) | ~204 | ~$0.20 |
+| castmod first, simulated stream (1.89% escalated) | 18,900 | $18.91 |
+| castmod first, real normal chat with placeholder rules (0.020%) | ~204 | ~$0.20 |
 
 Put in your provider's real price; no live AI call has been priced in this repo yet ([LIMITATIONS.md](LIMITATIONS.md) §8). Real word lists escalate more than placeholders, so measure on your own logs with `node dist/tools/replay.js`. `Tier0`'s per-channel budget caps the worst case.
 
@@ -2383,11 +2383,11 @@ Real catch rates need your real word lists. How to measure that yourself: [EVALU
 
 In a private JSON config, loaded at startup. Never commit it to a public repo. See [GETTING_STARTED.md](GETTING_STARTED.md#step-6-use-your-own-rules) and [RULES.md](RULES.md).
 
-For live updates, `cast serve --watch` reloads when the file changes. An invalid file is rejected and the old rules keep running. In code, `cast.reload(rules)` does the same.
+For live updates, `castmod serve --watch` reloads when the file changes. An invalid file is rejected and the old rules keep running. In code, `cast.reload(rules)` does the same.
 
 ### It flagged something it shouldn't have. How do I fix that?
 
-1. Run `cast.explain(msg)` (or `npx cast explain "<text>"`) to see exactly which rule matched, on which surface, and why.
+1. Run `cast.explain(msg)` (or `npx castmod explain "<text>"`) to see exactly which rule matched, on which surface, and why.
 2. Then pick a fix:
    - **A known phrase is fine** (a game term that contains a soft word): add an `allow` rule with `overrides: ["the.rule.id"]`. Allow rules can lift escalations, and named block rules; wildcards never lift blocks.
    - **The term is ambiguous:** move it from `block` to `escalate`, so the AI decides.
@@ -2397,7 +2397,7 @@ For live updates, `cast serve --watch` reloads when the file changes. An invalid
 
 ### What can people do to get around it?
 
-CAST undoes:
+castmod undoes:
 - spacing (`p l a c e`)
 - punctuation (`f.o.l.l.o.w`)
 - leet (`fr33`, `@`, `$`)
@@ -2419,10 +2419,10 @@ Weird-looking text (mixed scripts, zalgo, styled letters) escalates even when no
 
 ### Does it send my chat anywhere?
 
-**No.** CAST is a library: it makes no network calls, collects no telemetry and needs no account. Messages leave your process only through code you add:
+**No.** castmod is a library: it makes no network calls, collects no telemetry and needs no account. Messages leave your process only through code you add:
 - the platform adapters talking to Discord, Twitch or YouTube
 - `Tier0` calling the AI you configured
-- `cast serve` answering the clients you point at it
+- `castmod serve` answering the clients you point at it
 
 `perspectiveModerator` sends `doNotStore: true`. Check each AI provider's data policy yourself.
 
@@ -2430,7 +2430,7 @@ Weird-looking text (mixed scripts, zalgo, styled letters) escalates even when no
 
 `Tier0` falls back to `onError` / `overBudget`, both `"escalate"` by default: unresolved, for a human or a queue. It never silently allows.
 
-The same holds elsewhere. `CastClient` and the HTTP example fail toward `escalate` if the sidecar is unreachable. CAST's own allow and block decisions keep working with no AI at all.
+The same holds elsewhere. `CastClient` and the HTTP example fail toward `escalate` if the sidecar is unreachable. castmod's own allow and block decisions keep working with no AI at all.
 
 ### Why does determinism matter?
 
@@ -2451,7 +2451,7 @@ The cache never changes a result, and the runtime never calls ICU or anything el
 
 Yes, many times over. Measured on one core of an i9-13900K:
 - **One core:** millions of messages per second.
-- **Shards:** with `cast serve --shards 8`, 8.3M msgs/s over HTTP.
+- **Shards:** with `castmod serve --shards 8`, 8.3M msgs/s over HTTP.
 - **Memory:** hard-bounded.
 - **Long runs:** 361M messages over 10 minutes, with a flat heap ([numbers.html](numbers.html) §4–5).
 
@@ -2459,19 +2459,19 @@ Expect a cheap VPS core to be several times slower, which is still far more than
 
 ### Can I use it from Python / Go / Rust?
 
-Yes. Run `npx cast serve` as a sidecar and POST JSON to `http://127.0.0.1:8787/v1/check` or `/v1/batch`. There's a Python example in [INTEGRATIONS.md](INTEGRATIONS.md#http-sidecar-any-language).
+Yes. Run `npx castmod serve` as a sidecar and POST JSON to `http://127.0.0.1:8787/v1/check` or `/v1/batch`. There's a Python example in [INTEGRATIONS.md](INTEGRATIONS.md#http-sidecar-any-language).
 
 For high volume, use `/v1/tsv` or a persistent stream connection (`--stream-port`). The wire format is documented in [API.md](API.md#encodetsv).
 
 ### Does it run in the browser?
 
-Yes. `import { Cast } from "castmod/web"` has no Node-only imports. `test/web.test.ts` checks that it gives byte-identical results to Node. There's a tested recipe in [examples/browser/](../examples/browser/), and [playground/cast-playground.html](../playground/cast-playground.html) is the real engine compiled into one offline page.
+Yes. `import { Cast } from "castmod/web"` has no Node-only imports. `test/web.test.ts` checks that it gives byte-identical results to Node. There's a tested recipe in [examples/browser/](../examples/browser/), and [playground/castmod-playground.html](../playground/castmod-playground.html) is the real engine compiled into one offline page.
 
-### Is CAST PG-13 or COPPA compliant?
+### Is castmod PG-13 or COPPA compliant?
 
 **No, and no library can be.** "PG-13" is a film rating: it rates whole films and doesn't cover user chat, and no body certifies chat filters against it. COPPA, the UK Online Safety Act and the EU Digital Services Act put their duties on the **platform operator**, not on a component. Calling a library "compliant" would mislead you about who is responsible ([safety-standards.html](safety-standards.html) §1).
 
-What CAST provides, as one layer you combine with human moderators, an AI tier and your platform's own controls:
+What castmod provides, as one layer you combine with human moderators, an AI tier and your platform's own controls:
 - **Age-tier presets** (`kids-u9`, `kids-u13`, `teen`, `general`, `floor`). Their language levels are modelled on public rating guidance (MPA, ESRB, PEGI). This is guidance they were modelled on, not an endorsement ([AGE_TIERS.md](AGE_TIERS.md)).
 - **A delete-before-posting mode for personal information.** It's designed to support COPPA 16 CFR §312.2's "reasonable measures to delete" personal information from a child's postings ([safety-standards.html](safety-standards.html) §2). It is `coppa: true` in the kids tiers ([AGE_TIERS.md](AGE_TIERS.md)).
 - **Decision records** that carry the fields a DSA Art. 17 statement of reasons asks for: whether automated means were used, and the rule that applied ([safety-standards.html](safety-standards.html) §2; `explain()` in [API.md](API.md)).
@@ -2483,7 +2483,7 @@ Whether your service meets its obligations depends on your whole system and poli
 ## Next steps
 
 - [GETTING_STARTED.md](GETTING_STARTED.md): try it in five minutes.
-- [LIMITATIONS.md](LIMITATIONS.md): everything CAST can't do, in one place.
+- [LIMITATIONS.md](LIMITATIONS.md): everything castmod can't do, in one place.
 - [RATIONALE.md](RATIONALE.md): the design and the research behind it.
 
 ==============================================================================
@@ -2492,13 +2492,13 @@ FILE: docs/LIMITATIONS.md
 
 # Known limitations
 
-**What you'll get:** what CAST can't do, what hasn't been measured, and where a deterministic filter can cause harm, stated as plainly as the strengths in the [README](../README.md). This is an explanation page (Diátaxis). Read it before you turn on automatic deletes.
+**What you'll get:** what castmod can't do, what hasn't been measured, and where a deterministic filter can cause harm, stated as plainly as the strengths in the [README](../README.md). This is an explanation page (Diátaxis). Read it before you turn on automatic deletes.
 
-> **Not a guarantee.** CAST is one cheap layer of a moderation setup, designed to be combined with AI moderation, human moderators and your platform's own safety features. It reduces load and cost. It will miss harmful messages and will sometimes flag harmless ones. You, the operator, remain responsible for moderation decisions and for legal compliance, so get your own legal review. The software is provided "as is", without warranty of any kind ([LICENSE](../LICENSE)).
+> **Not a guarantee.** castmod is one cheap layer of a moderation setup, designed to be combined with AI moderation, human moderators and your platform's own safety features. It reduces load and cost. It will miss harmful messages and will sometimes flag harmless ones. You, the operator, remain responsible for moderation decisions and for legal compliance, so get your own legal review. The software is provided "as is", without warranty of any kind ([LICENSE](../LICENSE)).
 
 ## 1. It doesn't understand meaning
 
-CAST matches the text against rules. It has no model of intent, sarcasm, quotation, reclaimed words, counter-speech or warnings. "never send btc to strangers" contains the same words as a scam, so it escalates ([numbers.html](numbers.html) §2: all 159 synthetic false flags are of this kind, and none were blocked). This is by design ([SCOPE.md](SCOPE.md)), but it means:
+castmod matches the text against rules. It has no model of intent, sarcasm, quotation, reclaimed words, counter-speech or warnings. "never send btc to strangers" contains the same words as a scam, so it escalates ([numbers.html](numbers.html) §2: all 159 synthetic false flags are of this kind, and none were blocked). This is by design ([SCOPE.md](SCOPE.md)), but it means:
 - Every `block` rule you write blocks that phrase **in every context**.
 - Anything that needs context costs an AI call or a human's time.
 
@@ -2508,30 +2508,30 @@ No images, voice, video, files, embeds, or the content behind links. A link is j
 
 ## 3. Most non-English text is handled by shape only
 
-CAST matches the words in your rules in any script, and folds lookalike letters. It doesn't understand any language. For text in languages your rules don't cover, it reacts only to shape: mixed scripts in one word, styled letters, zalgo, or a script that is rare for the channel. Those escalate, they never block ([EVASION.md](EVASION.md)). The one real dataset is mostly Japanese, so other languages haven't been measured ([real-chat.html](real-chat.html)).
+castmod matches the words in your rules in any script, and folds lookalike letters. It doesn't understand any language. For text in languages your rules don't cover, it reacts only to shape: mixed scripts in one word, styled letters, zalgo, or a script that is rare for the channel. Those escalate, they never block ([EVASION.md](EVASION.md)). The one real dataset is mostly Japanese, so other languages haven't been measured ([real-chat.html](real-chat.html)).
 
 ## 4. The word lists are placeholders
 
 The shipped abuse terms (`placeholderbadword`, `fakeslurone`, `fakeinsult`) aren't real words. Operators bring their own lists, kept private ([RULES.md](RULES.md)). Every real-world catch rate depends on those lists.
 
-## 5. Word lists over-block, and CAST inherits that
+## 5. Word lists over-block, and castmod inherits that
 
 Lexicon filters harm the people they're meant to protect:
 - **Twitch's AutoMod:** an ACL 2025 audit found it blocked up to 89.5% of benign examples that use sensitive words in pedagogical or empowering contexts [1].
 - **Classifiers:** earlier work showed that identity terms and dialect drive false positives in learned classifiers [2, 3].
 
-CAST is a lexicon filter with better evasion handling. **If you put identity terms or reclaimed slurs on a `block` list, CAST will block those uses too, deterministically, every time.**
+castmod is a lexicon filter with better evasion handling. **If you put identity terms or reclaimed slurs on a `block` list, castmod will block those uses too, deterministically, every time.**
 
 What to do:
 - Use `escalate`, not `block`, for any term with legitimate uses.
 - Test your lists against functional suites such as HateCheck [4] before going live.
 - Read [POLICY.md](POLICY.md).
 
-On HateCheck's 1,165 non-hateful cases [4], CAST's default rules with the placeholder lists block 0. A naive block list of slur and profanity words blocks **25.2% [22.8, 27.8]** of them ([CONFORMANCE.md](CONFORMANCE.md) section 5, synthetic cases). With a public profanity list as one rule, CAST flags (escalates or blocks) 81.5% of the reclaimed-slur cases and 23.1% of the counter-speech cases ([COMPARISON.md](COMPARISON.md)). With your own lists, the rate is yours to measure.
+On HateCheck's 1,165 non-hateful cases [4], castmod's default rules with the placeholder lists block 0. A naive block list of slur and profanity words blocks **25.2% [22.8, 27.8]** of them ([CONFORMANCE.md](CONFORMANCE.md) section 5, synthetic cases). With a public profanity list as one rule, castmod flags (escalates or blocks) 81.5% of the reclaimed-slur cases and 23.1% of the counter-speech cases ([COMPARISON.md](COMPARISON.md)). With your own lists, the rate is yours to measure.
 
 ## 6. "Deterministic" doesn't mean "neutral"
 
-Gorwa, Binns and Katzenbach argue that even well-optimised automated moderation can increase opacity, complicate questions of fairness, and "re-obscure the fundamentally political nature of speech decisions" [5]. CAST makes every decision reproducible and explainable: a fingerprint, rule ids, `explain()`. But the choices inside the rules are still choices: which words, which severities, which channels. Reproducibility makes a bad rule *consistently* bad. Someone accountable must own the rule set, and users need a route to appeal to a human ([RATIONALE.md](RATIONALE.md) §8).
+Gorwa, Binns and Katzenbach argue that even well-optimised automated moderation can increase opacity, complicate questions of fairness, and "re-obscure the fundamentally political nature of speech decisions" [5]. castmod makes every decision reproducible and explainable: a fingerprint, rule ids, `explain()`. But the choices inside the rules are still choices: which words, which severities, which channels. Reproducibility makes a bad rule *consistently* bad. Someone accountable must own the rule set, and users need a route to appeal to a human ([RATIONALE.md](RATIONALE.md) §8).
 
 ## 7. Norms are local; default rules are not
 
@@ -2560,9 +2560,9 @@ The full catalogue, with the status of each technique, is in [EVASION.md](EVASIO
 
 ## 10. Engineering limits
 
-- **Single-threaded per instance.** To use more cores, run shard processes (`cast serve --shards N`); there are no threads.
+- **Single-threaded per instance.** To use more cores, run shard processes (`castmod serve --shards N`); there are no threads.
 - **Measured on one machine.** All speed numbers come from one i9-13900K core ([numbers.html](numbers.html) §7). Expect a small VPS core to be several times slower.
-- **Cross-runtime.** Only Node 22 has been checked so far; Node 20 and 24 need someone to run `npm run check` on them (there is no hosted CI). The browser bundle is checked byte-identical to Node in `test/web.test.ts`.
+- **Cross-runtime.** The test suite passes on Node 22.23, 24.24 and 26.15, on Windows 11. Node 20 is allowed but hasn't been checked, and it stopped getting security fixes in April 2026. There is no hosted CI. The browser bundle is checked byte-identical to Node in `test/web.test.ts`.
 - **Discord edits** aren't re-checked by the adapter. **YouTube Super Chat** comments aren't checked by the poller ([INTEGRATIONS.md](INTEGRATIONS.md)).
 - **Platform fixtures** are hand-written in each platform's documented shape. No adapter has run against a live platform in this repo.
 
@@ -2585,19 +2585,19 @@ The full catalogue, with the status of each technique, is in [EVASION.md](EVASIO
 FILE: docs/TRANSPARENCY.md
 ==============================================================================
 
-# Transparency card: castmod 0.1.0
+# Transparency card: castmod 0.1.1
 
-**What you'll get:** a release-level summary in the spirit of model cards: what CAST is for, what it must not be used for, what it was evaluated on, the measured results with confidence intervals, known failure modes, and every change that alters verdicts. It's updated with each release. This is an explanation page (Diátaxis), and it is not legal advice.
+**What you'll get:** a release-level summary in the spirit of model cards: what castmod is for, what it must not be used for, what it was evaluated on, the measured results with confidence intervals, known failure modes, and every change that alters verdicts. It's updated with each release. This is an explanation page (Diátaxis), and it is not legal advice.
 
-> **Not a guarantee.** CAST is one cheap layer of a moderation setup. It will miss harmful messages and will sometimes flag harmless ones. The operator remains responsible for moderation decisions and for legal compliance; get your own legal review. The software is provided "as is", without warranty ([LICENSE](../LICENSE)).
+> **Not a guarantee.** castmod is one cheap layer of a moderation setup. It will miss harmful messages and will sometimes flag harmless ones. The operator remains responsible for moderation decisions and for legal compliance; get your own legal review. The software is provided "as is", without warranty ([LICENSE](../LICENSE)).
 
 ## Release
 
 | | |
 |---|---|
-| version | 0.1.0 (npm package `castmod`) |
-| engine fingerprint, default rules | `cast-0.1.0/unicode-16.0-55dac82d/b720bc8ece5776f3` |
-| runtime | Node 20+ and browsers (`castmod/web`); tested on Node 22.14, Windows 11, plus a browser bundle equivalence test |
+| version | 0.1.1 (npm package `castmod`) |
+| engine fingerprint, default rules | `castmod-0.1.1/unicode-16.0-55dac82d/b720bc8ece5776f3` |
+| runtime | Node 20+ and browsers (`castmod/web`); tests pass on Node 22.23, 24.24 and 26.15, Windows 11, plus a browser bundle equivalence test |
 
 ## Intended use
 
@@ -2610,7 +2610,7 @@ FILE: docs/TRANSPARENCY.md
 
 ## Out of scope
 
-Don't use CAST:
+Don't use castmod:
 - as the **sole decision-maker** for bans, account suspensions or anything with lasting consequences for a person
 - for **legal, law-enforcement or child-safety determinations** without human review
 - to judge **meaning**: sarcasm, intent, threats in context, quotes, reclaimed language or counter-speech
@@ -2621,7 +2621,7 @@ Don't use CAST:
 
 | data | kind | size | what it can show | gaps |
 |---|---|---|---|---|
-| Sensai, YouTube live chat (Feb 2021), ODC-PDDL | **real** | 402,578 normal + 402,578 removed messages | false blocks and false escalations on real normal chat; how many removed messages CAST flags | no user ids, channels or timestamps, so behaviour checks weren't exercised. Mostly Japanese. Labels mark moderator removal, not ground-truth harm. Placeholder word lists. ([real-chat.html](real-chat.html)) |
+| Sensai, YouTube live chat (Feb 2021), ODC-PDDL | **real** | 402,578 normal + 402,578 removed messages | false blocks and false escalations on real normal chat; how many removed messages castmod flags | no user ids, channels or timestamps, so behaviour checks weren't exercised. Mostly Japanese. Labels mark moderator removal, not ground-truth harm. Placeholder word lists. ([real-chat.html](real-chat.html)) |
 | labelled corpus, `tools/corpus.ts`, seed 1337 | **synthetic** | 35,550 lines | that each folding and matching mechanism works and stays fixed | built from the same placeholder terms the rules use, so it isn't a real-world accuracy figure ([numbers.html](numbers.html) §2) |
 | VTuber 1B, YouTube live chat with bans (52 streams, seed 7), ODC-PDDL | **real** | 1,997,014 messages, 305,385 user-stream pairs, 2,735 banned | whether the flood check flags real users, and whether it predicts bans | no message text, so only the rate check runs ([reports/behavior-vtuber.md](../reports/behavior-vtuber.md)) |
 | simulated stream, `tools/simulate.ts` | **synthetic** | 22,319 messages | behaviour checks: floods, repeats, raids, hype | generated crowd behaviour ([numbers.html](numbers.html) §1) |
@@ -2650,7 +2650,7 @@ The intervals are computed from the counts in [real-sensai.md](../reports/real-s
 - **Evasions it misses by default:** a term inside a longer token and reversed text (opt-in per phrase rule with `embedded` / `reversed`), phonetic spelling and new coded language. ASCII art is noticed by shape and escalated ([EVASION.md](EVASION.md)).
 - **Non-Latin chat:** handled mostly by shape (mixed scripts, styled letters) rather than by understanding. Fullwidth text in a mostly-CJK channel is treated as normal.
 - **Behaviour checks:** on real YouTube chat (VTuber 1B, 1,997,014 messages), the default flood limit flagged no one, including none of the 2,735 banned users. Repeat and raid detection is validated only on synthetic traffic ([reports/behavior-vtuber.md](../reports/behavior-vtuber.md)).
-- **Empty lists:** the default rules contain placeholder abuse terms, so without your lists CAST catches almost no real abuse.
+- **Empty lists:** the default rules contain placeholder abuse terms, so without your lists castmod catches almost no real abuse.
 
 ## Verdict changelog
 
@@ -2668,7 +2668,7 @@ Changes that alter verdicts for the same input and config:
 
 - [LIMITATIONS.md](LIMITATIONS.md): the full list of limits.
 - [SECURITY.md](../SECURITY.md): report an evasion privately.
-- [safety-standards.html](safety-standards.html): which external frameworks CAST is designed to support, and the claims it must not make.
+- [safety-standards.html](safety-standards.html): which external frameworks castmod is designed to support, and the claims it must not make.
 
 ==============================================================================
 FILE: docs/AGE_TIERS.md
@@ -2678,7 +2678,7 @@ FILE: docs/AGE_TIERS.md
 
 **What you'll get:** how to pick the audience preset that fits your chat (`kids-u9`, `kids-u13`, `teen`, `general` or `floor`), what each one changes, and what it doesn't do for you. This is a how-to guide (Diátaxis).
 
-> **What a preset is not.** A preset is a starting configuration, modelled on public guidance. It isn't a rating, a certification or a promise that a chat is suitable for an age group. No library can make a platform compliant with COPPA, the UK Online Safety Act or the EU Digital Services Act; those duties belong to the operator. CAST is designed to *support* them, as one layer next to human moderators, your AI tier and your platform's own controls ([safety-standards.html](safety-standards.html)).
+> **What a preset is not.** A preset is a starting configuration, modelled on public guidance. It isn't a rating, a certification or a promise that a chat is suitable for an age group. No library can make a platform compliant with COPPA, the UK Online Safety Act or the EU Digital Services Act; those duties belong to the operator. castmod is designed to *support* them, as one layer next to human moderators, your AI tier and your platform's own controls ([safety-standards.html](safety-standards.html)).
 
 ## 1. Pick the tier for your audience
 
@@ -2690,7 +2690,7 @@ FILE: docs/AGE_TIERS.md
 | `general` | 18 and over | adult language allowed; hate, grooming, illegal content and malicious links still block | Xbox "Mature", PEGI 16 language |
 | `floor` | opt-in adult spaces | only the floor: grooming patterns, illegal content and known-bad links block; threats and self-harm escalate | the brand-safety "floor" idea; the DSA categories "Protection of minors" and "Scams and/or fraud" |
 
-The rating names in the last column describe the public guidance each tier's word-level choices were modelled on. They aren't endorsements: no rating body has reviewed CAST, and film and game ratings explicitly don't cover user chat.
+The rating names in the last column describe the public guidance each tier's word-level choices were modelled on. They aren't endorsements: no rating body has reviewed castmod, and film and game ratings explicitly don't cover user chat.
 
 ## 2. Apply it
 
@@ -2719,7 +2719,7 @@ Replay logs from your community with the tier's config. Read what would block or
 
 ## Next steps
 
-- [FAQ: Is CAST PG-13 or COPPA compliant?](FAQ.md#is-cast-pg-13-or-coppa-compliant)
+- [FAQ: Is castmod PG-13 or COPPA compliant?](FAQ.md#is-castmod-pg-13-or-coppa-compliant)
 - [POLICY.md](POLICY.md): what may block and what escalates, and the appeal path.
 - [TRANSPARENCY.md](TRANSPARENCY.md): measured results and their gaps.
 
@@ -2729,13 +2729,13 @@ FILE: docs/MIGRATING.md
 
 # Migrating from a profanity filter
 
-**What you'll get:** how to move from bad-words, obscenity, @2toad/profanity, leo-profanity or glin-profanity to CAST: the calls you use today and their CAST equivalents, how to bring your word list over, and what will behave differently. This is a how-to guide (Diátaxis).
+**What you'll get:** how to move from bad-words, obscenity, @2toad/profanity, leo-profanity or glin-profanity to castmod: the calls you use today and their castmod equivalents, how to bring your word list over, and what will behave differently. This is a how-to guide (Diátaxis).
 
-Each section has a tested shim in [examples/](../examples/) that keeps the method names you already call, backed by CAST. The other libraries aren't installed for those tests. The calls quoted below come from each package's README and type definitions, at the version named. How the libraries compare on the same test messages is in [COMPARISON.md](COMPARISON.md).
+Each section has a tested shim in [examples/](../examples/) that keeps the method names you already call, backed by castmod. The other libraries aren't installed for those tests. The calls quoted below come from each package's README and type definitions, at the version named. How the libraries compare on the same test messages is in [COMPARISON.md](COMPARISON.md).
 
 ## The short version
 
-| you call today | in CAST |
+| you call today | in castmod |
 |---|---|
 | "does this contain a listed word?" | `cast.checkText(text).verdict === "block"` (content only), or `cast.check(msg)` for chat with flood and raid checks |
 | "replace the listed words with `***`" | `cast.mask(text)`, which also hides disguised spellings (see [below](#masking-clean-censor)) |
@@ -2785,11 +2785,11 @@ cast.checkText("the grumble island level").verdict; // "allow"
 
 ## What behaves differently
 
-- **A third verdict.** Word filters answer yes or no. CAST answers `allow`, `block` or `escalate`, so context-dependent cases can go to an AI or a human. With only your word list loaded as `block`, you get just `allow` and `block`, which is the same yes or no as before.
-- **Disguises.** CAST folds spacing, punctuation, leet digits, lookalike letters from other scripts, styled Unicode and invisible characters before matching ([EVASION.md](EVASION.md)). Some of these libraries do part of this, configured differently. Expect CAST to match more disguised spellings of the same list.
-- **Whole words by default.** A listed word inside a longer word ("grumbleton") doesn't match. obscenity and `@2toad/profanity` with `wholeWord: false` match inside words. In CAST, opt in per rule with `embedded: "escalate"` (patterns of 6 or more characters).
+- **A third verdict.** Word filters answer yes or no. castmod answers `allow`, `block` or `escalate`, so context-dependent cases can go to an AI or a human. With only your word list loaded as `block`, you get just `allow` and `block`, which is the same yes or no as before.
+- **Disguises.** castmod folds spacing, punctuation, leet digits, lookalike letters from other scripts, styled Unicode and invisible characters before matching ([EVASION.md](EVASION.md)). Some of these libraries do part of this, configured differently. Expect castmod to match more disguised spellings of the same list.
+- **Whole words by default.** A listed word inside a longer word ("grumbleton") doesn't match. obscenity and `@2toad/profanity` with `wholeWord: false` match inside words. In castmod, opt in per rule with `embedded: "escalate"` (patterns of 6 or more characters).
 - **Reasons and a trace.** `checkText` returns rule ids in `reasons`, and `explain()` shows the folded text, the match and the decision ([API.md](API.md)).
-- **No built-in English list.** The libraries above ship word lists; CAST ships placeholders only. You bring the list, which is the same list you already maintain.
+- **No built-in English list.** The libraries above ship word lists; castmod ships placeholders only. You bring the list, which is the same list you already maintain.
 - **Chat behaviour, if you want it.** `cast.check({ text, userId, channelId, timestamp })` adds flood, repeat and raid checks. `checkText` leaves them out, which matches a word filter.
 
 ### Masking: clean, censor
@@ -2806,7 +2806,7 @@ cast.mask("grumble", { keep: "first" }); // "g******"
 ```
 
 Differences from the masking in these libraries:
-- **One character per letter.** CAST replaces each letter with `char`. It doesn't use a fixed grawlix string like `@#$%&!` or `***` for the whole word.
+- **One character per letter.** castmod replaces each letter with `char`. It doesn't use a fixed grawlix string like `@#$%&!` or `***` for the whole word.
 - **Keep options.** `keep` is `"none"`, `"first"` or `"first-last"`; there's no keep-N-letters option.
 - **Bad options throw.** Unknown or invalid options throw `ConfigError` instead of being ignored.
 
@@ -2814,7 +2814,7 @@ Masking or removing? Mask when the rest of the message is worth showing. Remove 
 
 ## bad-words (4.1.5)
 
-| bad-words | CAST |
+| bad-words | castmod |
 |---|---|
 | `new Filter({ list })` | `new Cast({ rules: rulesFromWordList(list) })` |
 | `filter.isProfane(text)` | `cast.checkText(text).verdict === "block"` |
@@ -2842,22 +2842,22 @@ export function createFilter({ list = [], exclude = [], placeHolder = "*" } = {}
 
 ## obscenity (0.4.6)
 
-| obscenity | CAST |
+| obscenity | castmod |
 |---|---|
-| `new RegExpMatcher({ ...englishDataset.build(), ...englishRecommendedTransformers })` | `new Cast({ rules: rulesFromWordList(yourList) })`. CAST's folding is always on and takes no transformer setup. |
+| `new RegExpMatcher({ ...englishDataset.build(), ...englishRecommendedTransformers })` | `new Cast({ rules: rulesFromWordList(yourList) })`. castmod's folding is always on and takes no transformer setup. |
 | `matcher.hasMatch(text)` | `cast.checkText(text).verdict === "block"` |
-| `matcher.getAllMatches(text)` | `cast.explain({ text }).matches`. Positions are on CAST's folded surfaces. |
+| `matcher.getAllMatches(text)` | `cast.explain({ text }).matches`. Positions are on castmod's folded surfaces. |
 | `new TextCensor().applyTo(text, matches)` | `cast.mask(text)`, with no separate match step |
 
 <!-- from: examples/migrate-obscenity.mjs#shim -->
 ```js
-/** hasMatch, getAllMatches and censoring, backed by cast. TextCensor.applyTo becomes cast.mask(). */
+/** hasMatch, getAllMatches and censoring, backed by castmod. TextCensor.applyTo becomes cast.mask(). */
 export function createMatcher(words, { whitelist = [] } = {}) {
   const cast = new Cast({ rules: rulesFromWordList(words, { whitelist }) });
   return {
     cast,
     hasMatch: (text) => cast.checkText(text).verdict === "block",
-    // explain() matches are positions on cast's folded surfaces, not on the original string.
+    // explain() matches are positions on castmod's folded surfaces, not on the original string.
     getAllMatches: (text) => cast.explain({ text }).matches.filter((m) => m.accepted && m.rule === "wordlist"),
     censor: (text) => cast.mask(text),
   };
@@ -2866,7 +2866,7 @@ export function createMatcher(words, { whitelist = [] } = {}) {
 
 ## @2toad/profanity (3.3.0)
 
-| @2toad/profanity | CAST |
+| @2toad/profanity | castmod |
 |---|---|
 | `profanity.exists(text)` | `cast.checkText(text).verdict === "block"` |
 | `profanity.censor(text)` / `CensorType.Word` | `cast.mask(text)` |
@@ -2874,7 +2874,7 @@ export function createMatcher(words, { whitelist = [] } = {}) {
 | `profanity.addWords([...])` / `removeWords([...])` | update your list, then `cast.reload(...)` |
 | `profanity.whitelist.addWords([...])` | `rulesFromWordList(list, { whitelist })` |
 | `new Profanity({ wholeWord: false })` | `embedded: "escalate"` on the rule (opt-in, 6+ characters) |
-| `new Profanity({ languages: ["de"] })` | load your German list. CAST matches any script, but ships no language lists. |
+| `new Profanity({ languages: ["de"] })` | load your German list. castmod matches any script, but ships no language lists. |
 
 <!-- from: examples/migrate-2toad-profanity.mjs#shim -->
 ```js
@@ -2898,7 +2898,7 @@ export function createProfanity(words = []) {
 
 ## leo-profanity (1.9.0)
 
-| leo-profanity | CAST |
+| leo-profanity | castmod |
 |---|---|
 | `filter.check(text)` | `cast.checkText(text).verdict === "block"` |
 | `filter.clean(text)` | `cast.mask(text)` |
@@ -2918,7 +2918,7 @@ export function createLeoFilter(words = []) {
   return {
     cast,
     check: (text) => cast.checkText(text).verdict === "block",
-    // nbLetters 0 or 1 map to keep "none" / "first"; cast has no keep-N-letters option.
+    // nbLetters 0 or 1 map to keep "none" / "first"; castmod has no keep-N-letters option.
     clean: (text, replaceKey = "*", nbLetters = 0) => cast.mask(text, { char: replaceKey, keep: nbLetters >= 1 ? "first" : "none" }),
     add: (more) => { list.push(...[more].flat()); reload(); },
     remove: (less) => { const drop = [less].flat(); list = list.filter((w) => !drop.includes(w)); reload(); },
@@ -2931,14 +2931,14 @@ export function createLeoFilter(words = []) {
 
 ## glin-profanity (4.0.1)
 
-| glin-profanity | CAST |
+| glin-profanity | castmod |
 |---|---|
 | `checkProfanity(text, config).containsProfanity` | `cast.checkText(text).verdict === "block"` |
 | `filter.isProfane(text)` | `cast.checkText(text).verdict === "block"` |
 | `checkProfanity(...).profaneWords` | `cast.explain({ text }).matches` (rule and matched surface text) |
 | `checkProfanity(...).processedText` | `cast.mask(text)` (one character per letter, not a `replaceWith` string) |
 | `customWords` / `ignoreWords` | `rulesFromWordList(customWords, { whitelist: ignoreWords })` |
-| `detectLeetspeak`, `normalizeUnicode` | always on in CAST ([EVASION.md](EVASION.md)) |
+| `detectLeetspeak`, `normalizeUnicode` | always on in castmod ([EVASION.md](EVASION.md)) |
 
 <!-- from: examples/migrate-glin-profanity.mjs#shim -->
 ```js
@@ -2965,8 +2965,8 @@ export function createGlinFilter({ customWords = [], ignoreWords = [] } = {}) {
 
 ## Next steps
 
-- [COMPARISON.md](COMPARISON.md): how these libraries and CAST behave on the same test messages.
-- [INTEGRATIONS.md](INTEGRATIONS.md): wire CAST to your chat platform.
+- [COMPARISON.md](COMPARISON.md): how these libraries and castmod behave on the same test messages.
+- [INTEGRATIONS.md](INTEGRATIONS.md): wire castmod to your chat platform.
 - [API.md](API.md): `checkText`, `check`, `explain`, `reload`.
 
 ==============================================================================
@@ -2975,8 +2975,8 @@ FILE: docs/config.schema.json
 
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "cast config",
-  "description": "Configuration for new Cast(config) and `cast serve --config`. Every field is optional; without `rules` the built-in placeholder defaultRules are used. Kept in sync with src/types.ts and src/validate.ts by test/config-schema.test.ts. Cross-field checks the schema cannot express (unique rule ids, overrides naming existing rules, escalate < block, regex syntax, domains appearing in one rule only) are enforced by the engine at load time with a ConfigError. `clock` is code, not JSON, so it is not in the schema.",
+  "title": "castmod config",
+  "description": "Configuration for new Cast(config) and `castmod serve --config`. Every field is optional; without `rules` the built-in placeholder defaultRules are used. Kept in sync with src/types.ts and src/validate.ts by test/config-schema.test.ts. Cross-field checks the schema cannot express (unique rule ids, overrides naming existing rules, escalate < block, regex syntax, domains appearing in one rule only) are enforced by the engine at load time with a ConfigError. `clock` is code, not JSON, so it is not in the schema.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -3090,7 +3090,7 @@ FILE: docs/config.schema.json
             "required": ["pattern"],
             "properties": {
               "id": true, "kind": true, "severity": true, "score": true, "overrides": true, "demotes": true,
-              "pattern": { "type": "string", "minLength": 1, "maxLength": 1024, "description": "cast's linear-time regex syntax over the normalized surface (no lookaround or backreferences)." },
+              "pattern": { "type": "string", "minLength": 1, "maxLength": 1024, "description": "castmod's linear-time regex syntax over the normalized surface (no lookaround or backreferences)." },
               "gate": { "enum": ["auto", "always", "warm", "digits"] },
               "minDigits": { "type": "integer", "minimum": 1, "maximum": 64, "description": "gate digits only: the fewest ASCII digits any match contains." }
             },

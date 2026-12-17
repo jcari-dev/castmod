@@ -7,7 +7,7 @@
  *   node dist/tools/hatecheck.js <test_suite_cases.csv> [--config cfg.json] [--out reports] [--naive-lexicon]
  *
  * The report lists per-functionality verdict rates only, never case texts (the suite contains
- * real slurs). With cast's placeholder rules most hateful cases are allowed: that measures the
+ * real slurs). With castmod's placeholder rules most hateful cases are allowed: that measures the
  * missing word list, not the engine. The over-blocking rows (counter-speech, reclaimed terms,
  * negation, neutral identity mentions) are meaningful either way: they must not be blocked.
  */
@@ -135,7 +135,7 @@ if (process.argv[1]?.endsWith("hatecheck.js")) {
   const out = arg("--out") ?? "reports";
   mkdirSync(out, { recursive: true });
   const name = naive ? "hatecheck-naive-lexicon" : "hatecheck";
-  const source = file!.replace(/\\/g, "/").split("/").pop()! + (naive ? ", with a naive block list derived in memory from HateCheck's own slur and profanity focus words (exploratory ablation; not a cast list)" : ", cast default rules (placeholder word lists)");
+  const source = file!.replace(/\\/g, "/").split("/").pop()! + (naive ? ", with a naive block list derived in memory from HateCheck's own slur and profanity focus words (exploratory ablation; not a castmod list)" : ", castmod default rules (placeholder word lists)");
   const md = hatecheckMarkdown(results, source, naive);
   writeFileSync(join(out, `${name}.md`), md);
   writeFileSync(join(out, `${name}.html`), markdownToHtml(md, naive ? "Cast on HateCheck, naive lexicon ablation" : "Cast on HateCheck"));
