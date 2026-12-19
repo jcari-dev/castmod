@@ -29,7 +29,7 @@ npm run build
 npm pack
 ```
 
-This creates `castmod-0.1.1.tgz`. castmod has no runtime dependencies, so that file is everything your app needs.
+This creates `castmod-0.2.0.tgz`. castmod has no runtime dependencies, so that file is everything your app needs.
 
 ## Step 2: Create an app
 
@@ -44,7 +44,7 @@ npm pkg set type=module
 ```
 
 ```bash cwd=my-bot
-npm install ../castmod/castmod-0.1.1.tgz
+npm install ../castmod/castmod-0.2.0.tgz
 ```
 
 ## Step 3: Check your first messages

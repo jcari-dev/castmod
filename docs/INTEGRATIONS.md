@@ -83,7 +83,7 @@ async function main() {
 - **Intents:** turn on the **Message Content** privileged intent in the Developer Portal. Without it, `content` arrives empty and nothing gets checked.
 - **Permissions:** Manage Messages (to delete) and Moderate Members (to time out). The bot's role must sit above the roles it moderates.
 - **Skipped messages:** bot messages and empty content (attachments only).
-- **Edits:** they aren't re-checked. Add a `messageUpdate` listener that calls `cast.check` if people edit spam in.
+- **Edits:** pass `checkEdits: true` to `attachDiscord` to check a message again when its text is edited, so nobody can post something clean and edit spam in. It's off by default. discord.js reports edits only for messages it still holds in memory, so an edit to an old message, or to one from before the bot started, can be missed.
 - **Channel id:** it's Discord's `channelId`. To scope behaviour checks per server instead, call `cast.check` yourself with `channelId: message.guildId`.
 
 ## Twitch with tmi.js

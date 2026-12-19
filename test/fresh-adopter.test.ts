@@ -39,7 +39,7 @@ test("a fresh adopter can follow GETTING_STARTED.md literally and gets the docum
   assert.ok(steps.filter((s) => s.kind === "cmd").length >= 6, "tutorial lost its commands");
   const base = mkdtempSync(join(tmpdir(), "cast-fresh-"));
   symlinkSync(root, join(base, "castmod"), "junction");
-  const tgz = join(root, "castmod-0.1.1.tgz");
+  const tgz = join(root, "castmod-0.2.0.tgz");
   const report = { commands: 0, files: 0, runs: 0, skipped: [] as string[], ms: 0, outputs: [] as string[] };
   const t0 = performance.now();
   try {

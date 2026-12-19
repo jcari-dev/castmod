@@ -1,6 +1,6 @@
 {
   "name": "castmod",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "The cheap check before your AI and your moderators. Deterministic chat moderation for live chat (Twitch, YouTube Live, Discord): allow, block or escalate in about a microsecond.",
   "keywords": ["chat-moderation", "content-moderation", "moderation", "trust-and-safety", "profanity-filter", "spam-filter", "anti-spam", "twitch", "youtube", "discord", "live-chat", "unicode", "homoglyphs", "deterministic"],
   "homepage": "https://jcari-dev.github.io/castmod/",

@@ -25,7 +25,12 @@ export interface DiscordOptions {
   deleteBlocked?: boolean;
   /** Timeout the author on block, in ms. Default off. */
   timeoutMs?: number;
+  /** Also check a message again when its text is edited ("messageUpdate"). Default false. */
+  checkEdits?: boolean;
 }
+
+/** What "messageUpdate" may hand over: discord.js leaves fields null on a message it has not cached. */
+type MaybePartial = Omit<DiscordMessageLike, "content" | "author"> & { content: string | null; author: DiscordMessageLike["author"] | null };
 
 /**
  * Moderates every new guild message (client.on("messageCreate")). Bot messages and empty content
@@ -34,26 +39,39 @@ export interface DiscordOptions {
  *   import { Client, GatewayIntentBits } from "discord.js";
  *   attachDiscord(client, cast, { timeoutMs: 60_000 });
  *
- * Edits are not re-checked: listen to "messageUpdate" and call cast.check yourself if you need that.
+ * With checkEdits, an edited message is checked again on its text and links. It is not counted as
+ * another message: rate, repeat and raid checks never see it. Updates that leave the text alone
+ * (a link preview, a pin) are skipped.
  * Deterministic: Discord's createdTimestamp is the message time.
  */
 export function attachDiscord(client: DiscordClientLike, cast: Cast, opts: DiscordOptions = {}): void {
   const del = opts.deleteBlocked ?? true;
-  client.on("messageCreate", (m) => {
-    if (m.author.bot || m.content.length === 0) return;
-    const r = cast.check({
-      text: m.content,
-      userId: m.author.id,
-      channelId: m.channelId,
-      messageId: m.id,
-      timestamp: m.createdTimestamp,
-      trusted: opts.isTrusted?.(m) ?? false,
-    });
+  const act = (r: CheckResult, m: DiscordMessageLike) => {
     if (r.verdict === "allow") return;
     opts.onFlag?.(r, m);
     if (r.verdict === "block") {
       if (del) m.delete().catch(() => {});
       if (opts.timeoutMs && m.member?.timeout) m.member.timeout(opts.timeoutMs, `castmod: ${r.reasons.join(", ")}`).catch(() => {});
     }
+  };
+  client.on("messageCreate", (m) => {
+    if (m.author.bot || m.content.length === 0) return;
+    act(cast.check({
+      text: m.content,
+      userId: m.author.id,
+      channelId: m.channelId,
+      messageId: m.id,
+      timestamp: m.createdTimestamp,
+      trusted: opts.isTrusted?.(m) ?? false,
+    }), m);
+  });
+  if (!opts.checkEdits) return;
+  // DiscordClientLike names only "messageCreate", so a client typed for that alone still compiles.
+  const onUpdate = client.on as unknown as (event: "messageUpdate", listener: (before: MaybePartial | null, after: MaybePartial) => void) => unknown;
+  onUpdate.call(client, "messageUpdate", (before, after) => {
+    if (!after.author || after.author.bot || !after.content || before?.content === after.content) return;
+    const m = after as DiscordMessageLike;
+    // No user and no channel: the engine then keeps no behaviour state for this check.
+    act(cast.check({ text: m.content, messageId: m.id, trusted: opts.isTrusted?.(m) ?? false }), m);
   });
 }
